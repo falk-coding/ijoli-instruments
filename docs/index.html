@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>blatim</title>
+<meta name="claude:search" content="blatim is a generative ambient and drone synthesizer that runs in the browser. You start it, steer brightness and movement on an XY pad, and shape drone, pad, euclidean pulse, field sounds, reverb and binaural layers with knobs. It looks like a cornflower-blue software plugin panel, similar to an ambient instrument or soundscape generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#081331;--dev:#102463;--mod:#0c1c4f;--well:#08163f;--line:#21397e;--corn:#6495ed;--ice:#b9cffb;--ink:#e6eeff;--mut:#97aedf;--hot:#f2f6ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",sans-serif;margin:0;font-weight:700}
+button,select{font:600 15px "Barlow Semi Condensed",sans-serif;color:var(--ink);background:var(--mod);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+select{font-size:16px;padding-right:8px}
+button:focus-visible,select:focus-visible,.kn:focus-visible,canvas:focus-visible{outline:2px solid var(--corn);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.dev{max-width:1180px;margin:16px auto;background:var(--dev);border-radius:18px;padding:16px;box-shadow:0 20px 60px #0008, inset 0 1px 0 #ffffff14}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:4px 4px 14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font-size:36px;line-height:1.05;color:var(--hot)}
+.brand span{color:var(--mut);font-size:15px}
+#pw{background:var(--corn);color:#061033;border:0;min-width:96px;font-size:17px}
+#pw.on{background:var(--hot)}
+.top label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:2px}
+.kh{display:flex;gap:6px}
+</style>
+<main class="dev">
+<header class="top">
+ <div class="brand"><h1>blatim</h1><span>generativ ambient</span></div>
+ <button id="pw" aria-pressed="false">Starta</button>
+ <label>Preset<select id="pre"></select></label>
+ <label>Tonart<select id="key"></select></label>
+ <label>Skala<select id="scale"></select></label>
+ <label>Sömn<select id="sleep"><option value="0">Av</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option></select></label>
+ <div class="kh" id="k-hdr"></div>
+</header>
+
+<style>
+.perf{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;padding:14px 0}
+@media(max-width:760px){.perf{grid-template-columns:minmax(0,1fr)}}
+.xyw{position:relative;background:var(--well);border-radius:12px;border:1px solid var(--line);aspect-ratio:16/10;overflow:hidden}
+#xy{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.ax{position:absolute;font-size:13px;color:var(--mut);pointer-events:none}
+.ax.l{left:10px;bottom:8px}.ax.r{right:10px;bottom:8px}.ax.t{left:10px;top:8px}
+.side{display:flex;flex-direction:column;gap:12px}
+#sc{width:100%;height:150px;display:block;background:var(--well);border-radius:12px;border:1px solid var(--line)}
+.scn{background:var(--mod);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.scn h2{font-size:17px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sg button{padding:0}
+.sg button.has{border-color:var(--corn);color:var(--hot)}
+.sg button.cur{background:var(--corn);color:#061033}
+#store.arm{background:var(--hot);color:#061033}
+.hint{font-size:13px;color:var(--mut);margin:8px 0 0}
+</style>
+<section class="perf">
+ <div class="xyw">
+  <canvas id="xy" tabindex="0" aria-label="Drift: X mörkt till ljust, Y stilla till rörligt"></canvas>
+  <span class="ax t">Rörligt</span><span class="ax l">Mörkt · stilla</span><span class="ax r">Ljust</span>
+ </div>
+ <div class="side">
+  <canvas id="sc" aria-label="Spektrum"></canvas>
+  <div class="scn">
+   <h2>Scener <button id="store">Lagra</button></h2>
+   <div class="sg" id="scenes"></div>
+   <p class="hint">Tryck Lagra och sedan en plats. En scen glider in under fyra sekunder.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.mod{background:var(--mod);border:1px solid var(--line);border-radius:12px;padding:12px 10px 8px}
+.mod h2{font-size:18px;color:var(--ice);margin:0 4px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mod h2 small{font:500 13px Barlow,sans-serif;color:var(--mut)}
+.kr{display:flex;flex-wrap:wrap;gap:4px 2px}
+.kn{width:66px;display:flex;flex-direction:column;align-items:center;touch-action:none;cursor:ns-resize;user-select:none;-webkit-user-select:none;border-radius:8px}
+.kn svg{width:52px;height:52px}
+.kn .tr{fill:none;stroke:#1d3579;stroke-width:4;stroke-linecap:round}
+.kn .va{fill:none;stroke:var(--corn);stroke-width:4;stroke-linecap:round}
+.kn .cap{fill:#183078;stroke:#2c4796;stroke-width:1.5}
+.kn .pt{stroke:var(--hot);stroke-width:2.5;stroke-linecap:round}
+.kl{font:600 13px "Barlow Semi Condensed",sans-serif;color:var(--ice);line-height:1.1;text-align:center}
+.kv{font-size:13px;color:var(--mut);line-height:1.3;font-variant-numeric:tabular-nums}
+.file{font-size:13px;color:var(--mut);margin:6px 4px 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.file input{max-width:100%;font-size:13px;color:var(--mut)}
+</style>
+<section class="mods">
+ <div class="mod"><h2>Drone <small>grundton, kvint, subharmonier</small></h2><div class="kr" id="k-drone"></div></div>
+ <div class="mod"><h2>Pad <small>fyra röster som glider</small></h2><div class="kr" id="k-pad"></div></div>
+ <div class="mod"><h2>Puls <small>euklidisk klocka</small></h2><div class="kr" id="k-pulse"></div></div>
+ <div class="mod"><h2>Fält <small>syntetiserade miljöljud</small></h2><div class="kr" id="k-field"></div>
+  <label class="file">Egen inspelning <input type="file" id="ownf" accept="audio/*"></label></div>
+ <div class="mod"><h2>Rum <small>reverb och eko</small></h2><div class="kr" id="k-room"></div></div>
+ <div class="mod"><h2>Binaural och master <small>hörlurar</small></h2><div class="kr" id="k-bin"></div></div>
+</section>
+
+<style>
+.keys{margin-top:14px;background:var(--mod);border:1px solid var(--line);border-radius:12px;padding:12px}
+.keys h2{font-size:18px;color:var(--ice);margin-bottom:8px}
+.kb{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+.kb button{min-height:64px;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:none;background:#16307a}
+.kb button.oc{background:var(--mod)}
+.kb button.dn{background:var(--corn);color:#061033}
+.kb b{font-size:17px}.kb i{font-style:normal;font-size:13px;color:var(--mut)}
+.kb button.dn i{color:#061033}
+@media(max-width:600px){.kb{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.foot{font-size:13px;color:var(--mut);margin:12px 4px 0}
+</style>
+<section class="keys">
+ <h2>Melodi <small class="kv" id="octl">oktav 0</small></h2>
+ <div class="kb" id="kb"></div>
+</section>
+<p class="foot">Allt ljud syntetiseras i webbläsaren, utan samplingar och utan AI. Tangenterna A–L spelar skalan, Z och X byter oktav. På iPhone: stäng av ljudlöst läge. Binaural kräver hörlurar.</p>
+</main>
+
+<script>
+{
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SC={'Eolisk (moll)':[0,2,3,5,7,8,10],'Dorisk':[0,2,3,5,7,9,10],'Frygisk':[0,1,3,5,7,8,10],'Lydisk':[0,2,4,6,7,9,11],'Mixolydisk':[0,2,4,5,7,9,10],'Jonisk (dur)':[0,2,4,5,7,9,11],'Mollpentatonik':[0,3,5,7,10],'Durpentatonik':[0,2,4,7,9]};
+const EK=['1/8','3/16','1/4','3/8','1/2'];
+const pct=v=>Math.round(v*100);
+// [section,id,label,min,max,default,step,fmt]
+const KN=[
+['hdr','tempo','Tempo',36,120,70,1,v=>v+' bpm'],['hdr','vol','Volym',0,1,.8],
+['drone','droneLvl','Nivå',0,1,.55],['drone','droneTone','Ton',0,1,.35],['drone','sub','Sub',0,1,.5],['drone','width','Bredd',0,1,.4],
+['pad','padLvl','Nivå',0,1,.5],['pad','padTone','Ton',0,1,.4],['pad','glide','Glid',0,1,.55],['pad','change','Förändring',4,60,18,1,v=>v+' s'],
+['pulse','pulseLvl','Nivå',0,1,.3],['pulse','steps','Steg',3,16,16,1],['pulse','hits','Slag',1,16,5,1],['pulse','rot','Rotation',0,15,0,1],['pulse','dens','Täthet',0,1,.7],['pulse','klang','Klang',0,1,.4],
+['field','rain','Regn',0,1,0],['field','wind','Vind',0,1,.15],['field','crick','Syrsor',0,1,0],['field','sea','Hav',0,1,0],['field','own','Egen',0,1,.5],
+['room','rum','Rum',0,1,.7],['room','size','Storlek',0,1,.7],['room','dark','Mörker',0,1,.5],['room','eko','Eko',0,1,.3],['room','ekoTid','Ekotid',0,4,1,1,v=>EK[v]],['room','fb','Återkoppling',0,.9,.45],
+['bin','binLvl','Binaural',0,1,0],['bin','binHz','Takt',1,30,6,1,v=>v+' Hz'],['bin','warm','Värme',0,1,.3]
+];
+const SPEC={};KN.forEach(k=>SPEC[k[1]]={s:k[0],l:k[2],min:k[3],max:k[4],d:k[5],st:k[6]||0,f:k[7]||pct});
+const P={key:9,scale:'Eolisk (moll)',mx:.5,my:.4};KN.forEach(k=>P[k[1]]=k[5]);
+const PRE={
+'Dimma · Morgonfjord':{key:2,scale:'Dorisk',tempo:64,droneLvl:.55,droneTone:.3,sub:.45,width:.5,padLvl:.55,padTone:.35,glide:.65,change:20,pulseLvl:.22,steps:16,hits:5,rot:0,dens:.5,klang:.35,rain:0,wind:.22,crick:0,sea:.2,rum:.78,size:.78,dark:.55,eko:.3,ekoTid:1,fb:.45,binLvl:0,warm:.3,mx:.42,my:.35},
+'Dimma · Grått ljus':{key:7,scale:'Eolisk (moll)',tempo:56,droneLvl:.6,droneTone:.22,sub:.6,width:.6,padLvl:.5,padTone:.28,glide:.8,change:28,pulseLvl:0,dens:.4,rain:.25,wind:.1,crick:0,sea:0,rum:.85,size:.9,dark:.7,eko:.2,fb:.4,binLvl:0,warm:.4,mx:.3,my:.25},
+'Is · Kornblå':{key:4,scale:'Lydisk',tempo:76,droneLvl:.4,droneTone:.5,sub:.3,width:.3,padLvl:.5,padTone:.62,glide:.45,change:14,pulseLvl:.35,steps:13,hits:5,rot:2,dens:.75,klang:.6,rain:0,wind:.3,crick:0,sea:0,rum:.8,size:.85,dark:.2,eko:.45,ekoTid:3,fb:.55,binLvl:0,warm:.15,mx:.7,my:.5},
+'Is · Frostnatt':{key:11,scale:'Mollpentatonik',tempo:60,droneLvl:.45,droneTone:.4,sub:.4,width:.25,padLvl:.45,padTone:.5,glide:.5,change:22,pulseLvl:.3,steps:16,hits:3,rot:0,dens:.6,klang:.75,rain:0,wind:.45,crick:0,sea:0,rum:.9,size:.95,dark:.3,eko:.4,ekoTid:4,fb:.6,binLvl:0,warm:.1,mx:.62,my:.3},
+'Djup · Bottenläge':{key:5,scale:'Frygisk',tempo:50,droneLvl:.7,droneTone:.18,sub:.8,width:.55,padLvl:.4,padTone:.2,glide:.9,change:34,pulseLvl:0,dens:.3,rain:0,wind:0,crick:0,sea:.35,rum:.7,size:.8,dark:.85,eko:.15,fb:.3,binLvl:.25,binHz:4,warm:.55,mx:.2,my:.2},
+'Djup · Under ytan':{key:0,scale:'Eolisk (moll)',tempo:58,droneLvl:.6,droneTone:.26,sub:.65,width:.45,padLvl:.5,padTone:.3,glide:.7,change:24,pulseLvl:.2,steps:12,hits:5,rot:1,dens:.5,klang:.25,rain:0,wind:0,crick:0,sea:.6,rum:.8,size:.85,dark:.75,eko:.35,ekoTid:2,fb:.5,binLvl:0,warm:.45,mx:.32,my:.4},
+'Gryning · Fält':{key:2,scale:'Durpentatonik',tempo:72,droneLvl:.45,droneTone:.42,sub:.35,width:.35,padLvl:.5,padTone:.5,glide:.5,change:16,pulseLvl:.3,steps:16,hits:7,rot:0,dens:.55,klang:.4,rain:0,wind:.15,crick:.45,sea:0,rum:.7,size:.7,dark:.4,eko:.35,ekoTid:1,fb:.45,binLvl:0,warm:.3,mx:.6,my:.45},
+'Gryning · Regnet slutar':{key:9,scale:'Mixolydisk',tempo:68,droneLvl:.5,droneTone:.35,sub:.45,width:.4,padLvl:.55,padTone:.45,glide:.6,change:18,pulseLvl:.25,steps:10,hits:4,rot:0,dens:.6,klang:.5,rain:.5,wind:.1,crick:.1,sea:0,rum:.75,size:.75,dark:.45,eko:.4,ekoTid:1,fb:.5,binLvl:0,warm:.3,mx:.5,my:.4}
+};
+
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const mtof=m=>440*2**((m-69)/12);
+const dm=d=>{const s=SC[P.scale],n=s.length;return 12*Math.floor(d/n)+s[((d%n)+n)%n]};
+const euclid=(k,n,r)=>{k=Math.min(k,n);const p=[];for(let i=0;i<n;i++)p.push((i*k)%n<k?1:0);return p.map((_,i)=>p[(i+r)%n])};
+
+// ---------- audio ----------
+const AC=window.AudioContext||window.webkitAudioContext;
+let ctx,built=false,running=false,timer,sleepEnd=0;
+let bus,revIn,revOut,conv,delIn,dL,dR,fbG,delOut,sat,master,fade,lim,an;
+let droneF,droneOut,droneLfoG,subG,droneOsc=[],droneSaws=[];
+let padF,padOut,padLfoG,padV=[];
+let pulseF,pulseOut,fieldOut,rainG,windG,seaG,seaAmp,seaLp,ownG,ownSrc,crk=[];
+let binL,binR,binG,melOut,noise;
+const now=()=>ctx.currentTime;
+const G=v=>{const g=ctx.createGain();g.gain.value=v;return g};
+const O=(t,f)=>{const o=ctx.createOscillator();o.type=t;o.frequency.value=f;o.start();return o};
+const F=(t,f,q)=>{const b=ctx.createBiquadFilter();b.type=t;b.frequency.value=f;if(q!=null)b.Q.value=q;return b};
+const lfo=(r,d,tgt)=>{const o=O('sine',r),g=G(d);o.connect(g);g.connect(tgt);return g};
+const send=(a,b,v)=>{const g=G(v);a.connect(g);g.connect(b);return g};
+const tg=(p,v,tc=.15)=>p.setTargetAtTime(v,now(),tc);
+const bright=()=>2**((P.mx-.5)*2.4);
+const rootF=()=>mtof(36+P.key);
+const padFreq=d=>mtof(48+P.key+dm(d));
+
+function pink(sec){const n=ctx.sampleRate*sec|0,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}}return b}
+function makeIR(){const sr=ctx.sampleRate,sec=1.8+P.size*10,n=sr*sec|0,b=ctx.createBuffer(2,n,sr),br=1-P.dark;for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0,lp2=0;for(let i=0;i<n;i++){const t=i/n,k=.03+.7*br*(1-t)**1.6;lp+=(Math.random()*2-1-lp)*k;lp2+=(lp-lp2)*.5;d[i]=(lp+lp2)*Math.exp(-6.4*t)*Math.min(1,i/(sr*.025))}}return b}
+function curve(k){const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}return c}
+function setDelay(){if(!built)return;const t=Math.min(3.9,60/P.tempo*[.5,.75,1,1.5,2][P.ekoTid]);tg(dL.delayTime,t,.4);tg(dR.delayTime,t,.4)}
+
+function build(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ noise=pink(7);
+ an=ctx.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.86;
+ master=G(P.vol);fade=G(0);
+ lim=ctx.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.25;
+ const comp=ctx.createDynamicsCompressor();comp.threshold.value=-20;comp.knee.value=14;comp.ratio.value=2.2;comp.attack.value=.08;comp.release.value=.8;
+ sat=ctx.createWaveShaper();sat.oversample='2x';sat.curve=curve(1+P.warm*5);
+ const hp=F('highpass',26,.6);bus=G(.75);
+ bus.connect(sat);sat.connect(hp);hp.connect(comp);comp.connect(lim);lim.connect(fade);fade.connect(master);master.connect(an);an.connect(ctx.destination);
+ // reverb
+ revIn=G(1);const rhp=F('highpass',140,.5);conv=ctx.createConvolver();conv.buffer=makeIR();revOut=G(P.rum*1.1);
+ revIn.connect(rhp);rhp.connect(conv);conv.connect(revOut);revOut.connect(bus);
+ // ping-pong delay
+ delIn=G(1);dL=ctx.createDelay(4);dR=ctx.createDelay(4);const fbF=F('lowpass',2800,.4);fbG=G(P.fb);delOut=G(P.eko);
+ const mg=ctx.createChannelMerger(2);
+ delIn.connect(dL);dL.connect(dR);dR.connect(fbF);fbF.connect(fbG);fbG.connect(dL);dL.connect(mg,0,0);dR.connect(mg,0,1);mg.connect(delOut);delOut.connect(bus);send(delOut,revIn,.6);
+ // drone
+ droneF=F('lowpass',600,.7);droneOut=G(0);droneF.connect(droneOut);send(droneOut,bus,1);send(droneOut,revIn,.55);
+ droneLfoG=lfo(.021,0,droneF.frequency);
+ [0,7,12].forEach(s=>{const vg=G(.5);vg.connect(droneF);lfo(.025+Math.random()*.05,.22,vg.gain);
+  [-1,0,1].forEach(d=>{const o=O('sawtooth',rootF()*2**(s/12));o.ratio=2**(s/12);o.dt=d;o.detune.value=d*P.width*16;lfo(.04+Math.random()*.05,3,o.detune);const g=G(.055);o.connect(g);g.connect(vg);droneOsc.push(o);droneSaws.push(o)})});
+ subG=G(P.sub*.9);subG.connect(droneOut);
+ [[.5,'sine',.55],[.75,'sine',.28],[.5,'triangle',.12]].forEach(([r,t,v])=>{const o=O(t,rootF()*r);o.ratio=r;const g=G(v);o.connect(g);g.connect(subG);droneOsc.push(o)});
+ // pad
+ padF=F('lowpass',1200,.45);padOut=G(0);padF.connect(padOut);send(padOut,bus,1);send(padOut,revIn,.85);
+ padLfoG=lfo(.013,0,padF.frequency);
+ padV=[0,2,4,6].map(d=>{const vg=G(.5);vg.connect(padF);lfo(.018+Math.random()*.04,.22,vg.gain);
+  const os=[['sawtooth',-1,.045],['sawtooth',1,.045],['triangle',0,.09]].map(([t,dd,v])=>{const o=O(t,padFreq(d));o.detune.value=dd*7;lfo(.07+Math.random()*.15,4,o.detune);const g=G(v);o.connect(g);g.connect(vg);return o});
+  return{deg:d,os}});
+ // pulse
+ pulseF=F('lowpass',5000,.3);pulseOut=G(0);pulseF.connect(pulseOut);send(pulseOut,bus,.8);send(pulseOut,revIn,.65);send(pulseOut,delIn,1);
+ // field
+ fieldOut=G(1);fieldOut.connect(bus);send(fieldOut,revIn,.22);
+ const src=off=>{const s=ctx.createBufferSource();s.buffer=noise;s.loop=true;s.start(0,off);return s};
+ rainG=G(0);{const a=F('highpass',900,.5),b=F('lowpass',7500,.5);src(0).connect(a);a.connect(b);b.connect(rainG);rainG.connect(fieldOut)}
+ windG=G(0);windG.connect(fieldOut);
+ [-.6,.6].forEach((pn,i)=>{const bp=F('bandpass',480+i*170,1.2);lfo(.031+i*.017,250,bp.frequency);lfo(.093+i*.04,110,bp.frequency);const ag=G(.6);lfo(.05+i*.03,.35,ag.gain);const p=ctx.createStereoPanner();p.pan.value=pn;src(1.3+i*2.1).connect(bp);bp.connect(ag);ag.connect(p);p.connect(windG)});
+ seaG=G(0);seaAmp=G(.12);seaLp=F('lowpass',300,.3);src(4.4).connect(seaLp);seaLp.connect(seaAmp);seaAmp.connect(seaG);seaG.connect(fieldOut);
+ ownG=G(P.own);ownG.connect(fieldOut);
+ crk=[4300,4750,5150].map((f,i)=>{const o=O('sine',f),g=G(0),p=ctx.createStereoPanner();p.pan.value=[-.7,.2,.75][i];o.connect(g);g.connect(p);p.connect(fieldOut);return{g,next:0}});
+ // binaural (bypasses saturation and reverb)
+ binL=O('sine',mtof(48+P.key));binR=O('sine',mtof(48+P.key)+P.binHz);binG=G(0);
+ const bm=ctx.createChannelMerger(2);binL.connect(bm,0,0);binR.connect(bm,0,1);bm.connect(binG);binG.connect(lim);
+ // melody
+ melOut=G(.9);send(melOut,bus,.8);send(melOut,revIn,.9);send(melOut,delIn,.5);
+ built=true;setDelay();applyAll();
+}
+
+function updFilters(){if(!built)return;const b=bright(),m=P.my;
+ const dc=Math.min(9000,110*2**(P.droneTone*6)*b);tg(droneF.frequency,dc,.6);tg(droneLfoG.gain,dc*.5*m,.6);
+ const pc=Math.min(12000,220*2**(P.padTone*5.4)*b);tg(padF.frequency,pc,.6);tg(padLfoG.gain,pc*.6*m,.6);
+ tg(pulseF.frequency,Math.min(14000,1400*2**(P.mx*3.2)),.4)}
+function retune(tc){if(!built)return;const r=rootF();droneOsc.forEach(o=>o.frequency.setTargetAtTime(r*o.ratio,now(),tc));padV.forEach(v=>v.os.forEach(o=>o.frequency.setTargetAtTime(padFreq(v.deg),now(),tc)));tg(binL.frequency,mtof(48+P.key),tc);tg(binR.frequency,mtof(48+P.key)+P.binHz,tc)}
+let irT;
+function apply(id){if(!built)return;const v=P[id];switch(id){
+ case'key':case'scale':retune(id==='key'?.7:.9);break;
+ case'tempo':case'ekoTid':setDelay();break;
+ case'vol':tg(master.gain,v,.1);break;
+ case'droneLvl':tg(droneOut.gain,v*.6,.3);break;
+ case'sub':tg(subG.gain,v*.9,.3);break;
+ case'width':droneSaws.forEach(o=>tg(o.detune,o.dt*v*16,.3));break;
+ case'droneTone':case'padTone':case'mx':case'my':updFilters();break;
+ case'padLvl':tg(padOut.gain,v*.7,.3);break;
+ case'pulseLvl':tg(pulseOut.gain,v*1.3,.2);break;
+ case'rain':tg(rainG.gain,v*.16,.4);break;
+ case'wind':tg(windG.gain,v*1.3,.4);break;
+ case'sea':tg(seaG.gain,v*1.1,.4);break;
+ case'own':tg(ownG.gain,v,.3);break;
+ case'rum':tg(revOut.gain,v*1.1,.3);break;
+ case'size':case'dark':clearTimeout(irT);irT=setTimeout(()=>{conv.buffer=makeIR()},350);break;
+ case'eko':tg(delOut.gain,v,.2);break;
+ case'fb':tg(fbG.gain,v,.2);break;
+ case'binLvl':tg(binG.gain,v*.12,.4);break;
+ case'binHz':tg(binR.frequency,mtof(48+P.key)+v,.4);break;
+ case'warm':sat.curve=curve(1+v*5);break}}
+function applyAll(){Object.keys(P).forEach(k=>{if(k!=='size'&&k!=='dark')apply(k)})}
+
+function movePad(){const v=padV[Math.random()*padV.length|0];const opts=[-2,-1,1,2].map(x=>v.deg+x).filter(d=>d>=-2&&d<=11&&!padV.some(w=>w!==v&&Math.abs(w.deg-d)<1));if(!opts.length)return;v.deg=opts[Math.random()*opts.length|0];const f=padFreq(v.deg),tc=.3+P.glide*3.5;v.os.forEach(o=>o.frequency.setTargetAtTime(f,now(),tc))}
+function bell(t,f,vel){const dec=.8+P.klang*4.2,idx=(.3+P.klang*3)*bright();const c=ctx.createOscillator(),m=ctx.createOscillator(),mg=ctx.createGain(),a=ctx.createGain(),p=ctx.createStereoPanner();
+ c.frequency.value=f;m.frequency.value=f*(Math.random()<.2?3:2);
+ mg.gain.setValueAtTime(f*idx,t);mg.gain.exponentialRampToValueAtTime(f*idx*.03+.01,t+dec*.5);
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(vel,t+.006);a.gain.setTargetAtTime(0,t+.006,dec/5);
+ p.pan.value=(Math.random()*2-1)*.6;m.connect(mg);mg.connect(c.frequency);c.connect(a);a.connect(p);p.connect(pulseF);
+ c.start(t);m.start(t);c.stop(t+dec+1);m.stop(t+dec+1)}
+function pulseNote(t,amt){const n=SC[P.scale].length,v=padV[Math.random()*padV.length|0];const d=v.deg+n*(1+(Math.random()<.35?1:0));bell(t,padFreq(d),(.1+Math.random()*.1)*amt)}
+function drop(t){const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner(),f=1700+Math.random()*3800;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+.02);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((.015+Math.random()*.045)*P.rain,t+.001);g.gain.setTargetAtTime(0,t+.001,.007);p.pan.value=Math.random()*2-1;o.connect(g);g.connect(p);p.connect(fieldOut);o.start(t);o.stop(t+.12)}
+function chirp(c,t){const n=3+(Math.random()<.5?1:0),v=.035*P.crick*(.6+Math.random()*.4);for(let i=0;i<n;i++){const tp=t+i*.034;c.g.gain.setValueAtTime(0,tp);c.g.gain.linearRampToValueAtTime(v,tp+.005);c.g.gain.linearRampToValueAtTime(0,tp+.02)}}
+
+let step=0,nextStep=0,nextChange=0,nextWave=0,lastT=0;
+function tick(){const t0=now(),ah=t0+.15,dt=Math.min(.2,t0-lastT);lastT=t0;
+ if(nextStep<t0)nextStep=t0+.02;
+ while(nextStep<ah){const pat=euclid(P.hits,P.steps,P.rot),s=step%P.steps;
+  if(P.pulseLvl>0){if(pat[s]&&Math.random()<P.dens*(.45+P.my*.8))pulseNote(nextStep+Math.random()*.008,1);else if(!pat[s]&&Math.random()<P.my*.06*P.dens)pulseNote(nextStep,.35)}
+  step++;nextStep+=60/P.tempo/2}
+ if(t0>nextChange){movePad();nextChange=t0+P.change*(.6+Math.random()*.8)/(.6+P.my*.8)}
+ if(P.rain>0){const l=45*P.rain**1.2*dt;let k=l|0;if(Math.random()<l-k)k++;for(let i=0;i<k;i++)drop(t0+.05+Math.random()*dt)}
+ crk.forEach(c=>{if(P.crick<=0){c.next=t0;return}if(c.next<t0)c.next=t0+Math.random();while(c.next<ah){chirp(c,c.next);c.next+=.5+Math.random()*.9}});
+ if(t0>nextWave){const pr=7+Math.random()*5;seaAmp.gain.setTargetAtTime(1,t0,pr*.18);seaAmp.gain.setTargetAtTime(.12,t0+pr*.45,pr*.2);seaLp.frequency.setTargetAtTime(1500,t0,pr*.18);seaLp.frequency.setTargetAtTime(280,t0+pr*.45,pr*.2);nextWave=t0+pr}
+ if(sleepEnd&&Date.now()>sleepEnd){sleepEnd=0;$('#sleep').value='0';stop(60)}}
+
+async function start(){if(!ctx){ctx=new AC({latencyHint:'playback'});build()}await ctx.resume();running=true;fade.gain.cancelScheduledValues(now());tg(fade.gain,1,1);lastT=now();nextStep=now()+.1;nextChange=now()+5;clearInterval(timer);timer=setInterval(tick,25);setSleep();ui();loop()}
+function stop(sec=1.6){running=false;tg(fade.gain,0,sec/4);Object.keys(held).forEach(melOff);setTimeout(()=>{if(!running){clearInterval(timer);ctx.suspend()}},sec*1000+300);ui()}
+function setSleep(){const m=+$('#sleep').value;sleepEnd=m&&running?Date.now()+m*60000-60000:0}
+
+// melody
+const held={};let oct=0;
+function melOn(id,d){if(!running||held[id])return;const f=mtof(60+P.key+dm(d)+12*oct),a=G(0),o1=O('sine',f),o2=O('triangle',f*2),g2=G(.16),vb=O('sine',4.6),vg=G(0);
+ o2.connect(g2);g2.connect(a);o1.connect(a);vb.connect(vg);vg.connect(o1.detune);vg.connect(o2.detune);vg.gain.setTargetAtTime(7,now()+.5,.7);
+ a.gain.setTargetAtTime(.15,now(),.05);a.connect(melOut);held[id]={a,os:[o1,o2,vb]}}
+function melOff(id){const h=held[id];if(!h)return;delete held[id];const g=h.a.gain;if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(now());else g.cancelScheduledValues(now());g.setTargetAtTime(0,now(),.7);h.os.forEach(o=>o.stop(now()+5))}
+
+// ---------- UI ----------
+const A0=-2.36,A1=2.36;
+const arc=(a0,a1,r=22)=>{const p=a=>[(28+r*Math.sin(a)).toFixed(2),(28-r*Math.cos(a)).toFixed(2)];const[x0,y0]=p(a0),[x1,y1]=p(Math.max(a1,a0+.001));return`M${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}`};
+KN.forEach(([s,id,l])=>{$('#k-'+s).insertAdjacentHTML('beforeend',`<div class="kn" id="kn-${id}" data-id="${id}" tabindex="0" role="slider" aria-label="${l}"><svg viewBox="0 0 56 56"><path class="tr" d="${arc(A0,A1)}"/><path class="va"/><circle class="cap" cx="28" cy="28" r="15"/><line class="pt" x1="28" y1="28" x2="28" y2="17"/></svg><span class="kl">${l}</span><span class="kv"></span></div>`)});
+function knUI(id){const e=document.getElementById('kn-'+id);if(!e)return;const s=SPEC[id],t=(P[id]-s.min)/(s.max-s.min),a=A0+t*(A1-A0);e.querySelector('.va').setAttribute('d',arc(A0,a));e.querySelector('.pt').setAttribute('transform',`rotate(${a*57.2958} 28 28)`);e.querySelector('.kv').textContent=s.f(P[id]);e.setAttribute('aria-valuetext',s.f(P[id]))}
+function setP(id,v,fromMorph){const s=SPEC[id];if(s){v=clamp(v,s.min,s.max);if(s.st)v=Math.round(v)}if(P[id]===v)return;P[id]=v;apply(id);knUI(id);if(id==='key'||id==='scale'){$('#'+id).value=v;kbLabels()}if(!fromMorph)curScene=-1,sceneUI()}
+document.querySelectorAll('.kn').forEach(e=>{const id=e.dataset.id,s=SPEC[id];let y0,v0;
+ e.addEventListener('pointerdown',ev=>{e.setPointerCapture(ev.pointerId);y0=ev.clientY;v0=P[id];ev.preventDefault()});
+ e.addEventListener('pointermove',ev=>{if(!e.hasPointerCapture(ev.pointerId))return;setP(id,v0+(y0-ev.clientY)/(ev.shiftKey?600:170)*(s.max-s.min))});
+ e.addEventListener('dblclick',()=>setP(id,s.d));
+ e.addEventListener('wheel',ev=>{ev.preventDefault();setP(id,P[id]-Math.sign(ev.deltaY)*(s.st||(s.max-s.min)/50))},{passive:false});
+ e.addEventListener('keydown',ev=>{const d=ev.key==='ArrowUp'||ev.key==='ArrowRight'?1:ev.key==='ArrowDown'||ev.key==='ArrowLeft'?-1:0;if(d){ev.preventDefault();ev.stopPropagation();setP(id,P[id]+d*(s.st||(s.max-s.min)/50))}})});
+
+$('#key').innerHTML=NOTES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('#scale').innerHTML=Object.keys(SC).map(n=>`<option>${n}</option>`).join('');
+$('#pre').innerHTML='<option value="">Välj…</option>'+Object.keys(PRE).map(n=>`<option>${n}</option>`).join('');
+$('#key').onchange=e=>setP('key',+e.target.value);
+$('#scale').onchange=e=>setP('scale',e.target.value);
+$('#sleep').onchange=setSleep;
+$('#pre').onchange=e=>{const p=PRE[e.target.value];if(p)morph(p,2.5)};
+$('#pw').onclick=()=>running?stop():start();
+function ui(){$('#pw').textContent=running?'Stoppa':'Starta';$('#pw').classList.toggle('on',running);$('#pw').setAttribute('aria-pressed',running)}
+
+// morph between states
+let mRaf;
+function morph(tgt,sec){cancelAnimationFrame(mRaf);const from={...P},t0=performance.now();
+ ['key','scale'].forEach(k=>{if(tgt[k]!=null)setP(k,tgt[k],true)});
+ const keys=Object.keys(tgt).filter(k=>typeof tgt[k]==='number'&&k!=='key');
+ const fr=n=>{const t=Math.min(1,(n-t0)/(sec*1000)),e=t*t*(3-2*t);keys.forEach(k=>setP(k,from[k]+(tgt[k]-from[k])*e,true));xyDraw();if(t<1)mRaf=requestAnimationFrame(fr)};mRaf=requestAnimationFrame(fr)}
+
+// scenes
+let scenes=[],curScene=-1,arm=false;
+try{scenes=JSON.parse(localStorage.getItem('blatim-scenes')||'[]')}catch(e){}
+$('#scenes').innerHTML=[...Array(8)].map((_,i)=>`<button data-i="${i}">${i+1}</button>`).join('');
+function sceneUI(){document.querySelectorAll('#scenes button').forEach((b,i)=>{b.classList.toggle('has',!!scenes[i]);b.classList.toggle('cur',i===curScene)});$('#store').classList.toggle('arm',arm)}
+$('#store').onclick=()=>{arm=!arm;sceneUI()};
+$('#scenes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+ if(arm){scenes[i]={...P};arm=false;curScene=i;try{localStorage.setItem('blatim-scenes',JSON.stringify(scenes))}catch(e){}}
+ else if(scenes[i]){morph(scenes[i],4);curScene=i}sceneUI()};
+
+// keyboard
+const KM='asdfghjkl';
+$('#kb').innerHTML='<button class="oc" data-o="-1"><b>−</b><i>oktav Z</i></button>'+[...KM].map((k,i)=>`<button data-d="${i}"><b></b><i>${k.toUpperCase()}</i></button>`).join('')+'<button class="oc" data-o="1"><b>+</b><i>oktav X</i></button>';
+function kbLabels(){document.querySelectorAll('#kb [data-d]').forEach(b=>{b.querySelector('b').textContent=NOTES[((P.key+dm(+b.dataset.d))%12+12)%12]});$('#octl').textContent='oktav '+(oct>0?'+':'')+oct}
+const setOct=d=>{oct=clamp(oct+d,-2,2);kbLabels()};
+document.querySelectorAll('#kb button').forEach(b=>{
+ if(b.dataset.o){b.onclick=()=>setOct(+b.dataset.o);return}
+ const id='p'+b.dataset.d,on=e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);b.classList.add('dn');melOn(id,+b.dataset.d)},off=()=>{b.classList.remove('dn');melOff(id)};
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off)});
+addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||/SELECT|INPUT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),i=KM.indexOf(k);
+ if(i>=0){melOn('k'+k,i);document.querySelector(`#kb [data-d="${i}"]`).classList.add('dn')}else if(k==='z')setOct(-1);else if(k==='x')setOct(1)});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase(),i=KM.indexOf(k);if(i>=0){melOff('k'+k);document.querySelector(`#kb [data-d="${i}"]`).classList.remove('dn')}});
+
+// own recording
+$('#ownf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!ctx){await start()}try{const buf=await ctx.decodeAudioData(await f.arrayBuffer());if(ownSrc)ownSrc.stop();ownSrc=ctx.createBufferSource();ownSrc.buffer=buf;ownSrc.loop=true;ownSrc.connect(ownG);ownSrc.start()}catch(err){e.target.value=''}};
+
+// XY pad
+const xy=$('#xy'),xc=xy.getContext('2d'),sc=$('#sc'),cc=sc.getContext('2d');
+const fit=c=>{const r=devicePixelRatio||1,w=c.clientWidth*r|0,h=c.clientHeight*r|0;if(c.width!==w||c.height!==h){c.width=w;c.height=h}};
+function xyDraw(){fit(xy);const w=xy.width,h=xy.height,r=devicePixelRatio||1,t=performance.now()/1000;xc.clearRect(0,0,w,h);
+ xc.strokeStyle='#1b3274';xc.lineWidth=1;for(let i=1;i<8;i++){xc.beginPath();xc.moveTo(w*i/8,0);xc.lineTo(w*i/8,h);xc.stroke()}for(let i=1;i<5;i++){xc.beginPath();xc.moveTo(0,h*i/5);xc.lineTo(w,h*i/5);xc.stroke()}
+ const x=P.mx*w,y=(1-P.my)*h;
+ for(let i=0;i<4;i++){const ph=((running?t*.18:0)+i/4)%1;xc.beginPath();xc.arc(x,y,(14+ph*110)*r,0,7);xc.strokeStyle=`rgba(100,149,237,${(1-ph)*.55})`;xc.lineWidth=1.5*r;xc.stroke()}
+ const g=xc.createRadialGradient(x,y,0,x,y,40*r);g.addColorStop(0,'rgba(185,207,251,.55)');g.addColorStop(1,'rgba(100,149,237,0)');xc.fillStyle=g;xc.beginPath();xc.arc(x,y,40*r,0,7);xc.fill();
+ xc.fillStyle='#f2f6ff';xc.beginPath();xc.arc(x,y,7*r,0,7);xc.fill()}
+const xyMove=e=>{const b=xy.getBoundingClientRect();setP('mx',clamp((e.clientX-b.left)/b.width,0,1));setP('my',clamp(1-(e.clientY-b.top)/b.height,0,1));xyDraw()};
+xy.addEventListener('pointerdown',e=>{xy.setPointerCapture(e.pointerId);xyMove(e)});
+xy.addEventListener('pointermove',e=>{if(xy.hasPointerCapture(e.pointerId))xyMove(e)});
+xy.addEventListener('keydown',e=>{const m={ArrowLeft:['mx',-.03],ArrowRight:['mx',.03],ArrowUp:['my',.03],ArrowDown:['my',-.03]}[e.key];if(m){e.preventDefault();setP(m[0],clamp(P[m[0]]+m[1],0,1));xyDraw()}});
+let fd;
+function scDraw(){fit(sc);const w=sc.width,h=sc.height;cc.clearRect(0,0,w,h);if(!an)return;fd=fd||new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(fd);
+ const ny=ctx.sampleRate/2,lo=Math.log(30),hi=Math.log(16000);cc.beginPath();
+ for(let i=0;i<=120;i++){const f=Math.exp(lo+(hi-lo)*i/120),bi=Math.min(fd.length-1,f/ny*fd.length|0),v=fd[bi]/255,x=i/120*w,y=h-v*h*.92;i?cc.lineTo(x,y):cc.moveTo(x,y)}
+ cc.lineTo(w,h);cc.lineTo(0,h);cc.closePath();cc.fillStyle='rgba(100,149,237,.22)';cc.fill();cc.strokeStyle='#7fa7f2';cc.lineWidth=1.5*(devicePixelRatio||1);cc.stroke()}
+let lRaf;function loop(){cancelAnimationFrame(lRaf);const f=()=>{xyDraw();scDraw();if(running)lRaf=requestAnimationFrame(f)};f()}
+const ro=new ResizeObserver(()=>{xyDraw();scDraw()});ro.observe(xy);ro.observe(sc);
+
+function boot(d){if(d&&typeof d==='object')Object.keys(P).forEach(k=>{if(d[k]!=null)P[k]=d[k]});KN.forEach(k=>knUI(k[1]));$('#key').value=P.key;$('#scale').value=P.scale;kbLabels();sceneUI();ui();xyDraw()}
+window.claude?.hot?.snapshot?.(()=>P);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
