@@ -92,8 +92,55 @@ def frame(strip, pos):
     return strip.crop((0, i * w, w, (i + 1) * w))
 
 
+# --- liten kopia av Source/music/Theory.cpp för förhandsvisningen ---
+MODES = [[0, 2, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 9, 10], [0, 1, 3, 5, 7, 8, 10], [0, 2, 4, 6, 7, 9, 11], [0, 2, 4, 5, 7, 9, 10], [0, 2, 4, 5, 7, 9, 11]]
+MODE_NAMES = ["MOLL", "DORISK", "FRYGISK", "LYDISK", "MIXOLYD.", "DUR"]
+SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+FLAT = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
+ROM_UP = ["I", "II", "III", "IV", "V", "VI", "VII"]; ROM_LO = [r.lower() for r in ROM_UP]
+PROGS = [[0, 5, 2, 6], [0, 3, 5, 4], [0, 6, 5, 6], [5, 3, 0, 4]]
+
+
+def _pitch(m, i): return 12 * (i // 7) + MODES[m][i % 7]
+
+
+def flats(key, m): return ((key + [3, -2, -4, -5, -7, 0][m]) % 12) in (5, 10, 3, 8, 1, 6)
+
+
+def diatonic(key, m, d):
+    root = _pitch(m, d); i3 = _pitch(m, d + 2) - root; i5 = _pitch(m, d + 4) - root; i7 = _pitch(m, d + 6) - root
+    i2 = _pitch(m, d + 8) - root - 12; f9 = i2 == 1
+    if f9: i2 = _pitch(m, d + 3) - root
+    bass = 36 + key % 12 + root
+    while bass > 47: bass -= 12
+    notes = sorted(set([bass, bass + i5 + 12, bass + i7 + 12, bass + i2 + 24, bass + i3 + 24]))
+    minor, dim = i3 == 3, i5 == 6
+    q = "m7b5" if dim else ("m11" if f9 else "m9") if minor else (("maj7(add11)" if i7 == 11 else "7(add11)") if f9 else ("maj9" if i7 == 11 else "9"))
+    name = (FLAT if flats(key, m) else SHARP)[(key + root) % 12] + q
+    rom = (ROM_LO if (minor or dim) else ROM_UP)[d] + ("°" if dim else "")
+    return notes, name, rom
+
+
+def chord_page(img, d, S, L, key=9, mode=0, selected=0):
+    """Ritar ACKORD-sidan ovanpå panelen (samma koordinater som Layout.h kChord)."""
+    src = open(os.path.join(ROOT, "Source/ui/Layout.h"), encoding="utf-8").read()
+    head = src[src.index("constexpr ChordLayout kChord"):]
+    v = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", re.sub(r"//[^\n]*", "", head))[:32]]
+    pb, page, ks, ms, hint = v[0:4], v[4:8], v[8:12], v[12:16], v[16:20]
+    chY = v[20]; cx, cy, cw, ch, cg = v[21:26]; prY = v[26]; px, py, pw, ph, pg = v[27:32]
+    s = lambda q: q * S
+    bg = asset("panel_bg.png")
+    crop = bg.resize((int(L["refW"] * S), int(L["refH"] * S)), Image.LANCZOS).crop((int(s(page[0])), int(s(page[1])), int(s(page[0] + page[2])), int(s(page[1] + page[3]))))
+    img.alpha_composite(crop, (int(s(page[0])), int(s(page[1]))))
+    d.rounded_rectangle([s(page[0] + 4), s(page[1] + 8), s(page[0] + page[2] - 4), s(page[1] + page[3] - 10)], radius=s(5), outline=SILK_DIM + (230,), width=max(1, int(1.4 * S)))
+    d.rounded_rectangle([s(page[0] + 8), s(page[1] + 12), s(page[0] + page[2] - 8), s(page[1] + page[3] - 14)], radius=s(3), outline=SILK_DIM + (90,), width=max(1, int(0.8 * S)))
+    return dict(pb=pb, ks=ks, ms=ms, hint=hint, chY=chY, c=(cx, cy, cw, ch, cg), prY=prY, p=(px, py, pw, ph, pg), key=key, mode=mode, sel=selected)
+
+
 def main():
     args = [a for a in sys.argv[1:]]
+    ackord = "--ackord" in args
+    if ackord: args.remove("--ackord")
     S = 2.0
     if "--skala" in args:
         i = args.index("--skala"); S = float(args[i + 1]); del args[i:i + 2]
@@ -187,8 +234,8 @@ def main():
     fd = mono(14 * S)
     text(dx + 10, dy, dw - 20, dh, "8" * 34, fd, (32, 22, 14), "l")
     text(dx + 10, dy, dw - 20, dh, "SEED 001  GLID  FRI  LATCH", fd, (224, 148, 60), "l")
-    bb = d.textbbox((0, 0), "5 TON", font=fd)
-    d.text((s(dx + dw - 10) - (bb[2] - bb[0]) - bb[0], s(dy) + (s(dh) - (bb[3] - bb[1])) / 2 - bb[1]), "5 TON", font=fd, fill=(224, 148, 60))
+    bb = d.textbbox((0, 0), "Am9", font=fd)
+    d.text((s(dx + dw - 10) - (bb[2] - bb[0]) - bb[0], s(dy) + (s(dh) - (bb[3] - bb[1])) / 2 - bb[1]), "Am9", font=fd, fill=(224, 148, 60))
 
 
     small, large = asset("knob_small_strip.png"), asset("knob_large_strip.png")
@@ -220,6 +267,74 @@ def main():
         bx = x + t / 2 - tw / 2
         d.rectangle([s(bx), s(y + t + 3), s(bx + tw), s(y + t + 15)], fill=SILK_LABEL)
         text(bx, y + t + 3, tw, 12, lab, f, (59, 52, 45))
+
+    # ACKORD-knappen i topplisten
+    src = open(os.path.join(ROOT, "Source/ui/Layout.h"), encoding="utf-8").read()
+    hv = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", re.sub(r"//[^\n]*", "", src[src.index("constexpr ChordLayout kChord"):]))[:4]]
+    if tg:
+        img.alpha_composite(frame(tg, 1.0 if ackord else 0.0).resize((int(s(hv[2])), int(s(hv[3]))), Image.LANCZOS), (int(s(hv[0])), int(s(hv[1]))))
+    f = label(10 * S)
+    tw = (d.textlength("ACKORD", font=f) + 0.06 * f.size * 1.17 * 5) / S + 8
+    bx = hv[0] + hv[2] / 2 - tw / 2
+    d.rectangle([s(bx), s(hv[1] + hv[3] + 2), s(bx + tw), s(hv[1] + hv[3] + 14)], fill=SILK_LABEL)
+    text(bx, hv[1] + hv[3] + 2, tw, 12, "ACKORD", f, (59, 52, 45))
+
+    if ackord:
+        P = chord_page(img, d, S, L)
+        key, mode = P["key"], P["mode"]
+        def inset(x, y, w, h):
+            d.rounded_rectangle([s(x), s(y), s(x + w), s(y + h)], radius=s(3), fill=(0, 0, 0, 56))
+            d.line([s(x + 3), s(y + 0.5), s(x + w - 3), s(y + 0.5)], fill=(0, 0, 0, 115), width=max(1, int(S)))
+            d.line([s(x + 3), s(y + h - 0.5), s(x + w - 3), s(y + h - 0.5)], fill=(255, 255, 255, 15), width=max(1, int(S)))
+        def selector(r, lab, val):
+            x, y, w, h = r
+            text(x, y - 14, w, 12, lab, label(10 * S), SILK_LABEL, "l")
+            d.rounded_rectangle([s(x - 2.5), s(y - 2.5), s(x + w + 2.5), s(y + h + 2.5)], radius=s(3), fill=(0, 0, 0, 140))
+            d.rectangle([s(x), s(y), s(x + w), s(y + h)], fill=(22, 15, 10))
+            for (t, xx, ww, al) in (("<", x, 22, "c"), (">", x + w - 22, 22, "c"), (val, x + 22, w - 44, "c")):
+                text(xx, y, ww, h, t, mono(14 * S), (224, 148, 60), al)
+        names = FLAT if flats(key, mode) else SHARP
+        selector(P["ks"], "TONART", names[key]); selector(P["ms"], "LÄGE", MODE_NAMES[mode])
+        hx, hy, hw, hh = P["hint"]
+        text(hx, hy, hw, hh, "DRA EN RUTA TILL SEQUENCERN  ·  VARJE TON SKRIVS UT  ·  ELLER MARKERA OCH SPARA .MID", label(10 * S, False), SILK_DIM, "r")
+        cx, cy, cw, ch, cg = P["c"]; px, py, pw, ph, pg = P["p"]
+        for (yy, t) in ((P["chY"], "ACKORD  (4 TAKTER)"), (P["prY"], "PROGRESSIONER  (2 TAKTER PER ACKORD)")):
+            fh = head(12 * S)
+            tw = (d.textlength(t, font=fh) + 0.14 * fh.size * 1.17 * (len(t) - 1)) / S + 16
+            d.line([s(cx + tw), s(yy), s(956), s(yy)], fill=SILK_DIM + (150,), width=max(1, int(S)))
+            text(cx, yy - 9, tw, 18, t, fh, SILK, "l")
+        blackk = lambda n: n % 12 in (1, 3, 6, 8, 10)
+        for i in range(7):
+            x = cx + i * (cw + cg)
+            notes, nm, rom = diatonic(key, mode, i)
+            inset(x, cy, cw, ch)
+            led(x + cw - 9.5, cy + 9.5, 7, P["sel"] == i)
+            text(x, cy + 6, cw, 26, rom, head(15 * S), SILK)
+            text(x, cy + 34, cw, 18, nm, label(13 * S), SILK_LABEL)
+            kx, ky, kw, kh = x + 8, cy + 62, cw - 16, 22
+            wh = [n for n in range(36, 84) if not blackk(n)]; kww = kw / len(wh)
+            for j, n in enumerate(wh):
+                d.rectangle([s(kx + j * kww + 0.25), s(ky), s(kx + (j + 1) * kww - 0.25), s(ky + kh)], fill=(224, 148, 60) if n in notes else (196, 184, 156))
+            j = 0
+            for n in range(36, 84):
+                if not blackk(n): j += 1; continue
+                bw = kww * 0.62
+                d.rectangle([s(kx + j * kww - bw / 2), s(ky), s(kx + j * kww + bw / 2), s(ky + kh * 0.6)], fill=(180, 120, 50) if n in notes else (24, 22, 19))
+            nn = " ".join(names[n % 12] + str(n // 12 - 1) for n in notes)
+            text(x + 6, cy + 88, cw - 12, 22, nn, label(9 * S, False), SILK_DIM)
+        for i in range(4):
+            x = px + i * (pw + pg)
+            degs = PROGS[i]
+            inset(x, py, pw, ph)
+            led(x + pw - 9.5, py + 9.5, 7, P["sel"] == 7 + i)
+            text(x, py + 8, pw, 26, " - ".join(diatonic(key, mode, dg)[2] for dg in degs), head(14 * S), SILK)
+            text(x, py + 38, pw, 18, "  ·  ".join(diatonic(key, mode, dg)[1] for dg in degs), label(11.5 * S), SILK_LABEL)
+            text(x, py + 60, pw, 14, "8 TAKTER", label(9 * S, False), SILK_DIM)
+        sbx, sby, sbw, sbh = 816, 398, 144, 32
+        d.rounded_rectangle([s(sbx), s(sby), s(sbx + sbw), s(sby + sbh)], radius=s(2), fill=(0, 0, 0, 140))
+        d.rounded_rectangle([s(sbx + 1.5), s(sby + 1.5), s(sbx + sbw - 1.5), s(sby + sbh - 1.5)], radius=s(1.5), fill=(37, 34, 31))
+        d.rectangle([s(sbx + 10), s(sby + 9), s(sbx + sbw - 10), s(sby + sbh - 9)], fill=SILK_LABEL)
+        text(sbx + 10, sby + 9, sbw - 20, sbh - 18, "SPARA .MID", label(10 * S), (59, 52, 45))
 
     img.convert("RGB").save(out)
     print(out)

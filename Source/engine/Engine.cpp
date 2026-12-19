@@ -411,7 +411,7 @@ void Engine::control()
     }
 }
 
-void Engine::render (float* L, float* R, int n)
+void Engine::render (float* L, float* R, int n, float* const* stems)
 {
     const double bpm = tr.valid && tr.bpm > 1.0 ? tr.bpm : 70.0;
     const double eighthPerSample = bpm / 60.0 * 2.0 / (double) sr;
@@ -570,6 +570,13 @@ void Engine::render (float* L, float* R, int n)
         const float revL = (y[0] - y[2] + y[4] - y[6]) * revOutGain;
         const float revR = (y[1] - y[3] + y[5] - y[7]) * revOutGain;
         const float wet = sRum * 1.1f * sFx;
+
+        if (stems != nullptr)
+        {
+            const float v[kStemChannels] = { drone * 0.75f, drone * 0.75f, padL * 0.75f, padR * 0.75f,
+                                             pulseL * 0.6f, pulseR * 0.6f, fl * 0.75f, fr * 0.75f };
+            for (int k = 0; k < kStemChannels; ++k) if (stems[k] != nullptr) stems[k][i] = v[k];
+        }
 
         float outL = drone + padL + pulseL * 0.8f + fl + dOutL * ekoG + revL * wet;
         float outR = drone + padR + pulseR * 0.8f + fr + dOutR * ekoG + revR * wet;

@@ -21,3 +21,7 @@ Så spelar du:
 - LATCH: senaste ackordet ligger kvar när du släpper.
 - STRIKT: bara exakt de noter som står i klippet (annars samma tonnamn i valfri oktav).
 - SEED: samma seed = samma resultat vid bounce och uppspelning.
+- ACKORD (knappen i topplisten): välj tonart och läge, dra en ruta till Reasons sequencer
+  så får du ett MIDI-klipp med alla toner utskrivna. Eller markera och tryck SPARA .MID.
+- Separata utgångar: Drone, Pad, Puls och Fält finns som egna stereoutgångar bredvid Main.
+- Presets: 8 stämningar i pluginets programlista.

@@ -44,7 +44,10 @@ public:
     void noteOff (int note);
     void allNotesOff();
     void setTransport (const Transport& t);
-    void render (float* L, float* R, int n);
+    // stems (valfritt): 8 pekare – drone L/R, pad L/R, puls L/R, fält L/R – torra lager före rum och master.
+    // nullptr (eller en enskild nullptr) = skriv inte.
+    static constexpr int kStemChannels = 8;
+    void render (float* L, float* R, int n, float* const* stems = nullptr);
 
     // För GUI/tester: tonmaterial och toner som låter (bitmask per MIDI-not).
     std::array<std::atomic<bool>, 128> material {};

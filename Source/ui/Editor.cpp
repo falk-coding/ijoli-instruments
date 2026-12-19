@@ -1,4 +1,5 @@
 #include "Editor.h"
+#include "../music/Theory.h"
 
 namespace blatim::ui
 {
@@ -41,11 +42,21 @@ Panel::Panel (BlatimProcessor& p)
         toggleAtt.push_back (std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, t.param, *b));
         toggles.push_back (std::move (b));
     }
+    // ACKORD-sidan ligger överst och visas med knappen i topplisten
+    chordPage = std::make_unique<ChordPage> (proc, panelImg);
+    addChildComponent (*chordPage);
+    pageBtn.setTitle ("ACKORD");
+    pageBtn.setClickingTogglesState (true);
+    pageBtn.onClick = [this] { chordPage->setVisible (pageBtn.getToggleState()); };
+    addAndMakeVisible (pageBtn);
+
     setSize ((int) L.refW, (int) L.refH);
 }
 
 void Panel::resized()
 {
+    pageBtn.setBounds (juce::Rectangle<float> (kChord.pageButton.x, kChord.pageButton.y, kChord.pageButton.w, kChord.pageButton.h).toNearestInt());
+    chordPage->setBounds (juce::Rectangle<float> (kChord.page.x, kChord.page.y, kChord.page.w, kChord.page.h).toNearestInt());
     for (size_t i = 0; i < L.knobs.size(); ++i)
     {
         const auto& k = L.knobs[i];
@@ -59,7 +70,9 @@ void Panel::resized()
 void Panel::tick()
 {
     int held = 0;
-    for (const auto& f : proc.getEngine().material) held += f.load (std::memory_order_relaxed) ? 1 : 0;
+    std::vector<int> heldNotes;
+    for (int n = 0; n < 128; ++n)
+        if (proc.getEngine().material[(size_t) n].load (std::memory_order_relaxed)) { ++held; heldNotes.push_back (n); }
     const bool any = held > 0;
     if (any != matLed) { matLed = any; repaint (juce::Rectangle<float> (L.midiLedX - 10, L.midiLedY - 10, 20, 20).toNearestInt()); }
 
@@ -70,7 +83,8 @@ void Panel::tick()
                             + "  " + byteNames[juce::jlimit (0, 2, juce::roundToInt (raw ("byte")))]
                             + "  " + (raw ("oktav") > 0.5f ? "STRIKT" : "FRI")
                             + (raw ("latch") > 0.5f ? "  LATCH" : "");
-    const juce::String right = held > 0 ? juce::String (held) + " TON" : "-- TON";
+    const auto chordName = juce::String::fromUTF8 (theory::nameNotes (heldNotes).c_str());
+    const juce::String right = held == 0 ? "-- TON" : (chordName.isNotEmpty() ? chordName : juce::String (held) + " TON");
     if (left != dispLeft || right != dispRight)
     {
         dispLeft = left; dispRight = right;
@@ -212,6 +226,19 @@ void Panel::paintSilkscreen (juce::Graphics& g)
         g.setColour (theme::silkLabel);
         g.fillRect (box);
         g.setColour (theme::plate);
+        g.drawText (label, box, juce::Justification::centred, false);
+    }
+
+    // ACKORD-knappens etikett
+    {
+        const auto label = juce::String ("ACKORD");
+        const float tw = juce::GlyphArrangement::getStringWidth (theme::labelFont (10.0f), label) + 8.0f;
+        const auto& b = kChord.pageButton;
+        const auto box = juce::Rectangle<float> (b.x + b.w * 0.5f - tw * 0.5f, b.y + b.h + 2, tw, 12);
+        g.setColour (theme::silkLabel);
+        g.fillRect (box);
+        g.setColour (theme::plate);
+        g.setFont (theme::labelFont (10.0f));
         g.drawText (label, box, juce::Justification::centred, false);
     }
 

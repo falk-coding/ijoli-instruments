@@ -105,3 +105,35 @@ inline constexpr PanelLayout kLayout {
     {},
 };
 } // namespace blatim::ui::layout
+
+// ============================================================================
+//  ACKORD-sidan (ligger över rattsektionerna när knappen ACKORD är intryckt).
+//  Samma referenskoordinater som panelen.
+// ============================================================================
+namespace blatim::ui::layout
+{
+struct ChordLayout
+{
+    Rect pageButton;          // knappen ACKORD i topplisten (fyrkant)
+    Rect page;                // hela sidan
+    Rect keySel, modeSel;     // väljare för tonart och läge
+    Rect hint;                // instruktionstext
+    float chordHeaderY;       // rubrik "ACKORD"
+    float chordX, chordY, chordW, chordH, chordGap;      // 7 ackordrutor
+    float progHeaderY;        // rubrik "PROGRESSIONER"
+    float progX, progY, progW, progH, progGap;           // 4 progressionsrutor
+    Rect saveButton;          // SPARA .MID
+};
+
+inline constexpr ChordLayout kChord {
+    { 688.0f, 14.0f, 34.0f, 34.0f },
+    { 20.0f, 66.0f, 960.0f, 384.0f },
+    { 40.0f, 98.0f, 150.0f, 28.0f }, { 206.0f, 98.0f, 190.0f, 28.0f },
+    { 420.0f, 98.0f, 540.0f, 28.0f },
+    148.0f,
+    40.0f, 162.0f, 124.0f, 112.0f, 8.0f,
+    292.0f,
+    40.0f, 306.0f, 222.0f, 80.0f, 10.0f,
+    { 816.0f, 398.0f, 144.0f, 32.0f },
+};
+} // namespace blatim::ui::layout

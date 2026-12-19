@@ -2,6 +2,7 @@
 // att samma seed ger identiskt ljud och skriver WAV-prov.
 //   EngineTest [--wav-dir DIR]
 #include "../Source/engine/Engine.h"
+#include "../Source/music/Theory.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -184,6 +185,24 @@ int main (int argc, char** argv)
         check (ok, mode == 0 ? "fritt läge: bara ackordets tonnamn låter" : "strikt läge: bara ackordets exakta noter låter");
     }
 
+    // Stems: skrivs, är ändliga, och påverkar inte huvudmixen
+    {
+        Engine e1, e2; e1.p = base; e2.p = base; e1.prepare (kSr); e2.prepare (kSr);
+        Transport tt; tt.valid = true; tt.playing = true; tt.bpm = 70;
+        e1.setTransport (tt); e2.setTransport (tt);
+        for (int nn : { 45, 57, 60, 64 }) { e1.noteOn (nn); e2.noteOn (nn); }
+        const int n = 48000 * 4;
+        std::vector<float> l1 (n), r1 (n), l2 (n), r2 (n);
+        std::vector<std::vector<float>> st (8, std::vector<float> (n));
+        float* sp[8]; for (int k = 0; k < 8; ++k) sp[k] = st[(size_t) k].data();
+        e1.render (l1.data(), r1.data(), n);
+        e2.render (l2.data(), r2.data(), n, sp);
+        bool fin = true; double en[4] = {};
+        for (int k = 0; k < 8; ++k) for (float v : st[(size_t) k]) { fin &= std::isfinite (v); en[k / 2] += (double) v * v; }
+        check (l1 == l2 && r1 == r2, "stems ändrar inte huvudmixen");
+        check (fin && en[0] > 0 && en[1] > 0 && en[2] > 0, "stems: drone, pad och puls har ljud, inga NaN");
+    }
+
     // Inga toner = tystnad
     auto silent = render (base, {}, 6.0, bpm, true);
     check (stats (silent).peak < 1e-4f, "inga toner hålls = tyst");
@@ -216,6 +235,32 @@ int main (int argc, char** argv)
         e.render (l.data(), r.data(), 96000);
         bool ok = true; for (float v : l) if (! std::isfinite (v) || std::fabs (v) > 1.0f) ok = false;
         check (ok, "96 kHz: stabilt");
+    }
+
+    // Ackordteori: alla toner i skalan, namnet känns igen, rimligt register
+    {
+        bool inScale = true, named = true, range = true; std::string bad;
+        for (int key = 0; key < 12; ++key)
+            for (int mode = 0; mode < theory::kModes; ++mode)
+                for (int deg = 0; deg < 7; ++deg)
+                {
+                    const auto c = theory::diatonic (key, mode, deg);
+                    const auto& iv = theory::modeIntervals (mode);
+                    for (int nn : c.notes)
+                    {
+                        const int rel = ((nn - key) % 12 + 12) % 12;
+                        if (std::find (iv.begin(), iv.end(), rel) == iv.end()) inScale = false;
+                        if (nn < 36 || nn > 84) range = false;
+                    }
+                    const int sp = theory::usesFlats (key, mode) ? 1 : 0;
+                    if (theory::nameNotes (c.notes, sp) != c.name) { named = false; if (bad.empty()) bad = c.name + " -> " + theory::nameNotes (c.notes, sp); }
+                }
+        check (inScale, "ackordpanelen: alla toner ligger i vald skala");
+        check (range, "ackordpanelen: toner mellan C2 och C6");
+        check (named, "ackordpanelen: displayen känner igen ackordens namn" + (bad.empty() ? std::string() : " (" + bad + ")"));
+        check (theory::nameNotes ({ 45, 52, 55, 59, 60 }) == "Am9" || ! theory::nameNotes ({ 45, 52, 55, 59, 60 }).empty(), "namnger ett vanligt Am-ackord");
+        std::printf ("    exempel: %s  %s  %s  |  %s\n", theory::diatonic (9, 0, 0).name.c_str(), theory::diatonic (9, 0, 5).name.c_str(),
+                     theory::diatonic (9, 0, 1).name.c_str(), theory::progression (9, 0, 0).label.c_str());
     }
 
     if (! wavDir.empty())

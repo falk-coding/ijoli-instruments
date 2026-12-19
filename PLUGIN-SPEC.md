@@ -59,3 +59,14 @@ Tonart/skal-väljare som ljudkälla (ersätts av MIDI; ackordpanelen finns kvar 
 3. Ackordpanel + MIDI-export (drag / Spara .mid).
 4. UI i kornblått, klaviatur i två lager.
 5. Release via GitHub Actions.
+
+## Status (2026-12-19)
+- [x] 1. Motor i C++: MIDI in, hållna toner, host-tempo, seed.
+- [x] 2. Separata utgångar (Main, Drone, Pad, Puls, Fält), reverb (FDN), eko.
+- [x] 3. Ackordpanel (ACKORD-sidan) + MIDI-export (dra ut / Spara .mid). Displayen namnger hållet ackord.
+- [x] 4. UI: 80-talspanel (modell4), vingvred + makrorattar i aluminium, bärnstensdisplay.
+- [x] 5. Release via GitHub Actions.
+- [x] Fabrikspresets som DAW-program.
+
+Avvikelse från spec: pluginet kan inte skilja MIDI från klippet och från keyboardet (DAW:en skickar dem på samma ingång),
+så live-spel läggs **till** klippets toner i stället för att ta över.

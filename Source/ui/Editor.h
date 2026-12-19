@@ -3,6 +3,7 @@
 #include "../plugin/PluginProcessor.h"
 #include "Layout.h"
 #include "LookAndFeel.h"
+#include "ChordPage.h"
 #include <memory>
 #include <vector>
 
@@ -25,6 +26,8 @@ private:
     std::vector<std::unique_ptr<juce::ToggleButton>> toggles;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> toggleAtt;
     juce::String dispLeft, dispRight;
+    juce::ToggleButton pageBtn;                 // ACKORD-sidan av/på
+    std::unique_ptr<ChordPage> chordPage;
     bool matLed = false;
 
     void paintPlate (juce::Graphics&);

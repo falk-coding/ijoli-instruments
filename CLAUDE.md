@@ -12,7 +12,8 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 
 ## Arkitektur
 - `Source/engine/` – ljudmotorn (DSP). Ren C++, **ingen JUCE, ingen grafik**. Testas av `tests/EngineTest.cpp`.
-- `Source/plugin/` – processor och parameterkoppling. Enda bryggan mellan motor och UI.
+- `Source/music/` – musikteori (ackord, progressioner, ackordnamn). Ren C++, ingen DSP – får användas av både UI och tester.
+- `Source/plugin/` – processor, parameterkoppling och MIDI-export. Enda bryggan mellan motor och UI.
 - `Source/ui/` – allt visuellt. UI:t pratar bara med parametrar via id och läser motorns atomiska visningsflaggor; det anropar aldrig DSP-kod.
 - `assets/` – PNG-filer, `fonts/` – typsnitt. Byggs in via BinaryData (`BlatimAssets`).
 
@@ -31,7 +32,7 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - Kör `EngineTest` efter varje motorändring (NaN, klipp, nivå, CPU, determinism, att bara tonmaterialet låter).
 
 ## Bygga
-- Lokalt (Linux, utan JUCE): `g++ -std=c++20 -O2 tests/EngineTest.cpp Source/engine/Engine.cpp -o EngineTest && ./EngineTest --wav-dir .`
+- Lokalt (Linux, utan JUCE): `g++ -std=c++20 -O2 tests/EngineTest.cpp Source/engine/Engine.cpp Source/music/Theory.cpp -o EngineTest && ./EngineTest --wav-dir .`
 - Plugin: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build`
 - CI (GitHub Actions) bygger Linux (tester, pluginval), macOS (VST3+AU, universal) och Windows (VST3). Release: en commit vars meddelande börjar med `Release vX.Y.Z` (taggar kan inte pushas från molnmiljön), en tagg `v*`, eller Run workflow med `release_tag`.
 - UI-förhandsvisning utan JUCE: `python3 tools/preview.py` → `preview.png` (samma layout och assets).
