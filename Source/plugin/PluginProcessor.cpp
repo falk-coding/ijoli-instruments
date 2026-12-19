@@ -1,19 +1,19 @@
 #include "PluginProcessor.h"
 #include "../ui/Editor.h"
 
-BlatimProcessor::BlatimProcessor()
+Modell4Processor::Modell4Processor()
     : AudioProcessor (BusesProperties()
                           .withOutput ("Main",  juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Drone", juce::AudioChannelSet::stereo(), false)
                           .withOutput ("Pad",   juce::AudioChannelSet::stereo(), false)
                           .withOutput ("Puls",  juce::AudioChannelSet::stereo(), false)
                           .withOutput ("Falt",  juce::AudioChannelSet::stereo(), false)),
-      apvts (*this, nullptr, "BLATIM", blatim::params::createLayout())
+      apvts (*this, nullptr, "MODELL4", modell4::params::createLayout())
 {
     cache.init (apvts);
 }
 
-bool BlatimProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool Modell4Processor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     if (layouts.getMainOutputChannelSet() != juce::AudioChannelSet::stereo()) return false;
     for (int i = 1; i < layouts.outputBuses.size(); ++i)
@@ -24,14 +24,14 @@ bool BlatimProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
     return layouts.inputBuses.isEmpty();
 }
 
-void BlatimProcessor::prepareToPlay (double sampleRate, int)
+void Modell4Processor::prepareToPlay (double sampleRate, int)
 {
     cache.read (engine.p);
     engine.prepare (sampleRate);
     prepared = true;
 }
 
-void BlatimProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+void Modell4Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
@@ -40,7 +40,7 @@ void BlatimProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
 
     cache.read (engine.p);
 
-    blatim::Transport t;
+    modell4::Transport t;
     if (auto* ph = getPlayHead())
     {
         if (auto pos = ph->getPosition())
@@ -58,7 +58,7 @@ void BlatimProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     float* R = buffer.getWritePointer (1);
 
     // separata utgångar (drone, pad, puls, fält) om DAW:en har aktiverat dem
-    float* stemBase[blatim::Engine::kStemChannels] = {};
+    float* stemBase[modell4::Engine::kStemChannels] = {};
     bool anyStem = false;
     for (int b = 1; b < getBusCount (false) && b <= 4; ++b)
     {
@@ -73,8 +73,8 @@ void BlatimProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     auto renderRange = [&] (int from, int count)
     {
         if (! anyStem) { engine.render (L + from, R + from, count); return; }
-        float* st[blatim::Engine::kStemChannels];
-        for (int k = 0; k < blatim::Engine::kStemChannels; ++k) st[k] = stemBase[k] != nullptr ? stemBase[k] + from : nullptr;
+        float* st[modell4::Engine::kStemChannels];
+        for (int k = 0; k < modell4::Engine::kStemChannels; ++k) st[k] = stemBase[k] != nullptr ? stemBase[k] + from : nullptr;
         engine.render (L + from, R + from, count, st);
     };
 
@@ -92,26 +92,26 @@ void BlatimProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     midi.clear();
 }
 
-void BlatimProcessor::setCurrentProgram (int index)
+void Modell4Processor::setCurrentProgram (int index)
 {
-    currentProgram = juce::jlimit (0, blatim::presets::count() - 1, index);
-    blatim::presets::apply (apvts, currentProgram);
+    currentProgram = juce::jlimit (0, modell4::presets::count() - 1, index);
+    modell4::presets::apply (apvts, currentProgram);
 }
 
-juce::AudioProcessorEditor* BlatimProcessor::createEditor()
+juce::AudioProcessorEditor* Modell4Processor::createEditor()
 {
-    return new blatim::ui::Editor (*this);
+    return new modell4::ui::Editor (*this);
 }
 
-void BlatimProcessor::getStateInformation (juce::MemoryBlock& destData)
+void Modell4Processor::getStateInformation (juce::MemoryBlock& destData)
 {
     if (auto xml = apvts.copyState().createXml()) copyXmlToBinary (*xml, destData);
 }
 
-void BlatimProcessor::setStateInformation (const void* data, int sizeInBytes)
+void Modell4Processor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml));
 }
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new BlatimProcessor(); }
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new Modell4Processor(); }

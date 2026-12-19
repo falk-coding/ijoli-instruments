@@ -1,6 +1,6 @@
 #include "Parameters.h"
 
-namespace blatim::params
+namespace modell4::params
 {
 namespace
 {
@@ -86,4 +86,4 @@ void Cache::read (Params& p) const
     p.warm = f(); p.ljus = f(); p.rorelse = f(); p.vol = f();
     p.seed = k(); p.byte = k(); p.latch = f() > 0.5f; p.oktav = k();
 }
-} // namespace blatim::params
+} // namespace modell4::params

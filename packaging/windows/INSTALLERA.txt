@@ -1,8 +1,8 @@
-blatim (falk elektro) – installation på Windows
+modell4 (falk elektro) – installation på Windows
 ===============================================
 
 1. Packa upp hela zip-filen.
 2. Dubbelklicka på "Installera.bat" och godkänn administratörsfrågan.
-3. Starta om din DAW. blatim finns under Instruments → falk elektro.
+3. Starta om din DAW. modell4 finns under Instruments → falk elektro.
 
-Manuellt: kopiera blatim.vst3 till C:\Program Files\Common Files\VST3\
+Manuellt: kopiera modell4.vst3 till C:\Program Files\Common Files\VST3\

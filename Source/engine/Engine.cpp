@@ -1,6 +1,6 @@
 #include "Engine.h"
 
-namespace blatim
+namespace modell4
 {
 namespace
 {
@@ -594,4 +594,4 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         ++sampleClock;
     }
 }
-} // namespace blatim
+} // namespace modell4

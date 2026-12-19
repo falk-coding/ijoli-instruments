@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Förhandsvisning av blatims panel utan JUCE: läser Source/ui/Layout.h och assets/*.png och ritar
+"""Förhandsvisning av modell4s panel utan JUCE: läser Source/ui/Layout.h och assets/*.png och ritar
 samma sak som editorn (bakgrund, slitage, rattar, knappar, silkscreen, klaviatur).
 Displayen visar exempeltext (seed 001, glid, fri, latch, 5 toner).
 

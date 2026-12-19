@@ -1,11 +1,11 @@
 #pragma once
-// blatim – generativ ambientmotor. Ingen JUCE: samma kod används av pluginet och av testerna.
+// modell4 – generativ ambientmotor. Ingen JUCE: samma kod används av pluginet och av testerna.
 // Tonmaterialet = de MIDI-toner som hålls (eller ligger kvar via Latch).
 #include "Dsp.h"
 #include <array>
 #include <atomic>
 
-namespace blatim
+namespace modell4
 {
 struct Params
 {
@@ -131,4 +131,4 @@ private:
 
     void control();
 };
-} // namespace blatim
+} // namespace modell4

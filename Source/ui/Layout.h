@@ -1,6 +1,6 @@
 #pragma once
 // ============================================================================
-//  blatim – ALL LAYOUT PÅ ETT STÄLLE: struct PanelLayout / kLayout nedan.
+//  modell4 – ALL LAYOUT PÅ ETT STÄLLE: struct PanelLayout / kLayout nedan.
 //  Koordinater i referensstorleken 1000 × 470 (= panel_bg.png). Fönstret skalas proportionellt.
 //  Rattarnas storlek = filmstrip-rutornas storlek (small 64, large 112), toggle 48, pad 120.
 //  Ändra här för att flytta saker. Inget här rör DSP eller parameterkopplingar.
@@ -8,7 +8,7 @@
 // ============================================================================
 #include <array>
 
-namespace blatim::ui::layout
+namespace modell4::ui::layout
 {
 enum class Kind { Small, Large, Stepped };   // Stepped = vred för val-parametrar (använder small-strippen)
 
@@ -104,13 +104,13 @@ inline constexpr PanelLayout kLayout {
 
     {},
 };
-} // namespace blatim::ui::layout
+} // namespace modell4::ui::layout
 
 // ============================================================================
 //  ACKORD-sidan (ligger över rattsektionerna när knappen ACKORD är intryckt).
 //  Samma referenskoordinater som panelen.
 // ============================================================================
-namespace blatim::ui::layout
+namespace modell4::ui::layout
 {
 struct ChordLayout
 {
@@ -136,4 +136,4 @@ inline constexpr ChordLayout kChord {
     40.0f, 306.0f, 222.0f, 80.0f, 10.0f,
     { 816.0f, 398.0f, 144.0f, 32.0f },
 };
-} // namespace blatim::ui::layout
+} // namespace modell4::ui::layout

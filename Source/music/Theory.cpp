@@ -1,7 +1,7 @@
 #include "Theory.h"
 #include <algorithm>
 
-namespace blatim::theory
+namespace modell4::theory
 {
 namespace
 {
@@ -133,4 +133,4 @@ std::string nameNotes (const std::vector<int>& notes, int spelling)
         }
     return {};
 }
-} // namespace blatim::theory
+} // namespace modell4::theory

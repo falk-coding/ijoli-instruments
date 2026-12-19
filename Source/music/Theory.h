@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace blatim::theory
+namespace modell4::theory
 {
 inline constexpr int kModes = 6;
 const char* modeName (int mode);                 // "MOLL", "DORISK", ...
@@ -36,4 +36,4 @@ bool usesFlats (int keyPc, int mode);
 // Namnge en uppsättning toner (MIDI-noter). Tom sträng om inget känt ackord.
 // spelling: -1 = blandat (C# Eb F# Ab Bb), 0 = #, 1 = b.
 std::string nameNotes (const std::vector<int>& notes, int spelling = -1);
-} // namespace blatim::theory
+} // namespace modell4::theory

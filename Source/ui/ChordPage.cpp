@@ -2,7 +2,7 @@
 #include "../plugin/MidiExport.h"
 #include "Layout.h"
 
-namespace blatim::ui
+namespace modell4::ui
 {
 using namespace layout;
 constexpr const ChordLayout& C = kChord;
@@ -14,7 +14,7 @@ namespace
     bool isBlackKey (int n) { const int p = n % 12; return p == 1 || p == 3 || p == 6 || p == 8 || p == 10; }
 }
 
-ChordPage::ChordPage (BlatimProcessor& p, juce::Image panelImage) : proc (p), panelImg (std::move (panelImage))
+ChordPage::ChordPage (Modell4Processor& p, juce::Image panelImage) : proc (p), panelImg (std::move (panelImage))
 {
     setOpaque (true);
 }
@@ -88,7 +88,7 @@ void ChordPage::save()
     int bars = 4; juce::String name;
     const auto chords = tileChords (selected, bars, name);
     chooser = std::make_unique<juce::FileChooser> ("Spara MIDI", juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
-                                                       .getChildFile (juce::File::createLegalFileName ("blatim " + name) + ".mid"), "*.mid");
+                                                       .getChildFile (juce::File::createLegalFileName ("modell4 " + name) + ".mid"), "*.mid");
     chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,
                           [chords, bars] (const juce::FileChooser& fc)
                           {
@@ -246,4 +246,4 @@ void ChordPage::paint (juce::Graphics& g)
     g.setFont (theme::labelFont (10.0f));
     g.drawText ("SPARA .MID", lab, juce::Justification::centred, false);
 }
-} // namespace blatim::ui
+} // namespace modell4::ui

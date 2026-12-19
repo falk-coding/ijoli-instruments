@@ -1,6 +1,6 @@
 #include "LookAndFeel.h"
 
-namespace blatim::ui
+namespace modell4::ui
 {
 LookAndFeel::LookAndFeel()
 {
@@ -153,4 +153,4 @@ void LookAndFeel::drawBubble (juce::Graphics& g, juce::BubbleComponent&, const j
     g.setColour (theme::silkDim);
     g.drawRect (body, 1.0f);
 }
-} // namespace blatim::ui
+} // namespace modell4::ui

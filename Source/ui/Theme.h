@@ -3,7 +3,7 @@
 // off-white silkscreen, diskreta varma LED. Ingen neon, ingen glow.
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace blatim::ui::theme
+namespace modell4::ui::theme
 {
 inline const juce::Colour plate      { 0xff3b342d };   // varm mörkgrå/brun plåt, matt och lite sliten
 inline const juce::Colour plateDark  { 0xff2c2722 };   // infällda fält
@@ -33,4 +33,4 @@ juce::Font labelFont (float height, bool bold = true);
 juce::Font headFont (float height);
 juce::Font brandFont (float height);
 juce::Font monoFont (float height);
-} // namespace blatim::ui::theme
+} // namespace modell4::ui::theme

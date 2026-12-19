@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>blatim</title>
-<meta name="claude:search" content="blatim is a generative ambient and drone synthesizer that runs in the browser. You start it, steer brightness and movement on an XY pad, and shape drone, pad, euclidean pulse, field sounds, reverb and binaural layers with knobs. It looks like a cornflower-blue software plugin panel, similar to an ambient instrument or soundscape generator.">
+<title>modell4</title>
+<meta name="claude:search" content="modell4 is a generative ambient and drone synthesizer that runs in the browser. You start it, steer brightness and movement on an XY pad, and shape drone, pad, euclidean pulse, field sounds, reverb and binaural layers with knobs. It looks like a cornflower-blue software plugin panel, similar to an ambient instrument or soundscape generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -32,7 +32,7 @@ button:focus-visible,select:focus-visible,.kn:focus-visible,canvas:focus-visible
 </style>
 <main class="dev">
 <header class="top">
- <div class="brand"><h1>blatim</h1><span>generativ ambient</span></div>
+ <div class="brand"><h1>modell4</h1><span>generativ ambient</span></div>
  <button id="pw" aria-pressed="false">Starta</button>
  <label>Preset<select id="pre"></select></label>
  <label>Tonart<select id="key"></select></label>
@@ -323,12 +323,12 @@ function morph(tgt,sec){cancelAnimationFrame(mRaf);const from={...P},t0=performa
 
 // scenes
 let scenes=[],curScene=-1,arm=false;
-try{scenes=JSON.parse(localStorage.getItem('blatim-scenes')||'[]')}catch(e){}
+try{scenes=JSON.parse(localStorage.getItem('modell4-scenes')||'[]')}catch(e){}
 $('#scenes').innerHTML=[...Array(8)].map((_,i)=>`<button data-i="${i}">${i+1}</button>`).join('');
 function sceneUI(){document.querySelectorAll('#scenes button').forEach((b,i)=>{b.classList.toggle('has',!!scenes[i]);b.classList.toggle('cur',i===curScene)});$('#store').classList.toggle('arm',arm)}
 $('#store').onclick=()=>{arm=!arm;sceneUI()};
 $('#scenes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
- if(arm){scenes[i]={...P};arm=false;curScene=i;try{localStorage.setItem('blatim-scenes',JSON.stringify(scenes))}catch(e){}}
+ if(arm){scenes[i]={...P};arm=false;curScene=i;try{localStorage.setItem('modell4-scenes',JSON.stringify(scenes))}catch(e){}}
  else if(scenes[i]){morph(scenes[i],4);curScene=i}sceneUI()};
 
 // keyboard

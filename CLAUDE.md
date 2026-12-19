@@ -1,12 +1,12 @@
-# blatim – regler för Claude
+# modell4 – regler för Claude
 
-Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **blatim** (endast gemener), tillverkare **falk elektro**.
+Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **modell4** (endast gemener), tillverkare **falk elektro**.
 Spec: `PLUGIN-SPEC.md`. Webbversionen i `docs/` är ljudreferens.
 
 Användaren (Hans) är inte utvecklare: förklara i klartext, ge enkla steg för git/GitHub, dumpa inte kod i svaren.
 
 ## Låsta id:n – får aldrig ändras
-- Tillverkarkod `Falk`, pluginkod `Blat`, BUNDLE_ID `com.falkelektro.blatim`.
+- Tillverkarkod `Falk`, pluginkod `Mdl4`, BUNDLE_ID `com.falkelektro.modell4`.
 - Parameter-id:n i `Source/plugin/Parameters.h`. Nya parametrar får läggas till, befintliga får inte byta id eller betydelse.
 Annars hittar DAW:arna inte sparade projekt och automation.
 
@@ -15,7 +15,7 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - `Source/music/` – musikteori (ackord, progressioner, ackordnamn). Ren C++, ingen DSP – får användas av både UI och tester.
 - `Source/plugin/` – processor, parameterkoppling och MIDI-export. Enda bryggan mellan motor och UI.
 - `Source/ui/` – allt visuellt. UI:t pratar bara med parametrar via id och läser motorns atomiska visningsflaggor; det anropar aldrig DSP-kod.
-- `assets/` – PNG-filer, `fonts/` – typsnitt. Byggs in via BinaryData (`BlatimAssets`).
+- `assets/` – PNG-filer, `fonts/` – typsnitt. Byggs in via BinaryData (`Modell4Assets`).
 
 ## UI-regler
 1. **Separat UI-lager** i `Source/ui/`. Blanda aldrig ritkod, färger eller typsnitt med DSP.

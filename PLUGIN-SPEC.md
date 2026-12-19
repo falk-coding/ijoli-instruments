@@ -1,21 +1,21 @@
-# blatim – plugin-spec (VST3/AU)
+# modell4 – plugin-spec (VST3/AU)
 
 Beslut från designdiskussion 2026-12-19. Webbversionen i `docs/` är ljudreferens: motorn ska låta likadant.
 
 ## Format och bygge
 - Instrument-plugin, VST3 + AU, JUCE + CMake. Samma upplägg som `falk-coding/Bakelit` (mall, tester, pluginval, GitHub Actions, Releases med `Installera.command`/`Installera.bat`).
-- Produktnamn `blatim` (endast gemener), tillverkare `falk elektro`.
-- Tillverkarkod `Falk`. Pluginkod `Blat`. **Får aldrig ändras.**
+- Produktnamn `modell4` (endast gemener), tillverkare `falk elektro`.
+- Tillverkarkod `Falk`. Pluginkod `Mdl4`. **Får aldrig ändras.**
 - Osignerat på Mac, som Bakelit.
 
 ## Grundidé
-Tonmaterialet kommer från MIDI. Det MIDI-klipp som ligger på spåret visar exakt vilka toner som gäller – aldrig en enda not som triggar ett dolt ackord. blatim genererar drone, pad och puls inom de toner som hålls just nu.
+Tonmaterialet kommer från MIDI. Det MIDI-klipp som ligger på spåret visar exakt vilka toner som gäller – aldrig en enda not som triggar ett dolt ackord. modell4 genererar drone, pad och puls inom de toner som hålls just nu.
 
 ## Arbetsflöde i DAW
-1. Ladda blatim på ett instrumentspår.
+1. Ladda modell4 på ett instrumentspår.
 2. Ackordpanelen: välj tonart + läge. Rutor med ackord (m9, sus2, add9 m.fl.) och färdiga progressioner (4/8 takter). Varje ruta visar sina toner på en miniklaviatur.
 3. Dra en ruta till sequencern → MIDI-klipp med varje ton utskriven, långa notlängder, ackordbyten på rätt takt. En skala dras ut som kluster av alla skaltoner.
-4. Play: blatim läser hållna toner.
+4. Play: modell4 läser hållna toner.
    - Drone = lägsta hållna ton (+ subharmonier).
    - Pad = fyra röster fördelade på hållna toner.
    - Puls = väljer bland hållna toner.

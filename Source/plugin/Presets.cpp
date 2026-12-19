@@ -3,7 +3,7 @@
 #include <utility>
 #include <vector>
 
-namespace blatim::presets
+namespace modell4::presets
 {
 namespace
 {
@@ -61,4 +61,4 @@ void apply (juce::AudioProcessorValueTreeState& s, int index)
         rp->setValueNotifyingHost (norm);
     }
 }
-} // namespace blatim::presets
+} // namespace modell4::presets

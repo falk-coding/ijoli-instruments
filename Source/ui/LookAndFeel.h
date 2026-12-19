@@ -4,10 +4,10 @@
 #include "Assets.h"
 #include "Theme.h"
 
-namespace blatim::ui
+namespace modell4::ui
 {
 // Rattens typ sätts som egenskap på slidern: slider.getProperties().set (kKindProp, "small"|"large"|"stepped")
-inline constexpr const char* kKindProp = "blatimKind";
+inline constexpr const char* kKindProp = "modell4Kind";
 inline constexpr float kRotStart = juce::MathConstants<float>::pi * 1.25f;   // -135°
 inline constexpr float kRotEnd   = juce::MathConstants<float>::pi * 2.75f;   // +135°
 
@@ -29,4 +29,4 @@ public:
 private:
     assets::Filmstrip knobSmall, knobLarge, toggleStrip;
 };
-} // namespace blatim::ui
+} // namespace modell4::ui

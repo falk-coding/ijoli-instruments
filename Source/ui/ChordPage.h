@@ -6,18 +6,18 @@
 #include "LookAndFeel.h"
 #include <memory>
 
-namespace blatim::ui
+namespace modell4::ui
 {
 class ChordPage : public juce::Component
 {
 public:
-    ChordPage (BlatimProcessor&, juce::Image panelImage);
+    ChordPage (Modell4Processor&, juce::Image panelImage);
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
 
 private:
-    BlatimProcessor& proc;
+    Modell4Processor& proc;
     juce::Image panelImg;
     int selected = 0;            // 0..6 = ackord, 7..10 = progression
     bool dragStarted = false;
@@ -39,4 +39,4 @@ private:
     void paintSelector (juce::Graphics&, juce::Rectangle<float>, const juce::String& label, const juce::String& value) const;
     void paintMiniKeys (juce::Graphics&, juce::Rectangle<float>, const std::vector<int>& notes) const;
 };
-} // namespace blatim::ui
+} // namespace modell4::ui

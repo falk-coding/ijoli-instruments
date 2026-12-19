@@ -1,6 +1,6 @@
 #include "MidiExport.h"
 
-namespace blatim::midi
+namespace modell4::midi
 {
 bool writeChords (const juce::File& file, const std::vector<std::vector<int>>& chords, int barsEach)
 {
@@ -30,9 +30,9 @@ bool writeChords (const juce::File& file, const std::vector<std::vector<int>>& c
 
 juce::File writeChordsToTemp (const juce::String& name, const std::vector<std::vector<int>>& chords, int barsEach)
 {
-    auto dir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("blatim");
+    auto dir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("modell4");
     dir.createDirectory();
-    auto file = dir.getChildFile (juce::File::createLegalFileName ("blatim " + name) + ".mid");
+    auto file = dir.getChildFile (juce::File::createLegalFileName ("modell4 " + name) + ".mid");
     return writeChords (file, chords, barsEach) ? file : juce::File();
 }
-} // namespace blatim::midi
+} // namespace modell4::midi

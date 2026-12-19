@@ -1,7 +1,7 @@
 #include "Editor.h"
 #include "../music/Theory.h"
 
-namespace blatim::ui
+namespace modell4::ui
 {
 using namespace layout;
 constexpr const PanelLayout& L = kLayout;
@@ -12,7 +12,7 @@ namespace
     const char* kindName (Kind k) { return k == Kind::Large ? "large" : (k == Kind::Stepped ? "stepped" : "small"); }
 }
 
-Panel::Panel (BlatimProcessor& p)
+Panel::Panel (Modell4Processor& p)
     : proc (p)
 {
     panelImg = assets::image ("panel_bg.png");
@@ -345,7 +345,7 @@ void Panel::paintDisplay (juce::Graphics& g)
     g.drawText (dispRight, inner, juce::Justification::centredRight, false);
 }
 
-Editor::Editor (BlatimProcessor& p) : juce::AudioProcessorEditor (p), panel (p)
+Editor::Editor (Modell4Processor& p) : juce::AudioProcessorEditor (p), panel (p)
 {
     setLookAndFeel (&lnf);
     panel.setLookAndFeel (&lnf);
@@ -372,4 +372,4 @@ void Editor::resized()
     panel.setTransform (juce::AffineTransform::scale (s));
     panel.setBounds (0, 0, (int) L.refW, (int) L.refH);
 }
-} // namespace blatim::ui
+} // namespace modell4::ui
