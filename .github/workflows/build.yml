@@ -39,7 +39,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: modell4-juce-linux-${{ hashFiles('CMakeLists.txt') }}
+          key: modell4-r2-juce-linux-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Bygg
         run: |
@@ -90,7 +90,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: modell4-juce-macos15intel-${{ hashFiles('CMakeLists.txt') }}   # byt nyckel när runner-avbilden byts (sökvägar till Xcode sparas i cachen)
+          key: modell4-r2-juce-macos15intel-${{ hashFiles('CMakeLists.txt') }}   # byt nyckel när runner-avbilden byts (sökvägar till Xcode sparas i cachen)
 
       - name: "Bygg (universal: Apple Silicon + Intel)"
         run: |
@@ -173,7 +173,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: modell4-juce-win-${{ hashFiles('CMakeLists.txt') }}
+          key: modell4-r2-juce-win-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Bygg (x64, statisk runtime – kräver inget extra installerat)
         shell: bash
