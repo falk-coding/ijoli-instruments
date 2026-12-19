@@ -1,0 +1,37 @@
+# blatim – regler för Claude
+
+Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **blatim** (endast gemener), tillverkare **falk elektro**.
+Spec: `PLUGIN-SPEC.md`. Webbversionen i `docs/` är ljudreferens.
+
+Användaren (Hans) är inte utvecklare: förklara i klartext, ge enkla steg för git/GitHub, dumpa inte kod i svaren.
+
+## Låsta id:n – får aldrig ändras
+- Tillverkarkod `Falk`, pluginkod `Blat`, BUNDLE_ID `com.falkelektro.blatim`.
+- Parameter-id:n i `Source/plugin/Parameters.h`. Nya parametrar får läggas till, befintliga får inte byta id eller betydelse.
+Annars hittar DAW:arna inte sparade projekt och automation.
+
+## Arkitektur
+- `Source/engine/` – ljudmotorn (DSP). Ren C++, **ingen JUCE, ingen grafik**. Testas av `tests/EngineTest.cpp`.
+- `Source/plugin/` – processor och parameterkoppling. Enda bryggan mellan motor och UI.
+- `Source/ui/` – allt visuellt. UI:t pratar bara med parametrar via id och läser motorns atomiska visningsflaggor; det anropar aldrig DSP-kod.
+- `assets/` – PNG-filer, `fonts/` – typsnitt. Byggs in via BinaryData (`BlatimAssets`).
+
+## UI-regler
+1. **Separat UI-lager** i `Source/ui/`. Blanda aldrig ritkod, färger eller typsnitt med DSP.
+2. **Egen LookAndFeel** (`Source/ui/LookAndFeel.*`) – ingen standard-JUCE-design någonstans.
+3. **All layout på ett ställe:** `Source/ui/Layout.h` (positioner för rattar, knappar, etiketter, sektioner, klaviatur). `tools/preview.py` läser samma fil – behåll radformatet.
+4. **Färger och typsnitt** bara i `Source/ui/Theme.h`.
+5. **PNG-assets med reserv:** bakgrund (`panel.png`), filmstrip-rattar (`knob_small.png`, `knob_large.png`, `knob_stepped.png`), knappar (`toggle_on/off.png`), LED (`led_on/off.png`), pads (`pad.png`, reserverad). Filmstrips: kvadratiska rutor i en kolumn eller rad, valfritt antal. Saknas eller är en fil trasig ritar komponenten en vektorversion – pluginet får aldrig gå sönder av en saknad bild. Filer läggs i `assets/` och plockas upp automatiskt av CMake.
+6. **Estetik:** genuin 1970/80-talshårdvara. Varm, mörk, matt och lite sliten plåt (gråbrun), off-white silkscreen i **monospace** (DejaVu Sans Mono), diskreta varma LED-lampor (bärnsten). **Inga neonfärger, ingen glow, inga gradienter som glänser, inga moderna "kort".**
+7. **Rapportera UI-ändringar:** varje gång UI:t ändras, beskriv kort i klartext vad som ändrades (vad som flyttats, lagts till, bytt utseende) – utan att dumpa kod.
+
+## Ljudmotorns regler
+- All slump via `Rng` seedad från parametern Seed; nollställs vid transportstart → bounce = uppspelning.
+- Händelser schemaläggs sampelnoggrant i `render()`, inga timers eller trådar.
+- Kör `EngineTest` efter varje motorändring (NaN, klipp, nivå, CPU, determinism, att bara tonmaterialet låter).
+
+## Bygga
+- Lokalt (Linux, utan JUCE): `g++ -std=c++20 -O2 tests/EngineTest.cpp Source/engine/Engine.cpp -o EngineTest && ./EngineTest --wav-dir .`
+- Plugin: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build`
+- CI (GitHub Actions) bygger Linux (tester, pluginval), macOS (VST3+AU, universal) och Windows (VST3). Release: pusha en tagg `v*` eller kör workflow med `release_tag`.
+- UI-förhandsvisning utan JUCE: `python3 tools/preview.py` → `preview.png` (samma layout och assets).

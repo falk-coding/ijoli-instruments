@@ -1,0 +1,107 @@
+#pragma once
+// ============================================================================
+//  blatim – ALL LAYOUT PÅ ETT STÄLLE: struct PanelLayout / kLayout nedan.
+//  Koordinater i referensstorleken 1000 × 560 (= panel_bg.png). Fönstret skalas proportionellt.
+//  Rattarnas storlek = filmstrip-rutornas storlek (small 64, large 96), toggle 48, pad 120.
+//  Ändra här för att flytta saker. Inget här rör DSP eller parameterkopplingar.
+//  tools/preview.py läser också den här filen – behåll radformatet för knobs/toggles/sections.
+// ============================================================================
+#include <array>
+
+namespace blatim::ui::layout
+{
+enum class Kind { Small, Large, Stepped };   // Stepped = vred för val-parametrar (använder small-strippen)
+
+struct Knob    { const char* param; const char* label; float cx, cy; Kind kind; };   // mittpunkt
+struct Toggle  { const char* param; const char* label; float x, y; };                // övre vänstra hörn
+struct Pad     { const char* id;    const char* label; float x, y; };                // övre vänstra hörn (reserverad)
+struct Section { const char* label; float x, y, w, h; };
+struct Tick    { const char* param; float cx, cy; };                                 // lägestext runt ett vred
+struct Rect    { float x, y, w, h; };
+
+struct PanelLayout
+{
+    float refW, refH;
+    float knobSmall, knobLarge, knobStepped, toggleSize, padSize, labelGap;
+    float logoX, logoY;
+    float midiLedX, midiLedY;
+    Rect keyboard;
+    int keyboardLow, keyboardHigh;
+    std::array<Section, 7> sections;
+    std::array<Knob, 30> knobs;
+    std::array<Toggle, 3> toggles;
+    std::array<Tick, 1> ticks;
+    std::array<Pad, 0> pads;
+};
+
+inline constexpr PanelLayout kLayout {
+    1000.0f, 560.0f,                 // referensstorlek
+    64.0f, 96.0f, 64.0f, 48.0f, 120.0f, 10.0f,
+    28.0f, 14.0f,                    // logo
+    262.0f, 40.0f,                   // MIDI-LED
+    { 20.0f, 456.0f, 960.0f, 94.0f },  // klaviatur
+    36, 96,                          // C2 – C7
+
+    {{
+        { "DRONE",     20,  74, 230, 180 },
+        { "PAD",      260,  74, 230, 180 },
+        { "PULS",     500,  74, 290, 180 },
+        { "MAKRO",    800,  74, 180, 370 },
+        { "FÄLT",      20, 264, 230, 180 },
+        { "RUM",      260, 264, 330, 180 },
+        { "STYRNING", 600, 264, 190, 180 },
+    }},
+
+    {{
+        // drone
+        { "droneLvl",  "NIVÅ",        80, 122, Kind::Small },
+        { "droneTone", "TON",        190, 122, Kind::Small },
+        { "sub",       "SUB",         80, 204, Kind::Small },
+        { "width",     "BREDD",      190, 204, Kind::Small },
+        // pad
+        { "padLvl",    "NIVÅ",       320, 122, Kind::Small },
+        { "padTone",   "TON",        430, 122, Kind::Small },
+        { "glide",     "GLID",       320, 204, Kind::Small },
+        { "change",    "FÖRÄNDRING", 430, 204, Kind::Small },
+        // puls
+        { "pulseLvl",  "NIVÅ",       545, 122, Kind::Small },
+        { "steps",     "STEG",       645, 122, Kind::Small },
+        { "hits",      "SLAG",       745, 122, Kind::Small },
+        { "dens",      "TÄTHET",     545, 204, Kind::Small },
+        { "klang",     "KLANG",      645, 204, Kind::Small },
+        { "rot",       "ROTATION",   745, 204, Kind::Small },
+        // makro
+        { "ljus",      "LJUS",       890, 146, Kind::Large },
+        { "rorelse",   "RÖRELSE",    890, 280, Kind::Large },
+        { "vol",       "VOLYM",      890, 392, Kind::Small },
+        // fält
+        { "rain",      "REGN",        80, 314, Kind::Small },
+        { "wind",      "VIND",       190, 314, Kind::Small },
+        { "crick",     "SYRSOR",      80, 396, Kind::Small },
+        { "sea",       "HAV",        190, 396, Kind::Small },
+        // rum
+        { "rum",       "RUM",        300, 314, Kind::Small },
+        { "size",      "STORLEK",    380, 314, Kind::Small },
+        { "dark",      "MÖRKER",     460, 314, Kind::Small },
+        { "warm",      "VÄRME",      540, 314, Kind::Small },
+        { "eko",       "EKO",        300, 396, Kind::Small },
+        { "ekoTid",    "EKOTID",     380, 396, Kind::Stepped },
+        { "fb",        "ÅTERKOPPL.", 460, 396, Kind::Small },
+        // styrning
+        { "seed",      "SEED",       650, 320, Kind::Small },
+        { "byte",      "BYTE",       740, 320, Kind::Stepped },
+    }},
+
+    {{
+        { "fxOn",  "RUM PÅ", 516, 380 },
+        { "latch", "LATCH",  626, 380 },
+        { "oktav", "STRIKT", 716, 380 },
+    }},
+
+    {{
+        { "byte", 740, 320 },
+    }},
+
+    {},
+};
+} // namespace blatim::ui::layout

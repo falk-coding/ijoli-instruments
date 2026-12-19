@@ -1,0 +1,49 @@
+#pragma once
+// Editorn sätter bara ihop delarna. Positioner kommer från Layout.h, utseende från LookAndFeel/Theme.
+#include "../plugin/PluginProcessor.h"
+#include "KeyboardDisplay.h"
+#include "Layout.h"
+#include "LookAndFeel.h"
+#include <memory>
+#include <vector>
+
+namespace blatim::ui
+{
+// Allt ritas i referensstorlek; Panel skalas som helhet.
+class Panel : public juce::Component
+{
+public:
+    explicit Panel (BlatimProcessor&);
+    void paint (juce::Graphics&) override;
+    void resized() override;
+    void tick();
+
+private:
+    BlatimProcessor& proc;
+    juce::Image panelImg, wearImg;
+    std::vector<std::unique_ptr<juce::Slider>> sliders;
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAtt;
+    std::vector<std::unique_ptr<juce::ToggleButton>> toggles;
+    std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> toggleAtt;
+    KeyboardDisplay keyboard;
+    bool matLed = false;
+
+    void paintPlate (juce::Graphics&);
+    void paintWear (juce::Graphics&);
+    void paintSilkscreen (juce::Graphics&);
+};
+
+class Editor : public juce::AudioProcessorEditor, private juce::Timer
+{
+public:
+    explicit Editor (BlatimProcessor&);
+    ~Editor() override;
+    void resized() override;
+    void paint (juce::Graphics&) override;
+
+private:
+    void timerCallback() override { panel.tick(); }
+    LookAndFeel lnf;
+    Panel panel;
+};
+} // namespace blatim::ui
