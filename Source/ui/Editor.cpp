@@ -69,7 +69,7 @@ void Panel::tick()
 void Panel::paintPlate (juce::Graphics& g)
 {
     const auto r = getLocalBounds().toFloat();
-    if (panelImg.isValid()) { g.drawImage (panelImg, r, juce::RectanglePlacement::stretchToFit); paintWear (g); return; }
+    if (panelImg.isValid()) { g.drawImage (panelImg, r, juce::RectanglePlacement::stretchToFit); paintInsets (g); paintWear (g); return; }
 
     g.fillAll (theme::plate);
     // nedre däck för klaviaturen
@@ -93,7 +93,23 @@ void Panel::paintPlate (juce::Graphics& g)
         g.drawLine (p.x - 3.5f, p.y, p.x + 3.5f, p.y, 1.3f);
         g.drawLine (p.x, p.y - 3.5f, p.x, p.y + 3.5f, 1.3f);
     }
+    paintInsets (g);
     paintWear (g);
+}
+
+void Panel::paintInsets (juce::Graphics& g)
+{
+    for (const auto& s : L.sections)
+    {
+        if (s.frame < 2) continue;
+        const auto r = juce::Rectangle<float> (s.x + 4, s.y, s.w - 8, s.h);
+        g.setColour (juce::Colours::black.withAlpha (0.10f));
+        g.fillRoundedRectangle (r, 5.0f);
+        g.setColour (juce::Colours::black.withAlpha (0.25f));       // infälld: mörk överkant ...
+        g.drawLine (r.getX() + 5, r.getY() + 1, r.getRight() - 5, r.getY() + 1, 1.0f);
+        g.setColour (juce::Colours::white.withAlpha (0.05f));       // ... ljus underkant
+        g.drawLine (r.getX() + 5, r.getBottom() - 1, r.getRight() - 5, r.getBottom() - 1, 1.0f);
+    }
 }
 
 void Panel::paintWear (juce::Graphics& g)
@@ -114,21 +130,31 @@ void Panel::paintSilkscreen (juce::Graphics& g)
     g.setFont (theme::silkFont (10.0f));
     g.drawText ("MIDI", juce::Rectangle<float> (L.midiLedX + 9, L.midiLedY - 7, 40, 14), juce::Justification::centredLeft, false);
 
-    // sektioner: rubrik centrerad överst mellan två tryckta linjer (— DRONE —)
+    // sektioner: sliten tryckt ram med rubriken centrerad i överkanten (— DRONE —)
     for (const auto& s : L.sections)
     {
         const auto label = juce::String::fromUTF8 (s.label);
         const auto f = theme::silkFont (13.0f);
         const float tw = juce::GlyphArrangement::getStringWidth (f, label) + 16.0f;
-        const float cx = s.x + s.w * 0.5f, y = s.y;
-        g.setColour (theme::silkDim);
-        g.drawLine (s.x + 6, y, cx - tw * 0.5f, y, 1.0f);
-        g.drawLine (cx + tw * 0.5f, y, s.x + s.w - 6, y, 1.0f);
-        g.drawLine (s.x + 6, y, s.x + 6, y + 5, 1.0f);
-        g.drawLine (s.x + s.w - 6, y, s.x + s.w - 6, y + 5, 1.0f);
+        const float cx = s.x + s.w * 0.5f, x0 = s.x + 4, x1 = s.x + s.w - 4, y0 = s.y, y1 = s.y + s.h, r = 5.0f;
+        juce::Path frame;
+        frame.startNewSubPath (cx + tw * 0.5f, y0);
+        frame.lineTo (x1 - r, y0); frame.quadraticTo (x1, y0, x1, y0 + r);
+        frame.lineTo (x1, y1 - r); frame.quadraticTo (x1, y1, x1 - r, y1);
+        frame.lineTo (x0 + r, y1); frame.quadraticTo (x0, y1, x0, y1 - r);
+        frame.lineTo (x0, y0 + r); frame.quadraticTo (x0, y0, x0 + r, y0);
+        frame.lineTo (cx - tw * 0.5f, y0);
+        g.setColour (theme::silkDim.withAlpha (s.frame >= 2 ? 0.9f : 0.6f));
+        g.strokePath (frame, juce::PathStrokeType (s.frame >= 2 ? 1.4f : 1.0f));
+        if (s.frame >= 2)
+        {
+            // andra, inre linje som på gamla frontplattor
+            g.setColour (theme::silkDim.withAlpha (0.35f));
+            g.drawRoundedRectangle (juce::Rectangle<float> (x0 + 4, y0 + 4, (x1 - x0) - 8, (y1 - y0) - 8), 3.0f, 0.8f);
+        }
         g.setFont (f);
         g.setColour (theme::silk);
-        g.drawText (label, juce::Rectangle<float> (cx - tw * 0.5f, y - 9, tw, 18), juce::Justification::centred, false);
+        g.drawText (label, juce::Rectangle<float> (cx - tw * 0.5f, y0 - 9, tw, 18), juce::Justification::centred, false);
     }
 
     // rattetiketter (mindre och dovare än rubrikerna)

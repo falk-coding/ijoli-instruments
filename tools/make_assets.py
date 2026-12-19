@@ -31,14 +31,57 @@ SS = 4  # översampling
 A0, A1 = math.radians(-135), math.radians(135)
 
 
+def mottle(w, h, seed):
+    """Fläckig, ojämn struktur: flera lager mjukt brus i olika skalor (0..1)."""
+    rnd = random.Random(seed)
+    acc = Image.new("F", (w, h), 0.0)
+    for scale, weight in ((6, 0.45), (22, 0.3), (70, 0.15), (220, 0.1)):
+        small = Image.new("L", (max(2, w // scale), max(2, h // scale)))
+        small.putdata([rnd.randint(0, 255) for _ in range(small.width * small.height)])
+        layer = small.resize((w, h), Image.BICUBIC).convert("F")
+        acc = ImageMath_add(acc, layer, weight)
+    return acc
+
+
+def ImageMath_add(a, b, wgt):
+    from PIL import ImageMath
+    return ImageMath.lambda_eval(lambda e: e["a"] + e["b"] * wgt, a=a, b=b)
+
+
 def panel():
     w, h = 1000, 560
-    img = Image.new("RGB", (w, h), PLATE)
-    # matt korn och svag borstning
-    noise = Image.effect_noise((w, h), 14).convert("L")
+    base = Image.new("RGB", (w, h), PLATE)
+    # fläckig ton: ±10 % ljushet, lite varmare/kallare partier
+    mt = mottle(w, h, 21)
+    lum = mt.point(lambda v: v / 255.0 * 0 + v).convert("L")
+    lum = Image.eval(lum, lambda v: max(0, min(255, int((v - 128) * 1.6 + 128))))
+    dark = Image.new("RGB", (w, h), (46, 40, 34))
+    light = Image.new("RGB", (w, h), (72, 64, 54))
+    img = Image.composite(light, dark, lum)
+    img = Image.blend(base, img, 0.75)
+    # fint korn och svag borstning
+    noise = Image.effect_noise((w, h), 16).convert("L")
     img = Image.blend(img, Image.merge("RGB", (noise,) * 3), 0.045)
     streak = Image.effect_noise((w, 1), 30).convert("L").resize((w, h))
-    img = Image.blend(img, Image.merge("RGB", (streak,) * 3), 0.02)
+    img = Image.blend(img, Image.merge("RGB", (streak,) * 3), 0.025)
+    # smuts i hörn och kanter, nötta ljusare fläckar
+    rnd = random.Random(9)
+    grime = Image.new("L", (w, h), 0)
+    gd = ImageDraw.Draw(grime)
+    for _ in range(26):
+        x = rnd.choice([rnd.uniform(0, 120), rnd.uniform(w - 120, w), rnd.uniform(0, w)])
+        y = rnd.choice([rnd.uniform(0, 80), rnd.uniform(h - 160, h), rnd.uniform(0, h)])
+        r = rnd.uniform(20, 110)
+        gd.ellipse([x - r, y - r * rnd.uniform(0.5, 1.0), x + r, y + r * rnd.uniform(0.5, 1.0)], fill=rnd.randint(30, 80))
+    grime = grime.filter(ImageFilter.GaussianBlur(28))
+    img = Image.composite(Image.new("RGB", (w, h), (24, 21, 18)), img, grime)
+    rub = Image.new("L", (w, h), 0)
+    rd = ImageDraw.Draw(rub)
+    for _ in range(10):
+        x, y, r = rnd.uniform(60, w - 60), rnd.uniform(60, 440), rnd.uniform(30, 90)
+        rd.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=rnd.randint(20, 45))
+    rub = rub.filter(ImageFilter.GaussianBlur(30))
+    img = Image.composite(Image.new("RGB", (w, h), (86, 77, 65)), img, rub)
     # mjuk vinjett (matt, ingen glans)
     vig = Image.new("L", (w, h), 0)
     ImageDraw.Draw(vig).rectangle([0, 0, w - 1, h - 1], outline=255, width=40)
@@ -47,9 +90,11 @@ def panel():
     d = ImageDraw.Draw(img)
     # nedre däck för klaviaturen (klaviaturen ligger på y 456, däcket börjar 8 px ovanför)
     deck = 448
-    d.rectangle([0, deck, w, h], fill=(30, 27, 24))
-    d.line([0, deck, w, deck], fill=(78, 70, 61), width=1)
-    d.line([0, deck + 1, w, deck + 1], fill=(20, 18, 16), width=2)
+    deck_img = Image.composite(Image.new("RGB", (w, h), (34, 30, 26)), Image.new("RGB", (w, h), (24, 21, 18)), lum.point(lambda v: v // 3))
+    img.paste(deck_img.crop((0, deck, w, h)), (0, deck))
+    d = ImageDraw.Draw(img)
+    d.line([0, deck, w, deck], fill=(84, 75, 64), width=1)
+    d.line([0, deck + 1, w, deck + 1], fill=(16, 14, 12), width=2)
     d.rectangle([0, 0, w - 1, h - 1], outline=(30, 27, 24))
     d.line([1, 1, w - 2, 1], fill=PLATE_EDGE, width=2)
     d.line([1, 1, 1, h - 2], fill=PLATE_EDGE, width=2)
@@ -86,14 +131,14 @@ def wear():
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     # tunna repor
-    for _ in range(70):
+    for _ in range(140):
         x, y = rnd.uniform(0, w), rnd.uniform(0, h)
         a, l = rnd.uniform(-0.4, 0.4), rnd.uniform(8, 60)
         d.line([x, y, x + l * math.cos(a), y + l * math.sin(a)], fill=(255, 245, 225, rnd.randint(6, 16)), width=1)
     # nötta kanter och fläckar
-    for _ in range(14):
-        x, y, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.uniform(20, 90)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(20, 15, 10, rnd.randint(8, 18)))
+    for _ in range(30):
+        x, y, r = rnd.uniform(0, w), rnd.uniform(0, h), rnd.uniform(15, 90)
+        d.ellipse([x - r, y - r * rnd.uniform(0.4, 1), x + r, y + r * rnd.uniform(0.4, 1)], fill=(20, 15, 10, rnd.randint(10, 26)))
     img = img.filter(ImageFilter.GaussianBlur(0.6))
     edge = Image.new("L", (w, h), 0)
     ImageDraw.Draw(edge).rectangle([0, 0, w - 1, h - 1], outline=40, width=14)
@@ -102,11 +147,26 @@ def wear():
     img.save(os.path.join(OUT, "wear_overlay.png"))
 
 
+def shadow_layer(S, box, blur, alpha):
+    sh = Image.new("L", (S, S), 0)
+    ImageDraw.Draw(sh).ellipse(box, fill=alpha)
+    sh = sh.filter(ImageFilter.GaussianBlur(blur))
+    return Image.merge("RGBA", (Image.new("L", (S, S), 0),) * 3 + (sh,))
+
+
+def radial(d, c, r, inner, outer, off=(0, 0)):
+    for i in range(int(r), 0, -1):
+        t = i / r
+        col = tuple(int(o + (n - o) * (1 - t)) for n, o in zip(inner, outer))
+        d.ellipse([c[0] - i + off[0] * (1 - t), c[1] - i + off[1] * (1 - t), c[0] + i + off[0] * (1 - t), c[1] + i + off[1] * (1 - t)], fill=col + (255,))
+
+
 def knob_frame(size, pos, large):
     S = size * SS
     c = S / 2
     R = S / 2
     a = A0 + (A1 - A0) * pos
+    sin, cos = math.sin(a), math.cos(a)
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     # skalstreck (tryck på plåten, roterar inte)
@@ -114,66 +174,57 @@ def knob_frame(size, pos, large):
     for i in range(marks):
         m = A0 + (A1 - A0) * i / (marks - 1)
         major = (not large) or i % 2 == 0
-        r0, r1 = R * (0.86 if major else 0.91), R * 0.985
+        r0, r1 = R * (0.88 if major else 0.92), R * 0.995
         d.line([c + r0 * math.sin(m), c - r0 * math.cos(m), c + r1 * math.sin(m), c - r1 * math.cos(m)],
                fill=SILK_DIM + (220,), width=max(1, int(S * (0.02 if major else 0.012))))
-    skirt = R * (0.8 if large else 0.76)
-    # skugga under chassit
-    sh = Image.new("L", (S, S), 0)
-    off = S * 0.05
-    ImageDraw.Draw(sh).ellipse([c - skirt, c - skirt + off, c + skirt, c + skirt + off], fill=200)
-    sh = sh.filter(ImageFilter.GaussianBlur(S * 0.045))
-    img.alpha_composite(Image.merge("RGBA", (Image.new("L", (S, S), 0),) * 3 + (sh,)))
+    flange = R * 0.8
+    skirt = R * (0.66 if large else 0.64)
+    wall = R * (0.1 if large else 0.08)
+    # skugga (förskjuten nedåt = höjd)
+    img.alpha_composite(shadow_layer(S, [c - flange * 0.97, c - flange + S * 0.045, c + flange * 0.97, c + flange + S * 0.045], S * 0.028, 215))
     d = ImageDraw.Draw(img)
+    # krage / fläns vid basen
+    if large:
+        radial(d, (c, c), flange, (150, 141, 126), (88, 82, 72), (-S * 0.05, -S * 0.05))
+        for rr in range(int(skirt), int(flange), SS):
+            d.ellipse([c - rr, c - rr, c + rr, c + rr], outline=(0, 0, 0, 28), width=1)
+    else:
+        radial(d, (c, c), flange, (40, 36, 32), (18, 16, 14), (-S * 0.04, -S * 0.04))
+    d.ellipse([c - flange, c - flange, c + flange, c + flange], outline=(10, 9, 8, 200), width=SS)
+    d.arc([c - flange + SS, c - flange + SS, c + flange - SS, c + flange - SS], 190, 315,
+          fill=(255, 248, 232, 70 if large else 26), width=SS)
+    # sidovägg (kjolen sedd lite uppifrån)
+    d.ellipse([c - skirt, c - skirt + wall, c + skirt, c + skirt + wall], fill=(8, 7, 6, 255))
+    d.rectangle([c - skirt, c, c + skirt, c + wall], fill=(8, 7, 6, 255))
     # kjol med räfflor
-    d.ellipse([c - skirt, c - skirt, c + skirt, c + skirt], fill=SKIRT, outline=(18, 16, 14), width=SS)
-    inner = skirt * (0.8 if large else 0.74)
+    d.ellipse([c - skirt, c - skirt, c + skirt, c + skirt], fill=SKIRT, outline=(14, 12, 11), width=SS)
+    inner = skirt * (0.78 if large else 0.74)
     ribs = 48 if large else 32
     for i in range(ribs):
         ra = a + 2 * math.pi * i / ribs
         d.line([c + inner * math.sin(ra), c - inner * math.cos(ra), c + skirt * 0.96 * math.sin(ra), c - skirt * 0.96 * math.cos(ra)],
-               fill=(26, 23, 21), width=SS)
-    # kantreflektion uppe till vänster
-    d.arc([c - skirt + SS, c - skirt + SS, c + skirt - SS, c + skirt - SS], 195, 300, fill=(255, 245, 225, 40), width=SS)
-    top = skirt * (0.62 if large else 0.7)
+               fill=(24, 21, 19), width=SS)
+    d.arc([c - skirt + SS, c - skirt + SS, c + skirt - SS, c + skirt - SS], 195, 300, fill=(255, 245, 225, 46), width=SS)
+    top = skirt * (0.66 if large else 0.72)
     if large:
-        # borstad metallkåpa
-        cap = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        cd = ImageDraw.Draw(cap)
-        for i in range(int(top), 0, -1):
-            t = i / top
-            col = tuple(int(lo + (hi - lo) * (0.55 + 0.45 * (1 - t))) for lo, hi in zip((93, 86, 75), (154, 145, 130)))
-            cd.ellipse([c - i, c - i, c + i, c + i], fill=col + (255,))
+        radial(d, (c, c), top, (168, 159, 144), (96, 89, 78), (-S * 0.04, -S * 0.04))
         rnd = random.Random(3)
-        for i in range(0, int(top), SS):
-            cd.ellipse([c - i, c - i, c + i, c + i], outline=(0, 0, 0, rnd.randint(8, 22)), width=1)
-        img.alpha_composite(cap)
-        d = ImageDraw.Draw(img)
-        d.arc([c - top, c - top, c + top, c + top], 200, 290, fill=(255, 250, 235, 70), width=SS)
-        d.ellipse([c - top, c - top, c + top, c + top], outline=(20, 18, 16, 200), width=SS)
-        d.line([c + top * 0.18 * math.sin(a), c - top * 0.18 * math.cos(a), c + top * 0.9 * math.sin(a), c - top * 0.9 * math.cos(a)],
-               fill=(22, 20, 18), width=int(S * 0.035))
-        d.line([c + top * 1.05 * math.sin(a), c - top * 1.05 * math.cos(a), c + skirt * 0.95 * math.sin(a), c - skirt * 0.95 * math.cos(a)],
-               fill=SILK, width=int(S * 0.045))
+        for rr in range(0, int(top), SS):
+            d.ellipse([c - rr, c - rr, c + rr, c + rr], outline=(0, 0, 0, rnd.randint(8, 24)), width=1)
+        d.arc([c - top, c - top, c + top, c + top], 200, 290, fill=(255, 250, 235, 80), width=SS)
+        d.ellipse([c - top, c - top, c + top, c + top], outline=(20, 18, 16, 210), width=SS)
+        d.line([c + top * 0.15 * sin, c - top * 0.15 * cos, c + top * 0.9 * sin, c - top * 0.9 * cos], fill=(22, 20, 18), width=int(S * 0.035))
     else:
-        # bakelittopp, svagt ljus uppifrån
-        for i in range(int(top), 0, -1):
-            pass
-        grad = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        gd = ImageDraw.Draw(grad)
-        steps = int(top * 2)
-        for j in range(steps):
-            t = j / steps
-            col = tuple(int(x) for x in (40 - 18 * t, 36 - 16 * t, 33 - 15 * t))
-            y = c - top + j
-            half = math.sqrt(max(0.0, top * top - (y - c) ** 2))
-            gd.line([c - half, y, c + half, y], fill=col + (255,))
-        img.alpha_composite(grad)
-        d = ImageDraw.Draw(img)
-        d.arc([c - top + SS, c - top + SS, c + top - SS, c + top - SS], 205, 290, fill=(255, 245, 225, 30), width=SS)
-        w = max(SS * 2, int(S * 0.065))
-        d.line([c + skirt * 0.22 * math.sin(a), c - skirt * 0.22 * math.cos(a), c + skirt * 0.92 * math.sin(a), c - skirt * 0.92 * math.cos(a)],
-               fill=SILK, width=w)
+        radial(d, (c, c), top, (44, 40, 36), (22, 20, 18), (-S * 0.05, -S * 0.07))
+        d.arc([c - top + SS, c - top + SS, c + top - SS, c + top - SS], 205, 290, fill=(255, 245, 225, 36), width=SS)
+        d.line([c + top * 0.18 * sin, c - top * 0.18 * cos, c + top * 0.92 * sin, c - top * 0.92 * cos], fill=SILK, width=max(SS * 2, int(S * 0.06)))
+    # markeringsprick på kjolens kant
+    pr = S * (0.026 if large else 0.032)
+    px, py = c + skirt * 0.87 * sin, c - skirt * 0.87 * cos
+    d.ellipse([px - pr, py - pr, px + pr, py + pr], fill=SILK)
+    if large:
+        # visarstreck på flänsen
+        d.line([c + skirt * 1.02 * sin, c - skirt * 1.02 * cos, c + flange * 0.96 * sin, c - flange * 0.96 * cos], fill=(30, 27, 24), width=int(S * 0.03))
     return img.resize((size, size), Image.LANCZOS)
 
 

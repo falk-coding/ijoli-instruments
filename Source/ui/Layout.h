@@ -15,7 +15,7 @@ enum class Kind { Small, Large, Stepped };   // Stepped = vred för val-parametr
 struct Knob    { const char* param; const char* label; float cx, cy; Kind kind; };   // mittpunkt
 struct Toggle  { const char* param; const char* label; float x, y; };                // övre vänstra hörn
 struct Pad     { const char* id;    const char* label; float x, y; };                // övre vänstra hörn (reserverad)
-struct Section { const char* label; float x, y, w, h; };
+struct Section { const char* label; float x, y, w, h, frame; };   // frame: 1 = sliten tryckt ram, 2 = tydligare ram + infälld platta
 struct Tick    { const char* param; float cx, cy; };                                 // lägestext runt ett vred
 struct Rect    { float x, y, w, h; };
 
@@ -43,13 +43,13 @@ inline constexpr PanelLayout kLayout {
     36, 96,                          // C2 – C7
 
     {{
-        { "DRONE",     20,  74, 230, 180 },
-        { "PAD",      260,  74, 230, 180 },
-        { "PULS",     500,  74, 290, 180 },
-        { "MAKRO",    800,  74, 180, 370 },
-        { "FÄLT",      20, 264, 230, 180 },
-        { "RUM",      260, 264, 330, 180 },
-        { "STYRNING", 600, 264, 190, 180 },
+        { "DRONE",     20,  74, 230, 180, 2 },
+        { "PAD",      260,  74, 230, 180, 1 },
+        { "PULS",     500,  74, 290, 180, 1 },
+        { "MAKRO",    800,  74, 180, 370, 2 },
+        { "FÄLT",      20, 264, 230, 180, 1 },
+        { "RUM",      260, 264, 330, 180, 1 },
+        { "STYRNING", 600, 264, 190, 180, 1 },
     }},
 
     {{

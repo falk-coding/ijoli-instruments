@@ -39,7 +39,7 @@ def parse_layout():
     knobs = [(m[0], m[1], float(m[2]), float(m[3]), m[4]) for m in
              re.findall(r'\{\s*"(\w+)",\s*"([^"]+)",\s*' + num + r",\s*" + num + r",\s*Kind::(\w+)\s*\}", src)]
     sections = [(m[0], *map(float, m[1:])) for m in
-                re.findall(r'\{\s*"([^"]+)",\s*' + num + r",\s*" + num + r",\s*" + num + r",\s*" + num + r"\s*\}", src)]
+                re.findall(r'\{\s*"([^"]+)",\s*' + num + r",\s*" + num + r",\s*" + num + r",\s*" + num + r",\s*" + num + r"\s*\}", src)]
     toggles = [(m[0], m[1], float(m[2]), float(m[3])) for m in
                re.findall(r'\{\s*"(\w+)",\s*"([^"]+)",\s*' + num + r",\s*" + num + r"\s*\}", src)]
     head = src[src.index("constexpr PanelLayout kLayout"):]
@@ -102,17 +102,32 @@ def main():
     text(L["logo"][0] + 2, L["logo"][1] + 34, 300, 14, "falk elektro  /  generativ ambient", font(11 * S, False), SILK_DIM, "l")
     text(L["led"][0] + 9, L["led"][1] - 7, 40, 14, "MIDI", font(10 * S), SILK_DIM, "l")
 
-    # sektioner: — RUBRIK — centrerad överst
-    for (lab, x, y, w, h) in L["sections"]:
+    # sektioner: sliten ram med rubrik i överkanten; DRONE/MAKRO tydligare + infälld platta
+    for (lab, x, y, w, h, fr) in L["sections"]:
         f = font(13 * S)
         tw = d.textlength(lab, font=f) / S + 16
         cx = x + w / 2
-        lw = max(1, int(S))
-        d.line([s(x + 6), s(y), s(cx - tw / 2), s(y)], fill=SILK_DIM, width=lw)
-        d.line([s(cx + tw / 2), s(y), s(x + w - 6), s(y)], fill=SILK_DIM, width=lw)
-        d.line([s(x + 6), s(y), s(x + 6), s(y + 5)], fill=SILK_DIM, width=lw)
-        d.line([s(x + w - 6), s(y), s(x + w - 6), s(y + 5)], fill=SILK_DIM, width=lw)
-        text(cx - tw / 2, y - 9, tw, 18, lab, f, SILK)
+        x0, x1, y0, y1 = x + 4, x + w - 4, y, y + h
+        if fr >= 2:
+            ins = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            idr = ImageDraw.Draw(ins)
+            idr.rounded_rectangle([s(x0), s(y0), s(x1), s(y1)], radius=s(5), fill=(0, 0, 0, 26))
+            idr.line([s(x0 + 5), s(y0 + 1), s(x1 - 5), s(y0 + 1)], fill=(0, 0, 0, 64), width=int(S))
+            idr.line([s(x0 + 5), s(y1 - 1), s(x1 - 5), s(y1 - 1)], fill=(255, 255, 255, 13), width=int(S))
+            base.alpha_composite(ins)
+        col = SILK_DIM + (int(255 * (0.9 if fr >= 2 else 0.6)),)
+        lw = max(1, int(S * (1.4 if fr >= 2 else 1.0)))
+        r = 5
+        d.line([s(cx + tw / 2), s(y0), s(x1 - r), s(y0)], fill=col, width=lw)
+        d.line([s(x0 + r), s(y0), s(cx - tw / 2), s(y0)], fill=col, width=lw)
+        d.line([s(x1), s(y0 + r), s(x1), s(y1 - r)], fill=col, width=lw)
+        d.line([s(x0), s(y0 + r), s(x0), s(y1 - r)], fill=col, width=lw)
+        d.line([s(x0 + r), s(y1), s(x1 - r), s(y1)], fill=col, width=lw)
+        for (ax, ay, st) in ((x1 - 2 * r, y0, 270), (x1 - 2 * r, y1 - 2 * r, 0), (x0, y1 - 2 * r, 90), (x0, y0, 180)):
+            d.arc([s(ax), s(ay), s(ax + 2 * r), s(ay + 2 * r)], st, st + 90, fill=col, width=lw)
+        if fr >= 2:
+            d.rounded_rectangle([s(x0 + 4), s(y0 + 4), s(x1 - 4), s(y1 - 4)], radius=s(3), outline=SILK_DIM + (90,), width=max(1, int(0.8 * S)))
+        text(cx - tw / 2, y0 - 9, tw, 18, lab, f, SILK)
 
     # ojämnt tryck: korn + slitna fläckar på tryck-lagret
     import random

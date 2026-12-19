@@ -28,15 +28,46 @@ void LookAndFeel::drawVectorKnob (juce::Graphics& g, juce::Rectangle<float> r, f
     {
         const float m = kRotStart + (kRotEnd - kRotStart) * (float) i / (float) (marks - 1);
         const bool major = stepped || ! large || i % 2 == 0;
-        const auto p0 = c.getPointOnCircumference (R * (major ? 0.84f : 0.9f), m), p1 = c.getPointOnCircumference (R * 0.98f, m);
+        const auto p0 = c.getPointOnCircumference (R * (major ? 0.88f : 0.92f), m), p1 = c.getPointOnCircumference (R * 0.995f, m);
         g.drawLine ({ p0, p1 }, major ? 1.3f : 0.8f);
     }
 
-    const float skirt = R * (large ? 0.8f : 0.76f);
+    const float skirt = R * (large ? 0.66f : 0.64f);
+    const float flange = R * 0.8f;
+    const float wallH = R * (large ? 0.1f : 0.08f);
     juce::Path chassis;
+    chassis.addEllipse (c.x - flange, c.y - flange + wallH * 0.5f, flange * 2, flange * 2);
+    // skugga under chassit (förskjuten nedåt = höjd)
+    juce::DropShadow (juce::Colours::black.withAlpha (0.8f), juce::roundToInt (R * 0.2f), { 0, juce::roundToInt (R * 0.14f) }).drawForPath (g, chassis);
+
+    // krage / fläns vid basen
+    const auto fl = juce::Rectangle<float> (c.x - flange, c.y - flange, flange * 2, flange * 2);
+    if (large)
+    {
+        g.setGradientFill (juce::ColourGradient (theme::metalHi.darker (0.15f), fl.getX(), fl.getY(), theme::metalLo.darker (0.3f), fl.getRight(), fl.getBottom(), false));
+        g.fillEllipse (fl);
+        g.setColour (juce::Colours::black.withAlpha (0.12f));
+        for (float rr = skirt + 1.0f; rr < flange; rr += 1.5f) g.drawEllipse (c.x - rr, c.y - rr, rr * 2, rr * 2, 0.5f);
+    }
+    else
+    {
+        g.setColour (theme::knobBody.darker (0.5f));
+        g.fillEllipse (fl);
+    }
+    g.setColour (juce::Colours::black.withAlpha (0.6f));
+    g.drawEllipse (fl, 1.0f);
+    juce::Path flRim;
+    flRim.addCentredArc (c.x, c.y, flange - 0.6f, flange - 0.6f, 0.0f, -2.3f, -0.1f, true);
+    g.setColour (juce::Colours::white.withAlpha (large ? 0.22f : 0.08f));
+    g.strokePath (flRim, juce::PathStrokeType (1.0f));
+
+    // sidovägg: kjolen sedd lite uppifrån
+    g.setColour (juce::Colours::black);
+    g.fillEllipse (c.x - skirt, c.y - skirt + wallH, skirt * 2, skirt * 2);
+    g.setColour (juce::Colours::black.withAlpha (0.5f));
+    g.fillRect (c.x - skirt, c.y, skirt * 2, wallH);
+    chassis.clear();
     chassis.addEllipse (c.x - skirt, c.y - skirt, skirt * 2, skirt * 2);
-    // skugga under chassit
-    juce::DropShadow (juce::Colours::black.withAlpha (0.75f), juce::roundToInt (R * 0.18f), { 0, juce::roundToInt (R * 0.1f) }).drawForPath (g, chassis);
 
     // kjol med räfflor
     g.setColour (theme::knobSkirt);
@@ -85,6 +116,12 @@ void LookAndFeel::drawVectorKnob (juce::Graphics& g, juce::Rectangle<float> r, f
         g.strokePath (hi, juce::PathStrokeType (1.0f));
     }
 
+    // vit markeringsprick på kjolens kant
+    {
+        const auto dp = c.getPointOnCircumference (skirt * 0.86f, a);
+        g.setColour (theme::knobMark);
+        g.fillEllipse (dp.x - R * 0.045f, dp.y - R * 0.045f, R * 0.09f, R * 0.09f);
+    }
     // visare
     if (large)
     {

@@ -30,6 +30,7 @@ private:
 
     void paintPlate (juce::Graphics&);
     void paintWear (juce::Graphics&);
+    void paintInsets (juce::Graphics&);
     void paintSilkscreen (juce::Graphics&);
     void buildSilk();
 };
