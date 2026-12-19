@@ -87,12 +87,12 @@ def panel():
     ImageDraw.Draw(vig).rectangle([0, 0, w - 1, h - 1], outline=255, width=40)
     vig = vig.filter(ImageFilter.GaussianBlur(40))
     img = Image.composite(Image.new("RGB", (w, h), PLATE_DARK), img, vig.point(lambda v: v * 0.5))
-    d = ImageDraw.Draw(img)
+    d = ImageDraw.Draw(img, "RGBA")
     # nedre däck för klaviaturen (klaviaturen ligger på y 456, däcket börjar 8 px ovanför)
     deck = 448
     deck_img = Image.composite(Image.new("RGB", (w, h), (34, 30, 26)), Image.new("RGB", (w, h), (24, 21, 18)), lum.point(lambda v: v // 3))
     img.paste(deck_img.crop((0, deck, w, h)), (0, deck))
-    d = ImageDraw.Draw(img)
+    d = ImageDraw.Draw(img, "RGBA")
     d.line([0, deck, w, deck], fill=(84, 75, 64), width=1)
     d.line([0, deck + 1, w, deck + 1], fill=(16, 14, 12), width=2)
     d.rectangle([0, 0, w - 1, h - 1], outline=(30, 27, 24))
@@ -129,7 +129,7 @@ def wear():
     w, h = 1000, 560
     rnd = random.Random(11)
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
+    d = ImageDraw.Draw(img, "RGBA")
     # tunna repor
     for _ in range(140):
         x, y = rnd.uniform(0, w), rnd.uniform(0, h)
@@ -161,70 +161,63 @@ def radial(d, c, r, inner, outer, off=(0, 0)):
         d.ellipse([c[0] - i + off[0] * (1 - t), c[1] - i + off[1] * (1 - t), c[0] + i + off[0] * (1 - t), c[1] + i + off[1] * (1 - t)], fill=col + (255,))
 
 
+# Vingvred ("pointer knob"): rund bas med upphöjd, avsmalnande vinge och vit visarlinje.
+KNOB_COLS = {
+    "black": dict(base=(24, 22, 19), top=(34, 31, 28), wall=(8, 7, 6), fin=(56, 51, 45), finWall=(17, 15, 13)),
+    "red":   dict(base=(112, 34, 26), top=(128, 42, 32), wall=(50, 14, 10), fin=(156, 58, 44), finWall=(92, 27, 20)),
+}
+
+
 def knob_frame(size, pos, large):
     S = size * SS
     c = S / 2
     R = S / 2
     a = A0 + (A1 - A0) * pos
-    sin, cos = math.sin(a), math.cos(a)
+    col = KNOB_COLS["red" if large else "black"]
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
+    d = ImageDraw.Draw(img, "RGBA")
     # skalstreck (tryck på plåten, roterar inte)
     marks = 21 if large else 11
     for i in range(marks):
         m = A0 + (A1 - A0) * i / (marks - 1)
         major = (not large) or i % 2 == 0
-        r0, r1 = R * (0.88 if major else 0.92), R * 0.995
+        r0, r1 = R * (0.86 if major else 0.91), R * 0.995
         d.line([c + r0 * math.sin(m), c - r0 * math.cos(m), c + r1 * math.sin(m), c - r1 * math.cos(m)],
                fill=SILK_DIM + (220,), width=max(1, int(S * (0.02 if major else 0.012))))
-    flange = R * 0.8
-    skirt = R * (0.66 if large else 0.64)
-    wall = R * (0.1 if large else 0.08)
-    # skugga (förskjuten nedåt = höjd)
-    img.alpha_composite(shadow_layer(S, [c - flange * 0.97, c - flange + S * 0.045, c + flange * 0.97, c + flange + S * 0.045], S * 0.028, 215))
-    d = ImageDraw.Draw(img)
-    # krage / fläns vid basen
-    if large:
-        radial(d, (c, c), flange, (150, 141, 126), (88, 82, 72), (-S * 0.05, -S * 0.05))
-        for rr in range(int(skirt), int(flange), SS):
-            d.ellipse([c - rr, c - rr, c + rr, c + rr], outline=(0, 0, 0, 28), width=1)
-    else:
-        radial(d, (c, c), flange, (40, 36, 32), (18, 16, 14), (-S * 0.04, -S * 0.04))
-    d.ellipse([c - flange, c - flange, c + flange, c + flange], outline=(10, 9, 8, 200), width=SS)
-    d.arc([c - flange + SS, c - flange + SS, c + flange - SS, c + flange - SS], 190, 315,
-          fill=(255, 248, 232, 70 if large else 26), width=SS)
-    # sidovägg (kjolen sedd lite uppifrån)
-    d.ellipse([c - skirt, c - skirt + wall, c + skirt, c + skirt + wall], fill=(8, 7, 6, 255))
-    d.rectangle([c - skirt, c, c + skirt, c + wall], fill=(8, 7, 6, 255))
-    # kjol med räfflor
-    d.ellipse([c - skirt, c - skirt, c + skirt, c + skirt], fill=SKIRT, outline=(14, 12, 11), width=SS)
-    inner = skirt * (0.78 if large else 0.74)
-    ribs = 48 if large else 32
-    for i in range(ribs):
-        ra = a + 2 * math.pi * i / ribs
-        d.line([c + inner * math.sin(ra), c - inner * math.cos(ra), c + skirt * 0.96 * math.sin(ra), c - skirt * 0.96 * math.cos(ra)],
-               fill=(24, 21, 19), width=SS)
-    d.arc([c - skirt + SS, c - skirt + SS, c + skirt - SS, c + skirt - SS], 195, 300, fill=(255, 245, 225, 46), width=SS)
-    top = skirt * (0.66 if large else 0.72)
-    if large:
-        radial(d, (c, c), top, (168, 159, 144), (96, 89, 78), (-S * 0.04, -S * 0.04))
-        rnd = random.Random(3)
-        for rr in range(0, int(top), SS):
-            d.ellipse([c - rr, c - rr, c + rr, c + rr], outline=(0, 0, 0, rnd.randint(8, 24)), width=1)
-        d.arc([c - top, c - top, c + top, c + top], 200, 290, fill=(255, 250, 235, 80), width=SS)
-        d.ellipse([c - top, c - top, c + top, c + top], outline=(20, 18, 16, 210), width=SS)
-        d.line([c + top * 0.15 * sin, c - top * 0.15 * cos, c + top * 0.9 * sin, c - top * 0.9 * cos], fill=(22, 20, 18), width=int(S * 0.035))
-    else:
-        radial(d, (c, c), top, (44, 40, 36), (22, 20, 18), (-S * 0.05, -S * 0.07))
-        d.arc([c - top + SS, c - top + SS, c + top - SS, c + top - SS], 205, 290, fill=(255, 245, 225, 36), width=SS)
-        d.line([c + top * 0.18 * sin, c - top * 0.18 * cos, c + top * 0.92 * sin, c - top * 0.92 * cos], fill=SILK, width=max(SS * 2, int(S * 0.06)))
-    # markeringsprick på kjolens kant
-    pr = S * (0.026 if large else 0.032)
-    px, py = c + skirt * 0.87 * sin, c - skirt * 0.87 * cos
-    d.ellipse([px - pr, py - pr, px + pr, py + pr], fill=SILK)
-    if large:
-        # visarstreck på flänsen
-        d.line([c + skirt * 1.02 * sin, c - skirt * 1.02 * cos, c + flange * 0.96 * sin, c - flange * 0.96 * cos], fill=(30, 27, 24), width=int(S * 0.03))
+    rb = R * 0.7            # basens radie
+    wall = R * 0.09         # basens synliga sidovägg
+    fwall = R * 0.08        # vingens höjd
+    # skugga
+    img.alpha_composite(shadow_layer(S, [c - rb, c - rb + S * 0.05, c + rb, c + rb + S * 0.05], S * 0.03, 220))
+    d = ImageDraw.Draw(img, "RGBA")
+    # bas: sidovägg + ovansida
+    d.ellipse([c - rb, c - rb + wall, c + rb, c + rb + wall], fill=col["wall"] + (255,))
+    d.rectangle([c - rb, c, c + rb, c + wall], fill=col["wall"] + (255,))
+    radial(d, (c, c), rb, col["top"], col["base"], (-S * 0.06, -S * 0.08))
+    d.arc([c - rb + SS, c - rb + SS, c + rb - SS, c + rb - SS], 200, 300, fill=(255, 245, 230, 40), width=SS)
+
+    # vingen: avsmalnande ås tvärs över, spetsen pekar åt visarens håll
+    def rot(px, py):  # lokala koordinater (spets uppåt = -y) → bild
+        return (c + px * math.cos(a) - py * math.sin(a), c + px * math.sin(a) + py * math.cos(a))
+    L0, L1 = rb * 0.96, rb * 0.82      # spets, bakkant
+    wf, wb = rb * 0.12, rb * 0.27      # halva bredden fram / bak
+    pts = [(-wf, -L0), (wf, -L0), (wb, L1 * 0.7), (wb * 0.75, L1), (-wb * 0.75, L1), (-wb, L1 * 0.7)]
+    poly = [rot(x, y) for x, y in pts]
+    d.polygon([(x, y + fwall) for x, y in poly], fill=col["finWall"] + (255,))
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        d.polygon([(x0, y0), (x1, y1), (x1, y1 + fwall), (x0, y0 + fwall)], fill=col["finWall"] + (255,))
+    d.polygon(poly, fill=col["fin"] + (255,))
+    # ljusare kant på ena sidan av åsen och mörkare på den andra (rundad ovansida)
+    hl = [rot(x, y) for x, y in [(-wf, -L0), (-wf * 0.35, -L0), (-wb * 0.35, L1 * 0.7), (-wb, L1 * 0.7)]]
+    d.polygon(hl, fill=(255, 245, 230, 22))
+    sh = [rot(x, y) for x, y in [(wf * 0.35, -L0), (wf, -L0), (wb, L1 * 0.7), (wb * 0.35, L1 * 0.7)]]
+    d.polygon(sh, fill=(0, 0, 0, 22))
+    # vit visarlinje längs åsen, från mitten till spetsen
+    lw = max(SS * 2, int(S * (0.035 if large else 0.045)))
+    d.line([rot(0, -rb * 0.15), rot(0, -L0 * 0.98)], fill=SILK, width=lw)
+    # och ner längs basens kant vid spetsen
+    tx, ty = rot(0, -L0 * 0.98)
+    d.line([tx, ty, tx, ty + fwall], fill=SILK, width=lw)
     return img.resize((size, size), Image.LANCZOS)
 
 
@@ -250,7 +243,7 @@ def toggle():
     for f, on in enumerate((False, True)):
         S = size * SS
         img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
+        d = ImageDraw.Draw(img, "RGBA")
         l = S * 0.18
         led(d, [S / 2 - l / 2, S * 0.06, S / 2 + l / 2, S * 0.06 + l], on)
         k = [S * 0.14, S * 0.06 + l + S * 0.12, S * 0.86, S * 0.94]
@@ -258,7 +251,7 @@ def toggle():
         ImageDraw.Draw(sh).rounded_rectangle([k[0], k[1] + S * 0.03, k[2], k[3] + S * 0.03], radius=SS * 2, fill=180)
         sh = sh.filter(ImageFilter.GaussianBlur(S * 0.03))
         img.alpha_composite(Image.merge("RGBA", (Image.new("L", (S, S), 0),) * 3 + (sh,)))
-        d = ImageDraw.Draw(img)
+        d = ImageDraw.Draw(img, "RGBA")
         d.rounded_rectangle(k, radius=SS * 2, fill=(10, 9, 8, 230))
         inset = SS * (3 if on else 1.5)
         kk = [k[0] + inset, k[1] + inset, k[2] - inset, k[3] - inset]
@@ -275,7 +268,7 @@ def pad():
     for f, down in enumerate((False, True)):
         S = size * SS
         img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
+        d = ImageDraw.Draw(img, "RGBA")
         d.rounded_rectangle([S * 0.04, S * 0.04, S * 0.96, S * 0.96], radius=S * 0.08, fill=(12, 11, 10, 220))
         inset = S * (0.1 if down else 0.07)
         d.rounded_rectangle([inset, inset, S - inset, S - inset], radius=S * 0.07, fill=(52, 48, 43) if not down else (44, 40, 36))

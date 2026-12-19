@@ -83,7 +83,7 @@ def main():
     if wear: img.alpha_composite(wear.resize((W, H), Image.LANCZOS))
     base = img
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # tryck-lager (får ojämnhet)
-    d = ImageDraw.Draw(img)
+    d = ImageDraw.Draw(img, "RGBA")
     s = lambda v: v * S
 
     def text(x, y, w, h, t, f, col, align="c"):
@@ -140,7 +140,7 @@ def main():
     img.putalpha(alpha)
     base.alpha_composite(img)
     img = base
-    d = ImageDraw.Draw(img)
+    d = ImageDraw.Draw(img, "RGBA")
     led(L["led"][0], L["led"][1], 9, True)
 
     small, large = asset("knob_small_strip.png"), asset("knob_large_strip.png")
@@ -214,7 +214,7 @@ def main():
         sd.rounded_rectangle([s(x0 + bw * 0.16), s(keys[1] + 2.5), s(x0 + bw * 1.2), s(keys[1] + keys[3] * 0.6 + 4.5)], radius=s(2), fill=(0, 0, 0, 110))
     from PIL import ImageFilter
     img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(s(1.5))))
-    d = ImageDraw.Draw(img)
+    d = ImageDraw.Draw(img, "RGBA")
     for (n, x0, bw) in bkeys:
         down = n in EXAMPLE_SOUND
         hgt = keys[3] * 0.6
