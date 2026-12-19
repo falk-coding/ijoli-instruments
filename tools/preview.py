@@ -53,9 +53,31 @@ def parse_layout():
                 logo=(v[8], v[9]), mark=(v[10], v[11]), led=(v[12], v[13]), knobs=knobs, sections=sections, toggles=toggles, disp=disp)
 
 
+def _f(name, px):
+    return ImageFont.truetype(os.path.join(ROOT, "fonts", name), max(6, int(round(px / 1.17))))
+
+
+def label(px, bold=True):   # Helvetica Condensed-typ
+    return _f("texgyreheroscn-bold.otf" if bold else "texgyreheroscn-regular.otf", px)
+
+
+def head(px):               # Helvetica Bold-typ
+    return _f("texgyreheros-bold.otf", px)
+
+
+def brand(px):              # Avant Garde/Futura-typ
+    return _f("texgyreadventor-bold.otf", px)
+
+
+def mono(px):               # bara displayen
+    return _f("DejaVuSansMono-Bold.ttf", px)
+
+
+TRACK = {}  # font -> extra spärrning (andel av storlek), som withExtraKerningFactor i JUCE
+
+
 def font(px, bold=True):
-    f = "DejaVuSansMono-Bold.ttf" if bold else "DejaVuSansMono.ttf"
-    return ImageFont.truetype(os.path.join(ROOT, "fonts", f), max(6, int(round(px / 1.17))))
+    return label(px, bold)
 
 
 def asset(name):
@@ -88,11 +110,19 @@ def main():
     d = Blend(img)
     s = lambda v: v * S
 
-    def text(x, y, w, h, t, f, col, align="c"):
+    def text(x, y, w, h, t, f, col, align="c", track=None):
+        if track is None:
+            track = 0.14 if "heros-bold" in f.path else (0.06 if "heroscn" in f.path else 0.0)
+        extra = track * f.size * 1.17
+        widths = [d.textlength(ch, font=f) for ch in t]
+        tw = sum(widths) + extra * max(0, len(t) - 1)
         bb = d.textbbox((0, 0), t, font=f)
-        tw, th = bb[2] - bb[0], bb[3] - bb[1]
-        tx = s(x) + (s(w) - tw) / 2 if align == "c" else s(x)
-        d.text((tx - bb[0], s(y) + (s(h) - th) / 2 - bb[1]), t, font=f, fill=col)
+        th = bb[3] - bb[1]
+        tx = s(x) + (s(w) - tw) / 2 if align == "c" else (s(x + w) - tw if align == "r" else s(x))
+        ty = s(y) + (s(h) - th) / 2 - bb[1]
+        for ch, cw in zip(t, widths):
+            d.text((tx, ty), ch, font=f, fill=col)
+            tx += cw + extra
 
     def led(cx, cy, dia, on):
         r = s(dia) / 2
@@ -105,13 +135,13 @@ def main():
     if mark:
         mw = ms * mark.width / mark.height
         img.alpha_composite(mark.resize((int(s(mw)), int(s(ms))), Image.LANCZOS), (int(s(L["mark"][0])), int(s(L["mark"][1]))))
-    text(lx, ly + 2, 200, 22, "modell4", font(20 * S), SILK, "l")
-    text(lx + 1, ly + 25, 200, 12, "generativ ambient", font(9.5 * S, False), SILK_DIM, "l")
-    text(L["led"][0] + 9, L["led"][1] - 7, 40, 14, "MIDI", font(10 * S), SILK_DIM, "l")
+    text(lx, ly + 2, 200, 22, "modell4", brand(24 * S), SILK, "l")
+    text(lx + 1, ly + 25, 200, 12, "GENERATIV AMBIENT", label(10 * S, False), SILK_DIM, "l")
+    text(L["led"][0] + 9, L["led"][1] - 7, 40, 14, "MIDI", label(10 * S), SILK_DIM, "l")
     # sektioner: sliten ram med rubrik i överkanten; DRONE/MAKRO tydligare + infälld platta
     for (lab, x, y, w, h, fr) in L["sections"]:
-        f = font(13 * S)
-        tw = d.textlength(lab, font=f) / S + 16
+        f = head(12 * S)
+        tw = (d.textlength(lab, font=f) + 0.14 * f.size * 1.17 * (len(lab) - 1)) / S + 16
         cx = x + w / 2
         x0, x1, y0, y1 = x + 4, x + w - 4, y, y + h
         if fr >= 2:
@@ -154,7 +184,7 @@ def main():
     d.line([s(dx - 2), s(dy + dh + 3), s(dx + dw + 2), s(dy + dh + 3)], fill=(255, 255, 255, 15), width=max(1, int(S)))
     d.rectangle([s(dx), s(dy), s(dx + dw), s(dy + dh)], fill=(22, 15, 10))
     d.rectangle([s(dx), s(dy), s(dx + dw), s(dy + 3)], fill=(0, 0, 0, 115))
-    fd = font(14 * S)
+    fd = mono(14 * S)
     text(dx + 10, dy, dw - 20, dh, "8" * 34, fd, (32, 22, 14), "l")
     text(dx + 10, dy, dw - 20, dh, "SEED 001  GLID  FRI  LATCH", fd, (224, 148, 60), "l")
     bb = d.textbbox((0, 0), "5 TON", font=fd)
@@ -170,14 +200,14 @@ def main():
             fr = frame(strip, pos).resize((int(s(dia)), int(s(dia))), Image.LANCZOS)
             img.alpha_composite(fr, (int(s(cx - dia / 2)), int(s(cy - dia / 2))))
         big = kind == "Large"
-        text(cx - 50, cy + dia / 2 + L["gap"] - 6, 100, 13, lab, font((11 if big else 9.5) * S), SILK if big else SILK_LABEL)
+        text(cx - 50, cy + dia / 2 + L["gap"] - 6, 100, 13, lab, head(11 * S) if big else label(10.5 * S), SILK if big else SILK_LABEL)
         if pid in TICKS:
             names = TICKS[pid]
             R = dia / 2 + 11
             for i, nm in enumerate(names):
                 a = A0 + (A1 - A0) * i / max(1, len(names) - 1)
                 px, py = cx + R * math.sin(a), cy - R * math.cos(a)
-                text(px - 22, py - 6, 44, 12, nm, font(8.5 * S, False), SILK_DIM)
+                text(px - 22, py - 6, 44, 12, nm, label(9 * S, False), SILK_DIM)
 
     tg = asset("switch_toggle_strip.png")
     for (pid, lab, x, y) in L["toggles"]:
@@ -185,8 +215,8 @@ def main():
         if tg:
             fr = frame(tg, 1.0 if TOGGLES_ON.get(pid) else 0.0).resize((int(s(t)), int(s(t))), Image.LANCZOS)
             img.alpha_composite(fr, (int(s(x)), int(s(y))))
-        f = font(9.5 * S)
-        tw = d.textlength(lab, font=f) / S + 8
+        f = label(10 * S)
+        tw = (d.textlength(lab, font=f) + 0.06 * f.size * 1.17 * (len(lab) - 1)) / S + 8
         bx = x + t / 2 - tw / 2
         d.rectangle([s(bx), s(y + t + 3), s(bx + tw), s(y + t + 15)], fill=SILK_LABEL)
         text(bx, y + t + 3, tw, 12, lab, f, (59, 52, 45))

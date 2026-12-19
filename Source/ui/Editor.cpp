@@ -156,21 +156,21 @@ void Panel::paintSilkscreen (juce::Graphics& g)
     }
     // produktnamn och undertitel
     g.setColour (theme::silk);
-    g.setFont (theme::silkFont (20.0f));
+    g.setFont (theme::brandFont (24.0f));
     g.drawText ("modell4", juce::Rectangle<float> (L.logoX, L.logoY + 2, 200, 22), juce::Justification::centredLeft, false);
     g.setColour (theme::silkDim);
-    g.setFont (theme::silkFont (9.5f, false));
-    g.drawText ("generativ ambient", juce::Rectangle<float> (L.logoX + 1, L.logoY + 25, 200, 12), juce::Justification::centredLeft, false);
+    g.setFont (theme::labelFont (10.0f, false));
+    g.drawText ("GENERATIV AMBIENT", juce::Rectangle<float> (L.logoX + 1, L.logoY + 25, 200, 12), juce::Justification::centredLeft, false);
 
     g.setColour (theme::silkDim);
-    g.setFont (theme::silkFont (10.0f));
+    g.setFont (theme::labelFont (10.0f));
     g.drawText ("MIDI", juce::Rectangle<float> (L.midiLedX + 9, L.midiLedY - 7, 40, 14), juce::Justification::centredLeft, false);
 
     // sektioner: sliten tryckt ram med rubriken centrerad i överkanten (— DRONE —)
     for (const auto& s : L.sections)
     {
         const auto label = juce::String::fromUTF8 (s.label);
-        const auto f = theme::silkFont (13.0f);
+        const auto f = theme::headFont (12.0f);
         const float tw = juce::GlyphArrangement::getStringWidth (f, label) + 16.0f;
         const float cx = s.x + s.w * 0.5f, x0 = s.x + 4, x1 = s.x + s.w - 4, y0 = s.y, y1 = s.y + s.h, r = 5.0f;
         juce::Path frame;
@@ -194,20 +194,20 @@ void Panel::paintSilkscreen (juce::Graphics& g)
     }
 
     // rattetiketter (mindre och dovare än rubrikerna)
-    g.setFont (theme::silkFont (9.5f));
+    g.setFont (theme::labelFont (10.5f));
     for (const auto& k : L.knobs)
     {
         const float d = diameter (k.kind);
         g.setColour (k.kind == Kind::Large ? theme::silk : theme::silkLabel);
-        if (k.kind == Kind::Large) g.setFont (theme::silkFont (11.0f)); else g.setFont (theme::silkFont (9.5f));
+        if (k.kind == Kind::Large) g.setFont (theme::headFont (11.0f)); else g.setFont (theme::labelFont (10.5f));
         g.drawText (juce::String::fromUTF8 (k.label), juce::Rectangle<float> (k.cx - 50, k.cy + d * 0.5f + L.labelGap - 6, 100, 13), juce::Justification::centred, false);
     }
     // knappetiketter som inverterat tryck (ljus ruta, mörk text)
-    g.setFont (theme::silkFont (9.5f));
+    g.setFont (theme::labelFont (10.0f));
     for (const auto& t : L.toggles)
     {
         const auto label = juce::String::fromUTF8 (t.label);
-        const float tw = juce::GlyphArrangement::getStringWidth (theme::silkFont (9.5f), label) + 8.0f;
+        const float tw = juce::GlyphArrangement::getStringWidth (theme::labelFont (10.0f), label) + 8.0f;
         const auto box = juce::Rectangle<float> (t.x + L.toggleSize * 0.5f - tw * 0.5f, t.y + L.toggleSize + 3, tw, 12);
         g.setColour (theme::silkLabel);
         g.fillRect (box);
@@ -216,7 +216,7 @@ void Panel::paintSilkscreen (juce::Graphics& g)
     }
 
     // lägen runt stegade vred
-    g.setFont (theme::silkFont (8.5f, false));
+    g.setFont (theme::labelFont (9.0f, false));
     for (const auto& t : L.ticks)
     {
         auto* prm = dynamic_cast<juce::AudioParameterChoice*> (proc.apvts.getParameter (t.param));
@@ -297,7 +297,7 @@ void Panel::paintDisplay (juce::Graphics& g)
     g.setColour (juce::Colours::black.withAlpha (0.45f));                    // inre skugga uppe
     g.fillRect (r.withHeight (3.0f));
     // släckta segment (svag bakgrundstext) + tänd text
-    const auto f = theme::silkFont (14.0f);
+    const auto f = theme::monoFont (14.0f);
     g.setFont (f);
     const auto inner = r.reduced (10.0f, 0.0f);
     g.setColour (theme::dispOff);

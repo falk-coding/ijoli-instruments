@@ -19,7 +19,7 @@ public:
     void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos, float a0, float a1, juce::Slider&) override;
     void drawToggleButton (juce::Graphics&, juce::ToggleButton&, bool highlighted, bool down) override;
     void drawBubble (juce::Graphics&, juce::BubbleComponent&, const juce::Point<float>& tip, const juce::Rectangle<float>& body) override;
-    juce::Font getSliderPopupFont (juce::Slider&) override { return theme::silkFont (14.0f, false); }
+    juce::Font getSliderPopupFont (juce::Slider&) override { return theme::labelFont (13.0f, false); }
     int getSliderPopupPlacement (juce::Slider&) override { return juce::BubbleComponent::above; }
 
     // Vektorreserv (används när en PNG saknas).

@@ -24,6 +24,13 @@ inline const juce::Colour knobFin    { 0xff38332d };   // vingen på svarta ratt
 inline const juce::Colour metalHi    { 0xff9a9182 };   // borstad metallkåpa (stora rattar)
 inline const juce::Colour metalLo    { 0xff5d564b };
 
-// Silkscreen-typsnitt: monospace (DejaVu Sans Mono, inbyggt).
-juce::Font silkFont (float height, bool bold = true);
+// Typografi som på riktiga 70/80-talspaneler (alla inbyggda, fria licenser):
+//   etiketter  – smal grotesk à la Helvetica Condensed (TeX Gyre Heros Cn), versaler, lite spärrad
+//   rubriker   – grotesk à la Helvetica Bold (TeX Gyre Heros), versaler, spärrad
+//   varumärke  – geometrisk sans à la Avant Garde/Futura (TeX Gyre Adventor)
+//   display    – monospace (DejaVu Sans Mono), bara i bärnstensdisplayen
+juce::Font labelFont (float height, bool bold = true);
+juce::Font headFont (float height);
+juce::Font brandFont (float height);
+juce::Font monoFont (float height);
 } // namespace blatim::ui::theme

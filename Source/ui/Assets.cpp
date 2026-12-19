@@ -54,14 +54,41 @@ assets::Filmstrip assets::filmstrip (const char* fileName)
     return f;
 }
 
-juce::Font theme::silkFont (float height, bool bold)
+namespace
 {
-    static juce::Typeface::Ptr tfBold = juce::Typeface::createSystemTypefaceFor (
-        BlatimAssets::DejaVuSansMonoBold_ttf, (size_t) BlatimAssets::DejaVuSansMonoBold_ttfSize);
-    static juce::Typeface::Ptr tfReg = juce::Typeface::createSystemTypefaceFor (
-        BlatimAssets::DejaVuSansMono_ttf, (size_t) BlatimAssets::DejaVuSansMono_ttfSize);
-    auto tf = bold ? tfBold : tfReg;
-    if (tf != nullptr) return juce::Font (juce::FontOptions (tf).withHeight (height));
-    return juce::Font (juce::FontOptions (height, bold ? juce::Font::bold : juce::Font::plain));
+    juce::Typeface::Ptr face (const char* data, int size)
+    {
+        return juce::Typeface::createSystemTypefaceFor (data, (size_t) size);
+    }
+    juce::Font make (juce::Typeface::Ptr tf, float height, float kerning)
+    {
+        if (tf == nullptr) return juce::Font (juce::FontOptions (height)).withExtraKerningFactor (kerning);
+        return juce::Font (juce::FontOptions (tf).withHeight (height)).withExtraKerningFactor (kerning);
+    }
+}
+
+juce::Font theme::labelFont (float height, bool bold)
+{
+    static auto b = face (BlatimAssets::texgyreheroscnbold_otf, BlatimAssets::texgyreheroscnbold_otfSize);
+    static auto r = face (BlatimAssets::texgyreheroscnregular_otf, BlatimAssets::texgyreheroscnregular_otfSize);
+    return make (bold ? b : r, height, 0.06f);
+}
+
+juce::Font theme::headFont (float height)
+{
+    static auto b = face (BlatimAssets::texgyreherosbold_otf, BlatimAssets::texgyreherosbold_otfSize);
+    return make (b, height, 0.14f);
+}
+
+juce::Font theme::brandFont (float height)
+{
+    static auto b = face (BlatimAssets::texgyreadventorbold_otf, BlatimAssets::texgyreadventorbold_otfSize);
+    return make (b, height, 0.02f);
+}
+
+juce::Font theme::monoFont (float height)
+{
+    static auto b = face (BlatimAssets::DejaVuSansMonoBold_ttf, BlatimAssets::DejaVuSansMonoBold_ttfSize);
+    return make (b, height, 0.0f);
 }
 } // namespace blatim::ui

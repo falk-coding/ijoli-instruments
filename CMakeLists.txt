@@ -73,8 +73,11 @@ juce_add_binary_data(blatimAssets
     NAMESPACE BlatimAssets
     HEADER_NAME BinaryData.h
     SOURCES
-        fonts/DejaVuSansMono.ttf
         fonts/DejaVuSansMono-Bold.ttf
+        fonts/texgyreheroscn-bold.otf
+        fonts/texgyreheroscn-regular.otf
+        fonts/texgyreheros-bold.otf
+        fonts/texgyreadventor-bold.otf
         ${BLATIM_PNGS})
 set_target_properties(blatimAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
