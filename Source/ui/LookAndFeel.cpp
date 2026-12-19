@@ -32,9 +32,46 @@ void LookAndFeel::drawVectorKnob (juce::Graphics& g, juce::Rectangle<float> r, f
         g.drawLine ({ p0, p1 }, major ? 1.3f : 0.8f);
     }
 
-    // vingvred: rund bas med upphöjd, avsmalnande vinge och vit visarlinje (makro = röd)
-    const auto baseCol = large ? theme::knobRed : theme::knobBody;
-    const auto finCol = large ? theme::knobRedFin : theme::knobFin;
+    if (large)
+    {
+        // makroratt: räfflad svart bakelit med fläns och aluminiumtopp (som 5210E)
+        const float rf = R * 0.8f, rb = R * 0.68f, rc = rb * 0.78f, wall = R * 0.12f;
+        juce::Path fl;
+        fl.addEllipse (c.x - rf, c.y - rf, rf * 2, rf * 2);
+        juce::DropShadow (juce::Colours::black.withAlpha (0.85f), juce::roundToInt (R * 0.14f), { 0, juce::roundToInt (R * 0.09f) }).drawForPath (g, fl);
+        g.setColour (juce::Colour (0xff0a0908));
+        g.fillEllipse (c.x - rf, c.y - rf + wall * 0.5f, rf * 2, rf * 2);
+        g.setColour (juce::Colour (0xff1a1815));
+        g.fillPath (fl);
+        juce::Path body;
+        for (int k = 0; k <= 360; ++k)
+        {
+            const float t = juce::MathConstants<float>::twoPi * (float) k / 360.0f;
+            const float rr = rb * (1.0f - 0.15f * std::pow (std::abs (std::cos (10.0f * (t - a) * 0.5f)), 6.0f));
+            const auto p = c.getPointOnCircumference (rr, t);
+            if (k == 0) body.startNewSubPath (p); else body.lineTo (p);
+        }
+        body.closeSubPath();
+        g.setColour (juce::Colour (0xff0c0b0a));
+        for (float dy = wall; dy > 0.0f; dy -= 1.0f) g.fillPath (body, juce::AffineTransform::translation (0, dy));
+        g.setColour (juce::Colour (0xff2a2723));
+        g.fillPath (body);
+        const auto capR = juce::Rectangle<float> (c.x - rc, c.y - rc, rc * 2, rc * 2);
+        juce::ColourGradient al (juce::Colour (0xffd2cdc4), capR.getX(), capR.getY(), juce::Colour (0xff8c877e), capR.getRight(), capR.getBottom(), false);
+        al.addColour (0.35, juce::Colour (0xff9e998f));
+        al.addColour (0.6, juce::Colour (0xffcfcac1));
+        g.setGradientFill (al);
+        g.fillEllipse (capR);
+        g.setColour (juce::Colours::black.withAlpha (0.7f));
+        g.drawEllipse (capR, 1.0f);
+        g.setColour (theme::knobMark);
+        g.drawLine ({ c.getPointOnCircumference (rc * 1.04f, a), c.getPointOnCircumference (rf * 0.97f, a) }, juce::jmax (1.5f, R * 0.06f));
+        return;
+    }
+
+    // vingvred: rund bas med upphöjd, avsmalnande vinge och vit visarlinje
+    const auto baseCol = theme::knobBody;
+    const auto finCol = theme::knobFin;
     const float rb = R * 0.7f, wall = R * 0.09f, fwall = R * 0.08f;
     juce::Path base;
     base.addEllipse (c.x - rb, c.y - rb, rb * 2, rb * 2);
@@ -64,7 +101,7 @@ void LookAndFeel::drawVectorKnob (juce::Graphics& g, juce::Rectangle<float> r, f
     // vit visarlinje längs åsen och ner över kanten vid spetsen
     const auto p0 = c.getPointOnCircumference (rb * 0.15f, a), p1 = c.getPointOnCircumference (L0 * 0.98f, a);
     g.setColour (theme::knobMark);
-    g.drawLine ({ p0, p1 }, juce::jmax (1.4f, R * (large ? 0.07f : 0.09f)));
+    g.drawLine ({ p0, p1 }, juce::jmax (1.4f, R * 0.09f));
     g.drawLine (p1.x, p1.y, p1.x, p1.y + fwall, juce::jmax (1.4f, R * 0.07f));
 }
 

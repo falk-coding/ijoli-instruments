@@ -2,7 +2,7 @@
 // ============================================================================
 //  blatim – ALL LAYOUT PÅ ETT STÄLLE: struct PanelLayout / kLayout nedan.
 //  Koordinater i referensstorleken 1000 × 560 (= panel_bg.png). Fönstret skalas proportionellt.
-//  Rattarnas storlek = filmstrip-rutornas storlek (small 64, large 96), toggle 48, pad 120.
+//  Rattarnas storlek = filmstrip-rutornas storlek (small 64, large 112), toggle 48, pad 120.
 //  Ändra här för att flytta saker. Inget här rör DSP eller parameterkopplingar.
 //  tools/preview.py läser också den här filen – behåll radformatet för knobs/toggles/sections.
 // ============================================================================
@@ -36,7 +36,7 @@ struct PanelLayout
 
 inline constexpr PanelLayout kLayout {
     1000.0f, 560.0f,                 // referensstorlek
-    64.0f, 96.0f, 64.0f, 48.0f, 120.0f, 10.0f,
+    64.0f, 112.0f, 64.0f, 48.0f, 120.0f, 10.0f,
     28.0f, 14.0f,                    // logo
     262.0f, 40.0f,                   // MIDI-LED
     { 20.0f, 456.0f, 960.0f, 94.0f },  // klaviatur
@@ -71,9 +71,9 @@ inline constexpr PanelLayout kLayout {
         { "klang",     "KLANG",      645, 204, Kind::Small },
         { "rot",       "ROTATION",   745, 204, Kind::Small },
         // makro
-        { "ljus",      "LJUS",       890, 146, Kind::Large },
-        { "rorelse",   "RÖRELSE",    890, 280, Kind::Large },
-        { "vol",       "VOLYM",      890, 392, Kind::Small },
+        { "ljus",      "LJUS",       890, 148, Kind::Large },
+        { "rorelse",   "RÖRELSE",    890, 284, Kind::Large },
+        { "vol",       "VOLYM",      890, 394, Kind::Small },
         // fält
         { "rain",      "REGN",        80, 314, Kind::Small },
         { "wind",      "VIND",       190, 314, Kind::Small },

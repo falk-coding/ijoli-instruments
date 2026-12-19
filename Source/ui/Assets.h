@@ -4,7 +4,7 @@
 //
 //   panel_bg.png           bakgrundsplatta 1000×560 (eller 2000×1120 för skarpare skalning)
 //   wear_overlay.png       valfri slitage-/smutsmask 1000×560 med alfa, ritas ovanpå plattan
-//   knob_large_strip.png   96×96 per ruta, 128 rutor vertikalt (används av stora rattar)
+//   knob_large_strip.png   112×112 per ruta, 128 rutor vertikalt (makrorattarna)
 //   knob_small_strip.png   64×64 per ruta, 128 rutor vertikalt (små rattar och stegade vred)
 //   switch_toggle_strip.png 48×48 per ruta, 2 rutor vertikalt (ruta 0 = av, ruta 1 = på)
 //   pad_rubber_sheet.png   120×120 per ruta, 2 rutor vertikalt (0 = uppe, 1 = nedtryckt) – reserverad

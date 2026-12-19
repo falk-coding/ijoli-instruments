@@ -24,8 +24,6 @@ inline const juce::Colour keyBlackTop{ 0xff2e2a26 };
 inline const juce::Colour keyMat     { 0xffd2ab7a };   // tonmaterial: svag varm ton
 inline const juce::Colour keyPlay    { 0xffc98a45 };   // låter nu: varmare
 inline const juce::Colour felt       { 0xff4a2321 };   // filtlist ovanför tangenterna
-inline const juce::Colour knobRed    { 0xff70221a };   // makrorattar: matt vintage-röd
-inline const juce::Colour knobRedFin { 0xff9c3a2c };
 inline const juce::Colour knobFin    { 0xff38332d };   // vingen på svarta rattar
 inline const juce::Colour metalHi    { 0xff9a9182 };   // borstad metallkåpa (stora rattar)
 inline const juce::Colour metalLo    { 0xff5d564b };

@@ -4,7 +4,7 @@
 
   panel_bg.png             1000×560
   wear_overlay.png         1000×560, RGBA (valfri)
-  knob_large_strip.png     96×96 per ruta, 128 rutor vertikalt
+  knob_large_strip.png     112×112 per ruta, 128 rutor vertikalt
   knob_small_strip.png     64×64 per ruta, 128 rutor vertikalt
   switch_toggle_strip.png  48×48 per ruta, 2 rutor vertikalt (av, på)
   pad_rubber_sheet.png     120×120 per ruta, 2 rutor vertikalt (uppe, nedtryckt)
@@ -168,6 +168,71 @@ KNOB_COLS = {
 }
 
 
+def fluted_frame(size, pos):
+    """Makroratt i stil med 5210E: räfflad svart bakelit, fläns vid basen, aluminiumtopp med
+    konisk borstning (reflexen roterar inte) och vit linje nerför sidan."""
+    S = size * SS
+    c = S / 2
+    R = S / 2
+    a = A0 + (A1 - A0) * pos
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img, "RGBA")
+    for i in range(21):
+        m_ = A0 + (A1 - A0) * i / 20
+        major = i % 2 == 0
+        r0, r1 = R * (0.88 if major else 0.92), R * 0.995
+        d.line([c + r0 * math.sin(m_), c - r0 * math.cos(m_), c + r1 * math.sin(m_), c - r1 * math.cos(m_)],
+               fill=SILK_DIM + (220,), width=max(1, int(S * (0.016 if major else 0.01))))
+    rf = R * 0.8            # fläns
+    rb = R * 0.68           # räfflad kropp (ytterradie)
+    wall = R * 0.12
+    img.alpha_composite(shadow_layer(S, [c - rf, c - rf + S * 0.04, c + rf, c + rf + S * 0.04], S * 0.025, 225))
+    d = ImageDraw.Draw(img, "RGBA")
+    # fläns: vägg + ovansida
+    d.ellipse([c - rf, c - rf + wall * 0.5, c + rf, c + rf + wall * 0.5], fill=(6, 6, 5, 255))
+    radial(d, (c, c), rf, (26, 24, 21), (10, 9, 8), (-S * 0.05, -S * 0.07))
+    d.arc([c - rf + SS, c - rf + SS, c + rf - SS, c + rf - SS], 200, 300, fill=(255, 248, 235, 45), width=SS)
+
+    def scallop(r, n=10, depth=0.15, rot=0.0, dy=0.0):
+        pts = []
+        for k in range(360):
+            t = 2 * math.pi * k / 360
+            rr = r * (1 - depth * abs(math.cos(n * (t - rot) / 2)) ** 6)
+            pts.append((c + rr * math.sin(t), c - rr * math.cos(t) + dy))
+        return pts
+    # kroppens sidovägg (räfflad), sedd lite uppifrån
+    for dy in range(int(wall), 0, -SS):
+        shade = int(10 + 14 * (1 - dy / wall))
+        d.polygon(scallop(rb, rot=a, dy=dy), fill=(shade, shade - 1, shade - 2, 255))
+    # kroppens ovansida
+    d.polygon(scallop(rb, rot=a), fill=(42, 39, 35, 255))
+    d.polygon(scallop(rb * 0.93, rot=a), fill=(36, 33, 30, 255))
+    # mjuk ljusare kant på räfflornas ovansida (ljus uppifrån vänster)
+    d.line(scallop(rb * 0.985, rot=a)[200:330], fill=(255, 245, 230, 34), width=SS)
+    # aluminiumtopp med konisk borstning (per pixel)
+    import numpy as np
+    rc = rb * 0.78
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    th = np.arctan2(xx - c, -(yy - c))
+    rr = np.hypot(xx - c, yy - c)
+    rnd = np.random.default_rng(4)
+    fine = np.interp((th + np.pi) / (2 * np.pi) * 2048, np.arange(2049), rnd.normal(0, 1, 2049)).astype(np.float32)
+    v = 0.6 + 0.24 * np.cos(2 * (th - 0.6)) + 0.07 * np.cos(6 * th) + 0.025 * fine
+    v *= 1.0 - 0.06 * (rr / rc)
+    g = np.clip(118 + 112 * v, 0, 255)
+    alpha = np.clip((rc - rr) * 1.0, 0, 1) * 255
+    capa = np.stack([g, g - 3, g - 8, alpha], axis=-1).clip(0, 255).astype(np.uint8)
+    img.alpha_composite(Image.fromarray(capa, "RGBA"))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.ellipse([c - rc, c - rc, c + rc, c + rc], outline=(14, 13, 12, 230), width=SS)
+    d.arc([c - rc + SS, c - rc + SS, c + rc - SS, c + rc - SS], 30, 150, fill=(0, 0, 0, 60), width=SS)
+    # vit linje nerför sidan: från topphörnet över kroppen och flänsen
+    sin, cos = math.sin(a), math.cos(a)
+    lw = int(S * 0.03)
+    d.line([c + rc * 1.04 * sin, c - rc * 1.04 * cos, c + rf * 0.97 * sin, c - rf * 0.97 * cos], fill=SILK, width=lw)
+    return img.resize((size, size), Image.LANCZOS)
+
+
 def knob_frame(size, pos, large):
     S = size * SS
     c = S / 2
@@ -224,7 +289,8 @@ def knob_frame(size, pos, large):
 def strip(name, size, frames):
     out = Image.new("RGBA", (size, size * frames), (0, 0, 0, 0))
     for i in range(frames):
-        out.paste(knob_frame(size, i / (frames - 1), size >= 90), (0, i * size))
+        fr = fluted_frame(size, i / (frames - 1)) if size >= 90 else knob_frame(size, i / (frames - 1), False)
+        out.paste(fr, (0, i * size))
     out.save(os.path.join(OUT, name))
 
 
@@ -279,7 +345,7 @@ def pad():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     panel(); wear()
-    strip("knob_large_strip.png", 96, 128)
+    strip("knob_large_strip.png", 112, 128)
     strip("knob_small_strip.png", 64, 128)
     toggle(); pad()
     for f in sorted(os.listdir(OUT)):
