@@ -168,13 +168,24 @@ void Panel::paintSilkscreen (juce::Graphics& g)
         g.fillRect (cx - s * 0.3f, base + 6.0f, s * 0.6f, 1.5f);                // spegling
         g.fillRect (cx - s * 0.15f, base + 9.5f, s * 0.3f, 1.5f);
     }
-    // produktnamn och undertitel
-    g.setColour (theme::silk);
-    g.setFont (theme::brandFont (24.0f));
-    g.drawText ("modell4", juce::Rectangle<float> (L.logoX, L.logoY + 2, 200, 22), juce::Justification::centredLeft, false);
-    g.setColour (theme::silkDim);
-    g.setFont (theme::labelFont (10.0f, false));
-    g.drawText ("GENERATIV AMBIENT", juce::Rectangle<float> (L.logoX + 1, L.logoY + 25, 200, 12), juce::Justification::centredLeft, false);
+    // produktnamn (Eurostile-stil) och undertitel spärrad till exakt samma bredd, vänsterkanterna i liv
+    {
+        const auto nameFont = theme::brandFont (21.0f);
+        const juce::String name ("MODELL 4");
+        const float nameW = juce::GlyphArrangement::getStringWidth (nameFont, name);
+        g.setColour (theme::silk);
+        g.setFont (nameFont);
+        g.drawText (name, juce::Rectangle<float> (L.logoX, L.logoY + 2, 300, 24), juce::Justification::centredLeft, false);
+
+        const juce::String sub ("GENERATIV AMBIENT");
+        auto subFont = theme::labelFont (10.0f, false).withExtraKerningFactor (0.0f);
+        const float plainW = juce::GlyphArrangement::getStringWidth (subFont, sub);
+        const float extra = (nameW - plainW) / (float) (sub.length() - 1);     // jämnt fördelat mellanrum
+        subFont = subFont.withExtraKerningFactor (extra / subFont.getHeight());
+        g.setColour (theme::silkDim);
+        g.setFont (subFont);
+        g.drawText (sub, juce::Rectangle<float> (L.logoX, L.logoY + 27, nameW + 20, 12), juce::Justification::centredLeft, false);
+    }
 
     g.setColour (theme::silkDim);
     g.setFont (theme::labelFont (10.0f));

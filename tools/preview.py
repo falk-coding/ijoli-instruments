@@ -65,8 +65,8 @@ def head(px):               # Helvetica Bold-typ
     return _f("texgyreheros-bold.otf", px)
 
 
-def brand(px):              # Avant Garde/Futura-typ
-    return _f("texgyreadventor-bold.otf", px)
+def brand(px):              # Eurostile/Microgramma-typ
+    return _f("Michroma-Regular.ttf", px)
 
 
 def mono(px):               # bara displayen
@@ -182,8 +182,13 @@ def main():
     if mark:
         mw = ms * mark.width / mark.height
         img.alpha_composite(mark.resize((int(s(mw)), int(s(ms))), Image.LANCZOS), (int(s(L["mark"][0])), int(s(L["mark"][1]))))
-    text(lx, ly + 2, 200, 22, "modell4", brand(24 * S), SILK, "l")
-    text(lx + 1, ly + 25, 200, 12, "GENERATIV AMBIENT", label(10 * S, False), SILK_DIM, "l")
+    nf = brand(21 * S)
+    name_w = d.textlength("MODELL 4", font=nf) / S
+    text(lx, ly + 2, 300, 24, "MODELL 4", nf, SILK, "l", track=0)
+    sf = label(10 * S, False)
+    plain = d.textlength("GENERATIV AMBIENT", font=sf) / S
+    tr = (name_w - plain) / (len("GENERATIV AMBIENT") - 1) / (sf.size * 1.17 / S)
+    text(lx, ly + 27, name_w + 20, 12, "GENERATIV AMBIENT", sf, SILK_DIM, "l", track=tr)
     text(L["led"][0] + 9, L["led"][1] - 7, 40, 14, "MIDI", label(10 * S), SILK_DIM, "l")
     # sektioner: sliten ram med rubrik i överkanten; DRONE/MAKRO tydligare + infälld platta
     for (lab, x, y, w, h, fr) in L["sections"]:

@@ -27,7 +27,7 @@ inline const juce::Colour metalLo    { 0xff5d564b };
 // Typografi som på riktiga 70/80-talspaneler (alla inbyggda, fria licenser):
 //   etiketter  – smal grotesk à la Helvetica Condensed (TeX Gyre Heros Cn), versaler, lite spärrad
 //   rubriker   – grotesk à la Helvetica Bold (TeX Gyre Heros), versaler, spärrad
-//   varumärke  – geometrisk sans à la Avant Garde/Futura (TeX Gyre Adventor)
+//   varumärke  – bred geometrisk sans à la Eurostile/Microgramma Extended (Michroma), som Roland/Korg-modellnamn
 //   display    – monospace (DejaVu Sans Mono), bara i bärnstensdisplayen
 juce::Font labelFont (float height, bool bold = true);
 juce::Font headFont (float height);

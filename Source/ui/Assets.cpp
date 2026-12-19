@@ -82,8 +82,8 @@ juce::Font theme::headFont (float height)
 
 juce::Font theme::brandFont (float height)
 {
-    static auto b = face (BlatimAssets::texgyreadventorbold_otf, BlatimAssets::texgyreadventorbold_otfSize);
-    return make (b, height, 0.02f);
+    static auto b = face (BlatimAssets::MichromaRegular_ttf, BlatimAssets::MichromaRegular_ttfSize);
+    return make (b, height, 0.0f);
 }
 
 juce::Font theme::monoFont (float height)
