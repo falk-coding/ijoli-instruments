@@ -1,0 +1,61 @@
+# blatim – plugin-spec (VST3/AU)
+
+Beslut från designdiskussion 2026-12-19. Webbversionen i `docs/` är ljudreferens: motorn ska låta likadant.
+
+## Format och bygge
+- Instrument-plugin, VST3 + AU, JUCE + CMake. Samma upplägg som `falk-coding/Bakelit` (mall, tester, pluginval, GitHub Actions, Releases med `Installera.command`/`Installera.bat`).
+- Produktnamn `blatim` (endast gemener), tillverkare `falk elektro`.
+- Tillverkarkod `Falk`. Pluginkod `Blat`. **Får aldrig ändras.**
+- Osignerat på Mac, som Bakelit.
+
+## Grundidé
+Tonmaterialet kommer från MIDI. Det MIDI-klipp som ligger på spåret visar exakt vilka toner som gäller – aldrig en enda not som triggar ett dolt ackord. blatim genererar drone, pad och puls inom de toner som hålls just nu.
+
+## Arbetsflöde i DAW
+1. Ladda blatim på ett instrumentspår.
+2. Ackordpanelen: välj tonart + läge. Rutor med ackord (m9, sus2, add9 m.fl.) och färdiga progressioner (4/8 takter). Varje ruta visar sina toner på en miniklaviatur.
+3. Dra en ruta till sequencern → MIDI-klipp med varje ton utskriven, långa notlängder, ackordbyten på rätt takt. En skala dras ut som kluster av alla skaltoner.
+4. Play: blatim läser hållna toner.
+   - Drone = lägsta hållna ton (+ subharmonier).
+   - Pad = fyra röster fördelade på hållna toner.
+   - Puls = väljer bland hållna toner.
+5. Ackordbyte: pad-röster glider till närmaste ton i nya ackordet (stämföring). Parameter **Byte**: glid / direkt / vänta till nästa takt.
+
+## Live
+- Live-spel från keyboard tar över klippet så länge tangenter hålls; släpp → tillbaka till klippet.
+- **Latch**: senast spelade toner ligger kvar tills nya spelas.
+- Inspelning på spåret ger vanliga noter i klippet.
+
+## Oktaver
+- Standard **Fri**: samma tonnamn i valfri oktav.
+- Val **Strikt**: endast exakt de noter som står i klippet.
+
+## Visning
+Klaviatur i två lager: **kontur** = tonmaterial (hållet), **fylld** = det som låter just nu.
+
+## Tid och slump
+- Tempo, takt och position från värden (host). Euklidisk puls låst till rutnät. Eko synkat till tempo.
+- **Seed**-parameter. Slumpgeneratorn nollställs vid transportstart → bounce och uppspelning blir identiska.
+- Alla händelser schemaläggs sampelnoggrant i `processBlock`, inga timers. Offline-bounce ska fungera snabbare än realtid.
+
+## Utgångar och effekter
+- Separata stereoutgångar: main, drone, pad, puls, fält.
+- Reverb och eko inbyggda men går att stänga av. Impulssvar genereras en gång per inställning (inte per parameterändring), i bakgrundstråd.
+- Alla parametrar mjukas upp (inga klick vid automation).
+
+## Parametrar som finns kvar från webben
+drone (nivå, ton, sub, bredd), pad (nivå, ton, glid, förändring), puls (nivå, steg, slag, rotation, täthet, klang), fält (regn, vind, syrsor, hav), rum (rum, storlek, mörker, eko, ekotid, återkoppling), värme, makron **Ljus** och **Rörelse** (ersätter XY-paden), seed, byte, latch, oktavläge.
+
+## Bort jämfört med webben
+Tonart/skal-väljare som ljudkälla (ersätts av MIDI; ackordpanelen finns kvar för att skapa klipp), tempo-ratt, start/stopp, sömntimer, volym, scener (presets + automation i DAW), melodiknappar, egen inspelning (v1), binaural (v1).
+
+## Risker att testa tidigt
+- Drag-och-släpp av MIDI från pluginfönster till Reasons sequencer. Reserv: knapp **Spara .mid** + dra från Finder.
+- Flera utgångar i Reason (VST3 multi-out).
+
+## Byggordning
+1. Motor i C++: MIDI in, hållna toner, host-tempo, seed. Ingen UI. Testa i Reason.
+2. Separata utgångar, reverb, eko.
+3. Ackordpanel + MIDI-export (drag / Spara .mid).
+4. UI i kornblått, klaviatur i två lager.
+5. Release via GitHub Actions.

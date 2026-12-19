@@ -18,4 +18,4 @@ På iPhone: stäng av ljudlöst läge.
 
 ## Struktur
 - `docs/` – webbversionen (GitHub Pages)
-- plugin-version (VST3/AU, JUCE) – kommer
+- `PLUGIN-SPEC.md` – spec för plugin-versionen (VST3/AU, JUCE)
