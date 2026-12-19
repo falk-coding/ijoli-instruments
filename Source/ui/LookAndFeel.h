@@ -1,6 +1,6 @@
 #pragma once
 // Egen LookAndFeel – ingen standard-JUCE-design. Använder bilder från assets/ när de finns,
-// annars en enkel vektorversion i samma stil.
+// annars en vektorversion i samma stil (med skugga, räfflor och kantreflektion).
 #include "Assets.h"
 #include "Theme.h"
 
@@ -23,7 +23,7 @@ public:
     int getSliderPopupPlacement (juce::Slider&) override { return juce::BubbleComponent::above; }
 
     // Vektorreserv (används när en PNG saknas).
-    static void drawVectorKnob (juce::Graphics&, juce::Rectangle<float> r, float pos, bool stepped, int steps);
+    static void drawVectorKnob (juce::Graphics&, juce::Rectangle<float> r, float pos, bool stepped, int steps, bool large);
     static void drawLed (juce::Graphics&, juce::Rectangle<float> r, bool on);
 
 private:

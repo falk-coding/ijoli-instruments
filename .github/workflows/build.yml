@@ -159,7 +159,7 @@ jobs:
         shell: bash
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
-          unzip -q pluginval.zip
+          7z x -y pluginval.zip > /dev/null   # unzip finns inte på Windows-runnern
           ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 600000 \
             --validate build/blatim_artefacts/Release/VST3/blatim.vst3
 

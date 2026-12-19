@@ -72,6 +72,12 @@ void Panel::paintPlate (juce::Graphics& g)
     if (panelImg.isValid()) { g.drawImage (panelImg, r, juce::RectanglePlacement::stretchToFit); paintWear (g); return; }
 
     g.fillAll (theme::plate);
+    // nedre däck för klaviaturen
+    const float deckY = L.keyboard.y - 8.0f;
+    g.setColour (theme::plateDark.darker (0.35f));
+    g.fillRect (r.withTop (deckY));
+    g.setColour (juce::Colours::white.withAlpha (0.06f));
+    g.drawLine (r.getX(), deckY, r.getRight(), deckY, 1.0f);
     // fasad kant och skruvar
     g.setColour (theme::plateEdge);
     g.drawRect (r.reduced (1.0f), 2.0f);
@@ -79,10 +85,13 @@ void Panel::paintPlate (juce::Graphics& g)
     g.drawRect (r, 1.0f);
     for (auto p : { juce::Point<float> (10, 10), { r.getRight() - 10, 10 }, { 10, r.getBottom() - 10 }, { r.getRight() - 10, r.getBottom() - 10 } })
     {
-        g.setColour (theme::screw);
+        g.setColour (juce::Colours::black.withAlpha (0.5f));
+        g.fillEllipse (p.x - 5.5f, p.y - 4.5f, 11, 11);
+        g.setGradientFill (juce::ColourGradient (theme::screw.brighter (0.3f), p.x - 4, p.y - 4, theme::screw.darker (0.4f), p.x + 4, p.y + 4, false));
         g.fillEllipse (p.x - 5, p.y - 5, 10, 10);
         g.setColour (theme::plateDark);
-        g.drawLine (p.x - 3.5f, p.y + 2.0f, p.x + 3.5f, p.y - 2.0f, 1.4f);
+        g.drawLine (p.x - 3.5f, p.y, p.x + 3.5f, p.y, 1.3f);
+        g.drawLine (p.x, p.y - 3.5f, p.x, p.y + 3.5f, 1.3f);
     }
     paintWear (g);
 }
@@ -101,44 +110,51 @@ void Panel::paintSilkscreen (juce::Graphics& g)
     g.setFont (theme::silkFont (11.0f, false));
     g.drawText ("falk elektro  /  generativ ambient", juce::Rectangle<float> (L.logoX + 2, L.logoY + 34, 300, 14), juce::Justification::centredLeft, false);
 
-    // tonmaterial-LED
-    LookAndFeel::drawLed (g, { L.midiLedX - 4.5f, L.midiLedY - 4.5f, 9, 9 }, matLed);
     g.setColour (theme::silkDim);
     g.setFont (theme::silkFont (10.0f));
     g.drawText ("MIDI", juce::Rectangle<float> (L.midiLedX + 9, L.midiLedY - 7, 40, 14), juce::Justification::centredLeft, false);
 
-    // sektioner: tunn tryckt ram med rubrik i ett avbrott
+    // sektioner: rubrik centrerad överst mellan två tryckta linjer (— DRONE —)
     for (const auto& s : L.sections)
     {
-        const auto box = juce::Rectangle<float> (s.x, s.y, s.w, s.h);
-        g.setFont (theme::silkFont (12.0f));
-        const float tw = juce::GlyphArrangement::getStringWidth (theme::silkFont (12.0f), juce::String::fromUTF8 (s.label)) + 10.0f;
-        g.setColour (theme::silkDim.withAlpha (0.55f));
-        juce::Path frame;
-        frame.startNewSubPath (box.getX() + 12 + tw, box.getY());
-        frame.lineTo (box.getRight(), box.getY());
-        frame.lineTo (box.getRight(), box.getBottom());
-        frame.lineTo (box.getX(), box.getBottom());
-        frame.lineTo (box.getX(), box.getY());
-        frame.lineTo (box.getX() + 8, box.getY());
-        g.strokePath (frame, juce::PathStrokeType (0.9f));
+        const auto label = juce::String::fromUTF8 (s.label);
+        const auto f = theme::silkFont (13.0f);
+        const float tw = juce::GlyphArrangement::getStringWidth (f, label) + 16.0f;
+        const float cx = s.x + s.w * 0.5f, y = s.y;
+        g.setColour (theme::silkDim);
+        g.drawLine (s.x + 6, y, cx - tw * 0.5f, y, 1.0f);
+        g.drawLine (cx + tw * 0.5f, y, s.x + s.w - 6, y, 1.0f);
+        g.drawLine (s.x + 6, y, s.x + 6, y + 5, 1.0f);
+        g.drawLine (s.x + s.w - 6, y, s.x + s.w - 6, y + 5, 1.0f);
+        g.setFont (f);
         g.setColour (theme::silk);
-        g.drawText (juce::String::fromUTF8 (s.label), juce::Rectangle<float> (box.getX() + 12, box.getY() - 8, tw, 16), juce::Justification::centredLeft, false);
+        g.drawText (label, juce::Rectangle<float> (cx - tw * 0.5f, y - 9, tw, 18), juce::Justification::centred, false);
     }
 
-    // rattetiketter
-    g.setFont (theme::silkFont (10.5f));
+    // rattetiketter (mindre och dovare än rubrikerna)
+    g.setFont (theme::silkFont (9.5f));
     for (const auto& k : L.knobs)
     {
         const float d = diameter (k.kind);
-        g.setColour (theme::silk);
+        g.setColour (k.kind == Kind::Large ? theme::silk : theme::silkLabel);
+        if (k.kind == Kind::Large) g.setFont (theme::silkFont (11.0f)); else g.setFont (theme::silkFont (9.5f));
         g.drawText (juce::String::fromUTF8 (k.label), juce::Rectangle<float> (k.cx - 50, k.cy + d * 0.5f + L.labelGap - 6, 100, 13), juce::Justification::centred, false);
     }
+    // knappetiketter som inverterat tryck (ljus ruta, mörk text)
+    g.setFont (theme::silkFont (9.5f));
     for (const auto& t : L.toggles)
-        g.drawText (juce::String::fromUTF8 (t.label), juce::Rectangle<float> (t.x - 26, t.y + L.toggleSize + 3, L.toggleSize + 52, 13), juce::Justification::centred, false);
+    {
+        const auto label = juce::String::fromUTF8 (t.label);
+        const float tw = juce::GlyphArrangement::getStringWidth (theme::silkFont (9.5f), label) + 8.0f;
+        const auto box = juce::Rectangle<float> (t.x + L.toggleSize * 0.5f - tw * 0.5f, t.y + L.toggleSize + 3, tw, 12);
+        g.setColour (theme::silkLabel);
+        g.fillRect (box);
+        g.setColour (theme::plate);
+        g.drawText (label, box, juce::Justification::centred, false);
+    }
 
     // lägen runt stegade vred
-    g.setFont (theme::silkFont (9.0f, false));
+    g.setFont (theme::silkFont (8.5f, false));
     for (const auto& t : L.ticks)
     {
         auto* prm = dynamic_cast<juce::AudioParameterChoice*> (proc.apvts.getParameter (t.param));
@@ -155,10 +171,54 @@ void Panel::paintSilkscreen (juce::Graphics& g)
     }
 }
 
+namespace
+{
+    // Deterministiskt brus för ojämnt tryck.
+    float hash (int x, int y)
+    {
+        uint32_t h = (uint32_t) x * 374761393u + (uint32_t) y * 668265263u;
+        h = (h ^ (h >> 13)) * 1274126177u;
+        return (float) ((h ^ (h >> 16)) & 0xffff) / 65535.0f;
+    }
+    float valueNoise (float x, float y)
+    {
+        const int xi = (int) std::floor (x), yi = (int) std::floor (y);
+        const float fx = x - (float) xi, fy = y - (float) yi;
+        const float sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+        const float a = hash (xi, yi), b = hash (xi + 1, yi), c = hash (xi, yi + 1), d = hash (xi + 1, yi + 1);
+        return juce::jmap (sy, juce::jmap (sx, a, b), juce::jmap (sx, c, d));
+    }
+}
+
+void Panel::buildSilk()
+{
+    constexpr int k = 2; // ritas i dubbel upplösning
+    silkCache = juce::Image (juce::Image::ARGB, (int) L.refW * k, (int) L.refH * k, true);
+    {
+        juce::Graphics sg (silkCache);
+        sg.addTransform (juce::AffineTransform::scale ((float) k));
+        paintSilkscreen (sg);
+    }
+    // ojämnt tryck: fint korn + några slitna fläckar
+    juce::Image::BitmapData bd (silkCache, juce::Image::BitmapData::readWrite);
+    for (int y = 0; y < bd.height; ++y)
+        for (int x = 0; x < bd.width; ++x)
+        {
+            const auto c = bd.getPixelColour (x, y);
+            if (c.getAlpha() == 0) continue;
+            float f = 0.78f + 0.22f * hash (x, y);
+            const float wear = valueNoise ((float) x / 60.0f, (float) y / 60.0f);
+            if (wear > 0.72f) f *= juce::jmap (wear, 0.72f, 1.0f, 1.0f, 0.55f);
+            bd.setPixelColour (x, y, c.withMultipliedAlpha (f));
+        }
+}
+
 void Panel::paint (juce::Graphics& g)
 {
     paintPlate (g);
-    paintSilkscreen (g);
+    if (! silkCache.isValid()) buildSilk();
+    g.drawImage (silkCache, getLocalBounds().toFloat());
+    LookAndFeel::drawLed (g, { L.midiLedX - 4.5f, L.midiLedY - 4.5f, 9, 9 }, matLed);
 }
 
 Editor::Editor (BlatimProcessor& p) : juce::AudioProcessorEditor (p), panel (p)

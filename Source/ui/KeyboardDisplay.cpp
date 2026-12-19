@@ -28,55 +28,70 @@ bool KeyboardDisplay::poll()
 void KeyboardDisplay::paint (juce::Graphics& g)
 {
     const auto area = getLocalBounds().toFloat();
-    const float ledRow = area.getHeight() * 0.18f;
-    auto keys = area.withTrimmedTop (ledRow + 4.0f);
-
-    // infällt fält
-    g.setColour (theme::plateDark);
-    g.fillRect (keys.expanded (3.0f, 3.0f));
+    // infälld bädd + filtlist
+    g.setColour (juce::Colours::black.withAlpha (0.55f));
+    g.fillRect (area);
+    const float feltH = area.getHeight() * 0.07f;
+    g.setColour (theme::felt);
+    g.fillRect (area.withHeight (feltH).reduced (2.0f, 0.0f).translated (0, 2.0f));
+    auto keys = area.reduced (2.0f).withTrimmedTop (feltH + 1.0f);
 
     int whites = 0;
     for (int n = lo; n <= hi; ++n) if (! isBlack (n)) ++whites;
     const float ww = keys.getWidth() / (float) whites;
 
-    // Tonnamn som klingar i någon oktav (för LED-raden i fritt läge räcker exakt not).
-    std::array<float, 128> xCentre {};
+    auto tint = [&] (juce::Colour base, int n)
+    {
+        if (sndNow[(size_t) n]) return base.interpolatedWith (theme::keyPlay, 0.55f);
+        if (matNow[(size_t) n]) return base.interpolatedWith (theme::keyMat, 0.45f);
+        return base;
+    };
+
+    // vita tangenter
     int wi = 0;
     for (int n = lo; n <= hi; ++n)
     {
         if (isBlack (n)) continue;
-        auto k = juce::Rectangle<float> (keys.getX() + (float) wi * ww, keys.getY(), ww, keys.getHeight()).reduced (0.6f, 0.0f);
-        g.setColour (matNow[(size_t) n] ? theme::keyMat : theme::keyWhite);
-        g.fillRect (k);
-        g.setColour (theme::plateDark);
-        g.drawRect (k, 0.6f);
-        xCentre[(size_t) n] = k.getCentreX();
+        auto k = juce::Rectangle<float> (keys.getX() + (float) wi * ww, keys.getY(), ww, keys.getHeight()).reduced (0.7f, 0.0f);
+        const bool down = sndNow[(size_t) n];
+        const float lip = k.getHeight() * (down ? 0.035f : 0.075f);
+        const auto col = tint (theme::keyWhite, n);
+        g.setColour (col);
+        g.fillRect (k.withTrimmedBottom (lip));
+        g.setColour (tint (theme::keyLip, n));
+        g.fillRect (k.withTop (k.getBottom() - lip));
+        // svag skugga från filtlisten
+        g.setGradientFill (juce::ColourGradient (juce::Colours::black.withAlpha (0.28f), 0, k.getY(), juce::Colours::transparentBlack, 0, k.getY() + k.getHeight() * 0.12f, false));
+        g.fillRect (k.withHeight (k.getHeight() * 0.12f));
         if (n % 12 == 0)
         {
-            g.setColour (theme::silkDim.darker (0.6f));
-            g.setFont (theme::silkFont (juce::jmax (9.0f, ww * 0.55f), false));
-            g.drawText ("C" + juce::String (n / 12 - 1), k.withTrimmedTop (k.getHeight() * 0.72f), juce::Justification::centred, false);
+            g.setColour (theme::plateDark.withAlpha (0.55f));
+            g.setFont (theme::silkFont (juce::jmax (8.5f, ww * 0.4f), false));
+            g.drawText ("C" + juce::String (n / 12 - 1), k.withTrimmedTop (k.getHeight() * 0.7f).withTrimmedBottom (lip), juce::Justification::centred, false);
         }
         ++wi;
     }
+
+    // svarta tangenter med skugga
     wi = 0;
     for (int n = lo; n <= hi; ++n)
     {
         if (! isBlack (n)) { ++wi; continue; }
-        const float bw = ww * 0.62f;
+        const float bw = ww * 0.6f;
         auto k = juce::Rectangle<float> (keys.getX() + (float) wi * ww - bw * 0.5f, keys.getY(), bw, keys.getHeight() * 0.6f);
-        g.setColour (matNow[(size_t) n] ? theme::keyMat.darker (0.45f) : theme::keyBlack);
+        g.setColour (juce::Colours::black.withAlpha (0.35f));
+        g.fillRoundedRectangle (k.translated (bw * 0.16f, 2.5f).expanded (1.0f, 0.0f), 2.0f);
+        g.setColour (juce::Colours::black.withAlpha (0.25f));
+        g.fillRoundedRectangle (k.translated (bw * 0.3f, 4.5f), 2.0f);
+        const bool down = sndNow[(size_t) n];
+        g.setColour (tint (theme::keyBlack, n));
         g.fillRect (k);
-        xCentre[(size_t) n] = k.getCentreX();
-    }
-
-    // LED-rad: en diskret lampa per tangent
-    const float d = juce::jmin (ledRow * 0.42f, ww * 0.26f);
-    for (int n = lo; n <= hi; ++n)
-    {
-        const float x = xCentre[(size_t) n];
-        const float y = area.getY() + (isBlack (n) ? ledRow * 0.28f : ledRow * 0.72f);
-        LookAndFeel::drawLed (g, { x - d * 0.5f, y - d * 0.5f, d, d }, sndNow[(size_t) n]);
+        // ovansida och framkant
+        const float front = k.getHeight() * (down ? 0.07f : 0.13f);
+        g.setColour (tint (theme::keyBlackTop, n));
+        g.fillRect (k.reduced (bw * 0.1f, 0.0f).withTrimmedBottom (front));
+        g.setColour (juce::Colours::white.withAlpha (0.06f));
+        g.drawLine (k.getX() + bw * 0.12f, k.getY() + 1.0f, k.getX() + bw * 0.12f, k.getBottom() - front, 1.0f);
     }
 }
 } // namespace blatim::ui

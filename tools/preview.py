@@ -12,8 +12,9 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-SILK = (230, 223, 204)
-SILK_DIM = (167, 158, 138)
+SILK = (221, 211, 187)
+SILK_LABEL = (196, 184, 156)
+SILK_DIM = (161, 151, 127)
 PLATE_DARK = (44, 39, 34)
 KEY_WHITE = (216, 208, 188)
 KEY_BLACK = (31, 28, 25)
@@ -80,6 +81,8 @@ def main():
     img = bg.resize((W, H), Image.LANCZOS) if bg else Image.new("RGBA", (W, H), (59, 52, 45, 255))
     wear = asset("wear_overlay.png")
     if wear: img.alpha_composite(wear.resize((W, H), Image.LANCZOS))
+    base = img
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # tryck-lager (får ojämnhet)
     d = ImageDraw.Draw(img)
     s = lambda v: v * S
 
@@ -97,16 +100,33 @@ def main():
     # logo
     text(L["logo"][0], L["logo"][1], 160, 34, "blatim", font(30 * S), SILK, "l")
     text(L["logo"][0] + 2, L["logo"][1] + 34, 300, 14, "falk elektro  /  generativ ambient", font(11 * S, False), SILK_DIM, "l")
-    led(L["led"][0], L["led"][1], 9, True)
     text(L["led"][0] + 9, L["led"][1] - 7, 40, 14, "MIDI", font(10 * S), SILK_DIM, "l")
 
-    # sektioner
+    # sektioner: — RUBRIK — centrerad överst
     for (lab, x, y, w, h) in L["sections"]:
-        f = font(12 * S)
-        tw = d.textlength(lab, font=f) / S + 10
-        col = tuple(int(c * 0.55 + p * 0.45) for c, p in zip(SILK_DIM, (59, 52, 45)))
-        d.line([s(x + 12 + tw), s(y), s(x + w), s(y), s(x + w), s(y + h), s(x), s(y + h), s(x), s(y), s(x + 8), s(y)], fill=col, width=max(1, int(0.9 * S)))
-        text(x + 12, y - 8, tw, 16, lab, f, SILK, "l")
+        f = font(13 * S)
+        tw = d.textlength(lab, font=f) / S + 16
+        cx = x + w / 2
+        lw = max(1, int(S))
+        d.line([s(x + 6), s(y), s(cx - tw / 2), s(y)], fill=SILK_DIM, width=lw)
+        d.line([s(cx + tw / 2), s(y), s(x + w - 6), s(y)], fill=SILK_DIM, width=lw)
+        d.line([s(x + 6), s(y), s(x + 6), s(y + 5)], fill=SILK_DIM, width=lw)
+        d.line([s(x + w - 6), s(y), s(x + w - 6), s(y + 5)], fill=SILK_DIM, width=lw)
+        text(cx - tw / 2, y - 9, tw, 18, lab, f, SILK)
+
+    # ojämnt tryck: korn + slitna fläckar på tryck-lagret
+    import random
+    from PIL import ImageFilter, ImageChops
+    rnd = random.Random(5)
+    grain = Image.effect_noise((W, H), 60).convert("L").point(lambda v: int(200 + 55 * (v / 255)))
+    blot = Image.effect_noise((W // 60 + 2, H // 60 + 2), 90).convert("L").resize((W, H), Image.BICUBIC)
+    blot = blot.point(lambda v: 255 if v < 170 else int(255 - (v - 170) * 1.4))
+    alpha = ImageChops.multiply(ImageChops.multiply(img.getchannel("A"), grain), blot)
+    img.putalpha(alpha)
+    base.alpha_composite(img)
+    img = base
+    d = ImageDraw.Draw(img)
+    led(L["led"][0], L["led"][1], 9, True)
 
     small, large = asset("knob_small_strip.png"), asset("knob_large_strip.png")
     for (pid, lab, cx, cy, kind) in L["knobs"]:
@@ -116,14 +136,15 @@ def main():
         if strip:
             fr = frame(strip, pos).resize((int(s(dia)), int(s(dia))), Image.LANCZOS)
             img.alpha_composite(fr, (int(s(cx - dia / 2)), int(s(cy - dia / 2))))
-        text(cx - 50, cy + dia / 2 + L["gap"] - 6, 100, 13, lab, font(10.5 * S), SILK)
+        big = kind == "Large"
+        text(cx - 50, cy + dia / 2 + L["gap"] - 6, 100, 13, lab, font((11 if big else 9.5) * S), SILK if big else SILK_LABEL)
         if pid in TICKS:
             names = TICKS[pid]
             R = dia / 2 + 11
             for i, nm in enumerate(names):
                 a = A0 + (A1 - A0) * i / max(1, len(names) - 1)
                 px, py = cx + R * math.sin(a), cy - R * math.cos(a)
-                text(px - 22, py - 6, 44, 12, nm, font(9 * S, False), SILK_DIM)
+                text(px - 22, py - 6, 44, 12, nm, font(8.5 * S, False), SILK_DIM)
 
     tg = asset("switch_toggle_strip.png")
     for (pid, lab, x, y) in L["toggles"]:
@@ -131,33 +152,60 @@ def main():
         if tg:
             fr = frame(tg, 1.0 if TOGGLES_ON.get(pid) else 0.0).resize((int(s(t)), int(s(t))), Image.LANCZOS)
             img.alpha_composite(fr, (int(s(x)), int(s(y))))
-        text(x - 26, y + t + 3, t + 52, 13, lab, font(10.5 * S), SILK)
+        f = font(9.5 * S)
+        tw = d.textlength(lab, font=f) / S + 8
+        bx = x + t / 2 - tw / 2
+        d.rectangle([s(bx), s(y + t + 3), s(bx + tw), s(y + t + 15)], fill=SILK_LABEL)
+        text(bx, y + t + 3, tw, 12, lab, f, (59, 52, 45))
 
-    # klaviatur
+    # klaviatur (fysisk, ingen LED-rad)
     kx, ky, kw, kh = L["kb"]
-    ledRow = kh * 0.18
-    keys = (kx, ky + ledRow + 4, kw, kh - ledRow - 4)
-    d.rectangle([s(keys[0] - 3), s(keys[1] - 3), s(keys[0] + keys[2] + 3), s(keys[1] + keys[3] + 3)], fill=PLATE_DARK)
+    KEY_WHITE2, KEY_LIP, KEY_BTOP, FELT, KEY_PLAY = (214, 205, 182), (179, 169, 143), (46, 42, 38), (74, 35, 33), (201, 138, 69)
+    mix = lambda a, b, t: tuple(int(x + (y - x) * t) for x, y in zip(a, b))
+    def tint(base, n):
+        if n in EXAMPLE_SOUND: return mix(base, KEY_PLAY, 0.55)
+        if n in EXAMPLE_MAT: return mix(base, (210, 171, 122), 0.45)
+        return base
+    d.rectangle([s(kx), s(ky), s(kx + kw), s(ky + kh)], fill=(14, 12, 11))
+    felt = kh * 0.07
+    d.rectangle([s(kx + 2), s(ky + 2), s(kx + kw - 2), s(ky + 2 + felt)], fill=FELT)
+    keys = (kx + 2, ky + 2 + felt + 1, kw - 4, kh - 4 - felt - 1)
     black = lambda n: n % 12 in (1, 3, 6, 8, 10)
     whites = [n for n in range(L["lo"], L["hi"] + 1) if not black(n)]
     ww = keys[2] / len(whites)
-    xc = {}
     for i, n in enumerate(whites):
-        x0 = keys[0] + i * ww
-        d.rectangle([s(x0 + 0.6), s(keys[1]), s(x0 + ww - 0.6), s(keys[1] + keys[3])], fill=KEY_MAT if n in EXAMPLE_MAT else KEY_WHITE, outline=PLATE_DARK)
-        xc[n] = x0 + ww / 2
+        x0 = keys[0] + i * ww + 0.7
+        x1 = x0 + ww - 1.4
+        down = n in EXAMPLE_SOUND
+        lip = keys[3] * (0.035 if down else 0.075)
+        yb = keys[1] + keys[3]
+        d.rectangle([s(x0), s(keys[1]), s(x1), s(yb - lip)], fill=tint(KEY_WHITE2, n))
+        d.rectangle([s(x0), s(yb - lip), s(x1), s(yb)], fill=tint(KEY_LIP, n))
+        topsh = Image.new("RGBA", (int(s(x1) - s(x0)) + 1, int(s(keys[3] * 0.12)) + 1), (0, 0, 0, 0))
+        for j in range(topsh.height):
+            ImageDraw.Draw(topsh).line([0, j, topsh.width, j], fill=(0, 0, 0, int(70 * (1 - j / topsh.height))))
+        img.alpha_composite(topsh, (int(s(x0)), int(s(keys[1]))))
         if n % 12 == 0:
-            text(x0, keys[1] + keys[3] * 0.72, ww, keys[3] * 0.28, f"C{n // 12 - 1}", font(max(9, ww * 0.55) * S, False), (90, 84, 72))
+            text(x0, keys[1] + keys[3] * 0.7, ww, keys[3] * 0.3 - lip, f"C{n // 12 - 1}", font(max(8.5, ww * 0.4) * S, False), (120, 110, 94))
     wi = 0
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    bkeys = []
     for n in range(L["lo"], L["hi"] + 1):
         if not black(n): wi += 1; continue
-        bw = ww * 0.62
+        bw = ww * 0.6
         x0 = keys[0] + wi * ww - bw / 2
-        d.rectangle([s(x0), s(keys[1]), s(x0 + bw), s(keys[1] + keys[3] * 0.6)], fill=(110, 92, 67) if n in EXAMPLE_MAT else KEY_BLACK)
-        xc[n] = x0 + bw / 2
-    dia = min(ledRow * 0.42, ww * 0.26)
-    for n in range(L["lo"], L["hi"] + 1):
-        led(xc[n], ky + (ledRow * 0.28 if black(n) else ledRow * 0.72), dia, n in EXAMPLE_SOUND)
+        bkeys.append((n, x0, bw))
+        sd.rounded_rectangle([s(x0 + bw * 0.16), s(keys[1] + 2.5), s(x0 + bw * 1.2), s(keys[1] + keys[3] * 0.6 + 4.5)], radius=s(2), fill=(0, 0, 0, 110))
+    from PIL import ImageFilter
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(s(1.5))))
+    d = ImageDraw.Draw(img)
+    for (n, x0, bw) in bkeys:
+        down = n in EXAMPLE_SOUND
+        hgt = keys[3] * 0.6
+        front = hgt * (0.07 if down else 0.13)
+        d.rectangle([s(x0), s(keys[1]), s(x0 + bw), s(keys[1] + hgt)], fill=tint(KEY_BLACK, n))
+        d.rectangle([s(x0 + bw * 0.1), s(keys[1]), s(x0 + bw * 0.9), s(keys[1] + hgt - front)], fill=tint(KEY_BTOP, n))
 
     img.convert("RGB").save(out)
     print(out)

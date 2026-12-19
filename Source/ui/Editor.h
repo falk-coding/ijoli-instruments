@@ -20,7 +20,7 @@ public:
 
 private:
     BlatimProcessor& proc;
-    juce::Image panelImg, wearImg;
+    juce::Image panelImg, wearImg, silkCache;   // silkCache: allt tryck, med ojämnhet
     std::vector<std::unique_ptr<juce::Slider>> sliders;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAtt;
     std::vector<std::unique_ptr<juce::ToggleButton>> toggles;
@@ -31,6 +31,7 @@ private:
     void paintPlate (juce::Graphics&);
     void paintWear (juce::Graphics&);
     void paintSilkscreen (juce::Graphics&);
+    void buildSilk();
 };
 
 class Editor : public juce::AudioProcessorEditor, private juce::Timer

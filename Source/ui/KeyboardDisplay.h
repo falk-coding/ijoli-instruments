@@ -1,6 +1,6 @@
 #pragma once
-// Klaviatur i två lager: varm ton på tangenten = tonmaterial (det som hålls),
-// tänd LED ovanför = tonen låter just nu.
+// Fysisk klaviatur i två lager: svag varm ton = tonmaterial (det som hålls),
+// varmare och nedtryckt = tonen låter just nu.
 #include "LookAndFeel.h"
 #include <array>
 #include <atomic>
