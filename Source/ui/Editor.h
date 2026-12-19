@@ -1,7 +1,6 @@
 #pragma once
 // Editorn sätter bara ihop delarna. Positioner kommer från Layout.h, utseende från LookAndFeel/Theme.
 #include "../plugin/PluginProcessor.h"
-#include "KeyboardDisplay.h"
 #include "Layout.h"
 #include "LookAndFeel.h"
 #include <memory>
@@ -25,12 +24,13 @@ private:
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAtt;
     std::vector<std::unique_ptr<juce::ToggleButton>> toggles;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> toggleAtt;
-    KeyboardDisplay keyboard;
+    juce::String dispLeft, dispRight;
     bool matLed = false;
 
     void paintPlate (juce::Graphics&);
     void paintWear (juce::Graphics&);
     void paintInsets (juce::Graphics&);
+    void paintDisplay (juce::Graphics&);
     void paintSilkscreen (juce::Graphics&);
     void buildSilk();
 };

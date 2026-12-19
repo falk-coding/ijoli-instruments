@@ -64,7 +64,6 @@ target_sources(blatim PRIVATE
     Source/plugin/PluginProcessor.cpp
     Source/ui/Assets.cpp
     Source/ui/LookAndFeel.cpp
-    Source/ui/KeyboardDisplay.cpp
     Source/ui/Editor.cpp)
 
 # Bilder i assets/ och typsnitt byggs in automatiskt. Lägg till/byt PNG:er utan att röra den här filen

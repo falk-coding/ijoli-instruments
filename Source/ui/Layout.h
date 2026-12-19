@@ -1,7 +1,7 @@
 #pragma once
 // ============================================================================
 //  blatim – ALL LAYOUT PÅ ETT STÄLLE: struct PanelLayout / kLayout nedan.
-//  Koordinater i referensstorleken 1000 × 560 (= panel_bg.png). Fönstret skalas proportionellt.
+//  Koordinater i referensstorleken 1000 × 470 (= panel_bg.png). Fönstret skalas proportionellt.
 //  Rattarnas storlek = filmstrip-rutornas storlek (small 64, large 112), toggle 48, pad 120.
 //  Ändra här för att flytta saker. Inget här rör DSP eller parameterkopplingar.
 //  tools/preview.py läser också den här filen – behåll radformatet för knobs/toggles/sections.
@@ -25,8 +25,7 @@ struct PanelLayout
     float knobSmall, knobLarge, knobStepped, toggleSize, padSize, labelGap;
     float logoX, logoY;
     float midiLedX, midiLedY;
-    Rect keyboard;
-    int keyboardLow, keyboardHigh;
+    Rect display;                     // försänkt bärnstensdisplay i topplisten
     std::array<Section, 7> sections;
     std::array<Knob, 30> knobs;
     std::array<Toggle, 3> toggles;
@@ -35,12 +34,11 @@ struct PanelLayout
 };
 
 inline constexpr PanelLayout kLayout {
-    1000.0f, 560.0f,                 // referensstorlek
+    1000.0f, 470.0f,                 // referensstorlek
     64.0f, 112.0f, 64.0f, 48.0f, 120.0f, 10.0f,
-    28.0f, 14.0f,                    // logo
+    28.0f, 16.0f,                    // logomärke (övre vänstra hörn, 36×36) + text till höger
     262.0f, 40.0f,                   // MIDI-LED
-    { 20.0f, 456.0f, 960.0f, 94.0f },  // klaviatur
-    36, 96,                          // C2 – C7
+    { 340.0f, 20.0f, 320.0f, 30.0f },  // display
 
     {{
         { "DRONE",     20,  74, 230, 180, 2 },

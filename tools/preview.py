@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Förhandsvisning av blatims panel utan JUCE: läser Source/ui/Layout.h och assets/*.png och ritar
 samma sak som editorn (bakgrund, slitage, rattar, knappar, silkscreen, klaviatur).
-Klaviaturen visar ett exempelackord (Am add9) med några tända LED-lampor.
+Displayen visar exempeltext (seed 001, glid, fri, latch, 5 toner).
 
 Kör:  python3 tools/preview.py [utfil.png] [--skala 2]
 """
@@ -10,6 +10,8 @@ import os
 import re
 import sys
 from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_assets import Blend
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SILK = (221, 211, 187)
@@ -46,9 +48,9 @@ def parse_layout():
     head = re.sub(r"//[^\n]*", "", head)
     head = head[:head.index("{{")]
     v = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", head)]
-    kb, lo, hi = v[12:16], int(v[16]), int(v[17])
+    disp = v[12:16]
     return dict(refW=v[0], refH=v[1], small=v[2], large=v[3], stepped=v[4], toggle=v[5], pad=v[6], gap=v[7],
-                logo=(v[8], v[9]), led=(v[10], v[11]), knobs=knobs, sections=sections, toggles=toggles, kb=kb, lo=lo, hi=hi)
+                logo=(v[8], v[9]), led=(v[10], v[11]), knobs=knobs, sections=sections, toggles=toggles, disp=disp)
 
 
 def font(px, bold=True):
@@ -83,7 +85,7 @@ def main():
     if wear: img.alpha_composite(wear.resize((W, H), Image.LANCZOS))
     base = img
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))   # tryck-lager (får ojämnhet)
-    d = ImageDraw.Draw(img, "RGBA")
+    d = Blend(img)
     s = lambda v: v * S
 
     def text(x, y, w, h, t, f, col, align="c"):
@@ -97,11 +99,20 @@ def main():
         d.ellipse([s(cx) - r - S, s(cy) - r - S, s(cx) + r + S, s(cy) + r + S], fill=(0, 0, 0, 128))
         d.ellipse([s(cx) - r, s(cy) - r, s(cx) + r, s(cy) + r], fill=LED_ON if on else LED_OFF)
 
-    # logo
-    text(L["logo"][0], L["logo"][1], 160, 34, "blatim", font(30 * S), SILK, "l")
-    text(L["logo"][0] + 2, L["logo"][1] + 34, 300, 14, "falk elektro  /  generativ ambient", font(11 * S, False), SILK_DIM, "l")
+    # logomärke: sol över horisont + text
+    lx, ly, ms = L["logo"][0], L["logo"][1], 36
+    base_y = ly + ms * 0.62
+    d.pieslice([s(lx), s(ly + ms * 0.12), s(lx + ms), s(ly + ms * 1.12)], 180, 360, fill=SILK)
+    for i in range(3):
+        by = base_y - i * ms * 0.12 - ms * 0.05
+        ImageDraw.Draw(img).rectangle([s(lx - 1), s(by), s(lx + ms + 1), s(by + ms * 0.045 + i * 0.4)], fill=(0, 0, 0, 0))
+    ImageDraw.Draw(img).rectangle([s(lx - 1), s(base_y), s(lx + ms + 1), s(ly + ms * 1.2)], fill=(0, 0, 0, 0))
+    d.rectangle([s(lx), s(base_y + 2), s(lx + ms), s(base_y + 4)], fill=SILK)
+    d.rectangle([s(lx + ms * 0.2), s(base_y + 6), s(lx + ms * 0.8), s(base_y + 7.5)], fill=SILK)
+    d.rectangle([s(lx + ms * 0.35), s(base_y + 9.5), s(lx + ms * 0.65), s(base_y + 11)], fill=SILK)
+    text(lx + 46, ly + 4, 200, 16, "falk elektro  /  MOD. 04", font(12 * S), SILK, "l")
+    text(lx + 46, ly + 21, 200, 12, "generativ ambient", font(9 * S, False), SILK_DIM, "l")
     text(L["led"][0] + 9, L["led"][1] - 7, 40, 14, "MIDI", font(10 * S), SILK_DIM, "l")
-
     # sektioner: sliten ram med rubrik i överkanten; DRONE/MAKRO tydligare + infälld platta
     for (lab, x, y, w, h, fr) in L["sections"]:
         f = font(13 * S)
@@ -140,8 +151,20 @@ def main():
     img.putalpha(alpha)
     base.alpha_composite(img)
     img = base
-    d = ImageDraw.Draw(img, "RGBA")
+    d = Blend(img)
     led(L["led"][0], L["led"][1], 9, True)
+    # försänkt bärnstensdisplay
+    dx, dy, dw, dh = L["disp"]
+    d.rounded_rectangle([s(dx - 3), s(dy - 3), s(dx + dw + 3), s(dy + dh + 3)], radius=s(3), fill=(0, 0, 0, 140))
+    d.line([s(dx - 2), s(dy + dh + 3), s(dx + dw + 2), s(dy + dh + 3)], fill=(255, 255, 255, 15), width=max(1, int(S)))
+    d.rectangle([s(dx), s(dy), s(dx + dw), s(dy + dh)], fill=(22, 15, 10))
+    d.rectangle([s(dx), s(dy), s(dx + dw), s(dy + 3)], fill=(0, 0, 0, 115))
+    fd = font(14 * S)
+    text(dx + 10, dy, dw - 20, dh, "8" * 34, fd, (32, 22, 14), "l")
+    text(dx + 10, dy, dw - 20, dh, "SEED 001  GLID  FRI  LATCH", fd, (224, 148, 60), "l")
+    bb = d.textbbox((0, 0), "5 TON", font=fd)
+    d.text((s(dx + dw - 10) - (bb[2] - bb[0]) - bb[0], s(dy) + (s(dh) - (bb[3] - bb[1])) / 2 - bb[1]), "5 TON", font=fd, fill=(224, 148, 60))
+
 
     small, large = asset("knob_small_strip.png"), asset("knob_large_strip.png")
     for (pid, lab, cx, cy, kind) in L["knobs"]:
@@ -172,55 +195,6 @@ def main():
         bx = x + t / 2 - tw / 2
         d.rectangle([s(bx), s(y + t + 3), s(bx + tw), s(y + t + 15)], fill=SILK_LABEL)
         text(bx, y + t + 3, tw, 12, lab, f, (59, 52, 45))
-
-    # klaviatur (fysisk, ingen LED-rad)
-    kx, ky, kw, kh = L["kb"]
-    KEY_WHITE2, KEY_LIP, KEY_BTOP, FELT, KEY_PLAY = (214, 205, 182), (179, 169, 143), (46, 42, 38), (74, 35, 33), (201, 138, 69)
-    mix = lambda a, b, t: tuple(int(x + (y - x) * t) for x, y in zip(a, b))
-    def tint(base, n):
-        if n in EXAMPLE_SOUND: return mix(base, KEY_PLAY, 0.55)
-        if n in EXAMPLE_MAT: return mix(base, (210, 171, 122), 0.45)
-        return base
-    d.rectangle([s(kx), s(ky), s(kx + kw), s(ky + kh)], fill=(14, 12, 11))
-    felt = kh * 0.07
-    d.rectangle([s(kx + 2), s(ky + 2), s(kx + kw - 2), s(ky + 2 + felt)], fill=FELT)
-    keys = (kx + 2, ky + 2 + felt + 1, kw - 4, kh - 4 - felt - 1)
-    black = lambda n: n % 12 in (1, 3, 6, 8, 10)
-    whites = [n for n in range(L["lo"], L["hi"] + 1) if not black(n)]
-    ww = keys[2] / len(whites)
-    for i, n in enumerate(whites):
-        x0 = keys[0] + i * ww + 0.7
-        x1 = x0 + ww - 1.4
-        down = n in EXAMPLE_SOUND
-        lip = keys[3] * (0.035 if down else 0.075)
-        yb = keys[1] + keys[3]
-        d.rectangle([s(x0), s(keys[1]), s(x1), s(yb - lip)], fill=tint(KEY_WHITE2, n))
-        d.rectangle([s(x0), s(yb - lip), s(x1), s(yb)], fill=tint(KEY_LIP, n))
-        topsh = Image.new("RGBA", (int(s(x1) - s(x0)) + 1, int(s(keys[3] * 0.12)) + 1), (0, 0, 0, 0))
-        for j in range(topsh.height):
-            ImageDraw.Draw(topsh).line([0, j, topsh.width, j], fill=(0, 0, 0, int(70 * (1 - j / topsh.height))))
-        img.alpha_composite(topsh, (int(s(x0)), int(s(keys[1]))))
-        if n % 12 == 0:
-            text(x0, keys[1] + keys[3] * 0.7, ww, keys[3] * 0.3 - lip, f"C{n // 12 - 1}", font(max(8.5, ww * 0.4) * S, False), (120, 110, 94))
-    wi = 0
-    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(shadow)
-    bkeys = []
-    for n in range(L["lo"], L["hi"] + 1):
-        if not black(n): wi += 1; continue
-        bw = ww * 0.6
-        x0 = keys[0] + wi * ww - bw / 2
-        bkeys.append((n, x0, bw))
-        sd.rounded_rectangle([s(x0 + bw * 0.16), s(keys[1] + 2.5), s(x0 + bw * 1.2), s(keys[1] + keys[3] * 0.6 + 4.5)], radius=s(2), fill=(0, 0, 0, 110))
-    from PIL import ImageFilter
-    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(s(1.5))))
-    d = ImageDraw.Draw(img, "RGBA")
-    for (n, x0, bw) in bkeys:
-        down = n in EXAMPLE_SOUND
-        hgt = keys[3] * 0.6
-        front = hgt * (0.07 if down else 0.13)
-        d.rectangle([s(x0), s(keys[1]), s(x0 + bw), s(keys[1] + hgt)], fill=tint(KEY_BLACK, n))
-        d.rectangle([s(x0 + bw * 0.1), s(keys[1]), s(x0 + bw * 0.9), s(keys[1] + hgt - front)], fill=tint(KEY_BTOP, n))
 
     img.convert("RGB").save(out)
     print(out)

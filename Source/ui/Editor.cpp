@@ -12,8 +12,7 @@ namespace
 }
 
 Panel::Panel (BlatimProcessor& p)
-    : proc (p),
-      keyboard (p.getEngine().material, p.getEngine().sounding, L.keyboardLow, L.keyboardHigh)
+    : proc (p)
 {
     panelImg = assets::image ("panel_bg.png");
     wearImg = assets::image ("wear_overlay.png");
@@ -41,7 +40,6 @@ Panel::Panel (BlatimProcessor& p)
         toggleAtt.push_back (std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, t.param, *b));
         toggles.push_back (std::move (b));
     }
-    addAndMakeVisible (keyboard);
     setSize ((int) L.refW, (int) L.refH);
 }
 
@@ -55,15 +53,28 @@ void Panel::resized()
     }
     for (size_t i = 0; i < L.toggles.size(); ++i)
         toggles[i]->setBounds (juce::Rectangle<float> (L.toggles[i].x, L.toggles[i].y, L.toggleSize, L.toggleSize).toNearestInt());
-    keyboard.setBounds (juce::Rectangle<float> (L.keyboard.x, L.keyboard.y, L.keyboard.w, L.keyboard.h).toNearestInt());
 }
 
 void Panel::tick()
 {
-    if (keyboard.poll()) keyboard.repaint();
-    bool any = false;
-    for (const auto& f : proc.getEngine().material) any |= f.load (std::memory_order_relaxed);
+    int held = 0;
+    for (const auto& f : proc.getEngine().material) held += f.load (std::memory_order_relaxed) ? 1 : 0;
+    const bool any = held > 0;
     if (any != matLed) { matLed = any; repaint (juce::Rectangle<float> (L.midiLedX - 10, L.midiLedY - 10, 20, 20).toNearestInt()); }
+
+    // displaytext: seed, ackordbyte, oktavläge, latch – och antal toner i tonmaterialet
+    auto raw = [&] (const char* pid) { return proc.apvts.getRawParameterValue (pid)->load(); };
+    static const char* byteNames[] = { "GLID", "DIREKT", "TAKT" };
+    const juce::String left = "SEED " + juce::String (juce::roundToInt (raw ("seed"))).paddedLeft ('0', 3)
+                            + "  " + byteNames[juce::jlimit (0, 2, juce::roundToInt (raw ("byte")))]
+                            + "  " + (raw ("oktav") > 0.5f ? "STRIKT" : "FRI")
+                            + (raw ("latch") > 0.5f ? "  LATCH" : "");
+    const juce::String right = held > 0 ? juce::String (held) + " TON" : "-- TON";
+    if (left != dispLeft || right != dispRight)
+    {
+        dispLeft = left; dispRight = right;
+        repaint (juce::Rectangle<float> (L.display.x, L.display.y, L.display.w, L.display.h).toNearestInt());
+    }
 }
 
 void Panel::paintPlate (juce::Graphics& g)
@@ -72,12 +83,6 @@ void Panel::paintPlate (juce::Graphics& g)
     if (panelImg.isValid()) { g.drawImage (panelImg, r, juce::RectanglePlacement::stretchToFit); paintInsets (g); paintWear (g); return; }
 
     g.fillAll (theme::plate);
-    // nedre däck för klaviaturen
-    const float deckY = L.keyboard.y - 8.0f;
-    g.setColour (theme::plateDark.darker (0.35f));
-    g.fillRect (r.withTop (deckY));
-    g.setColour (juce::Colours::white.withAlpha (0.06f));
-    g.drawLine (r.getX(), deckY, r.getRight(), deckY, 1.0f);
     // fasad kant och skruvar
     g.setColour (theme::plateEdge);
     g.drawRect (r.reduced (1.0f), 2.0f);
@@ -119,12 +124,34 @@ void Panel::paintWear (juce::Graphics& g)
 
 void Panel::paintSilkscreen (juce::Graphics& g)
 {
+    // logomärke: geometrisk sol över horisont, skuren av tre smala horisontella spalter
+    {
+        const float s = 36.0f, x = L.logoX, y = L.logoY, cx = x + s * 0.5f, base = y + s * 0.62f;
+        juce::Path sun;
+        sun.addPieSegment (x, y + s * 0.12f, s, s, -juce::MathConstants<float>::halfPi, juce::MathConstants<float>::halfPi, 0.0f);
+        float bandTop = y;
+        g.setColour (theme::silk);
+        for (int i = 2; i >= -1; --i)
+        {
+            const float gapTop = i >= 0 ? base - (float) i * s * 0.12f - s * 0.05f : base;
+            juce::Path band;
+            band.addRectangle (x - 1, bandTop, s + 2, gapTop - bandTop);
+            g.saveState();
+            g.reduceClipRegion (band);
+            g.fillPath (sun);
+            g.restoreState();
+            if (i >= 0) bandTop = gapTop + s * 0.045f + (float) i * 0.4f;
+        }
+        g.fillRect (x, base + 2.0f, s, 2.0f);                                    // horisont
+        g.fillRect (cx - s * 0.3f, base + 6.0f, s * 0.6f, 1.5f);                // spegling
+        g.fillRect (cx - s * 0.15f, base + 9.5f, s * 0.3f, 1.5f);
+    }
     g.setColour (theme::silk);
-    g.setFont (theme::silkFont (30.0f));
-    g.drawText ("blatim", juce::Rectangle<float> (L.logoX, L.logoY, 160, 34), juce::Justification::centredLeft, false);
+    g.setFont (theme::silkFont (12.0f));
+    g.drawText ("falk elektro  /  MOD. 04", juce::Rectangle<float> (L.logoX + 46, L.logoY + 4, 200, 16), juce::Justification::centredLeft, false);
     g.setColour (theme::silkDim);
-    g.setFont (theme::silkFont (11.0f, false));
-    g.drawText ("falk elektro  /  generativ ambient", juce::Rectangle<float> (L.logoX + 2, L.logoY + 34, 300, 14), juce::Justification::centredLeft, false);
+    g.setFont (theme::silkFont (9.0f, false));
+    g.drawText ("generativ ambient", juce::Rectangle<float> (L.logoX + 46, L.logoY + 21, 200, 12), juce::Justification::centredLeft, false);
 
     g.setColour (theme::silkDim);
     g.setFont (theme::silkFont (10.0f));
@@ -245,6 +272,30 @@ void Panel::paint (juce::Graphics& g)
     if (! silkCache.isValid()) buildSilk();
     g.drawImage (silkCache, getLocalBounds().toFloat());
     LookAndFeel::drawLed (g, { L.midiLedX - 4.5f, L.midiLedY - 4.5f, 9, 9 }, matLed);
+    paintDisplay (g);
+}
+
+void Panel::paintDisplay (juce::Graphics& g)
+{
+    // försänkt fönster: mörk ram, ljus underkant, mörkt glas med svag bärnstenston
+    const auto r = juce::Rectangle<float> (L.display.x, L.display.y, L.display.w, L.display.h);
+    g.setColour (juce::Colours::black.withAlpha (0.55f));
+    g.fillRoundedRectangle (r.expanded (3.0f), 3.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.06f));
+    g.drawLine (r.getX() - 2, r.getBottom() + 3, r.getRight() + 2, r.getBottom() + 3, 1.0f);
+    g.setColour (theme::dispGlass);
+    g.fillRect (r);
+    g.setColour (juce::Colours::black.withAlpha (0.45f));                    // inre skugga uppe
+    g.fillRect (r.withHeight (3.0f));
+    // släckta segment (svag bakgrundstext) + tänd text
+    const auto f = theme::silkFont (14.0f);
+    g.setFont (f);
+    const auto inner = r.reduced (10.0f, 0.0f);
+    g.setColour (theme::dispOff);
+    g.drawText (juce::String::repeatedString ("8", 34), inner, juce::Justification::centredLeft, false);
+    g.setColour (theme::dispOn);
+    g.drawText (dispLeft, inner, juce::Justification::centredLeft, false);
+    g.drawText (dispRight, inner, juce::Justification::centredRight, false);
 }
 
 Editor::Editor (BlatimProcessor& p) : juce::AudioProcessorEditor (p), panel (p)

@@ -2,8 +2,8 @@
 """Tillfälliga placeholder-PNG:er i exakt rätt format. Ersätt filerna i assets/ med riktiga bilder
 (samma namn och mått) när de finns – koden behöver inte ändras.
 
-  panel_bg.png             1000×560
-  wear_overlay.png         1000×560, RGBA (valfri)
+  panel_bg.png             1000×470
+  wear_overlay.png         1000×470, RGBA (valfri)
   knob_large_strip.png     112×112 per ruta, 128 rutor vertikalt
   knob_small_strip.png     64×64 per ruta, 128 rutor vertikalt
   switch_toggle_strip.png  48×48 per ruta, 2 rutor vertikalt (av, på)
@@ -28,6 +28,36 @@ SKIRT = (43, 39, 35)
 LED_ON = (217, 130, 43)
 LED_OFF = (74, 53, 36)
 SS = 4  # översampling
+
+class Blend:
+    """ImageDraw som verkligen blandar halvgenomskinliga färger på RGBA-bilder
+    (PIL:s egen ImageDraw ersätter annars pixlarna, inklusive alfa)."""
+    def __init__(self, img):
+        self.img = img
+        self.d = ImageDraw.Draw(img)
+
+    def _translucent(self, k):
+        for key in ("fill", "outline"):
+            col = k.get(key)
+            if isinstance(col, tuple) and len(col) == 4 and col[3] < 255:
+                return True
+        return False
+
+    def __getattr__(self, name):
+        def call(*a, **k):
+            if not self._translucent(k):
+                return getattr(self.d, name)(*a, **k)
+            layer = Image.new("RGBA", self.img.size, (0, 0, 0, 0))
+            getattr(ImageDraw.Draw(layer), name)(*a, **k)
+            self.img.alpha_composite(layer)
+        return call
+
+    def textbbox(self, *a, **k):
+        return self.d.textbbox(*a, **k)
+
+    def textlength(self, *a, **k):
+        return self.d.textlength(*a, **k)
+
 A0, A1 = math.radians(-135), math.radians(135)
 
 
@@ -49,7 +79,7 @@ def ImageMath_add(a, b, wgt):
 
 
 def panel():
-    w, h = 1000, 560
+    w, h = 1000, 470
     base = Image.new("RGB", (w, h), PLATE)
     # fläckig ton: ±10 % ljushet, lite varmare/kallare partier
     mt = mottle(w, h, 21)
@@ -87,14 +117,8 @@ def panel():
     ImageDraw.Draw(vig).rectangle([0, 0, w - 1, h - 1], outline=255, width=40)
     vig = vig.filter(ImageFilter.GaussianBlur(40))
     img = Image.composite(Image.new("RGB", (w, h), PLATE_DARK), img, vig.point(lambda v: v * 0.5))
-    d = ImageDraw.Draw(img, "RGBA")
-    # nedre däck för klaviaturen (klaviaturen ligger på y 456, däcket börjar 8 px ovanför)
-    deck = 448
-    deck_img = Image.composite(Image.new("RGB", (w, h), (34, 30, 26)), Image.new("RGB", (w, h), (24, 21, 18)), lum.point(lambda v: v // 3))
-    img.paste(deck_img.crop((0, deck, w, h)), (0, deck))
-    d = ImageDraw.Draw(img, "RGBA")
-    d.line([0, deck, w, deck], fill=(84, 75, 64), width=1)
-    d.line([0, deck + 1, w, deck + 1], fill=(16, 14, 12), width=2)
+    d = Blend(img)
+    d = ImageDraw.Draw(img)
     d.rectangle([0, 0, w - 1, h - 1], outline=(30, 27, 24))
     d.line([1, 1, w - 2, 1], fill=PLATE_EDGE, width=2)
     d.line([1, 1, 1, h - 2], fill=PLATE_EDGE, width=2)
@@ -126,10 +150,10 @@ def screw(rot):
 
 
 def wear():
-    w, h = 1000, 560
+    w, h = 1000, 470
     rnd = random.Random(11)
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img, "RGBA")
+    d = Blend(img)
     # tunna repor
     for _ in range(140):
         x, y = rnd.uniform(0, w), rnd.uniform(0, h)
@@ -176,7 +200,7 @@ def fluted_frame(size, pos):
     R = S / 2
     a = A0 + (A1 - A0) * pos
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img, "RGBA")
+    d = Blend(img)
     for i in range(21):
         m_ = A0 + (A1 - A0) * i / 20
         major = i % 2 == 0
@@ -187,7 +211,7 @@ def fluted_frame(size, pos):
     rb = R * 0.68           # räfflad kropp (ytterradie)
     wall = R * 0.12
     img.alpha_composite(shadow_layer(S, [c - rf, c - rf + S * 0.04, c + rf, c + rf + S * 0.04], S * 0.025, 225))
-    d = ImageDraw.Draw(img, "RGBA")
+    d = Blend(img)
     # fläns: vägg + ovansida
     d.ellipse([c - rf, c - rf + wall * 0.5, c + rf, c + rf + wall * 0.5], fill=(6, 6, 5, 255))
     radial(d, (c, c), rf, (26, 24, 21), (10, 9, 8), (-S * 0.05, -S * 0.07))
@@ -223,7 +247,7 @@ def fluted_frame(size, pos):
     alpha = np.clip((rc - rr) * 1.0, 0, 1) * 255
     capa = np.stack([g, g - 3, g - 8, alpha], axis=-1).clip(0, 255).astype(np.uint8)
     img.alpha_composite(Image.fromarray(capa, "RGBA"))
-    d = ImageDraw.Draw(img, "RGBA")
+    d = Blend(img)
     d.ellipse([c - rc, c - rc, c + rc, c + rc], outline=(14, 13, 12, 230), width=SS)
     d.arc([c - rc + SS, c - rc + SS, c + rc - SS, c + rc - SS], 30, 150, fill=(0, 0, 0, 60), width=SS)
     # vit linje nerför sidan: från topphörnet över kroppen och flänsen
@@ -240,7 +264,7 @@ def knob_frame(size, pos, large):
     a = A0 + (A1 - A0) * pos
     col = KNOB_COLS["red" if large else "black"]
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img, "RGBA")
+    d = Blend(img)
     # skalstreck (tryck på plåten, roterar inte)
     marks = 21 if large else 11
     for i in range(marks):
@@ -254,7 +278,7 @@ def knob_frame(size, pos, large):
     fwall = R * 0.08        # vingens höjd
     # skugga
     img.alpha_composite(shadow_layer(S, [c - rb, c - rb + S * 0.05, c + rb, c + rb + S * 0.05], S * 0.03, 220))
-    d = ImageDraw.Draw(img, "RGBA")
+    d = Blend(img)
     # bas: sidovägg + ovansida
     d.ellipse([c - rb, c - rb + wall, c + rb, c + rb + wall], fill=col["wall"] + (255,))
     d.rectangle([c - rb, c, c + rb, c + wall], fill=col["wall"] + (255,))
@@ -309,7 +333,7 @@ def toggle():
     for f, on in enumerate((False, True)):
         S = size * SS
         img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img, "RGBA")
+        d = Blend(img)
         l = S * 0.18
         led(d, [S / 2 - l / 2, S * 0.06, S / 2 + l / 2, S * 0.06 + l], on)
         k = [S * 0.14, S * 0.06 + l + S * 0.12, S * 0.86, S * 0.94]
@@ -317,7 +341,7 @@ def toggle():
         ImageDraw.Draw(sh).rounded_rectangle([k[0], k[1] + S * 0.03, k[2], k[3] + S * 0.03], radius=SS * 2, fill=180)
         sh = sh.filter(ImageFilter.GaussianBlur(S * 0.03))
         img.alpha_composite(Image.merge("RGBA", (Image.new("L", (S, S), 0),) * 3 + (sh,)))
-        d = ImageDraw.Draw(img, "RGBA")
+        d = Blend(img)
         d.rounded_rectangle(k, radius=SS * 2, fill=(10, 9, 8, 230))
         inset = SS * (3 if on else 1.5)
         kk = [k[0] + inset, k[1] + inset, k[2] - inset, k[3] - inset]
@@ -334,7 +358,7 @@ def pad():
     for f, down in enumerate((False, True)):
         S = size * SS
         img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img, "RGBA")
+        d = Blend(img)
         d.rounded_rectangle([S * 0.04, S * 0.04, S * 0.96, S * 0.96], radius=S * 0.08, fill=(12, 11, 10, 220))
         inset = S * (0.1 if down else 0.07)
         d.rounded_rectangle([inset, inset, S - inset, S - inset], radius=S * 0.07, fill=(52, 48, 43) if not down else (44, 40, 36))
