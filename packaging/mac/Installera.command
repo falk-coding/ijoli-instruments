@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installerar modell4 (falk elektro) – VST3 + AU – för den inloggade användaren och tar bort
+# Installerar modell4 (Falk Instruments) – VST3 + AU – för den inloggade användaren och tar bort
 # macOS-karantänen så att DAW:en kan ladda pluginet. Ingen admin-behörighet behövs.
 set -e
 cd "$(dirname "$0")"
@@ -22,7 +22,7 @@ echo "Klart!"
 echo "  VST3: $VST3_DIR/modell4.vst3"
 echo "  AU:   $AU_DIR/modell4.component"
 echo ""
-echo "Starta om din DAW. modell4 finns under Instruments → falk elektro → modell4."
+echo "Starta om din DAW. modell4 finns under Instruments → Falk Instruments → modell4."
 echo "Logic/GarageBand använder AU, övriga (Reason, Ableton, Cubase …) VST3."
 echo ""
 read -n 1 -s -r -p "Tryck på valfri tangent för att stänga."

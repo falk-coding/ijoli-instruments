@@ -1,5 +1,5 @@
 @echo off
-rem Installerar modell4.vst3 (falk elektro) i Windows standardmapp for VST3-plugins.
+rem Installerar modell4.vst3 (Falk Instruments) i Windows standardmapp for VST3-plugins.
 rem Kraver administratorsbehorighet (mappen ligger under Program Files).
 
 net session >nul 2>&1
@@ -26,6 +26,6 @@ echo.
 echo Klart! modell4 ar installerat i:
 echo   %DST%
 echo.
-echo Starta om din DAW (t.ex. Reason). modell4 finns under Instruments - falk elektro.
+echo Starta om din DAW (t.ex. Reason). modell4 finns under Instruments - Falk Instruments.
 echo.
 pause

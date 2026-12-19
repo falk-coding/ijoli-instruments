@@ -1,10 +1,10 @@
-modell4 (falk elektro) – installation på Mac
+modell4 (Falk Instruments) – installation på Mac
 ===========================================
 
 1. Dubbelklicka på "Installera.command".
    Första gången säger macOS att den inte kan öppnas → högerklicka på filen → Öppna → Öppna.
    (Eller: Systeminställningar → Integritet och säkerhet → "Öppna ändå".)
-2. Starta om Reason. modell4 finns under Instruments → falk elektro → modell4.
+2. Starta om Reason. modell4 finns under Instruments → Falk Instruments → modell4.
 
 Manuellt:
 1. Kopiera modell4.vst3 till ~/Library/Audio/Plug-Ins/VST3/

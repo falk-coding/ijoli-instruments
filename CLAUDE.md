@@ -1,12 +1,12 @@
 # modell4 – regler för Claude
 
-Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **modell4** (endast gemener), tillverkare **falk elektro**.
+Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **modell4** (endast gemener), tillverkare **Falk Instruments**.
 Spec: `PLUGIN-SPEC.md`. Webbversionen i `docs/` är ljudreferens.
 
 Användaren (Hans) är inte utvecklare: förklara i klartext, ge enkla steg för git/GitHub, dumpa inte kod i svaren.
 
 ## Låsta id:n – får aldrig ändras
-- Tillverkarkod `Falk`, pluginkod `Mdl4`, BUNDLE_ID `com.falkelektro.modell4`.
+- Tillverkarkod `Falk`, pluginkod `Mdl4`, BUNDLE_ID `com.falkinstruments.modell4`.
 - Parameter-id:n i `Source/plugin/Parameters.h`. Nya parametrar får läggas till, befintliga får inte byta id eller betydelse.
 Annars hittar DAW:arna inte sparade projekt och automation.
 

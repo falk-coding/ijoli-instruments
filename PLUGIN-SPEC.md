@@ -4,7 +4,7 @@ Beslut från designdiskussion 2026-12-19. Webbversionen i `docs/` är ljudrefere
 
 ## Format och bygge
 - Instrument-plugin, VST3 + AU, JUCE + CMake. Samma upplägg som `falk-coding/Bakelit` (mall, tester, pluginval, GitHub Actions, Releases med `Installera.command`/`Installera.bat`).
-- Produktnamn `modell4` (endast gemener), tillverkare `falk elektro`.
+- Produktnamn `modell4` (endast gemener), tillverkare `Falk Instruments`.
 - Tillverkarkod `Falk`. Pluginkod `Mdl4`. **Får aldrig ändras.**
 - Osignerat på Mac, som Bakelit.
 
