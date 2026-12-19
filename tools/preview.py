@@ -48,9 +48,9 @@ def parse_layout():
     head = re.sub(r"//[^\n]*", "", head)
     head = head[:head.index("{{")]
     v = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", head)]
-    disp = v[12:16]
+    disp = v[14:18]
     return dict(refW=v[0], refH=v[1], small=v[2], large=v[3], stepped=v[4], toggle=v[5], pad=v[6], gap=v[7],
-                logo=(v[8], v[9]), led=(v[10], v[11]), knobs=knobs, sections=sections, toggles=toggles, disp=disp)
+                logo=(v[8], v[9]), mark=(v[10], v[11]), led=(v[12], v[13]), knobs=knobs, sections=sections, toggles=toggles, disp=disp)
 
 
 def font(px, bold=True):
@@ -104,9 +104,9 @@ def main():
     mark = asset("logo_mark.png")
     if mark:
         mw = ms * mark.width / mark.height
-        img.alpha_composite(mark.resize((int(s(mw)), int(s(ms))), Image.LANCZOS), (int(s(lx)), int(s(ly))))
-    text(lx + 46, ly + 4, 200, 16, "falk elektro  /  MOD. 04", font(12 * S), SILK, "l")
-    text(lx + 46, ly + 21, 200, 12, "generativ ambient", font(9 * S, False), SILK_DIM, "l")
+        img.alpha_composite(mark.resize((int(s(mw)), int(s(ms))), Image.LANCZOS), (int(s(L["mark"][0])), int(s(L["mark"][1]))))
+    text(lx, ly + 2, 200, 22, "modell4", font(20 * S), SILK, "l")
+    text(lx + 1, ly + 25, 200, 12, "generativ ambient", font(9.5 * S, False), SILK_DIM, "l")
     text(L["led"][0] + 9, L["led"][1] - 7, 40, 14, "MIDI", font(10 * S), SILK_DIM, "l")
     # sektioner: sliten ram med rubrik i överkanten; DRONE/MAKRO tydligare + infälld platta
     for (lab, x, y, w, h, fr) in L["sections"]:

@@ -23,7 +23,8 @@ struct PanelLayout
 {
     float refW, refH;
     float knobSmall, knobLarge, knobStepped, toggleSize, padSize, labelGap;
-    float logoX, logoY;
+    float logoX, logoY;              // produktnamn + undertitel (vänster)
+    float markX, markY;              // falk-monogrammet (höger)
     float midiLedX, midiLedY;
     Rect display;                     // försänkt bärnstensdisplay i topplisten
     std::array<Section, 7> sections;
@@ -36,7 +37,8 @@ struct PanelLayout
 inline constexpr PanelLayout kLayout {
     1000.0f, 470.0f,                 // referensstorlek
     64.0f, 112.0f, 64.0f, 48.0f, 120.0f, 10.0f,
-    28.0f, 16.0f,                    // logomärke (övre vänstra hörn, 36×36) + text till höger
+    28.0f, 16.0f,                    // produktnamn
+    928.0f, 16.0f,                   // monogram (övre vänstra hörn, 36 högt)
     262.0f, 40.0f,                   // MIDI-LED
     { 340.0f, 20.0f, 320.0f, 30.0f },  // display
 

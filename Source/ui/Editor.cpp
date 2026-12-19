@@ -130,11 +130,11 @@ void Panel::paintSilkscreen (juce::Graphics& g)
     {
         const float h = 36.0f, w = h * (float) logoImg.getWidth() / (float) logoImg.getHeight();
         g.setOpacity (1.0f);
-        g.drawImage (logoImg, juce::Rectangle<float> (L.logoX, L.logoY, w, h), juce::RectanglePlacement::centred);
+        g.drawImage (logoImg, juce::Rectangle<float> (L.markX, L.markY, w, h), juce::RectanglePlacement::centred);
     }
     else
     {
-        const float s = 36.0f, x = L.logoX, y = L.logoY, cx = x + s * 0.5f, base = y + s * 0.62f;
+        const float s = 36.0f, x = L.markX, y = L.markY, cx = x + s * 0.5f, base = y + s * 0.62f;
         juce::Path sun;
         sun.addPieSegment (x, y + s * 0.12f, s, s, -juce::MathConstants<float>::halfPi, juce::MathConstants<float>::halfPi, 0.0f);
         float bandTop = y;
@@ -154,12 +154,13 @@ void Panel::paintSilkscreen (juce::Graphics& g)
         g.fillRect (cx - s * 0.3f, base + 6.0f, s * 0.6f, 1.5f);                // spegling
         g.fillRect (cx - s * 0.15f, base + 9.5f, s * 0.3f, 1.5f);
     }
+    // produktnamn och undertitel
     g.setColour (theme::silk);
-    g.setFont (theme::silkFont (12.0f));
-    g.drawText ("falk elektro  /  MOD. 04", juce::Rectangle<float> (L.logoX + 46, L.logoY + 4, 200, 16), juce::Justification::centredLeft, false);
+    g.setFont (theme::silkFont (20.0f));
+    g.drawText ("modell4", juce::Rectangle<float> (L.logoX, L.logoY + 2, 200, 22), juce::Justification::centredLeft, false);
     g.setColour (theme::silkDim);
-    g.setFont (theme::silkFont (9.0f, false));
-    g.drawText ("generativ ambient", juce::Rectangle<float> (L.logoX + 46, L.logoY + 21, 200, 12), juce::Justification::centredLeft, false);
+    g.setFont (theme::silkFont (9.5f, false));
+    g.drawText ("generativ ambient", juce::Rectangle<float> (L.logoX + 1, L.logoY + 25, 200, 12), juce::Justification::centredLeft, false);
 
     g.setColour (theme::silkDim);
     g.setFont (theme::silkFont (10.0f));
