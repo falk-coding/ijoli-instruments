@@ -99,17 +99,12 @@ def main():
         d.ellipse([s(cx) - r - S, s(cy) - r - S, s(cx) + r + S, s(cy) + r + S], fill=(0, 0, 0, 128))
         d.ellipse([s(cx) - r, s(cy) - r, s(cx) + r, s(cy) + r], fill=LED_ON if on else LED_OFF)
 
-    # logomärke: sol över horisont + text
+    # logomärke: monogrammet om det finns, annars sol över horisont
     lx, ly, ms = L["logo"][0], L["logo"][1], 36
-    base_y = ly + ms * 0.62
-    d.pieslice([s(lx), s(ly + ms * 0.12), s(lx + ms), s(ly + ms * 1.12)], 180, 360, fill=SILK)
-    for i in range(3):
-        by = base_y - i * ms * 0.12 - ms * 0.05
-        ImageDraw.Draw(img).rectangle([s(lx - 1), s(by), s(lx + ms + 1), s(by + ms * 0.045 + i * 0.4)], fill=(0, 0, 0, 0))
-    ImageDraw.Draw(img).rectangle([s(lx - 1), s(base_y), s(lx + ms + 1), s(ly + ms * 1.2)], fill=(0, 0, 0, 0))
-    d.rectangle([s(lx), s(base_y + 2), s(lx + ms), s(base_y + 4)], fill=SILK)
-    d.rectangle([s(lx + ms * 0.2), s(base_y + 6), s(lx + ms * 0.8), s(base_y + 7.5)], fill=SILK)
-    d.rectangle([s(lx + ms * 0.35), s(base_y + 9.5), s(lx + ms * 0.65), s(base_y + 11)], fill=SILK)
+    mark = asset("logo_mark.png")
+    if mark:
+        mw = ms * mark.width / mark.height
+        img.alpha_composite(mark.resize((int(s(mw)), int(s(ms))), Image.LANCZOS), (int(s(lx)), int(s(ly))))
     text(lx + 46, ly + 4, 200, 16, "falk elektro  /  MOD. 04", font(12 * S), SILK, "l")
     text(lx + 46, ly + 21, 200, 12, "generativ ambient", font(9 * S, False), SILK_DIM, "l")
     text(L["led"][0] + 9, L["led"][1] - 7, 40, 14, "MIDI", font(10 * S), SILK_DIM, "l")

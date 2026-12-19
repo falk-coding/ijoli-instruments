@@ -7,6 +7,7 @@
 //   knob_large_strip.png   112×112 per ruta, 128 rutor vertikalt (makrorattarna)
 //   knob_small_strip.png   64×64 per ruta, 128 rutor vertikalt (små rattar och stegade vred)
 //   switch_toggle_strip.png 48×48 per ruta, 2 rutor vertikalt (ruta 0 = av, ruta 1 = på)
+//   logo_mark.png          falk-monogrammet, off-white på transparent, ritas 36 px högt (valfri)
 //   pad_rubber_sheet.png   120×120 per ruta, 2 rutor vertikalt (0 = uppe, 1 = nedtryckt) – reserverad
 //
 // Antal rutor räknas ut från bilden (höjd / bredd), så andra antal fungerar också.

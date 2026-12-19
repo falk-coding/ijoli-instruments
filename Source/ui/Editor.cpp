@@ -15,6 +15,7 @@ Panel::Panel (BlatimProcessor& p)
     : proc (p)
 {
     panelImg = assets::image ("panel_bg.png");
+    logoImg = assets::image ("logo_mark.png");
     wearImg = assets::image ("wear_overlay.png");
 
     for (const auto& k : L.knobs)
@@ -124,7 +125,14 @@ void Panel::paintWear (juce::Graphics& g)
 
 void Panel::paintSilkscreen (juce::Graphics& g)
 {
-    // logomärke: geometrisk sol över horisont, skuren av tre smala horisontella spalter
+    // logomärke: falk-monogrammet (assets/logo_mark.png), annars en enkel sol som reserv
+    if (logoImg.isValid())
+    {
+        const float h = 36.0f, w = h * (float) logoImg.getWidth() / (float) logoImg.getHeight();
+        g.setOpacity (1.0f);
+        g.drawImage (logoImg, juce::Rectangle<float> (L.logoX, L.logoY, w, h), juce::RectanglePlacement::centred);
+    }
+    else
     {
         const float s = 36.0f, x = L.logoX, y = L.logoY, cx = x + s * 0.5f, base = y + s * 0.62f;
         juce::Path sun;
