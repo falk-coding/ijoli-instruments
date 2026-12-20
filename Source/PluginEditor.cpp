@@ -114,13 +114,12 @@ void drawSectionFrame (juce::Graphics& g, juce::Rectangle<float> r, const juce::
 
     if (note.isNotEmpty())
     {
-        const auto nf = panelFont (10.5f).withExtraKerningFactor (0.06f);
-        const float nw = juce::GlyphArrangement::getStringWidth (nf, note) + 10.0f;
-        g.setColour (colours::metal);
-        g.fillRect (juce::Rectangle<float> (x1 - 14.0f - nw, y0 - 6.0f, nw, 12.0f));
+        // Notering (t.ex. röster i bruk) innanför ramen, uppe till höger under linjen.
+        const auto nf = panelFont (9.5f).withExtraKerningFactor (0.06f);
+        const float nw = juce::GlyphArrangement::getStringWidth (nf, note) + 4.0f;
         g.setFont (nf);
         g.setColour (colours::dispOn);
-        g.drawText (note, juce::Rectangle<float> (x1 - 14.0f - nw, y0 - 6.0f, nw, 12.0f), juce::Justification::centred, false);
+        g.drawText (note, juce::Rectangle<float> (x1 - 8.0f - nw, y0 + 4.0f, nw, 11.0f), juce::Justification::centredRight, false);
     }
 }
 
@@ -324,23 +323,28 @@ void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool, 
     g.fillRect (r);
     g.setColour (juce::Colours::black.withAlpha (0.45f));
     g.fillRect (r.withHeight (2.0f));
-    juce::Path arrow;
-    const float ax = (float) width - 10.0f, ay = (float) height * 0.5f;
-    arrow.addTriangle (ax - 3.5f, ay - 2.0f, ax + 3.5f, ay - 2.0f, ax, ay + 3.0f);
-    g.setColour (colours::dispOn.withAlpha (0.8f));
-    g.fillPath (arrow);
+    if (width >= 56)   // smala väljare: ingen pil, så att texten får plats
+    {
+        juce::Path arrow;
+        const float ax = (float) width - 10.0f, ay = (float) height * 0.5f;
+        arrow.addTriangle (ax - 3.5f, ay - 2.0f, ax + 3.5f, ay - 2.0f, ax, ay + 3.0f);
+        g.setColour (colours::dispOn.withAlpha (0.8f));
+        g.fillPath (arrow);
+    }
 }
 
 void LookAndFeel::positionComboBoxText (juce::ComboBox& box, juce::Label& label)
 {
-    label.setBounds (5, 1, box.getWidth() - 19, box.getHeight() - 2);
+    const bool narrow = box.getWidth() < 56;
+    label.setBounds (narrow ? 2 : 5, 1, box.getWidth() - (narrow ? 4 : 19), box.getHeight() - 2);
+    label.setJustificationType (narrow ? juce::Justification::centred : juce::Justification::centredLeft);
     label.setFont (getComboBoxFont (box));
     label.setColour (juce::Label::textColourId, colours::dispOn);
 }
 
 juce::Font LookAndFeel::getComboBoxFont (juce::ComboBox& box)
 {
-    return monoFont (std::min (12.0f, (float) box.getHeight() * 0.5f));
+    return monoFont (std::min (box.getWidth() < 56 ? 10.5f : 12.0f, (float) box.getHeight() * 0.5f));
 }
 
 juce::Font LookAndFeel::getPopupMenuFont()
