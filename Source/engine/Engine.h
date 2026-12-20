@@ -34,7 +34,7 @@ struct Params
     float warm = 0.3f, ljus = 0.5f, rorelse = 0.4f, vol = 0.8f;
     int seed = 1;
     int byte = 0;      // 0 glid, 1 direkt, 2 nästa takt
-    bool latch = true;
+    bool latch = false;   // av som standard: tyst när inga tangenter hålls
     int oktav = 0;     // 0 fri, 1 strikt
 };
 

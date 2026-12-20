@@ -75,6 +75,40 @@ void Panel::resized()
         toggles[i]->setBounds (juce::Rectangle<float> (L.toggles[i].x, L.toggles[i].y, L.toggleSize, L.toggleSize).toNearestInt());
 }
 
+// Ändras en parameter (ratt, knapp, automation eller MIDI-ratt) visar displayen namn och värde i 1,5 s.
+bool Panel::paramReadout (juce::String& left, juce::String& right)
+{
+    const auto& ps = proc.getParameters();
+    const auto now = juce::Time::getMillisecondCounter();
+    const bool first = lastParamVals.size() != (size_t) ps.size();
+    if (first) lastParamVals.assign ((size_t) ps.size(), 0.0f);
+    for (int i = 0; i < ps.size(); ++i)
+    {
+        const float v = ps[i]->getValue();
+        if (! first && std::abs (v - lastParamVals[(size_t) i]) > 1.0e-5f) { shownParam = i; shownAt = now; }
+        lastParamVals[(size_t) i] = v;
+    }
+    if (shownParam < 0 || now - shownAt > 1500) return false;
+    auto* prm = ps[shownParam];
+    left = prm->getName (24).toUpperCase();
+    auto txt = prm->getCurrentValueAsText();
+    if (auto* b = dynamic_cast<juce::AudioParameterBool*> (prm)) txt = b->get() ? "ON" : "OFF";
+    right = txt.toUpperCase();
+    return true;
+}
+
+namespace
+{
+    juce::String noteNames (const std::vector<int>& notes)
+    {
+        static const char* nm[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+        if (notes.size() > 5) return juce::String ((int) notes.size()) + " NOTES";
+        juce::StringArray s;
+        for (int n : notes) s.add (juce::String (nm[n % 12]) + juce::String (n / 12 - 1));
+        return s.joinIntoString (" ");
+    }
+}
+
 void Panel::tick()
 {
     fieldSlot->refresh();
@@ -87,16 +121,14 @@ void Panel::tick()
     const bool any = held > 0;
     if (any != matLed) { matLed = any; repaint (juce::Rectangle<float> (L.midiLedX - 10, L.midiLedY - 10, 20, 20).toNearestInt()); }
 
-    // displaytext: seed, ackordbyte, oktavläge, latch – och antal toner i tonmaterialet
-    auto raw = [&] (const char* pid) { return proc.apvts.getRawParameterValue (pid)->load(); };
-    static const char* byteNames[] = { "GLIDE", "DIRECT", "BAR" };
-    // fälten skiljs med '|' och ritas i fasta kolumner (kDisplayCols)
-    const juce::String left = "SEED " + juce::String (juce::roundToInt (raw ("seed"))).paddedLeft ('0', 3)
-                            + "|" + byteNames[juce::jlimit (0, 2, juce::roundToInt (raw ("byte")))]
-                            + "|" + (raw ("oktav") > 0.5f ? "STRICT" : "FREE")
-                            + "|" + (raw ("latch") > 0.5f ? "LATCH" : "");
-    const auto chordName = juce::String::fromUTF8 (theory::nameNotes (heldNotes).c_str());
-    const juce::String right = held == 0 ? "-- NOTES" : (chordName.isNotEmpty() ? chordName : juce::String (held) + " NOTES");
+    // displaytext: parametern du vrider på – annars tonerna som spelas och ackordets namn
+    juce::String left, right;
+    if (! paramReadout (left, right))
+    {
+        const auto chordName = juce::String::fromUTF8 (theory::nameNotes (heldNotes).c_str());
+        left = held == 0 ? juce::String ("PLAY A NOTE") : noteNames (heldNotes);
+        right = held == 0 ? juce::String() : chordName;
+    }
     if (left != dispLeft || right != dispRight)
     {
         dispLeft = left; dispRight = right;
@@ -146,6 +178,7 @@ void Panel::paintInsets (juce::Graphics& g)
 
 void Panel::paintWear (juce::Graphics& g)
 {
+    g.setOpacity (1.0f);
     if (wearImg.isValid()) g.drawImage (wearImg, getLocalBounds().toFloat(), juce::RectanglePlacement::stretchToFit);
 }
 
@@ -339,6 +372,7 @@ void Panel::paint (juce::Graphics& g)
 {
     paintPlate (g);
     if (! silkCache.isValid()) buildSilk();
+    g.setOpacity (1.0f);   // drawImage ritar med senaste färgens alfa – trycket ska alltid vara fullt
     g.drawImage (silkCache, getLocalBounds().toFloat());
     LookAndFeel::drawLed (g, { L.midiLedX - 4.5f, L.midiLedY - 4.5f, 9, 9 }, matLed);
     paintDisplay (g);
@@ -363,7 +397,8 @@ void Panel::paintDisplay (juce::Graphics& g)
     for (int i = 0; i < juce::jmin (fields.size(), (int) kDisplayCols.size()); ++i)
     {
         const float x0 = r.getX() + kDisplayCols[(size_t) i];
-        const float x1 = (size_t) i + 1 < kDisplayCols.size() ? r.getX() + kDisplayCols[(size_t) i + 1] - 6.0f : r.getRight() - 70.0f;
+        const float x1 = fields.size() == 1 ? r.getRight() - 110.0f
+                       : (size_t) i + 1 < kDisplayCols.size() ? r.getX() + kDisplayCols[(size_t) i + 1] - 6.0f : r.getRight() - 70.0f;
         g.drawText (fields[i], juce::Rectangle<float> (x0, r.getY(), x1 - x0, r.getHeight()), juce::Justification::centredLeft, true);
     }
     g.drawText (dispRight, r.reduced (10.0f, 0.0f), juce::Justification::centredRight, false);

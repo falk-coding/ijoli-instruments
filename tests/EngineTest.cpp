@@ -139,7 +139,7 @@ int main (int argc, char** argv)
 
     std::puts ("mdl4 – motortester");
 
-    Params base;
+    Params base; base.latch = true;   // testerna nedan förutsätter LATCH på (standard är av)
     auto a = render (base, prog, len, bpm, true);
     report ("progression, standard", a);
     const auto sa = stats (a, 2.0, 27.0);
@@ -155,6 +155,27 @@ int main (int argc, char** argv)
     Params nl = base; nl.latch = false;
     auto b = render (nl, prog, len + 8.0, bpm, true);
     check (db (stats (b, len + 5.0, len + 8.0).rms) < -50.0, "latch av: tystnar när tonerna släpps");
+
+    // Standard (LATCH av): tyst när inga tangenter hålls.
+    {
+        Params def;
+        check (! def.latch, "LATCH är av som standard");
+        auto c = render (def, prog, len + 8.0, bpm, true);
+        check (db (stats (c, len + 5.0, len + 8.0).rms) < -50.0, "standard: tystnar när tonerna släpps");
+    }
+    // LATCH på + DAW:en stoppar: allt släpps och det blir tyst.
+    {
+        const double stopBeat = (len - 6.0) * bpm / 60.0;
+        auto d = render (base, prog, len + 8.0, bpm, true, [stopBeat] (Engine& e, double beat)
+        {
+            if (beat >= stopBeat && beat < stopBeat + 0.05)
+            {
+                Transport t; t.valid = true; t.playing = false; t.bpm = 90.0; t.ppq = beat;
+                e.setTransport (t);
+            }
+        });
+        check (db (stats (d, len + 5.0, len + 8.0).rms) < -50.0, "latch: stopp i DAW:en släpper ackordet");
+    }
 
     // Determinism
     auto a2 = render (base, prog, 20.0, bpm, true);

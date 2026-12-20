@@ -128,8 +128,9 @@ void Engine::noteOff (int note)
 
 void Engine::allNotesOff()
 {
+    // "All notes off" (panik, eller DAW:en stoppar) släpper allt, även ett låst ackord.
     keys.fill (false); keysDown = 0;
-    if (! p.latch) { mat.fill (false); matDirty = true; }
+    mat.fill (false); matDirty = true;
 }
 
 void Engine::buildCands()
@@ -228,7 +229,9 @@ void Engine::movePad()
 void Engine::setTransport (const Transport& t)
 {
     const bool start = t.valid && t.playing && ! wasPlaying;
+    const bool stop = t.valid && ! t.playing && wasPlaying;
     tr = t;
+    if (stop) allNotesOff();   // stoppad låt = tyst, även med LATCH
     if (start)
     {
         resetGenerative();
