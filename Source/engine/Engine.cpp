@@ -66,6 +66,7 @@ void Engine::prepare (double sampleRate)
     sDrone = p.droneLvl; sSub = p.sub; sPad = p.padLvl; sPulse = p.pulseLvl;
     sRain = p.rain; sWind = p.wind; sSea = p.sea; sRum = p.rum; sEko = p.eko; sFb = p.fb;
     sVol = p.vol; sWarm = p.warm; sFx = p.fxOn ? 1.0f : 0.0f;
+    sCutLog = std::log (clampf (p.cutoff, 20.0f, 20000.0f)); sRes = p.reso; sFieldSmp = p.fieldSmp;
 
     resetGenerative();
 }
@@ -91,6 +92,8 @@ void Engine::resetGenerative()
     droneLfo.ph = padLfo.ph = 0.0f;
     for (int i = 0; i < 2; ++i) { windL1[i].ph = rng.uni(); windL2[i].ph = rng.uni(); windAmp[i].ph = rng.uni(); }
     for (auto& b : bells) b.on = false;
+    for (auto& v : svoices) v.on = false;
+    fieldPos = 0.0;
     for (auto& d : drops) d.on = false;
     for (auto& c : crk) { c.next = sampleClock + (long long) (rng.uni() * sr); c.start = -1; c.o.ph = 0; }
     waveStart = sampleClock; wavePer = 7.0f + rng.uni() * 5.0f;
@@ -255,6 +258,8 @@ void Engine::trigBell (int note, float vel, int delay)
     auto& b = bells[slot];
     const float f = mtof ((float) note);
     const float ratio = rng.uni() < 0.2f ? 3.0f : 2.0f;
+    const float pan = rng.bi() * 0.6f;
+    if (p.pulseSample && pulseBuf != nullptr && ! pulseBuf->l.empty()) { trigSample (note, vel, delay, pan); return; }
     const float dec = 0.8f + p.klang * 4.2f;
     const float bright = std::pow (2.0f, (p.ljus - 0.5f) * 2.4f);
     b.on = true; b.delay = delay; b.note = note;
@@ -263,7 +268,34 @@ void Engine::trigBell (int note, float vel, int delay)
     b.betaC = std::exp (std::log (0.03f) / (dec * 0.5f * sr));
     b.amp = 0; b.peak = vel; b.att = vel / (0.006f * sr); b.attack = true;
     b.decC = std::exp (-1.0f / (dec / 5.0f * sr));
-    panGains (rng.bi() * 0.6f, b.pl, b.pr);
+    panGains (pan, b.pl, b.pr);
+}
+
+float Engine::readBuf (const std::vector<float>& v, double pos)
+{
+    const size_t n = v.size();
+    if (n == 0 || pos < 0.0) return 0.0f;
+    const size_t i0 = (size_t) pos;
+    if (i0 + 1 >= n) return i0 < n ? v[i0] : 0.0f;
+    const float f = (float) (pos - (double) i0);
+    return v[i0] + (v[i0 + 1] - v[i0]) * f;
+}
+
+void Engine::trigSample (int note, float vel, int delay, float pan)
+{
+    int slot = -1; float quiet = 1e9f;
+    for (int i = 0; i < kSVoices; ++i)
+    {
+        if (! svoices[i].on) { slot = i; break; }
+        if (svoices[i].amp < quiet) { quiet = svoices[i].amp; slot = i; }
+    }
+    auto& v = svoices[slot];
+    const float dec = 0.8f + p.klang * 4.2f;
+    v.on = true; v.delay = delay; v.note = note; v.pos = 0.0;
+    v.inc = (double) pulseBuf->rate / (double) sr * std::pow (2.0, ((double) note - 60.0 + (double) p.pulseTune) / 12.0);
+    v.amp = 0.0f; v.peak = vel * 3.0f; v.att = v.peak / (0.003f * sr); v.attack = true;
+    v.decC = std::exp (-1.0f / (dec / 3.0f * sr));
+    panGains (pan, v.pl, v.pr);
 }
 
 void Engine::pulseStep (long long e)
@@ -313,6 +345,13 @@ void Engine::control()
     sPulse += (p.pulseLvl - sPulse) * c; sRain += (p.rain - sRain) * c; sWind += (p.wind - sWind) * c;
     sSea += (p.sea - sSea) * c; sRum += (p.rum - sRum) * c; sEko += (p.eko - sEko) * c; sFb += (p.fb - sFb) * c;
     sVol += (p.vol - sVol) * c; sWarm += (p.warm - sWarm) * c; sFx += ((p.fxOn ? 1.0f : 0.0f) - sFx) * c;
+    sFieldSmp += (p.fieldSmp - sFieldSmp) * c;
+    sCutLog += (std::log (clampf (p.cutoff, 20.0f, 20000.0f)) - sCutLog) * c;
+    sRes += (p.reso - sRes) * c;
+    {
+        const float fc = std::exp (sCutLog), q = 0.707f + sRes * 8.0f;
+        filtL.set (fc, q, sr); filtR.set (fc, q, sr); filtS.set (fc, q, sr); filtD.set (fc, q, sr);
+    }
 
     // tonmaterial och ackordbyten
     const long long bar = (long long) std::floor (eighthPos / 2.0 / std::max (1, tr.beatsPerBar));
@@ -407,6 +446,7 @@ void Engine::control()
             for (auto& v : pv) snd[std::clamp (v.note, 0, 127)] = true;
         }
         for (auto& b : bells) if (b.on && b.delay == 0 && b.amp > 0.005f) snd[b.note] = true;
+        for (auto& v : svoices) if (v.on && v.delay == 0 && v.amp > 0.005f) snd[std::clamp (v.note, 0, 127)] = true;
         for (int n = 0; n < 128; ++n) sounding[(size_t) n].store (snd[n], std::memory_order_relaxed);
     }
 }
@@ -415,6 +455,8 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
 {
     const double bpm = tr.valid && tr.bpm > 1.0 ? tr.bpm : 70.0;
     const double eighthPerSample = bpm / 60.0 * 2.0 / (double) sr;
+    if (auto* fb = fieldNext.load (std::memory_order_acquire); fb != fieldBuf) { fieldBuf = fb; fieldPos = 0.0; }
+    if (auto* pb = pulseNext.load (std::memory_order_acquire); pb != pulseBuf) { pulseBuf = pb; for (auto& v : svoices) v.on = false; }
 
     for (int i = 0; i < n; ++i)
     {
@@ -464,6 +506,22 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
             b.mph += b.minc; if (b.mph >= 1.0f) b.mph -= 1.0f;
             bl += y * b.pl; br += y * b.pr;
             if (! b.attack && b.amp < 1e-5f) b.on = false;
+        }
+        if (pulseBuf != nullptr)
+        {
+            const auto& pbuf = *pulseBuf;
+            const bool stereo = ! pbuf.r.empty();
+            for (auto& v : svoices)
+            {
+                if (! v.on) continue;
+                if (v.delay > 0) { --v.delay; continue; }
+                if (v.attack) { v.amp += v.att; if (v.amp >= v.peak) { v.amp = v.peak; v.attack = false; } }
+                else v.amp *= v.decC;
+                const float sl = readBuf (pbuf.l, v.pos), sr2 = stereo ? readBuf (pbuf.r, v.pos) : sl;
+                bl += sl * v.amp * v.pl; br += sr2 * v.amp * v.pr;
+                v.pos += v.inc;
+                if (v.pos >= (double) pbuf.l.size() - 1.0 || (! v.attack && v.amp < 1e-5f)) v.on = false;
+            }
         }
         const float pulseL = pulseFL.lp (bl) * sPulse * 1.3f, pulseR = pulseFR.lp (br) * sPulse * 1.3f;
 
@@ -538,17 +596,37 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
             const float s = seaLp.lp (pinkE.next (noiseRng)) * seaAmp * sSea * 1.1f;
             fl += s * 0.7f; fr += s * 0.7f;
         }
+        if (fieldBuf != nullptr && ! fieldBuf->l.empty() && sFieldSmp > 0.0001f)
+        {
+            const auto& fb = *fieldBuf;
+            const double len = (double) fb.l.size();
+            const double xf = std::min (len * 0.25, (double) fb.rate * 0.5);   // överkors i loopskarven
+            const bool stereo = ! fb.r.empty();
+            float a = readBuf (fb.l, fieldPos), ar = stereo ? readBuf (fb.r, fieldPos) : a;
+            if (fieldPos >= len - xf)
+            {
+                const double bp = fieldPos - (len - xf);
+                const float t = (float) (bp / xf);
+                const float b = readBuf (fb.l, bp), brr = stereo ? readBuf (fb.r, bp) : b;
+                a = a * std::sqrt (1.0f - t) + b * std::sqrt (t);
+                ar = ar * std::sqrt (1.0f - t) + brr * std::sqrt (t);
+            }
+            fl += a * sFieldSmp * 0.8f; fr += ar * sFieldSmp * 0.8f;
+            fieldPos += (double) fb.rate / (double) sr;
+            if (fieldPos >= len) fieldPos -= (len - xf);
+        }
         fl *= gate; fr *= gate;
 
         // eko (pingpong)
         const float dOutL = dlyL.read (dlyT * sr), dOutR = dlyR.read (dlyT * sr);
-        dlyL.push ((pulseL + pulseR) * 0.5f + dlyLp.lp (dOutR) * sFb);
+        dlyL.push (filtD.lp ((pulseL + pulseR) * 0.5f) + dlyLp.lp (dOutR) * sFb);
         dlyR.push (dOutL);
         const float ekoG = sEko * sFx;
 
         // reverb (FDN)
         float rin = drone * 0.55f + (padL + padR) * 0.5f * 0.85f + (pulseL + pulseR) * 0.5f * 0.65f
                   + (fl + fr) * 0.5f * 0.22f + (dOutL + dOutR) * 0.5f * ekoG * 0.6f;
+        rin = filtS.lp (rin);
         rin = revHp.run (rin).hp;
         for (auto& a : diff) rin = a.run (rin);
         float y[kLines];
@@ -578,8 +656,10 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
             for (int k = 0; k < kStemChannels; ++k) if (stems[k] != nullptr) stems[k][i] = v[k];
         }
 
-        float outL = drone + padL + pulseL * 0.8f + fl + dOutL * ekoG + revL * wet;
-        float outR = drone + padR + pulseR * 0.8f + fr + dOutR * ekoG + revR * wet;
+        const float dryL = filtL.lp (drone + padL + pulseL * 0.8f + fl);
+        const float dryR = filtR.lp (drone + padR + pulseR * 0.8f + fr);
+        float outL = dryL + dOutL * ekoG + revL * wet;
+        float outR = dryR + dOutR * ekoG + revR * wet;
         outL *= 0.75f; outR *= 0.75f;
 
         // master: värme, lågcut, limiter

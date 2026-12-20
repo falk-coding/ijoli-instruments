@@ -7,6 +7,13 @@
 
 namespace mdl4
 {
+// Ett inläst ljud (från FIELD- eller PULSE-luckan). Ägs av pluginet; motorn läser bara.
+struct SampleBuf
+{
+    std::vector<float> l, r;      // r tom = mono
+    float rate = 48000.0f;
+};
+
 struct Params
 {
     // drone
@@ -16,7 +23,11 @@ struct Params
     // puls
     float pulseLvl = 0.3f; int steps = 16, hits = 5, rot = 0; float dens = 0.7f, klang = 0.4f;
     // fält
-    float rain = 0.0f, wind = 0.15f, crick = 0.0f, sea = 0.0f;
+    float rain = 0.0f, wind = 0.15f, crick = 0.0f, sea = 0.0f, fieldSmp = 0.7f;
+    // puls: eget ljud i stället för FM-klockor
+    bool pulseSample = false; float pulseTune = 0.0f;   // halvtoner
+    // filter (resonant lågpass på alla lager, före rum och eko)
+    float cutoff = 20000.0f, reso = 0.0f;
     // rum
     bool fxOn = true; float rum = 0.7f, size = 0.7f, dark = 0.5f, eko = 0.3f; int ekoTid = 1; float fb = 0.45f;
     // master och styrning
@@ -43,6 +54,9 @@ public:
     void noteOn (int note);
     void noteOff (int note);
     void allNotesOff();
+    // Byt ljud i luckorna (trådsäkert; pekaren måste leva tills nästa byte + ett block).
+    void setFieldSample (const SampleBuf* s) { fieldNext.store (s, std::memory_order_release); }
+    void setPulseSample (const SampleBuf* s) { pulseNext.store (s, std::memory_order_release); }
     void setTransport (const Transport& t);
     // stems (valfritt): 8 pekare – drone L/R, pad L/R, puls L/R, fält L/R – torra lager före rum och master.
     // nullptr (eller en enskild nullptr) = skriv inte.
@@ -120,6 +134,21 @@ private:
     float revDampC = 0.5f, revOutGain = 0.3f;
     DelayLine dlyL, dlyR; float dlyT = 0, dlyTT = 0; Svf dlyLp;
     void updateRoom();
+
+    // ljudluckor
+    std::atomic<const SampleBuf*> fieldNext { nullptr }, pulseNext { nullptr };
+    const SampleBuf* fieldBuf = nullptr;
+    const SampleBuf* pulseBuf = nullptr;
+    double fieldPos = 0.0;
+    struct SVoice { bool on = false; int delay = 0; double pos = 0, inc = 1; float amp = 0, peak = 0, att = 0, decC = 1, pl = 0.7f, pr = 0.7f; int note = 0; bool attack = true; };
+    static constexpr int kSVoices = 16;
+    SVoice svoices[kSVoices];
+    void trigSample (int note, float vel, int delay, float pan);
+    static float readBuf (const std::vector<float>& v, double pos);
+
+    // filter
+    Svf filtL, filtR, filtS, filtD;
+    float sCutLog = 9.9f, sRes = 0.0f, sFieldSmp = 0.7f;
 
     // master
     Svf hpL, hpR;

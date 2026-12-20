@@ -70,3 +70,9 @@ Tonart/skal-väljare som ljudkälla (ersätts av MIDI; ackordpanelen finns kvar 
 
 Avvikelse från spec: pluginet kan inte skilja MIDI från klippet och från keyboardet (DAW:en skickar dem på samma ingång),
 så live-spel läggs **till** klippets toner i stället för att ta över.
+
+## v0.3 (2026-12-20)
+- Namnbyte till **mdl4**, all produkttext på engelska.
+- Ljudluckor: FIELD SAMPLE (loop med överkors) och PULSE SAMPLE (one-shot, tonhöjd följer ackordet, TUNE). Ljudet bäddas in i projektets state (max 60 s, max 40 MB fil).
+- FILTER: resonant lågpass (CUTOFF, RESONANCE) på torra lager och sändningar till rum och eko.
+- Panelen 1000×580 med en tredje rad (FIELD SAMPLE, PULSE SAMPLE, FILTER).

@@ -2,8 +2,8 @@
 """Tillfälliga placeholder-PNG:er i exakt rätt format. Ersätt filerna i assets/ med riktiga bilder
 (samma namn och mått) när de finns – koden behöver inte ändras.
 
-  panel_bg.png             1000×470
-  wear_overlay.png         1000×470, RGBA (valfri)
+  panel_bg.png             1000×580
+  wear_overlay.png         1000×580, RGBA (valfri)
   knob_large_strip.png     112×112 per ruta, 128 rutor vertikalt
   knob_small_strip.png     64×64 per ruta, 128 rutor vertikalt
   switch_toggle_strip.png  48×48 per ruta, 2 rutor vertikalt (av, på)
@@ -79,7 +79,7 @@ def ImageMath_add(a, b, wgt):
 
 
 def panel():
-    w, h = 1000, 470
+    w, h = 1000, 580
     base = Image.new("RGB", (w, h), PLATE)
     # fläckig ton: ±10 % ljushet, lite varmare/kallare partier
     mt = mottle(w, h, 21)
@@ -150,7 +150,7 @@ def screw(rot):
 
 
 def wear():
-    w, h = 1000, 470
+    w, h = 1000, 580
     rnd = random.Random(11)
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = Blend(img)

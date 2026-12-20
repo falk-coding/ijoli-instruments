@@ -48,7 +48,7 @@ void apply (juce::AudioProcessorValueTreeState& s, int index)
 {
     const auto& pr = all()[(size_t) juce::jlimit (0, count() - 1, index)];
     // ljud- och spelinställningar återställs; seed, byte, latch, oktav, rum på och volym lämnas orörda
-    static const char* keep[] = { "seed", "byte", "latch", "oktav", "fxOn", "vol" };
+    static const char* keep[] = { "seed", "byte", "latch", "oktav", "fxOn", "vol", "pulseSrc", "pulseTune", "fieldSmp" };
     for (auto* p : s.processor.getParameters())
     {
         auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p);

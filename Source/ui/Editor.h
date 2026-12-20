@@ -4,6 +4,7 @@
 #include "Layout.h"
 #include "LookAndFeel.h"
 #include "ChordPage.h"
+#include "SampleSlot.h"
 #include <memory>
 #include <vector>
 
@@ -28,6 +29,7 @@ private:
     juce::String dispLeft, dispRight;
     juce::ToggleButton pageBtn;                 // ACKORD-sidan av/på
     std::unique_ptr<ChordPage> chordPage;
+    std::unique_ptr<SampleSlot> fieldSlot, pulseSlot;
     bool matLed = false;
 
     void paintPlate (juce::Graphics&);

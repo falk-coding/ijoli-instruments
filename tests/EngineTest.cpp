@@ -203,6 +203,40 @@ int main (int argc, char** argv)
         check (fin && en[0] > 0 && en[1] > 0 && en[2] > 0, "stems: drone, pad och puls har ljud, inga NaN");
     }
 
+    // Ljudluckor och filter
+    {
+        SampleBuf fieldS, pulseS;
+        fieldS.rate = 44100.0f; pulseS.rate = 48000.0f;
+        Rng nr; nr.seed (7);
+        for (int i = 0; i < 44100 * 3; ++i) fieldS.l.push_back (0.3f * nr.bi());                               // brus, mono
+        for (int i = 0; i < 48000; ++i) { const float e = std::exp (-(float) i / 9000.0f);
+            pulseS.l.push_back (e * std::sin (2.0f * kPi * 261.63f * (float) i / 48000.0f));
+            pulseS.r.push_back (e * std::sin (2.0f * kPi * 261.63f * (float) i / 48000.0f + 0.3f)); }              // C4, stereo
+        auto run = [&] (Params q, double secs, bool withSamples)
+        {
+            auto e = std::make_unique<Engine>(); e->p = q; e->prepare (kSr);
+            if (withSamples) { e->setFieldSample (&fieldS); e->setPulseSample (&pulseS); }
+            Transport tt; tt.valid = true; tt.playing = true; tt.bpm = 80; e->setTransport (tt);
+            for (int nn : { 45, 57, 60, 64, 67 }) e->noteOn (nn);
+            Result res; const int n = (int) (secs * kSr); res.l.resize ((size_t) n); res.r.resize ((size_t) n); res.seconds = secs;
+            for (int pos = 0; pos < n; pos += kBlock) { e->setTransport (tt); e->render (res.l.data() + pos, res.r.data() + pos, std::min (kBlock, n - pos)); }
+            return res;
+        };
+        Params q = base; q.pulseSample = true; q.pulseLvl = 0.6f; q.dens = 1.0f; q.fieldSmp = 0.8f; q.wind = 0;
+        auto s1 = run (q, 12.0, true), s2 = run (q, 12.0, true), s0 = run (q, 12.0, false);
+        check (stats (s1).finite && stats (s1).peak <= 1.0f, "ljudluckor: inga NaN, ingen klippning");
+        check (s1.l == s2.l, "ljudluckor: deterministiskt");
+        check (s1.l != s0.l && stats (s1, 2, 12).rms > stats (s0, 2, 12).rms, "ljudluckor: fält- och pulsljud hörs");
+        Params lo = base; lo.cutoff = 300.0f; lo.reso = 0.2f;
+        auto f0 = run (base, 8.0, false), f1 = run (lo, 8.0, false);
+        auto hf = [] (const Result& r) { double a = 0; for (size_t i = 1; i < r.l.size(); ++i) { const double d = r.l[i] - r.l[i - 1]; a += d * d; } return a; };
+        check (hf (f1) < hf (f0) * 0.5, "filter: låg cutoff dämpar diskanten");
+        Params rs = base; rs.cutoff = 800.0f; rs.reso = 1.0f; rs.warm = 1.0f;
+        auto f2 = run (rs, 8.0, true);
+        check (stats (f2).finite && stats (f2).peak <= 1.0f, "filter: max resonans är stabil");
+        std::printf ("    rms utan/med ljud: %.1f / %.1f dBFS\n", db (stats (s0, 2, 12).rms), db (stats (s1, 2, 12).rms));
+    }
+
     // Inga toner = tystnad
     auto silent = render (base, {}, 6.0, bpm, true);
     check (stats (silent).peak < 1e-4f, "inga toner hålls = tyst");

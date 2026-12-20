@@ -28,8 +28,10 @@ A0, A1 = math.radians(-135), math.radians(135)
 # Standardvärden normaliserade 0..1 (som i Parameters.cpp).
 DEFAULTS = dict(droneLvl=.55, droneTone=.35, sub=.5, width=.4, padLvl=.5, padTone=.4, glide=.55, change=.435,
                 pulseLvl=.3, steps=1.0, hits=.267, rot=0, dens=.7, klang=.4, rain=0, wind=.15, crick=0, sea=0,
-                rum=.7, size=.7, dark=.5, eko=.3, ekoTid=.25, fb=.5, warm=.3, ljus=.5, rorelse=.4, vol=.8, seed=0, byte=0)
-TOGGLES_ON = {"fxOn": True, "latch": True, "oktav": False}
+                rum=.7, size=.7, dark=.5, eko=.3, ekoTid=.25, fb=.5, warm=.3, ljus=.5, rorelse=.4, vol=.8, seed=0, byte=0,
+                fieldSmp=.7, pulseTune=.5, cutoff=1.0, reso=0.0)
+TOGGLES_ON = {"fxOn": True, "latch": True, "oktav": False, "pulseSrc": True}
+SLOT_NAMES = {0: "FOREST-RAIN.WAV", 1: "KALIMBA-C4.WAV"}
 TICKS = {"byte": ["GLIDE", "DIRECT", "BAR"]}
 EXAMPLE_MAT = {45, 57, 60, 64, 71}
 EXAMPLE_SOUND = {45, 57, 64, 71, 76}
@@ -146,6 +148,7 @@ def main():
         i = args.index("--skala"); S = float(args[i + 1]); del args[i:i + 2]
     out = args[0] if args else os.path.join(ROOT, "preview.png")
     L = parse_layout()
+    src_layout = open(os.path.join(ROOT, "Source/ui/Layout.h"), encoding="utf-8").read()
     W, H = int(L["refW"] * S), int(L["refH"] * S)
 
     bg = asset("panel_bg.png")
@@ -271,6 +274,20 @@ def main():
         bx = x + t / 2 - tw / 2
         d.rectangle([s(bx), s(y + t + 3), s(bx + tw), s(y + t + 15)], fill=SILK_LABEL)
         text(bx, y + t + 3, tw, 12, lab, f, (59, 52, 45))
+
+    # ljudluckor (LOAD + display)
+    sv = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", re.sub(r"//[^\n]*", "", src_layout[src_layout.index("constexpr SampleLayout kSamples"):]))[:9]]
+    for k, (sx, sy, sw, sh) in enumerate((sv[0:4], sv[4:8])):
+        lw = sv[8]
+        d.rounded_rectangle([s(sx), s(sy), s(sx + lw), s(sy + sh)], radius=s(2), fill=(0, 0, 0, 140))
+        d.rounded_rectangle([s(sx + 1.5), s(sy + 1.5), s(sx + lw - 1.5), s(sy + sh - 1.5)], radius=s(1.5), fill=(37, 34, 31))
+        d.rectangle([s(sx + 6), s(sy + 8), s(sx + lw - 6), s(sy + sh - 8)], fill=SILK_LABEL)
+        text(sx + 6, sy + 8, lw - 12, sh - 16, "LOAD", label(9.5 * S), (59, 52, 45))
+        lx0 = sx + lw + 6
+        d.rounded_rectangle([s(lx0 - 2.5), s(sy - 2.5), s(sx + sw + 2.5), s(sy + sh + 2.5)], radius=s(3), fill=(0, 0, 0, 140))
+        d.rectangle([s(lx0), s(sy), s(sx + sw), s(sy + sh)], fill=(22, 15, 10))
+        text(lx0 + 7, sy, sw - lw - 40, sh, SLOT_NAMES[k], mono(11 * S), (224, 148, 60), "l")
+        text(sx + sw - 22, sy, 22, sh, "×", mono(11 * S), (224, 148, 60))
 
     # ACKORD-knappen i topplisten
     src = open(os.path.join(ROOT, "Source/ui/Layout.h"), encoding="utf-8").read()

@@ -27,7 +27,8 @@ namespace
         id::rain, id::wind, id::crick, id::sea,
         id::fxOn, id::rum, id::size, id::dark, id::eko, id::ekoTid, id::fb,
         id::warm, id::ljus, id::rorelse, id::vol,
-        id::seed, id::byte, id::latch, id::oktav
+        id::seed, id::byte, id::latch, id::oktav,
+        id::fieldSmp, id::pulseSrc, id::pulseTune, id::cutoff, id::reso
     };
 }
 
@@ -63,6 +64,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     l.add (std::make_unique<APC> (juce::ParameterID { id::byte, 1 }, S ("Transition"), juce::StringArray { "Glide", "Direct", "Bar" }, d.byte));
     l.add (std::make_unique<APB> (juce::ParameterID { id::latch, 1 }, S ("Latch"), d.latch));
     l.add (std::make_unique<APC> (juce::ParameterID { id::oktav, 1 }, S ("Octaves"), juce::StringArray { "Free", "Strict" }, d.oktav));
+    // ljudluckor och filter
+    l.add (knob (id::fieldSmp, "Field sample", d.fieldSmp));
+    l.add (std::make_unique<APB> (juce::ParameterID { id::pulseSrc, 1 }, S ("Pulse sample"), d.pulseSample));
+    l.add (std::make_unique<API> (juce::ParameterID { id::pulseTune, 1 }, S ("Pulse tune"), -24, 24, 0,
+                                  juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return (v > 0 ? "+" : "") + juce::String (v) + " st"; })));
+    l.add (std::make_unique<APF> (juce::ParameterID { id::cutoff, 1 }, S ("Cutoff"), juce::NormalisableRange<float> (20.0f, 20000.0f, 0.0f, 0.25f), d.cutoff,
+                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) {
+                                      return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz"; })));
+    l.add (knob (id::reso, "Resonance", d.reso));
     return l;
 }
 
@@ -70,7 +80,7 @@ void Cache::init (juce::AudioProcessorValueTreeState& s)
 {
     n = 0;
     for (auto* pid : kOrder) v[n++] = s.getRawParameterValue (pid);
-    jassert (n == 33);
+    jassert (n == 38);
 }
 
 void Cache::read (Params& p) const
@@ -85,5 +95,6 @@ void Cache::read (Params& p) const
     p.fxOn = f() > 0.5f; p.rum = f(); p.size = f(); p.dark = f(); p.eko = f(); p.ekoTid = k(); p.fb = f();
     p.warm = f(); p.ljus = f(); p.rorelse = f(); p.vol = f();
     p.seed = k(); p.byte = k(); p.latch = f() > 0.5f; p.oktav = k();
+    p.fieldSmp = f(); p.pulseSample = f() > 0.5f; p.pulseTune = (float) k(); p.cutoff = f(); p.reso = f();
 }
 } // namespace mdl4::params

@@ -11,6 +11,8 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 - **CHORDS page:** pick key and mode, then drag chords or progressions to your sequencer as MIDI clips – every note written out. Or select one and press SAVE .MID.
 - **Display** shows seed, transition mode, free/strict, latch and the name of the chord being held.
 - **Separate outputs:** Main plus Drone, Pad, Pulse and Field (enable them in your DAW, e.g. on the back of the device in Reason).
+- **Your own sounds:** load or drag an audio file into **FIELD SAMPLE** (a looped field recording under the music) or **PULSE SAMPLE** (replaces the FM bells; pitched to the chord notes, TUNE if it isn't recorded at C). The audio is saved inside your project.
+- **FILTER:** resonant low-pass (CUTOFF, RESONANCE) on all layers before the reverb and echo.
 - **8 factory presets** (Mist, Ice, Deep, Dawn) in the DAW's program list.
 - **Seed:** the same seed gives the same result when bouncing and playing back.
 

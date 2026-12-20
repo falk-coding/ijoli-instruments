@@ -105,13 +105,23 @@ juce::AudioProcessorEditor* Mdl4Processor::createEditor()
 
 void Mdl4Processor::getStateInformation (juce::MemoryBlock& destData)
 {
-    if (auto xml = apvts.copyState().createXml()) copyXmlToBinary (*xml, destData);
+    auto state = apvts.copyState();
+    if (auto old = state.getChildWithName ("Samples"); old.isValid()) state.removeChild (old, nullptr);
+    state.appendChild (samples.toState(), nullptr);     // inbäddade ljud
+    if (auto xml = state.createXml()) copyXmlToBinary (*xml, destData);
 }
 
 void Mdl4Processor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
-        if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml));
+        if (xml->hasTagName (apvts.state.getType()))
+        {
+            auto state = juce::ValueTree::fromXml (*xml);
+            const auto smp = state.getChildWithName ("Samples");
+            samples.fromState (smp);
+            if (smp.isValid()) state.removeChild (smp, nullptr);
+            apvts.replaceState (state);
+        }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new Mdl4Processor(); }

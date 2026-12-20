@@ -1,7 +1,7 @@
 #pragma once
 // ============================================================================
 //  mdl4 – ALL LAYOUT PÅ ETT STÄLLE: struct PanelLayout / kLayout nedan.
-//  Koordinater i referensstorleken 1000 × 470 (= panel_bg.png). Fönstret skalas proportionellt.
+//  Koordinater i referensstorleken 1000 × 580 (= panel_bg.png). Fönstret skalas proportionellt.
 //  Rattarnas storlek = filmstrip-rutornas storlek (small 64, large 112), toggle 48, pad 120.
 //  Ändra här för att flytta saker. Inget här rör DSP eller parameterkopplingar.
 //  tools/preview.py läser också den här filen – behåll radformatet för knobs/toggles/sections.
@@ -27,15 +27,15 @@ struct PanelLayout
     float markX, markY;              // falk-monogrammet (höger)
     float midiLedX, midiLedY;
     Rect display;                     // försänkt bärnstensdisplay i topplisten
-    std::array<Section, 7> sections;
-    std::array<Knob, 30> knobs;
-    std::array<Toggle, 3> toggles;
+    std::array<Section, 10> sections;
+    std::array<Knob, 34> knobs;
+    std::array<Toggle, 4> toggles;
     std::array<Tick, 1> ticks;
     std::array<Pad, 0> pads;
 };
 
 inline constexpr PanelLayout kLayout {
-    1000.0f, 470.0f,                 // referensstorlek
+    1000.0f, 580.0f,                 // referensstorlek
     64.0f, 112.0f, 64.0f, 48.0f, 120.0f, 10.0f,
     28.0f, 16.0f,                    // produktnamn
     928.0f, 16.0f,                   // monogram (övre vänstra hörn, 36 högt)
@@ -50,6 +50,9 @@ inline constexpr PanelLayout kLayout {
         { "FIELD",     20, 264, 230, 180, 1 },
         { "SPACE",    260, 264, 330, 180, 1 },
         { "CONTROL",  600, 264, 190, 180, 1 },
+        { "FIELD SAMPLE",  20, 456, 300, 110, 1 },
+        { "PULSE SAMPLE", 330, 456, 330, 110, 1 },
+        { "FILTER",       670, 456, 310, 110, 2 },
     }},
 
     {{
@@ -89,6 +92,11 @@ inline constexpr PanelLayout kLayout {
         { "fb",        "FEEDBACK", 460, 396, Kind::Small },
         // styrning
         { "seed",      "SEED",       650, 320, Kind::Small },
+        // ljudluckor och filter
+        { "fieldSmp",  "LEVEL",       70, 508, Kind::Small },
+        { "pulseTune", "TUNE",       440, 508, Kind::Small },
+        { "cutoff",    "CUTOFF",     765, 508, Kind::Small },
+        { "reso",      "RESONANCE",  885, 508, Kind::Small },
         { "byte",      "TRANSITION",       740, 320, Kind::Stepped },
     }},
 
@@ -96,6 +104,7 @@ inline constexpr PanelLayout kLayout {
         { "fxOn",  "FX ON",  516, 380 },
         { "latch", "LATCH",  626, 380 },
         { "oktav", "STRICT", 716, 380 },
+        { "pulseSrc", "SAMPLE", 350, 480 },
     }},
 
     {{
@@ -135,5 +144,18 @@ inline constexpr ChordLayout kChord {
     292.0f,
     40.0f, 306.0f, 222.0f, 80.0f, 10.0f,
     { 816.0f, 398.0f, 144.0f, 32.0f },
+};
+} // namespace mdl4::ui::layout
+
+// ============================================================================
+//  Ljudluckor (LOAD-knapp + display med filnamn). Samma referenskoordinater.
+// ============================================================================
+namespace mdl4::ui::layout
+{
+struct SampleLayout { Rect fieldSlot, pulseSlot; float loadW; };
+inline constexpr SampleLayout kSamples {
+    { 118.0f, 492.0f, 190.0f, 30.0f },
+    { 486.0f, 492.0f, 162.0f, 30.0f },
+    52.0f,
 };
 } // namespace mdl4::ui::layout

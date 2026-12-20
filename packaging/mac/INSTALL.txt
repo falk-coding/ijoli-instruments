@@ -24,4 +24,7 @@ How to play:
 - CHORDS (button in the top bar): pick key and mode, drag a tile to the sequencer
   to get a MIDI clip with every note written out. Or select one and press SAVE .MID.
 - Separate outputs: Drone, Pad, Pulse and Field are their own stereo outputs next to Main.
+- FIELD SAMPLE / PULSE SAMPLE: press LOAD or drag an audio file (WAV, AIFF, FLAC, MP3) onto the slot.
+  Up to 60 seconds; the audio is stored inside your project. Turn on SAMPLE to use it for the pulse.
+- FILTER: CUTOFF and RESONANCE shape all layers before the reverb.
 - Presets: 8 moods in the plugin's program list.

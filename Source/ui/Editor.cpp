@@ -42,6 +42,12 @@ Panel::Panel (Mdl4Processor& p)
         toggleAtt.push_back (std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, t.param, *b));
         toggles.push_back (std::move (b));
     }
+    // ljudluckor
+    fieldSlot = std::make_unique<SampleSlot> (proc, mdl4::SampleSlots::field, kSamples.loadW);
+    pulseSlot = std::make_unique<SampleSlot> (proc, mdl4::SampleSlots::pulse, kSamples.loadW);
+    addAndMakeVisible (*fieldSlot);
+    addAndMakeVisible (*pulseSlot);
+
     // ACKORD-sidan ligger överst och visas med knappen i topplisten
     chordPage = std::make_unique<ChordPage> (proc, panelImg);
     addChildComponent (*chordPage);
@@ -55,6 +61,8 @@ Panel::Panel (Mdl4Processor& p)
 
 void Panel::resized()
 {
+    fieldSlot->setBounds (juce::Rectangle<float> (kSamples.fieldSlot.x, kSamples.fieldSlot.y, kSamples.fieldSlot.w, kSamples.fieldSlot.h).toNearestInt());
+    pulseSlot->setBounds (juce::Rectangle<float> (kSamples.pulseSlot.x, kSamples.pulseSlot.y, kSamples.pulseSlot.w, kSamples.pulseSlot.h).toNearestInt());
     pageBtn.setBounds (juce::Rectangle<float> (kChord.pageButton.x, kChord.pageButton.y, kChord.pageButton.w, kChord.pageButton.h).toNearestInt());
     chordPage->setBounds (juce::Rectangle<float> (kChord.page.x, kChord.page.y, kChord.page.w, kChord.page.h).toNearestInt());
     for (size_t i = 0; i < L.knobs.size(); ++i)
@@ -69,6 +77,9 @@ void Panel::resized()
 
 void Panel::tick()
 {
+    fieldSlot->refresh();
+    pulseSlot->refresh();
+
     int held = 0;
     std::vector<int> heldNotes;
     for (int n = 0; n < 128; ++n)

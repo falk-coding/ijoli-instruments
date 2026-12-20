@@ -2,6 +2,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "Parameters.h"
 #include "Presets.h"
+#include "Samples.h"
 #include "../engine/Engine.h"
 
 class Mdl4Processor : public juce::AudioProcessor
@@ -38,10 +39,12 @@ public:
 
     // Läsbart från UI-tråden (atomiska flaggor per MIDI-not).
     const mdl4::Engine& getEngine() const noexcept { return engine; }
+    mdl4::SampleSlots& getSamples() noexcept { return samples; }
 
 private:
     mdl4::Engine engine;
     mdl4::params::Cache cache;
+    mdl4::SampleSlots samples { engine };
     bool prepared = false;
     int currentProgram = 0;
 

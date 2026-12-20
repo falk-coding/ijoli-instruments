@@ -16,6 +16,8 @@ namespace id
     inline constexpr const char* fxOn = "fxOn", *rum = "rum", *size = "size", *dark = "dark", *eko = "eko", *ekoTid = "ekoTid", *fb = "fb";
     inline constexpr const char* warm = "warm", *ljus = "ljus", *rorelse = "rorelse", *vol = "vol";
     inline constexpr const char* seed = "seed", *byte = "byte", *latch = "latch", *oktav = "oktav";
+    // tillagda i v0.3 (ljudluckor och filter)
+    inline constexpr const char* fieldSmp = "fieldSmp", *pulseSrc = "pulseSrc", *pulseTune = "pulseTune", *cutoff = "cutoff", *reso = "reso";
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
@@ -26,7 +28,7 @@ struct Cache
     void init (juce::AudioProcessorValueTreeState& s);
     void read (Params& p) const;
 private:
-    std::atomic<float>* v[33] {};
+    std::atomic<float>* v[40] {};
     int n = 0;
 };
 } // namespace mdl4::params
