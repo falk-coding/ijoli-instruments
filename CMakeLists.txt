@@ -109,6 +109,7 @@ if(LS40_BUILD_SHOT)
     juce_add_console_app(Ls40Shot PRODUCT_NAME "Ls40Shot")
     target_sources(Ls40Shot PRIVATE tests/Shot.cpp ${LS40_SOURCES})
     target_compile_definitions(Ls40Shot PRIVATE
+    JUCE_MODAL_LOOPS_PERMITTED=1
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
