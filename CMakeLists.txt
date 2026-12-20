@@ -110,6 +110,7 @@ if(MDL4_BUILD_SHOT)
     juce_add_console_app(Mdl4Shot PRODUCT_NAME "Mdl4Shot")
     target_sources(Mdl4Shot PRIVATE tests/Shot.cpp ${MDL4_SOURCES})
     target_compile_definitions(Mdl4Shot PRIVATE
+    JUCE_MODAL_LOOPS_PERMITTED=1
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
