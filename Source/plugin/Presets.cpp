@@ -43,7 +43,7 @@ juce::String name (int i) { return juce::String::fromUTF8 (all()[(size_t) juce::
 void apply (juce::AudioProcessorValueTreeState& s, int index)
 {
     const auto& pr = all()[(size_t) juce::jlimit (0, count() - 1, index)];
-    // rum och atmosfär: listade värden, annars standard. Seed, tonart, makron, HOLD och volym lämnas orörda.
+    // rum och atmosfär: listade värden, annars standard. Seed, makron, attack/release, HOLD och volym lämnas orörda.
     static const char* globals[] = { "size", "dark", "mix", "breath", "coexist", "mystery", "weather", "drone", "droneTone" };
     for (auto* g : globals)
     {
@@ -64,6 +64,7 @@ void apply (juce::AudioProcessorValueTreeState& s, int index)
         set (s, params::layerId (i, "pitch"), L.pitch);
         set (s, params::layerId (i, "str"), L.stretch);
         set (s, params::layerId (i, "pan"), L.pan);
+        set (s, params::layerId (i, "tone"), 0.5f);
         set (s, params::layerId (i, "on"), 1.0f);
     }
 }

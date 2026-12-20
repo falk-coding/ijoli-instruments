@@ -17,10 +17,9 @@ namespace
                                       juce::AudioParameterFloatAttributes().withStringFromValueFunction (pct));
     }
 
-    const char* const kLayerParts[] = { "src", "lvl", "dist", "pitch", "str", "pan", "on" };
+    const char* const kLayerParts[] = { "src", "lvl", "dist", "pitch", "str", "pan", "tone", "fine", "on" };
     const char* const kGlobal[] = { id::size, id::dark, id::mix, id::hold, id::breath, id::coexist, id::mystery, id::weather,
-                                    id::drone, id::droneTone, id::key, id::seed, id::far, id::time, id::vol };
-    const char* const kNotes[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+                                    id::drone, id::droneTone, id::attack, id::release, id::seed, id::far, id::time, id::vol };
 }
 
 juce::String layerId (int layer, const char* what) { return "l" + juce::String (layer + 1) + what; }
@@ -45,13 +44,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
         l.add (std::make_unique<APC> (juce::ParameterID { layerId (i, "src"), 1 }, pre + "source", srcNames, ld.src));
         l.add (knob (layerId (i, "lvl"), pre + "level", ld.level));
         l.add (knob (layerId (i, "dist"), pre + "distance", ld.dist));
-        l.add (std::make_unique<API> (juce::ParameterID { layerId (i, "pitch"), 1 }, pre + "pitch", -24, 12, juce::roundToInt (ld.pitch),
+        l.add (std::make_unique<API> (juce::ParameterID { layerId (i, "pitch"), 1 }, pre + "pitch", -24, 24, juce::roundToInt (ld.pitch),
                                       juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return (v > 0 ? "+" : "") + juce::String (v) + " st"; })));
         l.add (knob (layerId (i, "str"), pre + "stretch", ld.stretch));
         l.add (std::make_unique<APF> (juce::ParameterID { layerId (i, "pan"), 1 }, pre + "pan", juce::NormalisableRange<float> (-1.0f, 1.0f), ld.pan,
                                       juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) {
                                           const int p = juce::roundToInt (v * 100.0f);
                                           return p == 0 ? juce::String ("C") : (p < 0 ? "L" + juce::String (-p) : "R" + juce::String (p)); })));
+        l.add (std::make_unique<APF> (juce::ParameterID { layerId (i, "tone"), 1 }, pre + "tone", juce::NormalisableRange<float> (0.0f, 1.0f), ld.tone,
+                                      juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) {
+                                          const int t = juce::roundToInt ((v - 0.5f) * 200.0f);
+                                          return t == 0 ? juce::String ("neutral") : (t < 0 ? "dark " + juce::String (-t) : "bright " + juce::String (t)); })));
+        l.add (std::make_unique<API> (juce::ParameterID { layerId (i, "fine"), 1 }, pre + "fine", -100, 100, 0,
+                                      juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return (v > 0 ? "+" : "") + juce::String (v) + " ct"; })));
         l.add (std::make_unique<APB> (juce::ParameterID { layerId (i, "on"), 1 }, pre + "on", true));
     }
     l.add (std::make_unique<APF> (juce::ParameterID { id::size, 1 }, "Space size", juce::NormalisableRange<float> (3.0f, 24.0f, 0.0f, 0.6f), d.size,
@@ -60,7 +65,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     l.add (std::make_unique<APB> (juce::ParameterID { id::hold, 1 }, "Hold", false));
     l.add (knob (id::breath, "Breath", d.breath), knob (id::coexist, "Coexist", d.coexist), knob (id::mystery, "Mystery", d.mystery), knob (id::weather, "Weather", d.weather));
     l.add (knob (id::drone, "Drone", d.drone), knob (id::droneTone, "Drone tone", d.droneTone));
-    l.add (std::make_unique<APC> (juce::ParameterID { id::key, 1 }, "Key", juce::StringArray (kNotes, 12), d.key));
+    auto secs = [] (float v, int) { return v < 1.0f ? juce::String (juce::roundToInt (v * 1000.0f)) + " ms" : juce::String (v, 1) + " s"; };
+    l.add (std::make_unique<APF> (juce::ParameterID { id::attack, 1 }, "Attack", juce::NormalisableRange<float> (0.005f, 10.0f, 0.0f, 0.3f), d.attack,
+                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction (secs)));
+    l.add (std::make_unique<APF> (juce::ParameterID { id::release, 1 }, "Release", juce::NormalisableRange<float> (0.02f, 30.0f, 0.0f, 0.3f), d.release,
+                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction (secs)));
     l.add (std::make_unique<API> (juce::ParameterID { id::seed, 1 }, "Seed", 1, 999, d.seed));
     l.add (knob (id::far, "Far", d.far), knob (id::time, "Time", d.time), knob (id::vol, "Volume", d.vol));
     return l;
@@ -72,7 +81,7 @@ void Cache::init (juce::AudioProcessorValueTreeState& s)
     for (int i = 0; i < Engine::kLayers; ++i)
         for (auto* part : kLayerParts) v[n++] = s.getRawParameterValue (layerId (i, part));
     for (auto* pid : kGlobal) v[n++] = s.getRawParameterValue (pid);
-    jassert (n == 43);
+    jassert (n == 4 * 9 + 16);
 }
 
 void Cache::read (Params& p) const
@@ -82,11 +91,11 @@ void Cache::read (Params& p) const
     auto k = [&] { return juce::roundToInt (f()); };
     for (auto& L : p.layer)
     {
-        L.src = k(); L.level = f(); L.dist = f(); L.pitch = (float) k(); L.stretch = f(); L.pan = f(); L.on = f() > 0.5f;
+        L.src = k(); L.level = f(); L.dist = f(); L.pitch = (float) k(); L.stretch = f(); L.pan = f(); L.tone = f(); L.fine = (float) k(); L.on = f() > 0.5f;
     }
     p.size = f(); p.dark = f(); p.mix = f(); p.hold = f() > 0.5f;
     p.breath = f(); p.coexist = f(); p.mystery = f(); p.weather = f();
-    p.drone = f(); p.droneTone = f(); p.key = k(); p.seed = k();
+    p.drone = f(); p.droneTone = f(); p.attack = f(); p.release = f(); p.seed = k();
     p.far = f(); p.time = f(); p.vol = f();
 }
 } // namespace ls40::params

@@ -7,8 +7,8 @@ constexpr const PanelLayout& L = kLayout;
 
 namespace
 {
-    float diameter (Kind k) { return k == Kind::Large ? L.knobLarge : (k == Kind::Stepped ? L.knobStepped : L.knobSmall); }
-    const char* kindName (Kind k) { return k == Kind::Large ? "large" : (k == Kind::Stepped ? "stepped" : "small"); }
+    float diameter (Kind k) { return k == Kind::Large ? L.knobLarge : (k == Kind::Stepped ? L.knobStepped : (k == Kind::Mini ? L.knobMini : L.knobSmall)); }
+    const char* kindName (Kind k) { return k == Kind::Large ? "large" : (k == Kind::Stepped ? "stepped" : (k == Kind::Mini ? "mini" : "small")); }
 }
 
 Panel::Panel (Ls40Processor& p)
@@ -91,13 +91,15 @@ void Panel::tick()
     // displaytext: seed, tonart, HOLD/FREE, PLAY/IDLE – och antal lager som spelar
     static const char* notes[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
     auto raw = [&] (const juce::String& pid) { return proc.apvts.getRawParameterValue (pid)->load(); };
-    int layersOn = 0;
-    for (int i = 0; i < Engine::kLayers; ++i) if (raw (params::layerId (i, "on")) > 0.5f) ++layersOn;
+    const int low = eng.lowestNote.load (std::memory_order_relaxed);
+    const int held = eng.notesHeld.load (std::memory_order_relaxed);
+    const juce::String noteName = low >= 0 ? juce::String (notes[low % 12]) + juce::String (low / 12 - 1) : juce::String ("--");
     const juce::String left = "SEED " + juce::String (juce::roundToInt (raw ("seed"))).paddedLeft ('0', 3)
-                            + "|KEY " + notes[juce::jlimit (0, 11, eng.activeKey.load (std::memory_order_relaxed))]
+                            + "|NOTE " + noteName
                             + "|" + (raw ("hold") > 0.5f ? "HOLD" : "FREE")
-                            + "|" + (run ? "PLAY" : "IDLE");
-    const juce::String right = juce::String (layersOn) + (layersOn == 1 ? " LAYER" : " LAYERS");
+                            + "|";
+    const juce::String right = held == 0 ? (run ? juce::String ("RELEASE") : juce::String ("PLAY A NOTE"))
+                                         : juce::String (held) + (held == 1 ? " NOTE" : " NOTES");
     if (left != dispLeft || right != dispRight)
     {
         dispLeft = left; dispRight = right;
@@ -236,7 +238,7 @@ void Panel::paintSilkscreen (juce::Graphics& g)
     {
         const float d = diameter (k.kind);
         g.setColour (k.kind == Kind::Large ? theme::silk : theme::silkLabel);
-        if (k.kind == Kind::Large) g.setFont (theme::headFont (11.0f)); else g.setFont (theme::labelFont (10.5f));
+        if (k.kind == Kind::Large) g.setFont (theme::headFont (11.0f)); else g.setFont (theme::labelFont (k.kind == Kind::Mini ? 9.5f : 10.5f));
         g.drawText (juce::String::fromUTF8 (k.label), juce::Rectangle<float> (k.cx - 50, k.cy + d * 0.5f + L.labelGap - 6, 100, 13), juce::Justification::centred, false);
     }
     // knappetiketter som inverterat tryck (ljus ruta, mörk text)

@@ -7,12 +7,12 @@
 namespace ls40::params
 {
 // Id:n får inte bytas efter release (sparade projekt och automation pekar på dem).
-// Lager: "l1src", "l1lvl", "l1dist", "l1pitch", "l1str", "l1pan", "l1on" (l1..l4).
+// Lager: "l1src", "l1lvl", "l1dist", "l1pitch", "l1str", "l1pan", "l1tone", "l1fine", "l1on" (l1..l4).
 namespace id
 {
     inline constexpr const char* size = "size", *dark = "dark", *mix = "mix", *hold = "hold";
     inline constexpr const char* breath = "breath", *coexist = "coexist", *mystery = "mystery", *weather = "weather";
-    inline constexpr const char* drone = "drone", *droneTone = "droneTone", *key = "key", *seed = "seed";
+    inline constexpr const char* drone = "drone", *droneTone = "droneTone", *attack = "attack", *release = "release", *seed = "seed";
     inline constexpr const char* far = "far", *time = "time", *vol = "vol";
 }
 juce::String layerId (int layer, const char* what);   // layerId (0, "dist") -> "l1dist"
@@ -27,7 +27,7 @@ struct Cache
     void init (juce::AudioProcessorValueTreeState& s);
     void read (Params& p) const;
 private:
-    std::atomic<float>* v[48] {};
+    std::atomic<float>* v[64] {};
     int n = 0;
 };
 } // namespace ls40::params

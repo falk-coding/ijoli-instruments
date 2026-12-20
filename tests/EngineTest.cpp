@@ -33,6 +33,8 @@ struct Run
     double sr = 48000.0, seconds = 20.0;
     bool transportValid = true, playing = true;
     std::function<void (Engine&, double)> tweak;   // anropas per block med tid i sekunder
+    struct N { double t; int note; bool on; };
+    std::vector<N> notes { { 0.0, 57, true } };      // standard: A3 hålls hela tiden
 };
 
 Result render (const Run& run)
@@ -44,8 +46,14 @@ Result render (const Run& run)
     const int total = (int) (run.seconds * run.sr);
     res.l.resize ((size_t) total); res.r.resize ((size_t) total);
     const auto t0 = std::chrono::steady_clock::now();
+    size_t ni = 0;
     for (int pos = 0; pos < total; pos += kBlock)
     {
+        while (ni < run.notes.size() && run.notes[ni].t <= pos / run.sr)
+        {
+            if (run.notes[ni].on) e->noteOn (run.notes[ni].note, 0.8f); else e->noteOff (run.notes[ni].note);
+            ++ni;
+        }
         const int n = std::min (kBlock, total - pos);
         Transport t; t.valid = run.transportValid; t.playing = run.playing; t.ppq = pos / run.sr * 1.5;
         e->setTransport (t);
@@ -135,16 +143,29 @@ int main (int argc, char** argv)
         check (s1.finite, "omstart av transport fungerar");
     }
 
-    // tyst när DAW:en står still och ingen ton hålls; ljud när en ton hålls
+    // ett instrument: tyst utan MIDI, ljud när en ton spelas, klingar av när den släpps
     {
-        Run s; s.seconds = 8.0; s.playing = false;
-        const auto q = render (s);
-        check (rms (q, s.sr, 0, 8) < 1.0e-4, "tyst när transporten står och ingen ton hålls");
-        s.tweak = [] (Engine& e, double t) { if (t < 0.01) e.noteOn (45); };
-        const auto h = render (s);
-        check (rms (h, s.sr, 4, 8) > 0.02, "spelar när en MIDI-ton hålls");
-        Run st; st.seconds = 6.0; st.transportValid = false;
-        check (rms (render (st), st.sr, 3, 6) > 0.02, "spelar fristående (utan transport)");
+        Run s; s.seconds = 8.0; s.notes.clear();
+        check (rms (render (s), s.sr, 0, 8) < 1.0e-5, "tyst utan MIDI-toner (även när DAW:en spelar)");
+        Run st = s; st.transportValid = false;
+        check (rms (render (st), st.sr, 0, 8) < 1.0e-5, "tyst utan MIDI-toner (fristående)");
+        Run h; h.seconds = 8.0; h.playing = false;
+        check (rms (render (h), h.sr, 4, 8) > 0.02, "spelar när en MIDI-ton hålls (även när DAW:en står)");
+        Run rel; rel.seconds = 50.0; rel.p.mystery = 0; rel.notes = { { 0.0, 57, true }, { 6.0, 57, false } };
+        const auto r = render (rel);
+        check (rms (r, rel.sr, 3, 6) > 0.02 && rms (r, rel.sr, 45, 50) < 0.002, "klingar av efter tonsläpp");
+        // tonhöjd följer tonen: C4 och C5 ger olika ljud, ackord fungerar
+        Run c4; c4.seconds = 6.0; c4.notes = { { 0.0, 60, true } };
+        Run c5 = c4; c5.notes = { { 0.0, 72, true } };
+        check (render (c4).l != render (c5).l, "olika toner ger olika tonhöjd");
+        Run ch; ch.seconds = 10.0; ch.notes = { { 0.0, 48, true }, { 0.0, 55, true }, { 0.0, 63, true }, { 0.0, 70, true } };
+        const auto cr = render (ch);
+        check (cr.finite && cr.peak <= 1.0f && rms (cr, ch.sr, 4, 10) > 0.03, "ackord (4 toner) fungerar");
+        // TONE per lager: mörkt och ljust ger olika klang, inget klipp
+        Run dk; dk.seconds = 6.0; for (auto& l : dk.p.layer) l.tone = 0.0f;
+        Run br = dk; for (auto& l : br.p.layer) l.tone = 1.0f;
+        const auto a = render (dk), b = render (br);
+        check (a.finite && b.finite && a.peak <= 1.0f && b.peak <= 1.0f && a.l != b.l, "TONE per lager: mörk/ljus fungerar");
     }
 
     // HOLD: stabilt, växer inte
@@ -167,6 +188,7 @@ int main (int argc, char** argv)
         for (auto& l : u.p.layer) l.on = false;
         u.p.layer[0].on = true; u.p.layer[0].src = Engine::kUserSrc; u.p.drone = 0; u.p.mystery = 0; u.p.weather = 0;
         u.tweak = [&] (Engine& e, double t) { if (t < 0.01) e.setUserSample (0, &user); };
+        u.notes = { { 0.0, 60, true } };
         const auto r = render (u);
         check (r.finite && rms (r, u.sr, 4, 10) > 0.01, "eget ljud i ett lager hörs");
         u.tweak = nullptr;

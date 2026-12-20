@@ -25,12 +25,13 @@ LED_OFF = (40, 29, 21)
 A0, A1 = math.radians(-135), math.radians(135)
 
 # Standardvärden normaliserade 0..1 (som i Parameters.cpp).
-DEFAULTS = {"l1lvl": .7, "l1dist": .45, "l1pitch": 24 / 36, "l1str": .25,
-            "l2lvl": .75, "l2dist": .7, "l2pitch": 12 / 36, "l2str": .75,
-            "l3lvl": .55, "l3dist": .88, "l3pitch": 24 / 36, "l3str": .35,
-            "l4lvl": .6, "l4dist": .62, "l4pitch": 24 / 36, "l4str": .5,
+DEFAULTS = {"l1lvl": .7, "l1dist": .45, "l1pitch": .5, "l1str": .25,
+            "l2lvl": .75, "l2dist": .7, "l2pitch": .25, "l2str": .75,
+            "l3lvl": .55, "l3dist": .88, "l3pitch": .5, "l3str": .35,
+            "l4lvl": .6, "l4dist": .62, "l4pitch": .5, "l4str": .5,
             "far": .5, "time": .5, "vol": .8, "size": .62, "dark": .55, "mix": .65,
-            "breath": .5, "coexist": .5, "mystery": .4, "weather": .35, "drone": .35, "droneTone": .35, "key": 9 / 11, "seed": 16 / 998}
+            "breath": .5, "coexist": .5, "mystery": .4, "weather": .35, "drone": .35, "droneTone": .35, "seed": 16 / 998, "attack": .38, "release": .45,
+            "l1tone": .5, "l2tone": .35, "l3tone": .65, "l4tone": .5, "l1fine": .5, "l2fine": .5, "l3fine": .45, "l4fine": .5}
 PAN = [-.55, .2, .7, -.15]
 DIST = [.45, .7, .88, .62]
 SLOT_NAMES = ["ICE FIELD", "CHOIR", "FOREST-RAIN.WAV", "HARBOUR"]
@@ -60,8 +61,8 @@ def parse_layout():
     leds = block("kSignalLeds", 16)
     mp = block("constexpr Rect kMap", 4)
     cols = block("kDisplayCols", 4)
-    return dict(refW=v[0], refH=v[1], small=v[2], large=v[3], stepped=v[4], toggle=v[5], gap=v[6],
-                logo=(v[7], v[8]), mark=(v[9], v[10]), led=(v[11], v[12]), disp=v[13:17],
+    return dict(refW=v[0], refH=v[1], small=v[2], large=v[3], stepped=v[4], toggle=v[5], gap=v[6], mini=v[7],
+                logo=(v[8], v[9]), mark=(v[10], v[11]), led=(v[12], v[13]), disp=v[14:18],
                 knobs=knobs, sections=sections, toggles=toggles,
                 slots=[slots[i * 4:i * 4 + 4] for i in range(4)], lcdH=slots[16], loadW=slots[17], arrowW=slots[18],
                 leds=[leds[i * 4:i * 4 + 4] for i in range(4)], map=mp, cols=cols)
@@ -180,9 +181,9 @@ def main():
 
     # rattetiketter och knappetiketter
     for (pid, lab, cx, cy, kind) in L["knobs"]:
-        dia = L["large"] if kind == "Large" else L["small"]
+        dia = L["large"] if kind == "Large" else (L["mini"] if kind == "Mini" else L["small"])
         big = kind == "Large"
-        text(d, cx - 50, cy + dia / 2 + L["gap"] - 6, 100, 13, lab, head(11 * S) if big else label(10.5 * S), SILK if big else SILK_LABEL)
+        text(d, cx - 50, cy + dia / 2 + L["gap"] - 6, 100, 13, lab, head(11 * S) if big else label((9.5 if kind == "Mini" else 10.5) * S), SILK if big else SILK_LABEL)
     for (pid, lab, x, y) in L["toggles"]:
         t = L["toggle"]; f = label(10 * S)
         tw = (d.textlength(lab, font=f) + 0.06 * f.size * 1.17 * (len(lab) - 1)) / S + 8
@@ -227,14 +228,14 @@ def main():
     d.rectangle([s(dx), s(dy), s(dx + dw), s(dy + dh)], fill=GLASS)
     d.rectangle([s(dx), s(dy), s(dx + dw), s(dy + 3)], fill=(0, 0, 0, 115))
     fd = mono(14 * S)
-    for fx, t in zip(L["cols"], ("SEED 017", "KEY A", "FREE", "PLAY")):
+    for fx, t in zip(L["cols"], ("SEED 017", "NOTE A3", "FREE", "")):
         text(d, dx + fx, dy, 80, dh, t, fd, AMBER, "l")
-    text(d, dx, dy, dw - 10, dh, "3 LAYERS", fd, AMBER, "r")
+    text(d, dx, dy, dw - 10, dh, "3 NOTES", fd, AMBER, "r")
 
     # rattar och knappar
     small, large = asset("knob_small_strip.png"), asset("knob_large_strip.png")
     for (pid, lab, cx, cy, kind) in L["knobs"]:
-        dia = L["large"] if kind == "Large" else L["small"]
+        dia = L["large"] if kind == "Large" else (L["mini"] if kind == "Mini" else L["small"])
         strip = large if kind == "Large" else small
         if strip:
             fr = frame(strip, DEFAULTS.get(pid, 0.5)).resize((int(s(dia)), int(s(dia))), Image.LANCZOS)

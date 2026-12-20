@@ -16,8 +16,9 @@ Manual install:
 The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
 
 How to play:
-- LS-40 plays while your DAW is playing, or while you hold a MIDI note.
-  A held note also sets the key of the drone and the tonal sounds.
+- LS-40 is an instrument: it is silent until you play MIDI notes (keyboard or a clip).
+  Every note transposes all layers (C4 = original pitch). Chords work. ATTACK / RELEASE shape each note.
+- TONE per layer makes it darker or brighter so the layers blend. PITCH and FINE tune a layer so it sits in key.
 - Four layers: pick a built-in sound with the arrows or press LOAD to use your own
   audio file (WAV, AIFF, FLAC, MP3, up to 60 seconds, stored inside your project).
 - DISTANCE pushes a layer far away: darker, quieter, deeper into the shared space.

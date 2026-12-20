@@ -10,7 +10,7 @@
 
 namespace ls40::ui::layout
 {
-enum class Kind { Small, Large, Stepped };   // Stepped = vred för val-parametrar (använder small-strippen)
+enum class Kind { Small, Large, Stepped, Mini };   // Stepped = vred för val-parametrar, Mini = lagrens rattar (båda använder small-strippen)
 
 struct Knob    { const char* param; const char* label; float cx, cy; Kind kind; };   // mittpunkt
 struct Toggle  { const char* param; const char* label; float x, y; };                // övre vänstra hörn
@@ -20,19 +20,19 @@ struct Rect    { float x, y, w, h; };
 struct PanelLayout
 {
     float refW, refH;
-    float knobSmall, knobLarge, knobStepped, toggleSize, labelGap;
+    float knobSmall, knobLarge, knobStepped, toggleSize, labelGap, knobMini;
     float logoX, logoY;              // produktnamn + undertitel (vänster)
     float markX, markY;              // falk-monogrammet (höger)
     float midiLedX, midiLedY;
     Rect display;                     // försänkt bärnstensdisplay i topplisten
     std::array<Section, 7> sections;
-    std::array<Knob, 30> knobs;
+    std::array<Knob, 39> knobs;
     std::array<Toggle, 1> toggles;
 };
 
 inline constexpr PanelLayout kLayout {
     1000.0f, 580.0f,                 // referensstorlek
-    64.0f, 112.0f, 64.0f, 48.0f, 10.0f,
+    64.0f, 112.0f, 64.0f, 48.0f, 10.0f, 52.0f,
     28.0f, 16.0f,                    // produktnamn
     928.0f, 16.0f,                   // monogram (övre vänstra hörn, 36 högt)
     262.0f, 40.0f,                   // MIDI-LED
@@ -50,29 +50,38 @@ inline constexpr PanelLayout kLayout {
 
     {{
         // lager 1
-        { "l1lvl",   "LEVEL",     70, 194, Kind::Small },
-        { "l1dist",  "DISTANCE", 155, 194, Kind::Small },
-        { "l1pitch", "PITCH",     70, 280, Kind::Small },
-        { "l1str",   "STRETCH",  155, 280, Kind::Small },
+        { "l1lvl", "LEVEL", 53, 196, Kind::Mini },
+        { "l1dist", "DISTANCE", 112, 196, Kind::Mini },
+        { "l1tone", "TONE", 171, 196, Kind::Mini },
+        { "l1pitch", "PITCH", 53, 272, Kind::Mini },
+        { "l1fine", "FINE", 112, 272, Kind::Mini },
+        { "l1str", "STRETCH", 171, 272, Kind::Mini },
         // lager 2
-        { "l2lvl",   "LEVEL",    265, 194, Kind::Small },
-        { "l2dist",  "DISTANCE", 350, 194, Kind::Small },
-        { "l2pitch", "PITCH",    265, 280, Kind::Small },
-        { "l2str",   "STRETCH",  350, 280, Kind::Small },
+        { "l2lvl", "LEVEL", 248, 196, Kind::Mini },
+        { "l2dist", "DISTANCE", 307, 196, Kind::Mini },
+        { "l2tone", "TONE", 366, 196, Kind::Mini },
+        { "l2pitch", "PITCH", 248, 272, Kind::Mini },
+        { "l2fine", "FINE", 307, 272, Kind::Mini },
+        { "l2str", "STRETCH", 366, 272, Kind::Mini },
         // lager 3
-        { "l3lvl",   "LEVEL",    460, 194, Kind::Small },
-        { "l3dist",  "DISTANCE", 545, 194, Kind::Small },
-        { "l3pitch", "PITCH",    460, 280, Kind::Small },
-        { "l3str",   "STRETCH",  545, 280, Kind::Small },
+        { "l3lvl", "LEVEL", 443, 196, Kind::Mini },
+        { "l3dist", "DISTANCE", 502, 196, Kind::Mini },
+        { "l3tone", "TONE", 561, 196, Kind::Mini },
+        { "l3pitch", "PITCH", 443, 272, Kind::Mini },
+        { "l3fine", "FINE", 502, 272, Kind::Mini },
+        { "l3str", "STRETCH", 561, 272, Kind::Mini },
         // lager 4
-        { "l4lvl",   "LEVEL",    655, 194, Kind::Small },
-        { "l4dist",  "DISTANCE", 740, 194, Kind::Small },
-        { "l4pitch", "PITCH",    655, 280, Kind::Small },
-        { "l4str",   "STRETCH",  740, 280, Kind::Small },
+        { "l4lvl", "LEVEL", 638, 196, Kind::Mini },
+        { "l4dist", "DISTANCE", 697, 196, Kind::Mini },
+        { "l4tone", "TONE", 756, 196, Kind::Mini },
+        { "l4pitch", "PITCH", 638, 272, Kind::Mini },
+        { "l4fine", "FINE", 697, 272, Kind::Mini },
+        { "l4str", "STRETCH", 756, 272, Kind::Mini },
         // makro
         { "far",     "FAR",      890, 168, Kind::Large },
         { "time",    "TIME",     890, 330, Kind::Large },
-        { "vol",     "VOLUME",   890, 484, Kind::Small },
+        { "seed",    "SEED",     848, 484, Kind::Small },
+        { "vol",     "VOLUME",   932, 484, Kind::Small },
         // rum
         { "size",    "SIZE",      262, 404, Kind::Small },
         { "dark",    "DARKNESS",  350, 404, Kind::Small },
@@ -84,8 +93,8 @@ inline constexpr PanelLayout kLayout {
         { "weather", "WEATHER",   745, 400, Kind::Small },
         { "drone",   "DRONE",     457, 492, Kind::Small },
         { "droneTone", "DRONE TONE", 553, 492, Kind::Small },
-        { "key",     "KEY",       649, 492, Kind::Stepped },
-        { "seed",    "SEED",      745, 492, Kind::Small },
+        { "attack",  "ATTACK",    649, 492, Kind::Small },
+        { "release", "RELEASE",   745, 492, Kind::Small },
     }},
 
     {{
@@ -108,6 +117,6 @@ inline constexpr std::array<Rect, 4> kSignalLeds {{
 // Fältkartan i SPACE: lyssnaren i mitten, lagren på sitt avstånd (x, y, bredd, höjd – kvadrat).
 inline constexpr Rect kMap { 36.0f, 368.0f, 176.0f, 176.0f };
 
-// Displayens fasta kolumner (x från displayens vänsterkant): SEED, tonart, HOLD/FREE, PLAY/IDLE. Höger: antal lager.
-inline constexpr std::array<float, 4> kDisplayCols {{ 12.0f, 92.0f, 146.0f, 196.0f }};
+// Displayens fasta kolumner (x från displayens vänsterkant): SEED, lägsta ton, HOLD/FREE, (ledig). Höger: antal toner.
+inline constexpr std::array<float, 4> kDisplayCols {{ 12.0f, 92.0f, 168.0f, 210.0f }};
 } // namespace ls40::ui::layout

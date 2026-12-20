@@ -81,7 +81,8 @@ void Engine::prepare (double sampleRate)
     dLfo.rate = 0.043f;
     for (int i = 0; i < kLayers; ++i) { lay[i].breath.rate = kBreathHz[i]; lay[i].breath.ph = 0.25f * (float) i; }
     limRel = std::exp (-1.0f / (0.5f * sr));
-    gate = 0.0f;
+    for (auto& v : vo) v = Voice();
+    maxEnv = 0.0f; activeCount = 0;
     for (int i = 0; i < kLayers; ++i) { user[i] = userNext[(size_t) i].load (std::memory_order_acquire); resolveSource (i); }
     resetGenerative();
     ctlCount = 0;
@@ -103,16 +104,43 @@ void Engine::resetGenerative()
     nextEvent = 3.0 * sr;
 }
 
-void Engine::noteOn (int note) { if (note >= 0 && note < 128 && keys[(size_t) note]++ == 0) ++held; }
-void Engine::noteOff (int note) { if (note >= 0 && note < 128 && keys[(size_t) note] > 0 && --keys[(size_t) note] == 0) --held; }
-void Engine::allNotesOff() { keys.fill (0); held = 0; }
-
-int Engine::currentKey() const
+// ------------------------------------------------------------------ toner (upp till 8 samtidigt)
+void Engine::noteOn (int note, float velocity)
 {
-    if (held > 0)
-        for (int n = 0; n < 128; ++n)
-            if (keys[(size_t) n] > 0) return n % 12;
-    return ((p.key % 12) + 12) % 12;
+    if (note < 0 || note > 127) return;
+    Voice* v = nullptr;
+    for (auto& x : vo) if (x.note == note) { v = &x; break; }                         // samma ton: spela om
+    if (v == nullptr) for (auto& x : vo) if (! x.held && x.env < 1.0e-4f) { v = &x; break; }
+    if (v == nullptr) { v = &vo[0]; for (auto& x : vo) if (x.age < v->age) v = &x; }  // stjäl äldsta
+    v->note = note;
+    v->vel = clampf (0.35f + 0.65f * velocity, 0.0f, 1.0f);
+    v->target = 1.0f;
+    v->held = true;
+    v->age = ++voiceClock;
+}
+
+void Engine::noteOff (int note)
+{
+    for (auto& x : vo) if (x.note == note && x.held) { x.held = false; x.target = 0.0f; }
+}
+
+void Engine::allNotesOff()
+{
+    for (auto& x : vo) { x.held = false; x.target = 0.0f; }
+}
+
+int Engine::lowestActive() const
+{
+    int n = 999;
+    for (const auto& x : vo) if (x.note >= 0 && (x.held || x.env > 1.0e-3f)) n = std::min (n, x.note);
+    return n == 999 ? -1 : n;
+}
+
+int Engine::pickVoice()
+{
+    int cand[kVoices], n = 0;
+    for (int i = 0; i < kVoices; ++i) if (vo[i].note >= 0 && (vo[i].held || vo[i].env > 1.0e-3f)) cand[n++] = i;
+    return n == 0 ? -1 : cand[rng.range (n)];
 }
 
 void Engine::setTransport (const Transport& t)
@@ -127,12 +155,10 @@ void Engine::resolveSource (int i)
     auto& L = lay[i];
     const int src = p.layer[i].src;
     const SampleBuf* nb = nullptr;
-    bool k = false;
-    if (src >= 0 && src < sounds::kCount) { nb = &sounds::get (src); k = sounds::keyed (src); }
+    if (src >= 0 && src < sounds::kCount) nb = &sounds::get (src);
     else nb = user[i];
     if (nb != nullptr && nb->l.size() < 64) nb = nullptr;
     L.buf = nb;
-    L.keyedSrc = k;
 }
 
 // ------------------------------------------------------------------ korn
@@ -157,11 +183,14 @@ void Engine::spawnGrain (int i)
     auto& L = lay[i];
     const SampleBuf* b = L.buf;
     const auto& lp = p.layer[i];
+    const int vi = pickVoice();
     const float durSec = 0.42f * (0.75f + 0.5f * rng.uni());
+    if (vi < 0) { L.nextSpawn += durSec / 3.2f * sr; return; }
+    const int nAct = std::max (1, std::min (6, activeCount));
     const float clock = (float) (sampleClock / sr);
     const float wow = 1.0f + p.weather * (0.007f * std::sin (clock * kTwoPi * 0.31f + (float) i * 1.7f) + (rng.uni() - 0.5f) * 0.003f);
-    float rate = std::pow (2.0f, lp.pitch / 12.0f) * wow;
-    if (L.keyedSrc) rate *= std::pow (2.0f, (float) (((currentKey() + 6) % 12) - 6) / 12.0f);
+    float rate = std::pow (2.0f, (lp.pitch + lp.fine / 100.0f) / 12.0f) * wow;
+    rate *= std::pow (2.0f, (float) (vo[vi].note - 60) / 12.0f);                       // C4 = originalhöjd
     const double bufDur = (double) b->l.size() / (double) b->rate;
     const double span = (double) (durSec * rate);
     const float st = clampf (lp.stretch + (p.time - 0.5f) * 1.2f, 0.0f, 1.0f);
@@ -177,10 +206,11 @@ void Engine::spawnGrain (int i)
     slot->inc = (double) rate * (double) b->rate / (double) sr;
     slot->len = std::max (16, (int) (durSec * sr));
     slot->age = 0;
-    slot->amp = 0.55f;
+    slot->amp = 0.55f * std::pow ((float) nAct, -0.25f);
+    slot->voice = vi;
     slot->on = true;
 
-    const double step = durSec / 3.2;
+    const double step = durSec / 3.2 / nAct;
     L.pos = std::fmod (L.pos + step * (std::pow (1.0 - st, 2.4) + 0.004), bufDur);
     L.nextSpawn += step * sr;
 }
@@ -194,12 +224,14 @@ void Engine::spawnEvent()
     for (auto& x : ev) if (! x.on) { e = &x; break; }
     if (e == nullptr) return;
     const int li = cands[rng.range (nc)];
+    const int vi = pickVoice();
+    const int vnote = vi >= 0 ? vo[vi].note : 60;
     static const float pitches[6] = { 0, 0, -5, -12, 7, 12 };
     const float pitch = pitches[rng.range (6)];
     const float lenSec = 1.8f + rng.uni() * 3.2f;
     const float pan = rng.bi() * 0.85f;
     e->buf = lay[li].buf;
-    e->inc = std::pow (2.0, (double) pitch / 12.0) * (double) e->buf->rate / (double) sr;
+    e->inc = std::pow (2.0, (double) (pitch + (float) (vnote - 60)) / 12.0) * (double) e->buf->rate / (double) sr;
     e->src = (double) rng.uni() * (double) e->buf->l.size() / (double) e->buf->rate;
     e->len = (int) (lenSec * sr);
     e->age = 0;
@@ -220,11 +252,16 @@ void Engine::control()
     const float rate = 1.0f / ctlDt;
     const float c = tcCoef (0.08f, rate);
 
-    // gate: spelar när DAW:en spelar, när en ton hålls, eller alltid utan transport (fristående)
-    const bool active = ! tr.valid || tr.playing || held > 0;
-    gate += ((active ? 1.0f : 0.0f) - gate) * tcCoef (active ? 1.5f : 4.0f, rate);
-    running.store (active, std::memory_order_relaxed);
-    activeKey.store (currentKey(), std::memory_order_relaxed);
+    // toner: tona in/klinga av
+    envA = 1.0f - std::exp (-1.0f / (clampf (p.attack, 0.005f, 10.0f) * sr));
+    envR = 1.0f - std::exp (-1.0f / (clampf (p.release, 0.02f, 30.0f) * sr));
+    int nh = 0;
+    for (const auto& x : vo) if (x.held) ++nh;
+    const int low = lowestActive();
+    if (low >= 0) lastNote = low;
+    running.store (activeCount > 0, std::memory_order_relaxed);
+    lowestNote.store (low, std::memory_order_relaxed);
+    notesHeld.store (nh, std::memory_order_relaxed);
 
     for (int i = 0; i < kLayers; ++i)
     {
@@ -255,6 +292,15 @@ void Engine::control()
         const float br = L.breath.tick (ctlDt);
         const float fc = 15000.0f * std::pow (0.035f, d) * std::pow (2.0f, br * p.breath * 0.75f);
         L.lpL.set (fc, 0.6f, sr); L.lpR.set (fc, 0.6f, sr);
+        // TONE: under mitten ett resonant lågpass (ner mot 350 Hz), över mitten ett högpass (upp mot 1,8 kHz),
+        // med en topp vid brytfrekvensen. Neutralt i mitten.
+        {
+            const float t = clampf (lp.tone, 0.0f, 1.0f);
+            L.toneHigh = t > 0.5f;
+            const float tf = L.toneHigh ? 20.0f * std::pow (90.0f, (t - 0.5f) * 2.0f) : 18000.0f * std::pow (0.0195f, (0.5f - t) * 2.0f);
+            L.tonePeak = std::min (1.0f, std::fabs (t - 0.5f) * 4.0f) * 0.9f;
+            L.toneL.set (tf, 0.85f, sr); L.toneR.set (tf, 0.85f, sr);
+        }
         L.hpC = onePole (20.0f + 220.0f * d * d, sr);
         meter[(size_t) i].store (std::sqrt (L.ms), std::memory_order_relaxed);
     }
@@ -278,7 +324,7 @@ void Engine::control()
     freezeOut += ((p.hold ? 0.5f : 0.0f) - freezeOut) * tcCoef (p.hold ? 0.8f : 1.5f, rate);
 
     // drone i tonarten
-    dRoot = mtof (24.0f + (float) currentKey());
+    dRoot = mtof (24.0f + (float) (lastNote % 12));                                // drone på lägsta tonen
     dSaw1.inc = dRoot * std::pow (2.0f, -4.0f / 1200.0f) / sr;
     dSaw2.inc = dRoot * 1.4983f * std::pow (2.0f, 4.0f / 1200.0f) / sr;
     dSine.inc = dRoot / sr;
@@ -303,13 +349,24 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         if (++ctlCount >= kCtl) ctlCount = 0;
         ++sampleClock;
 
+        // tonernas kurvor
+        maxEnv = 0.0f; activeCount = 0;
+        for (auto& v : vo)
+        {
+            if (v.note < 0) continue;
+            v.env += (v.target - v.env) * (v.target > v.env ? envA : envR);
+            if (! v.held && v.env < 1.0e-5f) { v.env = 0.0f; v.note = -1; continue; }
+            maxEnv = std::max (maxEnv, v.env * v.vel);
+            ++activeCount;
+        }
+
         float dryL = 0, dryR = 0, sendL = 0, sendR = 0;
 
         // lager
         for (int i = 0; i < kLayers; ++i)
         {
             auto& Ly = lay[i];
-            if (gate > 0.0005f && p.layer[i].on && Ly.buf != nullptr)
+            if (activeCount > 0 && p.layer[i].on && Ly.buf != nullptr)
             {
                 Ly.nextSpawn -= 1.0;
                 if (Ly.nextSpawn <= 0.0) spawnGrain (i);
@@ -320,7 +377,8 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
             for (auto& g : Ly.g)
             {
                 if (! g.on) continue;
-                const float w = window (g.age, g.len) * g.amp;
+                float w = window (g.age, g.len) * g.amp;
+                if (g.voice >= 0) w *= vo[g.voice].env * vo[g.voice].vel;
                 const float xl = readBuf (g.buf->l, g.pos);
                 const float xr = g.buf->r.empty() ? xl : readBuf (g.buf->r, g.pos);
                 gl += xl * w; gr += xr * w;
@@ -329,7 +387,12 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
             }
             Ly.hpL += (gl - Ly.hpL) * Ly.hpC; Ly.hpR += (gr - Ly.hpR) * Ly.hpC;
             float vl = Ly.lpL.lp (gl - Ly.hpL), vr = Ly.lpR.lp (gr - Ly.hpR);
-            const float g = Ly.duck * Ly.sLevel * gate;
+            {
+                const auto ol = Ly.toneL.run (vl), orr = Ly.toneR.run (vr);
+                vl = (Ly.toneHigh ? ol.hp : ol.lp) + ol.bp * Ly.tonePeak;
+                vr = (Ly.toneHigh ? orr.hp : orr.lp) + orr.bp * Ly.tonePeak;
+            }
+            const float g = Ly.duck * Ly.sLevel;
             vl *= g; vr *= g;
             Ly.ms += ((vl * vl + vr * vr) * 0.5f - Ly.ms) * msC;
             const float oL = vl * Ly.sPanL, oR = vr * Ly.sPanR;
@@ -343,7 +406,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         }
 
         // avlägsna händelser
-        if (p.mystery > 0.01f && gate > 0.05f)
+        if (p.mystery > 0.01f && maxEnv > 0.05f)
         {
             nextEvent -= 1.0;
             if (nextEvent <= 0.0) { spawnEvent(); nextEvent = 60.0 / (p.mystery * 8.0) * (0.4 + 1.2 * rng.uni()) * sr; }
@@ -381,7 +444,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
             }
             const float t = (float) e.age / (float) e.len;
             const float env = t < 0.4f ? t / 0.4f : std::max (0.0f, (1.0f - t) / 0.6f);
-            x *= env * 0.55f * gate;
+            x *= env * 0.55f * maxEnv;
             evL += e.bpL.run (x * e.panL).bp;
             evR += e.bpR.run (x * e.panR).bp;
             if (++e.age >= e.len && ! any) e.on = false;
@@ -393,7 +456,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         echoL.push (evL * 0.5f + echoLpL * 0.45f); echoR.push (evR * 0.5f + echoLpR * 0.45f);
 
         // drone
-        const float ds = dLpL.lp (dSaw1.saw() * 0.16f + dSaw2.saw() * 0.16f + dSine.sine() * 0.5f) * p.drone * 0.35f * gate;
+        const float ds = dLpL.lp (dSaw1.saw() * 0.16f + dSaw2.saw() * 0.16f + dSine.sine() * 0.5f) * p.drone * 0.35f * maxEnv;
 
         // rum
         const float inL = sendL + evL * 0.9f + ds * 0.6f + echoLpL, inR = sendR + evR * 0.9f + ds * 0.6f + echoLpR;
@@ -407,7 +470,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         hissHp = hissA * (hissHp + nL - hissPrev); hissPrev = nL;
         if (noise.uni() < crkRate) crk = noise.bi() * std::pow (noise.uni(), 3.0f) * 0.9f;
         const float crackle = crk * nR; crk *= crkDec;
-        const float wx = (hissHp * p.weather * 0.018f + crackle * p.weather * 0.35f) * gate;
+        const float wx = (hissHp * p.weather * 0.018f + crackle * p.weather * 0.35f) * maxEnv;
 
         // master
         const float dm = 1.0f - sMix * 0.45f, wm = sMix * 1.1f, vol = sVol * 1.9f;
