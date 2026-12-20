@@ -6,7 +6,7 @@
 #include <array>
 #include <iterator>
 
-namespace steso::dsp
+namespace sh812::dsp
 {
 inline constexpr float twoPi = 6.283185307179586f;
 
@@ -311,4 +311,4 @@ struct DcBlocker
         return y1;
     }
 };
-} // namespace steso::dsp
+} // namespace sh812::dsp

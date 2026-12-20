@@ -1,7 +1,7 @@
 #include "Parameters.h"
 #include "seq/Sequencer.h"
 
-namespace steso
+namespace sh812
 {
 namespace
 {
@@ -265,4 +265,4 @@ void ParamPointers::bind (juce::AudioProcessorValueTreeState& s)
         L.pitch = p (pid::polyLanePitch (l)); L.steps = p (pid::polyLaneSteps (l));
     }
 }
-} // namespace steso
+} // namespace sh812

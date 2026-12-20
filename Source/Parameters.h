@@ -2,7 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-namespace steso
+namespace sh812
 {
 // Parameter-ID:n. Ändra aldrig ett befintligt ID – då tappar sparade projekt sina värden.
 namespace pid
@@ -114,7 +114,7 @@ namespace pid
     inline const char* polyLaneSteps (int lane)  { return polyStepsIds[lane & 3]; }
 } // namespace pid
 
-// Samma ordning som falk::arr::Form (seq/Arrangement.h, gemensam med Slagg).
+// Samma ordning som falk::arr::Form (seq/Arrangement.h, gemensam med AD-6).
 inline const juce::StringArray arrFormNames { "Off", "Classic", "Long break", "Hypnotic", "Short" };
 inline const juce::StringArray songPhraseNames { "4 bars", "8 bars", "16 bars", "32 bars" };
 inline int songPhraseBars (int index) { static constexpr int b[] { 4, 8, 16, 32 }; return b[juce::jlimit (0, 3, index)]; }
@@ -166,4 +166,4 @@ struct ParamPointers
 
     void bind (juce::AudioProcessorValueTreeState& apvts);
 };
-} // namespace steso
+} // namespace sh812

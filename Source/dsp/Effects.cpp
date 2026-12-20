@@ -1,7 +1,7 @@
 #include "Effects.h"
 #include "DspUtils.h"
 
-namespace steso::dsp
+namespace sh812::dsp
 {
 //==============================================================================
 void Chorus::prepare (double sampleRate)
@@ -176,4 +176,4 @@ void Reverb::process (float* left, float* right, int numSamples, float mix)
         done += n;
     }
 }
-} // namespace steso::dsp
+} // namespace sh812::dsp

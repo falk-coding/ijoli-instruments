@@ -1,7 +1,7 @@
 #pragma once
 
-// Låtform (arrangemang) – GEMENSAM för alla falk elektro-instrument (samma fil i Slagg och Bakelit).
-// Ändra den bara i båda repona samtidigt: Slagg och Bakelit måste lägga breaks och drops på exakt samma takter
+// Låtform (arrangemang) – GEMENSAM för Falk Instruments SH-812 och AD-6 (samma fil i båda repona).
+// Ändra den bara i båda repona samtidigt: SH-812 och AD-6 måste lägga breaks och drops på exakt samma takter
 // när de dras in mellan samma markörer.
 //
 // Formen räknas från arrangemangets start (markörernas början) och sträcks ut till slutet:

@@ -1,13 +1,13 @@
 #include "SeqPanel.h"
 
-namespace steso::ui
+namespace sh812::ui
 {
 namespace
 {
     constexpr float rowWeights[] { 1.0f, 0.8f, 0.8f, 1.5f, 1.0f, 1.0f };
     const char* rowNames[] { "Step", "Accent", "Tie", "Pitch", "Prob", "Gate" };
 
-    void markDirty (StesoLeadProcessor& p)
+    void markDirty (Sh812Processor& p)
     {
         p.updateHostDisplay (juce::AudioProcessor::ChangeDetails().withNonParameterStateChanged (true));
     }
@@ -20,7 +20,7 @@ namespace
 }
 
 //==============================================================================
-StepGrid::StepGrid (StesoLeadProcessor& p) : processor (p)
+StepGrid::StepGrid (Sh812Processor& p) : processor (p)
 {
     setRepaintsOnMouseActivity (false);
 }
@@ -89,7 +89,7 @@ void StepGrid::paint (juce::Graphics& g)
             const float alpha = inLane ? 1.0f : 0.28f;
 
             // Nedsänkt fält, var fjärde steg lite ljusare (taktmarkering).
-            g.setColour (colours::bakelite.withAlpha ((i / 4) % 2 == 0 ? 0.75f : 0.55f));
+            g.setColour (colours::blackPlastic.withAlpha ((i / 4) % 2 == 0 ? 0.75f : 0.55f));
             g.fillRect (r);
             drawEngravedBox (g, r, 0.6f);
 
@@ -233,10 +233,10 @@ void StepGrid::updatePlayhead()
 }
 
 //==============================================================================
-DragBox::DragBox (StesoLeadProcessor& p) : processor (p)
+DragBox::DragBox (Sh812Processor& p) : processor (p)
 {
     setMouseCursor (juce::MouseCursor::DraggingHandCursor);
-    setTooltip (juce::String::fromUTF8 ("Dra till ett MIDI-spår i din DAW. Stegsekvenseraren stängs sedan av så att det inte låter dubbelt. (Drag to a MIDI track in your DAW. The sequencer is then switched off to avoid doubled notes.)"));
+    setTooltip ("Drag to a MIDI track in your DAW. The sequencer is then switched off to avoid doubled notes.");
 }
 
 void DragBox::paint (juce::Graphics& g)
@@ -259,11 +259,9 @@ void DragBox::paint (juce::Graphics& g)
     auto text = r.reduced (12.0f);
     g.setColour (colours::text);
     g.setFont (panelFont (18.0f).withExtraKerningFactor (0.1f));
-    g.drawText (juce::String::fromUTF8 ("⇢  DRA MIDI TILL DAW"), text.removeFromTop (text.getHeight() * 0.42f),
+    g.drawText (juce::String::fromUTF8 ("\xe2\x87\xa2  DRAG MIDI TO DAW"), text.removeFromTop (text.getHeight() * 0.42f),
                 juce::Justification::centredBottom);
-    g.setColour (colours::dimText);
-    g.setFont (panelFont (12.0f).withExtraKerningFactor (0.1f));
-    g.drawText ("(DRAG MIDI TO DAW)", text.removeFromTop (18.0f), juce::Justification::centred);
+    text.removeFromTop (6.0f);
     g.setColour (colours::dimText);
     g.setFont (panelFont (13.0f, false));
     g.drawFittedText (range.label, text.toNearestInt().withTrimmedTop (4), juce::Justification::centredTop, 2);
@@ -305,7 +303,7 @@ void DragBox::mouseUp (const juce::MouseEvent&)
 }
 
 //==============================================================================
-SeqPanel::SeqPanel (StesoLeadProcessor& p) : processor (p), grid (p), poly (p), dragBox (p)
+SeqPanel::SeqPanel (Sh812Processor& p) : processor (p), grid (p), poly (p), dragBox (p)
 {
     auto add = [this] (const char* id, const char* label, bool isChoice)
     {
@@ -340,13 +338,13 @@ SeqPanel::SeqPanel (StesoLeadProcessor& p) : processor (p), grid (p), poly (p), 
     // Snabbval för Polyrytm (ersätter Euclid-raden när läget är på).
     struct Ratio { const char* text; juce::String tip; std::function<void()> apply; };
     const std::vector<Ratio> ratios {
-        { "4:3", "4 mot 3 (4 against 3)", [this] { poly.applySetup ({ { true, 0, 4, 16, 0 }, { true, 0, 3, 16, 7 } }); } },
-        { "3:2", "3 mot 2 (3 against 2)", [this] { poly.applySetup ({ { true, 0, 3, 16, 0 }, { true, 0, 2, 16, 12 } }); } },
-        { "5:4", "5 mot 4 (5 against 4)", [this] { poly.applySetup ({ { true, 0, 4, 16, 0 }, { true, 0, 5, 16, 7 } }); } },
-        { "7:4", "7 mot 4 (7 against 4)", [this] { poly.applySetup ({ { true, 0, 4, 16, -12 }, { true, 0, 7, 16, 0 } }); } },
-        { "Div", juce::String::fromUTF8 ("Klockdelare ÷2 ÷3 ÷5 ÷7 av Rate (clock dividers)"),
+        { "4:3", "4 against 3", [this] { poly.applySetup ({ { true, 0, 4, 16, 0 }, { true, 0, 3, 16, 7 } }); } },
+        { "3:2", "3 against 2", [this] { poly.applySetup ({ { true, 0, 3, 16, 0 }, { true, 0, 2, 16, 12 } }); } },
+        { "5:4", "5 against 4", [this] { poly.applySetup ({ { true, 0, 4, 16, 0 }, { true, 0, 5, 16, 7 } }); } },
+        { "7:4", "7 against 4", [this] { poly.applySetup ({ { true, 0, 4, 16, -12 }, { true, 0, 7, 16, 0 } }); } },
+        { "Div", juce::String::fromUTF8 ("Clock dividers \xc3\xb7" "2 \xc3\xb7" "3 \xc3\xb7" "5 \xc3\xb7" "7 of Rate"),
           [this] { poly.applySetup ({ { true, 1, 2, 16, 0 }, { true, 1, 3, 16, 7 }, { true, 1, 5, 16, -12 }, { true, 1, 7, 16, 12 } }); } },
-        { "Init", juce::String::fromUTF8 ("Återställ alla spår (reset lanes)"), [this] { poly.resetAll(); } },
+        { "Init", "Reset all lanes", [this] { poly.resetAll(); } },
     };
     for (const auto& r : ratios)
     {
@@ -360,8 +358,8 @@ SeqPanel::SeqPanel (StesoLeadProcessor& p) : processor (p), grid (p), poly (p), 
     dragBox.getRange = [this] { return computeRange(); };
     addAndMakeVisible (dragBox);
 
-    rangeMode.addItem (juce::String::fromUTF8 ("Längd: DAW:ns markörer (length: DAW locators)"), 1);
-    rangeMode.addItem (juce::String::fromUTF8 ("Längd: från/till takt (length: from/to bar)"), 2);
+    rangeMode.addItem ("Length: DAW locators", 1);
+    rangeMode.addItem ("Length: from/to bar", 2);
     addAndMakeVisible (rangeMode);
 
     for (auto* s : { &fromBar, &toBar })
@@ -382,12 +380,12 @@ SeqPanel::SeqPanel (StesoLeadProcessor& p) : processor (p), grid (p), poly (p), 
         l.setJustificationType (juce::Justification::centredRight);
         addAndMakeVisible (l);
     };
-    setupLabel (fromLabel, juce::String::fromUTF8 ("Från (From)"));
-    setupLabel (toLabel, "Till (To)");
+    setupLabel (fromLabel, "From");
+    setupLabel (toLabel, "To");
     setupLabel (hitsLabel, "Hits");
     setupLabel (rotateLabel, "Rot");
 
-    bypassLabel.setText (juce::String::fromUTF8 ("Stegsekvenserare av – i DAW:en (sequencer off)"), juce::dontSendNotification);
+    bypassLabel.setText ("Sequencer off - the clip is in your DAW", juce::dontSendNotification);
     bypassLabel.setFont (panelFont (14.0f));
     bypassLabel.setColour (juce::Label::textColourId, colours::lampRed);
     addChildComponent (bypassLabel);
@@ -404,7 +402,7 @@ SeqPanel::SeqPanel (StesoLeadProcessor& p) : processor (p), grid (p), poly (p), 
         addAndMakeVisible (*s);
     }
 
-    euclidButton.setTooltip (juce::String::fromUTF8 ("Sprider Hits jämnt över Steps (spreads hits evenly – Euclidean rhythm)"));
+    euclidButton.setTooltip ("Spreads Hits evenly over Steps (Euclidean rhythm)");
     euclidButton.onClick = [this]
     {
         const auto s = processor.currentSeqSettings();
@@ -412,7 +410,7 @@ SeqPanel::SeqPanel (StesoLeadProcessor& p) : processor (p), grid (p), poly (p), 
         markDirty (processor);
         grid.repaint();
     };
-    initButton.setTooltip (juce::String::fromUTF8 ("Återställ mönstret (reset pattern)"));
+    initButton.setTooltip ("Reset the pattern");
     initButton.onClick = [this]
     {
         processor.getPattern().resetSteps();
@@ -453,7 +451,7 @@ DragBox::Range SeqPanel::computeRange() const
         r.from = host.loopStart;
         r.to = host.loopEnd;
         r.fromLocators = true;
-        prefix = juce::String::fromUTF8 ("Markörer (locators): ");
+        prefix = "Locators: ";
     }
     else
     {
@@ -462,22 +460,21 @@ DragBox::Range SeqPanel::computeRange() const
         r.from = (a - 1.0) * barPpq;
         r.to = (b - 1.0) * barPpq;
         if (rangeMode.getSelectedId() != 2)
-            prefix = juce::String::fromUTF8 ("Inga markörer från DAW:n (no DAW locators) – Från/Till används. ");
+            prefix = "No DAW locators - using From/To. ";
     }
 
     const auto a = formatBar (r.from, barPpq), b = formatBar (r.to, barPpq);
     const double bars = (r.to - r.from) / barPpq;
     const auto barsText = std::abs (bars - std::round (bars)) < 0.01 ? juce::String (juce::roundToInt (bars)) : juce::String (bars, 2);
-    r.label = prefix + juce::String::fromUTF8 ("Takt ") + a + juce::String::fromUTF8 ("–") + b + "  ·  " + barsText + " takter (bars)";
-    r.fileName = "Bakelit Takt (Bars) " + a + "-" + b + ".mid";
+    r.label = prefix + "Bar " + a + juce::String::fromUTF8 ("\xe2\x80\x93") + b + juce::String::fromUTF8 ("  \xc2\xb7  ") + barsText + " bars";
+    r.fileName = "SH-812 Bars " + a + "-" + b + ".mid";
     return r;
 }
 
 void SeqPanel::paint (juce::Graphics& g)
 {
     drawSectionFrame (g, getLocalBounds().toFloat().reduced (3.0f),
-                      polyVisible ? juce::String::fromUTF8 ("POLYRYTM|Polyrhythm")
-                                  : juce::String::fromUTF8 ("STEGSEKVENSERARE|Step sequencer / arp"));
+                      polyVisible ? juce::String ("POLYRHYTHM") : juce::String ("STEP SEQUENCER / ARP"));
 
     // LÅT (Song): ram och rubrik.
     if (! songArea.isEmpty())
@@ -488,10 +485,7 @@ void SeqPanel::paint (juce::Graphics& g)
         auto t = a.withWidth (58.0f).reduced (8.0f, 8.0f);
         g.setFont (panelFont (15.0f, false).withExtraKerningFactor (0.2f));
         g.setColour (colours::text);
-        g.drawText (juce::String::fromUTF8 ("LÅT"), t.removeFromTop (t.getHeight() * 0.5f), juce::Justification::bottomLeft);
-        g.setFont (panelFont (10.0f, false).withExtraKerningFactor (0.15f));
-        g.setColour (colours::dimText);
-        g.drawText ("(SONG)", t, juce::Justification::topLeft);
+        g.drawText ("SONG", t.removeFromTop (t.getHeight() * 0.5f), juce::Justification::bottomLeft);
     }
 }
 
@@ -606,4 +600,4 @@ void SeqPanel::refresh()
         reenableButton.setVisible (showBypass);
     }
 }
-} // namespace steso::ui
+} // namespace sh812::ui

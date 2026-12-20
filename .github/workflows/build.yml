@@ -2,7 +2,7 @@ name: Build
 
 # Repot är publikt -> byggminuterna är gratis. Alla tre jobben körs vid varje push.
 # Linux = testmaskin (automatiska tester + pluginval). Leveranser = macOS och Windows.
-# Release: pusha en tagg v* eller kör "Run workflow" med release_tag.
+# Release: en commit vars meddelande börjar med "Release vX.Y.Z", en tagg v* eller "Run workflow" med release_tag.
 on:
   push:
     branches: [main]
@@ -39,7 +39,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: bakelit-juce-linux-${{ hashFiles('CMakeLists.txt') }}
+          key: sh812-r1-juce-linux-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Bygg
         run: |
@@ -50,19 +50,19 @@ jobs:
         run: |
           mkdir -p out
           cd out
-          xvfb-run -a ../build/StesoLeadTests_artefacts/Release/StesoLeadTests --wav-dir ljudprov --screenshot Bakelit.png
+          xvfb-run -a ../build/Sh812Tests_artefacts/Release/Sh812Tests --wav-dir ljudprov --screenshot sh-812.png
 
       - name: pluginval (VST3, strikthet 10)
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
           unzip -q pluginval.zip
           xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 \
-            --validate build/StesoLead_artefacts/Release/VST3/Bakelit.vst3
+            --validate build/SH812_artefacts/Release/VST3/SH-812.vst3
 
       - name: Ladda upp ljudprov och skärmdump
         uses: actions/upload-artifact@v4
         with:
-          name: Bakelit-ljudprov-och-skarmdump
+          name: sh-812-ljudprov-och-skarmdump
           path: out/
           retention-days: 14
 
@@ -74,70 +74,85 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Release-tagg (tagg, Run workflow eller commit "Release vX.Y.Z")
+        id: rel
+        shell: bash
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          IN_TAG: ${{ inputs.release_tag }}
+        run: |
+          T="$IN_TAG"
+          if [[ -z "$T" && "$GITHUB_REF" == refs/tags/v* ]]; then T="$GITHUB_REF_NAME"; fi
+          if [[ -z "$T" && "$MSG" =~ ^Release\ (v[0-9]+\.[0-9]+\.[0-9]+) ]]; then T="${BASH_REMATCH[1]}"; fi
+          echo "tag=$T" >> "$GITHUB_OUTPUT"
+          echo "Release-tagg: ${T:-(ingen)}"
+
       - name: Cache för JUCE
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: bakelit-juce-macos15intel-${{ hashFiles('CMakeLists.txt') }}   # byt nyckel när runner-avbilden byts (sökvägar till Xcode sparas i cachen)
+          key: sh812-r1-juce-macos15intel-${{ hashFiles('CMakeLists.txt') }}   # byt nyckel när runner-avbilden byts (sökvägar till Xcode sparas i cachen)
 
       - name: "Bygg (universal: Apple Silicon + Intel)"
         run: |
-          cmake -S . -B build -G Xcode -DSTESO_BUILD_TESTS=OFF
+          cmake -S . -B build -G Xcode -DSH812_BUILD_TESTS=OFF
           cmake --build build --config Release --parallel -- -quiet
 
       - name: Signera ad hoc
         run: |
-          A=build/StesoLead_artefacts/Release
-          for b in "$A/VST3/Bakelit.vst3" "$A/AU/Bakelit.component"; do
+          A=build/SH812_artefacts/Release
+          for b in "$A/VST3/SH-812.vst3" "$A/AU/SH-812.component"; do
             codesign --force --deep --sign - "$b"
             codesign --verify --verbose "$b"
           done
-          lipo -info "$A/VST3/Bakelit.vst3/Contents/MacOS/Bakelit"
+          lipo -info "$A/VST3/SH-812.vst3/Contents/MacOS/SH-812"
 
       - name: pluginval (VST3) och auval (AU)
         run: |
-          A=build/StesoLead_artefacts/Release
+          A=build/SH812_artefacts/Release
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
           unzip -q pluginval.zip
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 \
-            --validate "$A/VST3/Bakelit.vst3"
+            --validate "$A/VST3/SH-812.vst3"
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "$A/AU/Bakelit.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "$A/AU/SH-812.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           sleep 3
-          auval -v aumu Stsl Falk
+          auval -v aumu S812 Falk
 
       - name: Paketera
         run: |
-          A=build/StesoLead_artefacts/Release
-          P=Bakelit-mac
+          A=build/SH812_artefacts/Release
+          P=sh-812-mac
           mkdir -p "$P"
-          cp -R "$A/VST3/Bakelit.vst3" "$A/AU/Bakelit.component" "$P/"
-          cp packaging/mac/Installera.command packaging/mac/INSTALLERA.txt "$P/"
+          cp -R "$A/VST3/SH-812.vst3" "$A/AU/SH-812.component" "$P/"
+          cp packaging/mac/Install.command packaging/mac/INSTALL.txt "$P/"
           cp docs/Manual-sv.pdf docs/Manual-en.pdf "$P/"
-          chmod +x "$P/Installera.command"
-          ditto -c -k --sequesterRsrc --keepParent "$P" Bakelit-mac.zip
+          chmod +x "$P/Install.command"
+          ditto -c -k --sequesterRsrc --keepParent "$P" sh-812-mac.zip
 
       - name: Ladda upp
         uses: actions/upload-artifact@v4
         with:
-          name: Bakelit-mac
-          path: Bakelit-mac.zip
+          name: sh-812-mac
+          path: sh-812-mac.zip
           retention-days: 30
 
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        if: steps.rel.outputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
-          name: Bakelit ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
-          files: Bakelit-mac.zip
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: SH-812 ${{ steps.rel.outputs.tag }}
+          files: sh-812-mac.zip
           body: |
-            **Mac:** ladda ner **Bakelit-mac.zip**, packa upp och dubbelklicka på **Installera.command**
-            (första gången: högerklicka → Öppna). Starta om Reason.
+            **Mac:** download **sh-812-mac.zip**, unzip and double-click **Install.command**
+            (first time: right-click → Open). Restart your DAW.
 
-            **Windows:** ladda ner **Bakelit-windows.zip**, packa upp och dubbelklicka på **Installera.bat**
-            (godkänn administratörsfrågan). Starta om din DAW.
+            **Windows:** download **sh-812-windows.zip**, unzip and double-click **Install.bat**
+            (accept the administrator prompt). Restart your DAW.
+
+            The manual (English and Swedish) is included as PDF in both zip files.
 
   windows:
     name: Windows – VST3
@@ -145,16 +160,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Release-tagg (tagg, Run workflow eller commit "Release vX.Y.Z")
+        id: rel
+        shell: bash
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          IN_TAG: ${{ inputs.release_tag }}
+        run: |
+          T="$IN_TAG"
+          if [[ -z "$T" && "$GITHUB_REF" == refs/tags/v* ]]; then T="$GITHUB_REF_NAME"; fi
+          if [[ -z "$T" && "$MSG" =~ ^Release\ (v[0-9]+\.[0-9]+\.[0-9]+) ]]; then T="${BASH_REMATCH[1]}"; fi
+          echo "tag=$T" >> "$GITHUB_OUTPUT"
+          echo "Release-tagg: ${T:-(ingen)}"
+
       - name: Cache för JUCE
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: bakelit-juce-win-${{ hashFiles('CMakeLists.txt') }}
+          key: sh812-r1-juce-win-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Bygg (x64, statisk runtime – kräver inget extra installerat)
         shell: bash
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DSTESO_BUILD_TESTS=OFF
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DSH812_BUILD_TESTS=OFF
           cmake --build build --config Release --parallel
 
       - name: pluginval (VST3, strikthet 10)
@@ -163,30 +191,30 @@ jobs:
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
           unzip -q pluginval.zip
           ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 600000 \
-            --validate build/StesoLead_artefacts/Release/VST3/Bakelit.vst3
+            --validate build/SH812_artefacts/Release/VST3/SH-812.vst3
 
       - name: Paketera
         shell: pwsh
         run: |
-          $A = "build/StesoLead_artefacts/Release"
-          $P = "Bakelit-windows"
+          $A = "build/SH812_artefacts/Release"
+          $P = "sh-812-windows"
           New-Item -ItemType Directory -Force -Path $P | Out-Null
-          Copy-Item -Recurse "$A/VST3/Bakelit.vst3" "$P/"
-          Copy-Item packaging/windows/INSTALLERA.txt, packaging/windows/Installera.bat "$P/"
+          Copy-Item -Recurse "$A/VST3/SH-812.vst3" "$P/"
+          Copy-Item packaging/windows/INSTALL.txt, packaging/windows/Install.bat "$P/"
           Copy-Item docs/Manual-sv.pdf, docs/Manual-en.pdf "$P/"
-          Compress-Archive -Path $P -DestinationPath Bakelit-windows.zip
+          Compress-Archive -Path $P -DestinationPath sh-812-windows.zip
 
       - name: Ladda upp
         uses: actions/upload-artifact@v4
         with:
-          name: Bakelit-windows
-          path: Bakelit-windows.zip
+          name: sh-812-windows
+          path: sh-812-windows.zip
           retention-days: 30
 
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        if: steps.rel.outputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
-          name: Bakelit ${{ inputs.release_tag != '' && inputs.release_tag || github.ref_name }}
-          files: Bakelit-windows.zip
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: SH-812 ${{ steps.rel.outputs.tag }}
+          files: sh-812-windows.zip

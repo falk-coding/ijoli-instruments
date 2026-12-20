@@ -6,18 +6,18 @@
 #include "UiCommon.h"
 #include "SeqPanel.h"
 
-class StesoLeadEditor : public juce::AudioProcessorEditor, private juce::Timer
+class Sh812Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-    explicit StesoLeadEditor (StesoLeadProcessor&);
-    ~StesoLeadEditor() override;
+    explicit Sh812Editor (Sh812Processor&);
+    ~Sh812Editor() override;
 
     void paint (juce::Graphics&) override;
     void paintOverChildren (juce::Graphics&) override;
     void resized() override;
 
-    // Rack-layout: synthenheten + (utfällbart) sekvenser- och klaviaturenhet, alla med 19"-rackfästen.
-    static constexpr int earW = 36;                         // rackfäste per sida
+    // Synthenheten + (utfällbara) sekvenser- och klaviaturenheter, var och en en egen plåt med skruvar i hörnen.
+    static constexpr int earW = 0;                          // inga rackfästen (Falk Instruments-panel)
     static constexpr int innerW = 1120;                     // panelens bredd mellan fästena
     static constexpr int baseWidth = innerW + 2 * earW;
     static constexpr int synthH = 542, seqH = 336, keysH = 74, unitGap = 6;
@@ -42,8 +42,8 @@ private:
 
     static constexpr int userIdBase = 100000;
 
-    StesoLeadProcessor& processor;
-    steso::ui::LookAndFeel lnf;
+    Sh812Processor& processor;
+    sh812::ui::LookAndFeel lnf;
     // Visar hjälptexterna (setTooltip) när man hovrar – utan den syns inga tooltips alls.
     juce::TooltipWindow tooltipWindow { this, 700 };
     juce::Label brandHotspot;   // osynlig yta över loggan: tooltip med versionen
@@ -51,31 +51,31 @@ private:
     juce::Component content;
     juce::ComboBox presetBox;
     juce::TextButton prevButton { "<" }, nextButton { ">" };
-    juce::TextButton saveButton { "Spara (Save)" };
-    juce::TextButton deleteButton { juce::String::fromUTF8 ("Ta bort (Delete)") };
-    juce::TextButton seqToggle { "Sekv. (Seq)" }, keysToggle { "Klav. (Keys)" };
+    juce::TextButton saveButton { "SAVE" };
+    juce::TextButton deleteButton { "DELETE" };
+    juce::TextButton seqToggle { "SEQ" }, keysToggle { "KEYS" };
     bool showSeq = false, showKeys = false;
     juce::Array<juce::File> userFiles;
 
-    steso::ui::Section osc1 { "SPÄNNINGSSTYRD OSCILLATOR 1|VCO 1", steso::ui::colours::accent };
-    steso::ui::Section osc2 { "SPÄNNINGSSTYRD OSCILLATOR 2|VCO 2", steso::ui::colours::accent };
-    steso::ui::Section osc3 { "SPÄNNINGSSTYRD OSCILLATOR 3|VCO 3", steso::ui::colours::accent };
-    steso::ui::Section mixer { "NIVÅER|Mixer", steso::ui::colours::accent };
-    steso::ui::Section filter { "SPÄNNINGSSTYRT FILTER|VCF", steso::ui::colours::accent2 };
-    steso::ui::Section filterEnv { "FILTERKURVA|Filter env", steso::ui::colours::accent2 };
-    steso::ui::Section ampEnv { "VOLYMKURVA|Amp env", steso::ui::colours::accent };
-    steso::ui::Section lfo { "MODULATION|LFO", steso::ui::colours::accent2 };
-    steso::ui::Section voice { "STÄMMA|Voice", steso::ui::colours::accent };
-    steso::ui::Section fx { "EFFEKTER|Effects", steso::ui::colours::accent2 };
-    steso::ui::Section output { "UTGÅNG|Output", steso::ui::colours::accent };
+    sh812::ui::Section osc1 { "VCO 1", sh812::ui::colours::accent };
+    sh812::ui::Section osc2 { "VCO 2", sh812::ui::colours::accent };
+    sh812::ui::Section osc3 { "VCO 3", sh812::ui::colours::accent };
+    sh812::ui::Section mixer { "MIXER", sh812::ui::colours::accent };
+    sh812::ui::Section filter { "VCF", sh812::ui::colours::accent2 };
+    sh812::ui::Section filterEnv { "FILTER ENV", sh812::ui::colours::accent2 };
+    sh812::ui::Section ampEnv { "AMP ENV", sh812::ui::colours::accent };
+    sh812::ui::Section lfo { "LFO", sh812::ui::colours::accent2 };
+    sh812::ui::Section voice { "VOICE", sh812::ui::colours::accent };
+    sh812::ui::Section fx { "EFFECTS", sh812::ui::colours::accent2 };
+    sh812::ui::Section output { "OUTPUT", sh812::ui::colours::accent };
 
     juce::MidiKeyboardComponent keyboard;
-    steso::ui::SeqPanel seqPanel;
+    sh812::ui::SeqPanel seqPanel;
 
     juce::Image panelTexture, grimeOverlay;
     std::vector<int> presetOrder;   // poster i visningsordning: >= 0 fabriksprogram, < 0 eget preset -(i+1)
     int lastProgramCounter = -1;
     int lastVoices = -1;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StesoLeadEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Sh812Editor)
 };

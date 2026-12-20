@@ -6,7 +6,7 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
-project(StesoLead VERSION 1.10.0 LANGUAGES C CXX)
+project(SH812 VERSION 2.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,21 +26,20 @@ else()
     FetchContent_MakeAvailable(juce)
 endif()
 
-set(STESO_FORMATS VST3)
+set(SH812_FORMATS VST3)
 if(APPLE)
-    list(APPEND STESO_FORMATS AU)
+    list(APPEND SH812_FORMATS AU)
 endif()
 
-juce_add_plugin(StesoLead
-    # Synligt namn: falk elektro – Bakelit (varumärket hette Falk Instruments till nov 2026). Tillverkar- och pluginkoden (Falk/Stsl) får ALDRIG ändras:
-    # DAW:ar känner igen pluginet på dem, så sparade projekt fortsätter fungera.
-    COMPANY_NAME "falk elektro"
-    # BUNDLE_ID är osynligt och behålls från tiden som Falk Instruments (byte kan ge dubbla AU-plugins).
-    BUNDLE_ID "com.falkinstruments.bakelit"
+juce_add_plugin(SH812
+    # Falk Instruments SH-812. Tillverkar- och pluginkoden (Falk/S812) och BUNDLE_ID får ALDRIG ändras
+    # efter release – DAW:ar känner igen pluginet på dem.
+    COMPANY_NAME "Falk Instruments"
+    BUNDLE_ID "com.falkinstruments.sh812"
     PLUGIN_MANUFACTURER_CODE Falk
-    PLUGIN_CODE Stsl
-    FORMATS ${STESO_FORMATS}
-    PRODUCT_NAME "Bakelit"
+    PLUGIN_CODE S812
+    FORMATS ${SH812_FORMATS}
+    PRODUCT_NAME "SH-812"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT TRUE
@@ -51,7 +50,7 @@ juce_add_plugin(StesoLead
     MICROPHONE_PERMISSION_ENABLED FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-set(STESO_SOURCES
+set(SH812_SOURCES
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
     Source/Parameters.cpp
@@ -62,28 +61,32 @@ set(STESO_SOURCES
     Source/SeqPanel.cpp
     Source/PolyPanel.cpp)
 
-target_sources(StesoLead PRIVATE ${STESO_SOURCES})
+target_sources(SH812 PRIVATE ${SH812_SOURCES})
 
-# Inbäddat typsnitt (PT Sans Narrow, SIL Open Font License – se fonts/OFL.txt).
-juce_add_binary_data(StesoLeadAssets
-    NAMESPACE StesoAssets
+# Inbäddade typsnitt (TeX Gyre Heros/GUST, Michroma/OFL, DejaVu – licenser i fonts/) och FI-loggan.
+juce_add_binary_data(Sh812Assets
+    NAMESPACE Sh812Assets
     SOURCES
-        fonts/PT_Sans-Narrow-Web-Bold.ttf
-        fonts/PT_Sans-Narrow-Web-Regular.ttf)
-set_target_properties(StesoLeadAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
+        fonts/texgyreheroscn-bold.otf
+        fonts/texgyreheroscn-regular.otf
+        fonts/texgyreheros-bold.otf
+        fonts/Michroma-Regular.ttf
+        fonts/DejaVuSansMono-Bold.ttf
+        assets/logo_mark.png)
+set_target_properties(Sh812Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-set(STESO_DEFINES
+set(SH812_DEFINES
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0
-    STESO_VERSION="${PROJECT_VERSION}")
+    SH812_VERSION="${PROJECT_VERSION}")
 
-target_compile_definitions(StesoLead PUBLIC ${STESO_DEFINES})
+target_compile_definitions(SH812 PUBLIC ${SH812_DEFINES})
 
-target_link_libraries(StesoLead
+target_link_libraries(SH812
     PRIVATE
-        StesoLeadAssets
+        Sh812Assets
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -92,14 +95,14 @@ target_link_libraries(StesoLead
         juce::juce_recommended_warning_flags)
 
 # Tester: renderar alla presets, kollar NaN/klipp/CPU/röster, sparar WAV + skärmdump.
-option(STESO_BUILD_TESTS "Bygg testprogrammet" ON)
-if(STESO_BUILD_TESTS)
-    juce_add_console_app(StesoLeadTests PRODUCT_NAME "StesoLeadTests")
-    target_sources(StesoLeadTests PRIVATE tests/RenderTest.cpp ${STESO_SOURCES})
-    target_compile_definitions(StesoLeadTests PRIVATE ${STESO_DEFINES} STESO_TESTS=1)
-    target_link_libraries(StesoLeadTests
+option(SH812_BUILD_TESTS "Bygg testprogrammet" ON)
+if(SH812_BUILD_TESTS)
+    juce_add_console_app(Sh812Tests PRODUCT_NAME "Sh812Tests")
+    target_sources(Sh812Tests PRIVATE tests/RenderTest.cpp ${SH812_SOURCES})
+    target_compile_definitions(Sh812Tests PRIVATE ${SH812_DEFINES} SH812_TESTS=1)
+    target_link_libraries(Sh812Tests
         PRIVATE
-            StesoLeadAssets
+            Sh812Assets
             juce::juce_audio_utils
             juce::juce_dsp
         PUBLIC

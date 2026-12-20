@@ -1,10 +1,10 @@
-# Bakelit – manual
+# SH-812 – manual
 
-**falk elektro · version 1.9**
+**Falk Instruments · version 2.0**
 
-Bakelit is a polyphonic analog-style synthesizer with three oscillators, subharmonics, two filter types, a step sequencer, an arpeggiator and polyrhythms. This manual takes you from installation to your own sound in ten minutes.
+SH-812 is a polyphonic analog-style synthesizer with three oscillators, subharmonics, two filter types, a step sequencer, an arpeggiator and polyrhythms. This manual takes you from installation to your own sound in ten minutes.
 
-The panel labels are in Swedish with English in parentheses, e.g. *FILTERKURVA (FILTER ENV)*. Knob names are in English.
+All panel labels are in English.
 
 ---
 
@@ -12,26 +12,26 @@ The panel labels are in Swedish with English in parentheses, e.g. *FILTERKURVA (
 
 **Mac (VST3 + AU)**
 
-1. Unzip `Bakelit-mac.zip`.
-2. Right-click **Installera.command** → **Open** (first time only, as the app is not yet notarized).
-3. Restart your DAW. Bakelit appears under *falk elektro*.
+1. Unzip `sh-812-mac.zip`.
+2. Right-click **Install.command** → **Open** (first time only, as the app is not yet notarized).
+3. Restart your DAW. SH-812 appears under *Falk Instruments*.
 
 **Windows (VST3)**
 
-1. Unzip `Bakelit-windows.zip`.
-2. Double-click **Installera.bat** and accept the administrator prompt.
+1. Unzip `sh-812-windows.zip`.
+2. Double-click **Install.bat** and accept the administrator prompt.
 3. Restart your DAW.
 
-**Reason:** find Bakelit in the browser under *Instruments → Plugins → falk elektro*. Also works in Ableton, Logic (AU), Cubase, FL Studio, Bitwig, Studio One and Reaper.
+**Reason:** find SH-812 in the browser under *Instruments → Plugins → Falk Instruments*. Also works in Ableton, Logic (AU), Cubase, FL Studio, Bitwig, Studio One and Reaper.
 
 ---
 
 ## 2. Up and running in a minute
 
-1. Put Bakelit on an instrument track and play.
+1. Put SH-812 on an instrument track and play.
 2. Browse sounds with **<** and **>** at the top right, or click the name to see all sounds by category.
 3. Try the **Sequence**, **Polyrhythm** and **Subharmonic** categories – hold a key and press Play in your DAW.
-4. Made something you like? **Spara (Save)**.
+4. Made something you like? **SAVE**.
 
 **Good to know**
 
@@ -39,7 +39,7 @@ The panel labels are in Swedish with English in parentheses, e.g. *FILTERKURVA (
 - Drag up/down on a knob to turn it. The value is shown while dragging.
 - Hover over a control for a short explanation.
 - Drag the bottom-right corner of the window to resize it.
-- **Sekv. (Seq)** and **Klav. (Keys)** fold out the sequencer and keyboard. The lamp on Sekv. lights when the sequencer is playing while folded in.
+- **SEQ** and **KEYS** fold out the sequencer and keyboard. The LED on SEQ lights when the sequencer is playing while folded in.
 
 ---
 
@@ -68,7 +68,7 @@ harmonics           ▲
 | **Sub N Div** | Subharmonic divider: the oscillator's frequency ÷ 1–16 |
 | **Sub N** | Subharmonic level (0 = off) |
 
-**Subharmonics (UNDERTON / Sub 1–3)** are framed inside each oscillator. They follow their oscillator's pitch, waveform and PW exactly. ÷2 = one octave down, ÷3 = a fifth below that, ÷4 = two octaves down, ÷5, ÷6 … give ever darker, stranger tones. Try OSC 1 with Sub 1 Div = 3 and Sub 1 = 50 %.
+**Subharmonics (SUBHARMONIC / Sub 1–3)** are framed inside each oscillator. They follow their oscillator's pitch, waveform and PW exactly. ÷2 = one octave down, ÷3 = a fifth below that, ÷4 = two octaves down, ÷5, ÷6 … give ever darker, stranger tones. Try OSC 1 with Sub 1 Div = 3 and Sub 1 = 50 %.
 
 ### Mixer (NIVÅER)
 Levels for **OSC 1–3**, **Sub Oct** (a classic square one octave below OSC 1) and **Noise**.
@@ -77,7 +77,7 @@ Levels for **OSC 1–3**, **Sub Oct** (a classic square one octave below OSC 1) 
 | Knob | Does |
 |---|---|
 | Type | **Ladder** (round, fat, 24 dB) · **Steppe LP** (aggressive, raw) · **Steppe BP** (band-pass, nasal) |
-| Cutoff | Cutoff frequency – dark/bright (the copper knob – the same on every falk elektro instrument) |
+| Cutoff | Cutoff frequency – dark/bright  |
 | Reso | Resonance – squeal at the cutoff; self-oscillates at the top |
 | Drive | Overdrive into the filter |
 | Env | How much the filter envelope opens the filter |
@@ -110,7 +110,7 @@ A slow oscillator that moves the sound: **Wave**, **Rate**, **Fade In** (vibrato
 
 ## 5. Step sequencer and arpeggiator
 
-Fold out with **Sekv. (Seq)**. Follows your DAW's tempo; without transport it runs on its own clock while you hold a key.
+Fold out with **SEQ**. Follows your DAW's tempo; without transport it runs on its own clock while you hold a key.
 
 **Mode**
 
@@ -129,19 +129,19 @@ Fold out with **Sekv. (Seq)**. Follows your DAW's tempo; without transport it ru
 | MIDI out | Sends the notes to your DAW (not Reason/Logic – drag MIDI instead) |
 | Euclid | Spreads *Hits* evenly over the steps. **Init** resets the pattern |
 
-**Drag MIDI to DAW** (DRA MIDI TILL DAW) – drag the box to a MIDI track to get exactly what is playing as a MIDI clip. The length comes from your DAW's loop locators or from **Från/Till** (from/to bar). The sequencer then switches off to avoid doubled notes; **Slå på (Re-enable)** turns it back on.
+**Drag MIDI to DAW** – drag the box to a MIDI track to get exactly what is playing as a MIDI clip. The length comes from your DAW's loop locators or from **From/To** (bars). The sequencer then switches off to avoid doubled notes; **Re-enable** turns it back on.
 
 ---
 
-### Song (LÅT) – a whole track at once
-The **LÅT (Song)** box at the top right of the sequencer makes long MIDI drags come alive, in Seq, Arp and Polyrhythm:
+### Song – a whole track at once
+The **SONG** box at the top right of the sequencer makes long MIDI drags come alive, in Seq, Arp and Polyrhythm:
 
 | Control | Does |
 |---|---|
 | Evolve | Density breathes from phrase to phrase, velocity **builds through each phrase** (opening the filter via Velocity) and the odd note lifts an octave towards the end |
 | Fills | Chance of a fill in the last beat of a phrase: rising rolls |
 | Phrase | Phrase length: 4/8/16/32 bars |
-| Form | **Song form** for the whole drag: *Classic*, *Long break*, *Hypnotic*, *Short* (Off = none). Intro → build → main → **32-bar break** (sparse and low, tension builds at the end with rolls and a short gap) → **drop** → … → outro. Markers (Intro, Break, Drop …) are included in the MIDI file, plus a **Sektioner** (sections) track with one note at the start of each part (C intro, D build, E main, F break, G buildup, A drop, B outro) – a map that shows up even in Reason. Slagg follows exactly the same form – same locators give breaks and drops on the same bars |
+| Form | **Song form** for the whole drag: *Classic*, *Long break*, *Hypnotic*, *Short* (Off = none). Intro → build → main → **32-bar break** (sparse and low, tension builds at the end with rolls and a short gap) → **drop** → … → outro. Markers (Intro, Break, Drop …) are included in the MIDI file, plus a **Sections** track with one note at the start of each part (C intro, D build, E main, F break, G buildup, A drop, B outro) – a map that shows up even in Reason. AD-6 follows exactly the same form – same locators give breaks and drops on the same bars |
 
 **Get started:** pick a sound in the **Song** category, set the locators across the whole track (e.g. 5 minutes) and drag the MIDI to your DAW. Then just mute where you want breaks. The same bar always comes out the same, so what you drag is exactly what you heard.
 
@@ -170,10 +170,10 @@ Four lanes, each with:
 
 ## 7. Your own sounds
 
-- **Spara (Save)** stores all knobs and patterns. Same name = overwrite (asks first).
-- **Ta bort (Delete)** removes the selected user sound.
-- User sounds are at the top of the list under **Egna (User)**.
-- The files (`.bakelit`) live in **Documents/falk elektro/Bakelit/Presets** – copy the folder to back up or to move between Mac and Windows.
+- **SAVE** stores all knobs and patterns. Same name = overwrite (asks first).
+- **DELETE** removes the selected user sound.
+- User sounds are at the top of the list under **User**.
+- The files (`.sh812`) live in **Documents/Falk Instruments/SH-812/Presets** – copy the folder to back up or to move between Mac and Windows.
 - Your DAW project remembers everything, including patterns and folded-out panels.
 
 ---
@@ -185,9 +185,9 @@ Four lanes, each with:
 | Not showing in the DAW | Restart the DAW. Run the installer again. Let the DAW rescan plugins |
 | Mac: "cannot be opened" | Right-click → Open, or System Settings → Privacy & Security → Open Anyway |
 | Sequencer silent | Mode or Polyrhythm must be on, and a key held (or Latch) |
-| Doubled notes after dragging MIDI | The sequencer should be off – it happens automatically; check that *Slå på* wasn't pressed |
+| Doubled notes after dragging MIDI | The sequencer should be off – it happens automatically; check that *Re-enable* wasn't pressed |
 | Crackling | Raise the DAW's buffer size, or lower Unison |
 
 ---
 
-*Bakelit © falk elektro. VST is a trademark of Steinberg Media Technologies GmbH.*
+*SH-812 © Falk Instruments. VST is a trademark of Steinberg Media Technologies GmbH.*

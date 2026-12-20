@@ -1,9 +1,9 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
-StesoLeadProcessor::StesoLeadProcessor()
+Sh812Processor::Sh812Processor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      apvts (*this, nullptr, "StesoLead", steso::createParameterLayout())
+      apvts (*this, nullptr, "SH812", sh812::createParameterLayout())
 {
     params.bind (apvts);
     work.setSize (2, workSize);
@@ -14,13 +14,13 @@ StesoLeadProcessor::StesoLeadProcessor()
     exportCount = 1;
 
     // Första ljudet när pluginet öppnas: ett fett lead (värden kan alltid välja annat).
-    const auto& presets = steso::getFactoryPresets();
+    const auto& presets = sh812::getFactoryPresets();
     for (size_t i = 0; i < presets.size(); ++i)
         if (presets[i].name == "Three Osc Lead")
             setCurrentProgram ((int) i);
 }
 
-bool StesoLeadProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool Sh812Processor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     const auto out = layouts.getMainOutputChannelSet();
     if (out != juce::AudioChannelSet::stereo() && out != juce::AudioChannelSet::mono())
@@ -28,7 +28,7 @@ bool StesoLeadProcessor::isBusesLayoutSupported (const BusesLayout& layouts) con
     return layouts.getMainInputChannelSet().isDisabled();
 }
 
-void StesoLeadProcessor::prepareToPlay (double sr, int samplesPerBlock)
+void Sh812Processor::prepareToPlay (double sr, int samplesPerBlock)
 {
     sampleRate = sr;
     engine.prepare (sr, samplesPerBlock);
@@ -46,7 +46,7 @@ void StesoLeadProcessor::prepareToPlay (double sr, int samplesPerBlock)
     reset();
 }
 
-void StesoLeadProcessor::reset()
+void Sh812Processor::reset()
 {
     engine.reset();
     chorus.reset();
@@ -62,9 +62,9 @@ void StesoLeadProcessor::reset()
 }
 
 //==============================================================================
-steso::seq::Settings StesoLeadProcessor::currentSeqSettings() const
+sh812::seq::Settings Sh812Processor::currentSeqSettings() const
 {
-    using namespace steso::seq;
+    using namespace sh812::seq;
     Settings s;
     s.mode = (Mode) juce::jlimit (0, 2, (int) params.seqMode->load());
     s.stepPpq = rateToPpq ((int) params.seqRate->load());
@@ -79,7 +79,7 @@ steso::seq::Settings StesoLeadProcessor::currentSeqSettings() const
     s.barPpq = hostTsNum.load() * 4.0 / juce::jmax (1, hostTsDen.load());
     s.evolve = params.songEvolve->load();
     s.fills = params.songFills->load();
-    s.phraseBars = steso::songPhraseBars ((int) params.songPhrase->load());
+    s.phraseBars = sh812::songPhraseBars ((int) params.songPhrase->load());
     // Låtform: live räknas den från DAW:ns markörer (utan markörer: från takt 1, utan slut).
     s.arrForm = (int) params.arrForm->load();
     s.arrStart = hostHasLoop.load() ? hostLoopStart.load() : 0.0;
@@ -101,12 +101,12 @@ steso::seq::Settings StesoLeadProcessor::currentSeqSettings() const
     return s;
 }
 
-int StesoLeadProcessor::effectiveSeqMode() const noexcept
+int Sh812Processor::effectiveSeqMode() const noexcept
 {
     return params.polyOn->load() > 0.5f ? 3 : (int) params.seqMode->load();
 }
 
-StesoLeadProcessor::HostInfo StesoLeadProcessor::getHostInfo() const
+Sh812Processor::HostInfo Sh812Processor::getHostInfo() const
 {
     HostInfo h;
     h.hasLoop = hostHasLoop.load();
@@ -118,29 +118,29 @@ StesoLeadProcessor::HostInfo StesoLeadProcessor::getHostInfo() const
     return h;
 }
 
-steso::seq::Chord StesoLeadProcessor::getExportChord() const
+sh812::seq::Chord Sh812Processor::getExportChord() const
 {
-    steso::seq::Chord c;
-    c.count = juce::jlimit (1, steso::seq::maxHeld, exportCount.load());
+    sh812::seq::Chord c;
+    c.count = juce::jlimit (1, sh812::seq::maxHeld, exportCount.load());
     for (int i = 0; i < c.count; ++i)
         c.notes[(size_t) i] = exportNotes[(size_t) i].load();
     return c;
 }
 
-juce::File StesoLeadProcessor::writeMidiExport (double fromPpq, double toPpq, const juce::String& fileName) const
+juce::File Sh812Processor::writeMidiExport (double fromPpq, double toPpq, const juce::String& fileName) const
 {
     auto settings = currentSeqSettings();
-    if (settings.mode == steso::seq::Mode::off)
-        settings.mode = polyBeforeExport ? steso::seq::Mode::poly
-                                         : (steso::seq::Mode) juce::jlimit (1, 2, modeBeforeExport);
+    if (settings.mode == sh812::seq::Mode::off)
+        settings.mode = polyBeforeExport ? sh812::seq::Mode::poly
+                                         : (sh812::seq::Mode) juce::jlimit (1, 2, modeBeforeExport);
 
     settings.arrStart = fromPpq;   // dragningen: låtformen sträcks över just det dragna området
     settings.arrEnd = toPpq;
     const auto host = getHostInfo();
-    const auto midiFile = steso::seq::renderMidiFile (pattern, settings, getExportChord(), fromPpq, toPpq,
+    const auto midiFile = sh812::seq::renderMidiFile (pattern, settings, getExportChord(), fromPpq, toPpq,
                                                       host.bpm, host.timeSigNum, host.timeSigDen);
 
-    auto dir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("Bakelit");
+    auto dir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("SH-812");
     dir.createDirectory();
     auto file = dir.getChildFile (juce::File::createLegalFileName (fileName));
     file.deleteFile();
@@ -152,7 +152,7 @@ juce::File StesoLeadProcessor::writeMidiExport (double fromPpq, double toPpq, co
     return file;
 }
 
-void StesoLeadProcessor::sequencerExported()
+void Sh812Processor::sequencerExported()
 {
     if (effectiveSeqMode() == 0)
     {
@@ -164,22 +164,22 @@ void StesoLeadProcessor::sequencerExported()
     modeBeforeExport = mode;
     polyBeforeExport = params.polyOn->load() > 0.5f;
 
-    for (auto* id : { steso::pid::seqMode, steso::pid::polyOn })
+    for (auto* id : { sh812::pid::seqMode, sh812::pid::polyOn })
         if (auto* p = apvts.getParameter (id))
             p->setValueNotifyingHost (p->convertTo0to1 (0.0f));
     bypassedByExport = true;
 }
 
-void StesoLeadProcessor::reenableSequencer()
+void Sh812Processor::reenableSequencer()
 {
     if (polyBeforeExport)
     {
-        if (auto* p = apvts.getParameter (steso::pid::polyOn))
+        if (auto* p = apvts.getParameter (sh812::pid::polyOn))
             p->setValueNotifyingHost (1.0f);
-        if (auto* p = apvts.getParameter (steso::pid::seqMode))
+        if (auto* p = apvts.getParameter (sh812::pid::seqMode))
             p->setValueNotifyingHost (p->convertTo0to1 ((float) juce::jlimit (0, 2, modeBeforeExport)));
     }
-    else if (auto* p = apvts.getParameter (steso::pid::seqMode))
+    else if (auto* p = apvts.getParameter (sh812::pid::seqMode))
     {
         p->setValueNotifyingHost (p->convertTo0to1 ((float) juce::jlimit (1, 2, modeBeforeExport)));
     }
@@ -187,7 +187,7 @@ void StesoLeadProcessor::reenableSequencer()
 }
 
 //==============================================================================
-void StesoLeadProcessor::notePressed (int note)
+void Sh812Processor::notePressed (int note)
 {
     if (physical.count == 0)
         latched.count = 0;   // nytt ackord ersätter det gamla
@@ -198,7 +198,7 @@ void StesoLeadProcessor::notePressed (int note)
         if (physical.notes[(size_t) i] != note)
             physical.notes[(size_t) w++] = physical.notes[(size_t) i];
     physical.count = w;
-    if (physical.count < steso::seq::maxHeld)
+    if (physical.count < sh812::seq::maxHeld)
         physical.notes[(size_t) physical.count++] = note;
 
     latched = physical;
@@ -207,7 +207,7 @@ void StesoLeadProcessor::notePressed (int note)
         exportNotes[(size_t) i] = physical.notes[(size_t) i];
 }
 
-void StesoLeadProcessor::noteReleased (int note)
+void Sh812Processor::noteReleased (int note)
 {
     int w = 0;
     for (int i = 0; i < physical.count; ++i)
@@ -216,7 +216,7 @@ void StesoLeadProcessor::noteReleased (int note)
     physical.count = w;
 }
 
-void StesoLeadProcessor::flushSequencer (juce::MidiBuffer& toEngine, juce::MidiBuffer& toOut)
+void Sh812Processor::flushSequencer (juce::MidiBuffer& toEngine, juce::MidiBuffer& toOut)
 {
     outEvents.clear();
     noteStream.flushAll (0.0, outEvents);
@@ -228,7 +228,7 @@ void StesoLeadProcessor::flushSequencer (juce::MidiBuffer& toEngine, juce::MidiB
     }
 }
 
-void StesoLeadProcessor::runSequencer (int numSamples, juce::MidiBuffer& toEngine, juce::MidiBuffer& toOut)
+void Sh812Processor::runSequencer (int numSamples, juce::MidiBuffer& toEngine, juce::MidiBuffer& toOut)
 {
     const double ppqPerSample = hostBpm / 60.0 / sampleRate;
     const bool latch = params.seqLatch->load() > 0.5f;
@@ -288,12 +288,12 @@ void StesoLeadProcessor::runSequencer (int numSamples, juce::MidiBuffer& toEngin
         freePpq = end;
 
     const auto settings = currentSeqSettings();
-    const steso::seq::Chord& chord = physical.count > 0 ? physical
-                                   : ((latch && hostPlaying) ? latched : steso::seq::Chord {});
+    const sh812::seq::Chord& chord = physical.count > 0 ? physical
+                                   : ((latch && hostPlaying) ? latched : sh812::seq::Chord {});
 
     genEvents.clear();
     outEvents.clear();
-    steso::seq::generate (pattern, settings, chord, genStart, end, genEvents);
+    sh812::seq::generate (pattern, settings, chord, genStart, end, genEvents);
     for (const auto& e : genEvents)
     {
         noteStream.flushUntil (e.ppqOn, outEvents);
@@ -314,7 +314,7 @@ void StesoLeadProcessor::runSequencer (int numSamples, juce::MidiBuffer& toEngin
 }
 
 //==============================================================================
-void StesoLeadProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
@@ -414,8 +414,8 @@ void StesoLeadProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         for (int i = 0; i < n; ++i)
         {
             const float g = masterGain.getNextValue();
-            l[i] = steso::dsp::softClip (dcL.process (l[i]) * g);
-            r[i] = steso::dsp::softClip (dcR.process (r[i]) * g);
+            l[i] = sh812::dsp::softClip (dcL.process (l[i]) * g);
+            r[i] = sh812::dsp::softClip (dcR.process (r[i]) * g);
         }
 
         if (numChannels == 1)
@@ -441,41 +441,41 @@ void StesoLeadProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         midi.swapWith (seqOutMidi);
 }
 
-juce::AudioProcessorEditor* StesoLeadProcessor::createEditor()
+juce::AudioProcessorEditor* Sh812Processor::createEditor()
 {
-    return new StesoLeadEditor (*this);
+    return new Sh812Editor (*this);
 }
 
 //==============================================================================
-int StesoLeadProcessor::getNumPrograms()
+int Sh812Processor::getNumPrograms()
 {
-    return (int) steso::getFactoryPresets().size();
+    return (int) sh812::getFactoryPresets().size();
 }
 
-void StesoLeadProcessor::setCurrentProgram (int index)
+void Sh812Processor::setCurrentProgram (int index)
 {
-    const auto& presets = steso::getFactoryPresets();
+    const auto& presets = sh812::getFactoryPresets();
     if (! juce::isPositiveAndBelow (index, (int) presets.size()))
         return;
 
     currentProgram = index;
-    steso::applyPreset (apvts, presets[(size_t) index], pattern);
+    sh812::applyPreset (apvts, presets[(size_t) index], pattern);
     bypassedByExport = false;
     userPresetName = {};
     ++programChangeCounter;
 }
 
-const juce::String StesoLeadProcessor::getProgramName (int index)
+const juce::String Sh812Processor::getProgramName (int index)
 {
-    const auto& presets = steso::getFactoryPresets();
+    const auto& presets = sh812::getFactoryPresets();
     return juce::isPositiveAndBelow (index, (int) presets.size()) ? presets[(size_t) index].name : juce::String();
 }
 
-void StesoLeadProcessor::getStateInformation (juce::MemoryBlock& destData)
+void Sh812Processor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
     state.setProperty ("program", currentProgram, nullptr);
-    state.setProperty ("version", STESO_VERSION, nullptr);
+    state.setProperty ("version", SH812_VERSION, nullptr);
     state.setProperty ("userPreset", userPresetName, nullptr);
     state.removeChild (state.getChildWithName ("Pattern"), nullptr);
     state.appendChild (pattern.toTree(), nullptr);
@@ -483,7 +483,7 @@ void StesoLeadProcessor::getStateInformation (juce::MemoryBlock& destData)
         copyXmlToBinary (*xml, destData);
 }
 
-void StesoLeadProcessor::setStateInformation (const void* data, int sizeInBytes)
+void Sh812Processor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
     {
@@ -514,39 +514,23 @@ namespace
     }
 }
 
-juce::File StesoLeadProcessor::getUserPresetFolder()
+juce::File Sh812Processor::getUserPresetFolder()
 {
     if (userPresetFolderOverride() != juce::File())
         return userPresetFolderOverride();
     const auto docs = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory);
-    auto folder = docs.getChildFile ("falk elektro").getChildFile ("Bakelit").getChildFile ("Presets");
-
-    // Flytta med egna förinställningar från tidigare namn (görs en gång): varumärket hette Falk Instruments
-    // till nov 2026, och pluginet hette StesoLead innan dess.
-    if (! folder.isDirectory())
-    {
-        for (const auto& old : { docs.getChildFile ("Falk Instruments").getChildFile ("Bakelit").getChildFile ("Presets"),
-                                 docs.getChildFile ("StesoLead").getChildFile ("Presets") })
-        {
-            if (old.isDirectory())
-            {
-                old.copyDirectoryTo (folder);
-                break;
-            }
-        }
-    }
-    return folder;
+    return docs.getChildFile ("Falk Instruments").getChildFile ("SH-812").getChildFile ("Presets");
 }
 
-void StesoLeadProcessor::setUserPresetFolder (const juce::File& folder)
+void Sh812Processor::setUserPresetFolder (const juce::File& folder)
 {
     userPresetFolderOverride() = folder;
 }
 
-juce::Array<juce::File> StesoLeadProcessor::getUserPresetFiles()
+juce::Array<juce::File> Sh812Processor::getUserPresetFiles()
 {
     auto files = getUserPresetFolder().findChildFiles (juce::File::findFiles, false,
-                                                       "*" + userPresetExtension + ";*" + legacyPresetExtension);
+                                                       "*" + userPresetExtension);
     std::sort (files.begin(), files.end(), [] (const juce::File& a, const juce::File& b)
     {
         return a.getFileNameWithoutExtension().compareNatural (b.getFileNameWithoutExtension()) < 0;
@@ -554,7 +538,7 @@ juce::Array<juce::File> StesoLeadProcessor::getUserPresetFiles()
     return files;
 }
 
-juce::File StesoLeadProcessor::saveUserPreset (const juce::String& rawName)
+juce::File Sh812Processor::saveUserPreset (const juce::String& rawName)
 {
     const auto name = juce::File::createLegalFileName (rawName.trim());
     if (name.isEmpty())
@@ -565,9 +549,9 @@ juce::File StesoLeadProcessor::saveUserPreset (const juce::String& rawName)
         return {};
 
     // Samma format som projektets sparade läge, utan exportinställningar.
-    juce::ValueTree preset ("BakelitPreset");
+    juce::ValueTree preset ("SH812Preset");
     preset.setProperty ("name", rawName.trim(), nullptr);
-    preset.setProperty ("version", STESO_VERSION, nullptr);
+    preset.setProperty ("version", SH812_VERSION, nullptr);
     for (auto* p : getParameters())
     {
         if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p))
@@ -581,7 +565,6 @@ juce::File StesoLeadProcessor::saveUserPreset (const juce::String& rawName)
     preset.appendChild (pattern.toTree(), nullptr);
 
     auto file = folder.getChildFile (name + userPresetExtension);
-    folder.getChildFile (name + legacyPresetExtension).deleteFile();
     auto xml = preset.createXml();
     if (xml == nullptr || ! xml->writeTo (file))
         return {};
@@ -591,10 +574,10 @@ juce::File StesoLeadProcessor::saveUserPreset (const juce::String& rawName)
     return file;
 }
 
-bool StesoLeadProcessor::loadUserPreset (const juce::File& file)
+bool Sh812Processor::loadUserPreset (const juce::File& file)
 {
     auto xml = juce::XmlDocument::parse (file);
-    if (xml == nullptr || ! (xml->hasTagName ("BakelitPreset") || xml->hasTagName ("StesoLeadPreset")))
+    if (xml == nullptr || ! xml->hasTagName ("SH812Preset"))
         return false;
 
     const auto preset = juce::ValueTree::fromXml (*xml);
@@ -624,5 +607,5 @@ bool StesoLeadProcessor::loadUserPreset (const juce::File& file)
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new StesoLeadProcessor();
+    return new Sh812Processor();
 }

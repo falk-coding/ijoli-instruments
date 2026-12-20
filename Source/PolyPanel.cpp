@@ -1,10 +1,10 @@
 #include "PolyPanel.h"
 
-namespace steso::ui
+namespace sh812::ui
 {
 namespace
 {
-    void markDirty (StesoLeadProcessor& p)
+    void markDirty (Sh812Processor& p)
     {
         p.updateHostDisplay (juce::AudioProcessor::ChangeDetails().withNonParameterStateChanged (true));
     }
@@ -26,7 +26,7 @@ namespace
 
 juce::Colour polyLaneColour (int lane)
 {
-    static const juce::Colour c[] { colours::lampRed, colours::lampAmber, juce::Colour (0xff9cc28e), juce::Colour (0xff86b4d4) };
+    static const juce::Colour c[] { colours::lampAmber, juce::Colour (0xffe6dfcc), juce::Colour (0xff9cc28e), juce::Colour (0xff86b4d4) };
     return c[lane & 3];
 }
 
@@ -116,10 +116,9 @@ void PolyRings::paint (juce::Graphics& g)
 }
 
 //==============================================================================
-LaneSteps::LaneSteps (StesoLeadProcessor& p, int laneIndex) : processor (p), lane (laneIndex)
+LaneSteps::LaneSteps (Sh812Processor& p, int laneIndex) : processor (p), lane (laneIndex)
 {
-    setTooltip (juce::String::fromUTF8 ("Tonhöjd per slag: dra upp/ner, dubbelklick = 0. Steps väljer hur många som används. "
-                                        "(Pitch per hit: drag up/down, double-click = 0.)"));
+    setTooltip ("Pitch per hit: drag up/down, double-click = 0. Steps sets how many are used.");
 }
 
 juce::Rectangle<float> LaneSteps::cell (int i) const
@@ -156,7 +155,7 @@ void LaneSteps::paint (juce::Graphics& g)
         const bool inLane = i < steps;
         const float alpha = (inLane ? 1.0f : 0.28f) * (L.on ? 1.0f : 0.5f);
 
-        g.setColour (colours::bakelite.withAlpha (0.7f));
+        g.setColour (colours::blackPlastic.withAlpha (0.7f));
         g.fillRect (r);
         drawEngravedBox (g, r, 0.6f);
 
@@ -206,7 +205,7 @@ void LaneSteps::mouseDoubleClick (const juce::MouseEvent& e)
 }
 
 //==============================================================================
-PolyPanel::PolyPanel (StesoLeadProcessor& p) : processor (p), rings (p)
+PolyPanel::PolyPanel (Sh812Processor& p) : processor (p), rings (p)
 {
     addAndMakeVisible (rings);
     auto& apvts = processor.apvts;
@@ -226,22 +225,20 @@ PolyPanel::PolyPanel (StesoLeadProcessor& p) : processor (p), rings (p)
         r.on.setButtonText (juce::String (l + 1));
         r.on.setClickingTogglesState (true);
         r.on.setColour (juce::TextButton::buttonOnColourId, polyLaneColour (l));
-        r.on.setTooltip (juce::String::fromUTF8 ("Spår ") + juce::String (l + 1) + juce::String::fromUTF8 (" av/på (lane on/off)"));
+        r.on.setTooltip ("Lane " + juce::String (l + 1) + " on/off");
         r.on.onClick = [this] { rings.repaint(); };
         addAndMakeVisible (r.on);
         r.onA = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (apvts, pid::polyLaneOn (l), r.on);
 
         r.type.addItemList (seq::polyTypeNames, 1);
-        r.type.setTooltip (juce::String::fromUTF8 ("Bar = Pulses slag jämnt fördelade över cykeln. "
-                                                   "Div = ett slag var Pulses:e steg av Rate (klockdelare). "
-                                                   "(Bar = pulses per cycle, Div = clock divider)"));
+        r.type.setTooltip ("Bar = Pulses hits spread evenly over the cycle. Div = one hit every Pulses steps of Rate (clock divider).");
         addAndMakeVisible (r.type);
         r.typeA = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (apvts, pid::polyLaneType (l), r.type);
 
-        setupInc (r.pulses, juce::String::fromUTF8 ("Slag per cykel, eller delare i Div-läge (pulses per cycle / divider)"));
-        setupInc (r.hits, juce::String::fromUTF8 ("Hur många av slagen som spelas, jämnt utspridda – euklidiskt (hits, Bar only)"));
-        setupInc (r.pitch, juce::String::fromUTF8 ("Spårets tonhöjd i halvtoner mot tangenten (lane pitch)"));
-        setupInc (r.steps, juce::String::fromUTF8 ("Antal tonhöjdssteg spåret går igenom, ett per slag (pitch steps)"));
+        setupInc (r.pulses, "Pulses per cycle, or divider in Div mode");
+        setupInc (r.hits, "How many of the pulses play, spread evenly - Euclidean (Bar only)");
+        setupInc (r.pitch, "Lane pitch in semitones from the held key");
+        setupInc (r.steps, "Number of pitch steps the lane walks through, one per hit");
         r.pulsesA = std::make_unique<SA> (apvts, pid::polyLanePulses (l), r.pulses);
         r.hitsA = std::make_unique<SA> (apvts, pid::polyLaneHits (l), r.hits);
         r.pitchA = std::make_unique<SA> (apvts, pid::polyLanePitch (l), r.pitch);
@@ -361,4 +358,4 @@ void PolyPanel::refresh()
         lastPpq = ppq;
     }
 }
-} // namespace steso::ui
+} // namespace sh812::ui

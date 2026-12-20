@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace steso::seq
+namespace sh812::seq
 {
 namespace
 {
@@ -703,7 +703,7 @@ juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings,
     auto sig = juce::MidiMessage::timeSignatureMetaEvent (timeSigNum, timeSigDen);
     sig.setTimeStamp (0);
     track.addEvent (sig);
-    // Låtformens delar som markörer (Intro, Build, Break, Buildup, Drop, Outro) – samma takter som i Slagg.
+    // Låtformens delar som markörer (Intro, Build, Break, Buildup, Drop, Outro) – samma takter som i AD-6.
     if (settings.arrForm > falk::arr::off)
         for (const auto& [ppq, name] : falk::arr::markers (settings.arrForm, settings.arrStart, settings.arrEnd, settings.barPpq))
             if (ppq >= fromPpq && ppq < toPpq)
@@ -735,7 +735,7 @@ juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings,
     if (settings.arrForm > falk::arr::off)
     {
         juce::MidiMessageSequence sections;
-        auto name = juce::MidiMessage::textMetaEvent (3, "Sektioner");
+        auto name = juce::MidiMessage::textMetaEvent (3, "Sections");
         name.setTimeStamp (0);
         sections.addEvent (name);
         for (const auto& [ppq, part] : falk::arr::markers (settings.arrForm, settings.arrStart, settings.arrEnd, settings.barPpq))
@@ -758,4 +758,4 @@ juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings,
     }
     return file;
 }
-} // namespace steso::seq
+} // namespace sh812::seq

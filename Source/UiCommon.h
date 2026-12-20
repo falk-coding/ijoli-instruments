@@ -4,56 +4,61 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_audio_utils/juce_audio_utils.h>
 
-// Skin (v1.7): mörk, sliten apparat – nästan svart plåt med sprickor, tunna graverade linjer,
-// rattar med borstad aluminiumtopp, ljusgrå text, röda och bärnstensfärgade signallampor.
-namespace steso::ui
+// Skin: Falk Instruments-familjen (samma rattar, knappar, LED:er och typsnitt som mdl4 och LS-40).
+// SH-812: grånad, varmgrå plåt (åldrad lack), off-white tryck, svarta visarrattar, bärnstens-LED, svart display.
+namespace sh812::ui
 {
 namespace colours
 {
-    inline const juce::Colour metal        { 0xff141618 };   // panelens grundfärg (kall, nästan svart)
-    inline const juce::Colour metalDark    { 0xff0b0c0e };
-    inline const juce::Colour engraveDark  { 0xff040506 };
-    inline const juce::Colour engraveLight { 0xff33373b };
-    inline const juce::Colour text         { 0xffc3c8ca };   // kall, blekt tryckfärg (läsbar även i skuggan)
-    inline const juce::Colour dimText      { 0xff838a90 };
-    inline const juce::Colour bakelite     { 0xff08090a };
-    inline const juce::Colour hairline     { 0xff8a9095 };   // tunna linjer mellan sektionerna
-    inline const juce::Colour lampRed      { 0xffe2482c };
-    inline const juce::Colour lampRedOff   { 0xff3d1e17 };
-    inline const juce::Colour lampAmber    { 0xffe4a43c };
-    inline const juce::Colour lampAmberOff { 0xff3a2e18 };
+    inline const juce::Colour metal        { 0xff6e6a63 };   // grånad plåt
+    inline const juce::Colour metalDark    { 0xff55524c };
+    inline const juce::Colour engraveDark  { 0xff2d2b28 };
+    inline const juce::Colour engraveLight { 0xff8e8a82 };
+    inline const juce::Colour text         { 0xffebe5d4 };   // off-white tryck
+    inline const juce::Colour dimText      { 0xffcdc6b3 };
+    inline const juce::Colour blackPlastic { 0xff1f1c19 };   // svart plast (rattar, knappar)
+    inline const juce::Colour hairline     { 0xffd9d2bf };   // tryckta ramar
+    inline const juce::Colour lampRed      { 0xffd67c26 };   // LED tänd (varm bärnsten, ingen glow)
+    inline const juce::Colour lampRedOff   { 0xff281d15 };
+    inline const juce::Colour lampAmber    { 0xffe0943c };
+    inline const juce::Colour lampAmberOff { 0xff281d15 };
+    inline const juce::Colour dispGlass    { 0xff160f0a };   // displayens mörka glas
+    inline const juce::Colour dispOn       { 0xffe0943c };   // bärnstenstext i displayer
 
-    // Äldre namn som resten av GUI-koden använder.
+    // Namn som resten av GUI-koden använder.
     inline const juce::Colour background = metalDark;
     inline const juce::Colour panel      = metal;
     inline const juce::Colour panelEdge  = engraveLight;
     inline const juce::Colour accent     = lampRed;
     inline const juce::Colour accent2    = lampAmber;
-    inline const juce::Colour knobBody   { 0xff2a2a27 };
+    inline const juce::Colour knobBody   { 0xff1f1c19 };
 }
 
-// Inbäddat typsnitt (PT Sans Narrow). bold = rubriker/stencil-känsla.
+// Typsnitt som riktiga paneler: etiketter i smal grotesk (TeX Gyre Heros Cn), rubriker i Heros Bold,
+// produktnamnet i Michroma (Eurostile-stil), monospace bara i displayer.
 juce::Font panelFont (float height, bool bold = true);
+juce::Font headFont (float height);
+juce::Font brandFont (float height);
+juce::Font monoFont (float height);
+juce::Image logoMark();
 
 // Graverad ram: mörk linje upptill/vänster, ljus nedtill/höger (nedsänkt i plåten).
 void drawEngravedBox (juce::Graphics&, juce::Rectangle<float> r, float alpha = 1.0f);
 // Stjärnskruv/spårskruv.
 void drawScrew (juce::Graphics&, juce::Point<float> centre, float radius, float slotAngle);
-// Signallampa (glöder när den är tänd).
+// LED i svart infattning: släckt nästan svart, tänd bärnsten med ljus lins (ingen glow).
 void drawLamp (juce::Graphics&, juce::Rectangle<float> r, juce::Colour lit, juce::Colour off, bool on, float alpha = 1.0f);
-// Sektionsrubrik: kyrilliska + latin, med graverad linje.
-// note = kort text längst till höger i rubriken (t.ex. röster i bruk).
+// Sektionsram: tryckt ram med rubriken centrerad i överkanten (— VCO 1 —).
+// note = kort text i bärnsten längst till höger (t.ex. röster i bruk).
 void drawSectionFrame (juce::Graphics&, juce::Rectangle<float> r, const juce::String& title, const juce::String& note = {});
-// Varumärkesloggan "falk elektro" längst upp till vänster och produktnamnet efter. Returnerar använd bredd.
-float drawBrandHeader (juce::Graphics&, juce::Rectangle<float> area, const juce::String& product);
-// Rackfäste (19") med ovala hål och skruvar.
-void drawRackEar (juce::Graphics&, juce::Rectangle<float> r);
-// Grynig, repig plåttextur (genereras en gång).
+// Produktnamnet (Michroma) med undertitel spärrad till samma bredd, längst upp till vänster. Returnerar bredden.
+float drawBrandHeader (juce::Graphics&, juce::Rectangle<float> area, const juce::String& product, const juce::String& subtitle);
+// Falk-monogrammet längst upp till höger (h = höjd).
+void drawLogo (juce::Graphics&, juce::Point<float> topRight, float h);
+// Matt, fläckig och lite sliten plåttextur (genereras en gång).
 juce::Image makePanelTexture (int width, int height);
-// Korn, damm och smuts som läggs ÖVER allt (även rattar och text) – ARGB.
+// Fint korn som läggs svagt över allt (ojämnt tryck) – ARGB.
 juce::Image makeGrimeOverlay (int width, int height);
-// Punktbelysning: ljuskägla uppifrån, kanterna försvinner i mörker. Ritas över allt.
-void drawSpotLight (juce::Graphics&, juce::Rectangle<float> area, juce::Point<float> spot);
 
 class LookAndFeel : public juce::LookAndFeel_V4
 {
@@ -115,4 +120,4 @@ private:
     juce::Colour colour;
     std::vector<std::unique_ptr<Control>> controls;
 };
-} // namespace steso::ui
+} // namespace sh812::ui

@@ -1,7 +1,7 @@
 #include "Presets.h"
 #include "Parameters.h"
 
-namespace steso
+namespace sh812
 {
 namespace
 {
@@ -409,4 +409,4 @@ void applyPreset (juce::AudioProcessorValueTreeState& apvts, const Preset& prese
         if (auto* rp = apvts.getParameter (id))
             rp->setValueNotifyingHost (rp->convertTo0to1 (value));
 }
-} // namespace steso
+} // namespace sh812

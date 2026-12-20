@@ -1,5 +1,5 @@
-// Automatiska tester för StesoLead.
-// Kör: StesoLeadTests [--wav-dir <mapp>] [--screenshot <fil.png>]
+// Automatiska tester för SH-812.
+// Kör: Sh812Tests [--wav-dir <mapp>] [--screenshot <fil.png>]
 // - Renderar varje preset (ackord + melodi + pitchbend + modhjul) i 44.1 och 96 kHz
 // - Fel om: NaN/Inf, klipp över 1.0, tyst preset, röster som aldrig släpps, för hög CPU
 // - Testar mono/legato, sustainpedal, all-notes-off och att sparat läge laddas tillbaka exakt
@@ -32,7 +32,7 @@ struct RenderResult
 
 using Event = std::pair<double, juce::MidiMessage>;   // tid i sekunder
 
-RenderResult render (StesoLeadProcessor& proc, double sr, int block, double seconds,
+RenderResult render (Sh812Processor& proc, double sr, int block, double seconds,
                      const std::vector<Event>& events, juce::AudioBuffer<float>* capture)
 {
     proc.setRateAndBufferSizeDetails (sr, block);
@@ -143,7 +143,7 @@ void writeWav (const juce::File& file, const juce::AudioBuffer<float>& buffer, d
 void testPresets (const juce::File& wavDir)
 {
     std::cout << "Presets:" << std::endl;
-    std::unique_ptr<StesoLeadProcessor> proc (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     const auto phrase = musicalPhrase();
     double worstCpu = 0.0;
 
@@ -179,7 +179,7 @@ void testPresets (const juce::File& wavDir)
 void testVoiceModesAndPedal()
 {
     std::cout << "Röstlägen och sustainpedal:" << std::endl;
-    std::unique_ptr<StesoLeadProcessor> proc (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
 
     auto setParam = [&] (const char* id, float value)
     {
@@ -189,8 +189,8 @@ void testVoiceModesAndPedal()
 
     for (float mode : { 1.0f, 2.0f })
     {
-        setParam (steso::pid::voiceMode, mode);
-        setParam (steso::pid::glide, 0.1f);
+        setParam (sh812::pid::voiceMode, mode);
+        setParam (sh812::pid::glide, 0.1f);
         std::vector<Event> e {
             { 0.0, juce::MidiMessage::noteOn (1, 60, 0.8f) },
             { 0.2, juce::MidiMessage::noteOn (1, 64, 0.8f) },
@@ -204,7 +204,7 @@ void testVoiceModesAndPedal()
         check (r.voicesAtEnd == 0, "monoläge " + juce::String (mode) + ": rösten släpps inte");
     }
 
-    setParam (steso::pid::voiceMode, 0.0f);
+    setParam (sh812::pid::voiceMode, 0.0f);
     {
         // Pedal ner, tona, släpp tangent -> ska fortfarande ljuda tills pedalen släpps.
         std::vector<Event> e {
@@ -234,11 +234,11 @@ void testVoiceModesAndPedal()
 void testState()
 {
     std::cout << "Spara/ladda läge:" << std::endl;
-    std::unique_ptr<StesoLeadProcessor> a (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
-    std::unique_ptr<StesoLeadProcessor> b (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> a (dynamic_cast<Sh812Processor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> b (dynamic_cast<Sh812Processor*> (createPluginFilter()));
 
     a->setCurrentProgram (3);
-    auto* cutoff = a->apvts.getParameter (steso::pid::cutoff);
+    auto* cutoff = a->apvts.getParameter (sh812::pid::cutoff);
     cutoff->setValueNotifyingHost (0.37f);
 
     juce::MemoryBlock state;
@@ -295,7 +295,7 @@ struct TestPlayHead : juce::AudioPlayHead
 struct SeqNote { double ppq; int note; };
 
 // Kör processorn med transport från ppq 0. Returnerar MIDI-ut (note on) med position i ppq.
-std::vector<SeqNote> runTransport (StesoLeadProcessor& proc, TestPlayHead& ph, double bars,
+std::vector<SeqNote> runTransport (Sh812Processor& proc, TestPlayHead& ph, double bars,
                                    const std::vector<int>& heldNotes, int& onCount, int& offCount)
 {
     const double sr = 48000.0;
@@ -366,7 +366,7 @@ std::vector<SeqNote> readMidiFile (const juce::File& f, double offsetPpq)
         // Sektioner-spåret (låtformens karta) är inte synthens toner.
         bool isSections = false;
         for (const auto* e : *mf.getTrack (t))
-            isSections = isSections || (e->message.isTrackNameEvent() && e->message.getTextFromTextMetaEvent() == "Sektioner");
+            isSections = isSections || (e->message.isTrackNameEvent() && e->message.getTextFromTextMetaEvent() == "Sections");
         if (isSections)
             continue;
         for (const auto* e : *mf.getTrack (t))
@@ -395,7 +395,7 @@ bool sameNotes (const std::vector<SeqNote>& a, const std::vector<SeqNote>& b, ju
     return true;
 }
 
-int findPreset (StesoLeadProcessor& p, const juce::String& name)
+int findPreset (Sh812Processor& p, const juce::String& name)
 {
     for (int i = 0; i < p.getNumPrograms(); ++i)
         if (p.getProgramName (i) == name)
@@ -406,7 +406,7 @@ int findPreset (StesoLeadProcessor& p, const juce::String& name)
 void testSequencer()
 {
     std::cout << "Sekvenser:" << std::endl;
-    std::unique_ptr<StesoLeadProcessor> proc (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     TestPlayHead ph;
 
     auto setParam = [&] (const char* id, float value)
@@ -419,7 +419,7 @@ void testSequencer()
     const int acid = findPreset (*proc, "Odd Seven Acid");
     check (acid >= 0, "presetet Odd Seven Acid saknas");
     proc->setCurrentProgram (acid);
-    setParam (steso::pid::seqMidiOut, 1.0f);
+    setParam (sh812::pid::seqMidiOut, 1.0f);
 
     int ons = 0, offs = 0;
     const auto live = runTransport (*proc, ph, 8.0, { 48 }, ons, offs);
@@ -456,10 +456,10 @@ void testSequencer()
 
     // 2. Bypass efter dragning, och tillbaka.
     proc->sequencerExported();
-    check ((int) proc->apvts.getRawParameterValue (steso::pid::seqMode)->load() == 0, "sekvensern stängs inte av efter export");
+    check ((int) proc->apvts.getRawParameterValue (sh812::pid::seqMode)->load() == 0, "sekvensern stängs inte av efter export");
     check (proc->isBypassedByExport(), "bypass-flaggan sätts inte");
     proc->reenableSequencer();
-    check ((int) proc->apvts.getRawParameterValue (steso::pid::seqMode)->load() == 2, "Slå på igen återställer inte Seq-läget");
+    check ((int) proc->apvts.getRawParameterValue (sh812::pid::seqMode)->load() == 2, "Slå på igen återställer inte Seq-läget");
 
     // I bypass ska inkommande toner spela synthen direkt (och inget MIDI ut).
     proc->sequencerExported();
@@ -472,7 +472,7 @@ void testSequencer()
     // 3. Arp, 5 steg upp/ner över 2 oktaver: bara ackordets toner.
     const int arp = findPreset (*proc, "Five Over Four Arp");
     proc->setCurrentProgram (arp);
-    setParam (steso::pid::seqMidiOut, 1.0f);
+    setParam (sh812::pid::seqMidiOut, 1.0f);
     const auto arpNotes = runTransport (*proc, ph, 4.0, { 60, 64, 67 }, ons, offs);
     bool allInChord = ! arpNotes.empty();
     for (const auto& n : arpNotes)
@@ -488,12 +488,12 @@ void testSequencer()
     proc->getPattern().on[4] = false;
     juce::MemoryBlock state;
     proc->getStateInformation (state);
-    std::unique_ptr<StesoLeadProcessor> other (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> other (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     other->setStateInformation (state.getData(), (int) state.getSize());
     check (other->getPattern().pitch[3].load() == 5 && ! other->getPattern().on[4].load(), "mönstret sparas inte med projektet");
 
     // 5. Euklid 5 av 8 = 5 träffar.
-    steso::seq::Pattern pat;
+    sh812::seq::Pattern pat;
     pat.applyEuclid (5, 8, 0);
     int hits = 0;
     for (int i = 0; i < 8; ++i)
@@ -506,7 +506,7 @@ void testSequencer()
 void testPolyrhythm()
 {
     std::cout << "Polyrytm:" << std::endl;
-    using namespace steso::seq;
+    using namespace sh812::seq;
 
     // 1. Ren motor: 4 mot 3 i 4/4, en takt. Slag på 0,1,2,3 (grundton) och 0,4/3,8/3 (+7), accent där de möts.
     {
@@ -576,7 +576,7 @@ void testPolyrhythm()
     }
 
     // 2. Hela pluginet: alla Polyrytm-presets, uppspelning = export, inga hängande toner.
-    std::unique_ptr<StesoLeadProcessor> proc (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     TestPlayHead ph;
     auto setParam = [&] (const char* id, float value)
     {
@@ -592,11 +592,11 @@ void testPolyrhythm()
         if (proc->getProgramName (i).startsWith ("Song"))
             continue;
         proc->setCurrentProgram (i);
-        if (getParam (steso::pid::polyOn) < 0.5f)
+        if (getParam (sh812::pid::polyOn) < 0.5f)
             continue;
         ++polyPresets;
         const auto name = proc->getProgramName (i);
-        setParam (steso::pid::seqMidiOut, 1.0f);
+        setParam (sh812::pid::seqMidiOut, 1.0f);
 
         int ons = 0, offs = 0;
         const auto live = runTransport (*proc, ph, 8.0, { 48 }, ons, offs);
@@ -613,7 +613,7 @@ void testPolyrhythm()
 
     // 3. Gamla presets har Polyrytm av.
     proc->setCurrentProgram (findPreset (*proc, "Odd Seven Acid"));
-    check (getParam (steso::pid::polyOn) < 0.5f, "Polyrytm är på i ett gammalt preset");
+    check (getParam (sh812::pid::polyOn) < 0.5f, "Polyrytm är på i ett gammalt preset");
 
     // 4. Tonhöjdsstegen sparas med projektet; äldre sparat läge utan spår ger nollor.
     proc->setCurrentProgram (findPreset (*proc, "Phase Pluck"));
@@ -621,11 +621,11 @@ void testPolyrhythm()
     juce::MemoryBlock state;
     proc->getStateInformation (state);
     {
-        std::unique_ptr<StesoLeadProcessor> other (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+        std::unique_ptr<Sh812Processor> other (dynamic_cast<Sh812Processor*> (createPluginFilter()));
         other->setStateInformation (state.getData(), (int) state.getSize());
         check (other->getPattern().lanePitch[2][5].load() == -7 && other->getPattern().lanePitch[0][1].load() == 3,
                "Polyrytm-spårens toner sparas inte med projektet");
-        check (other->apvts.getRawParameterValue (steso::pid::polyOn)->load() > 0.5f, "Polyrytm av/på sparas inte");
+        check (other->apvts.getRawParameterValue (sh812::pid::polyOn)->load() > 0.5f, "Polyrytm av/på sparas inte");
 
         auto xml = juce::AudioProcessor::getXmlFromBinary (state.getData(), (int) state.getSize());
         auto tree = juce::ValueTree::fromXml (*xml);
@@ -638,14 +638,14 @@ void testPolyrhythm()
 
     // 5. Dra MIDI: Polyrytm stängs av och kommer tillbaka.
     proc->sequencerExported();
-    check (getParam (steso::pid::polyOn) < 0.5f && proc->isBypassedByExport(), "Polyrytm stängs inte av efter export");
+    check (getParam (sh812::pid::polyOn) < 0.5f && proc->isBypassedByExport(), "Polyrytm stängs inte av efter export");
     {
         const auto file = proc->writeMidiExport (0.0, 16.0, "test-poly-bypass.mid");
         check (! readMidiFile (file, 0.0).empty(), "export i bypass blir tom för Polyrytm");
     }
     proc->sequencerExported();   // andra dragningen i rad
     proc->reenableSequencer();
-    check (getParam (steso::pid::polyOn) > 0.5f, "Slå på igen återställer inte Polyrytm");
+    check (getParam (sh812::pid::polyOn) > 0.5f, "Slå på igen återställer inte Polyrytm");
 
     std::cout << "  " << polyPresets << " presets, export = uppspelning, sparat läge ok" << std::endl;
 }
@@ -655,26 +655,26 @@ void testSubharmonics()
     std::cout << "Undertoner:" << std::endl;
     auto measure = [] (int div, int osc) -> double
     {
-        std::unique_ptr<StesoLeadProcessor> proc (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+        std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
         auto set = [&] (const char* id, float v)
         {
             auto* p = proc->apvts.getParameter (id);
             p->setValueNotifyingHost (p->convertTo0to1 (v));
         };
         proc->setCurrentProgram (findPreset (*proc, "Init Poly"));
-        set (steso::pid::mixOsc1, 0.0f);
-        set (steso::pid::mixOsc2, 0.0f);
-        set (steso::pid::osc1Wave, 3.0f);   // sinus -> ren ton att räkna nollgenomgångar på
-        set (steso::pid::osc2Wave, 3.0f);
-        set (steso::pid::osc2Semi, 0.0f);
-        set (steso::pid::osc2Fine, 0.0f);
-        set (steso::pid::drift, 0.0f);
-        set (steso::pid::cutoff, 20000.0f);
-        set (steso::pid::osc3Wave, 3.0f);
-        set (steso::pid::osc3Semi, 0.0f);
-        set (steso::pid::osc3Fine, 0.0f);
-        set (osc == 1 ? steso::pid::mixSubh1 : osc == 2 ? steso::pid::mixSubh2 : steso::pid::mixSubh3, 1.0f);
-        set (osc == 1 ? steso::pid::osc1SubDiv : osc == 2 ? steso::pid::osc2SubDiv : steso::pid::osc3SubDiv, (float) div);
+        set (sh812::pid::mixOsc1, 0.0f);
+        set (sh812::pid::mixOsc2, 0.0f);
+        set (sh812::pid::osc1Wave, 3.0f);   // sinus -> ren ton att räkna nollgenomgångar på
+        set (sh812::pid::osc2Wave, 3.0f);
+        set (sh812::pid::osc2Semi, 0.0f);
+        set (sh812::pid::osc2Fine, 0.0f);
+        set (sh812::pid::drift, 0.0f);
+        set (sh812::pid::cutoff, 20000.0f);
+        set (sh812::pid::osc3Wave, 3.0f);
+        set (sh812::pid::osc3Semi, 0.0f);
+        set (sh812::pid::osc3Fine, 0.0f);
+        set (osc == 1 ? sh812::pid::mixSubh1 : osc == 2 ? sh812::pid::mixSubh2 : sh812::pid::mixSubh3, 1.0f);
+        set (osc == 1 ? sh812::pid::osc1SubDiv : osc == 2 ? sh812::pid::osc2SubDiv : sh812::pid::osc3SubDiv, (float) div);
 
         const double sr = 48000.0;
         const int block = 480;
@@ -714,7 +714,7 @@ void testSubharmonics()
 void testSongMode()
 {
     std::cout << "Låt (song mode):" << std::endl;
-    std::unique_ptr<StesoLeadProcessor> proc (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     TestPlayHead ph;
     int songs = 0;
     for (int i = 0; i < proc->getNumPrograms(); ++i)
@@ -724,7 +724,7 @@ void testSongMode()
         ++songs;
         proc->setCurrentProgram (i);
         const auto name = proc->getProgramName (i);
-        if (auto* p = proc->apvts.getParameter (steso::pid::seqMidiOut)) p->setValueNotifyingHost (1.0f);
+        if (auto* p = proc->apvts.getParameter (sh812::pid::seqMidiOut)) p->setValueNotifyingHost (1.0f);
 
         // 1. Uppspelning = export, block för block (fills delar toner över blockgränser).
         int ons = 0, offs = 0;
@@ -751,7 +751,7 @@ void testSongMode()
         std::vector<int> count ((size_t) bars, 0);
         double velStart = 0, velEnd = 0;
         int nStart = 0, nEnd = 0, octaveUps = 0, lastNote = -1;
-        const int phrase = steso::songPhraseBars ((int) proc->apvts.getRawParameterValue (steso::pid::songPhrase)->load());
+        const int phrase = sh812::songPhraseBars ((int) proc->apvts.getRawParameterValue (sh812::pid::songPhrase)->load());
         for (int t = 0; t < mf.getNumTracks(); ++t)
             for (const auto* e : *mf.getTrack (t))
                 if (e->message.isNoteOn())
@@ -786,13 +786,13 @@ void testSongMode()
 void testArrangement()
 {
     std::cout << "Låtform (arrangemang):" << std::endl;
-    std::unique_ptr<StesoLeadProcessor> proc (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     int song = -1;
     for (int i = 0; i < proc->getNumPrograms(); ++i)
         if (proc->getProgramName (i) == "Song - Acid Night") song = i;
     proc->setCurrentProgram (song);
-    if (auto* p = proc->apvts.getParameter (steso::pid::arrForm))      p->setValueNotifyingHost (p->convertTo0to1 ((float) falk::arr::classic));
-    if (auto* p = proc->apvts.getParameter (steso::pid::seqMidiOut))   p->setValueNotifyingHost (1.0f);
+    if (auto* p = proc->apvts.getParameter (sh812::pid::arrForm))      p->setValueNotifyingHost (p->convertTo0to1 ((float) falk::arr::classic));
+    if (auto* p = proc->apvts.getParameter (sh812::pid::seqMidiOut))   p->setValueNotifyingHost (1.0f);
 
     // Klassisk form över 160 takter: intro 0–15, uppbyggnad 16–31, huvuddel 32–63, break 64–87, buildup 88–95, drop 96.
     const auto file = proc->writeMidiExport (0.0, 640.0, "test-arr.mid");
@@ -834,7 +834,7 @@ void testArrangement()
                 for (const auto* e : *mf.getTrack (t))
                 {
                     if (e->message.isTrackNameEvent()) name = e->message.getTextFromTextMetaEvent();
-                    if (name == "Sektioner" && e->message.isNoteOn())
+                    if (name == "Sections" && e->message.isNoteOn())
                     {
                         const double x = e->message.getTimeStamp() / mf.getTimeFormat();
                         breakNote = breakNote || (std::abs (x - 256.0) < 1e-6 && e->message.getNoteNumber() == 53);
@@ -865,7 +865,7 @@ void testArrangement()
 void testStress()
 {
     std::cout << "Stresstest (slumpade inställningar):" << std::endl;
-    std::unique_ptr<StesoLeadProcessor> proc (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     juce::Random rnd (777);
     std::vector<Event> e;
     for (int n : { 28, 40, 52, 64, 76, 88 })
@@ -882,12 +882,12 @@ void testStress()
         for (auto* p : proc->getParameters())
             p->setValueNotifyingHost (rnd.nextFloat());
         // Ingen sekvenser här (testas separat), men extrema filter/feedback/unison.
-        proc->apvts.getParameter (steso::pid::seqMode)->setValueNotifyingHost (0.0f);
+        proc->apvts.getParameter (sh812::pid::seqMode)->setValueNotifyingHost (0.0f);
         if (round % 3 == 0)
         {
-            for (const char* id : { steso::pid::resonance, steso::pid::drive, steso::pid::feedback, steso::pid::warmth })
+            for (const char* id : { sh812::pid::resonance, sh812::pid::drive, sh812::pid::feedback, sh812::pid::warmth })
                 proc->apvts.getParameter (id)->setValueNotifyingHost (1.0f);
-            proc->apvts.getParameter (steso::pid::unison)->setValueNotifyingHost (1.0f);
+            proc->apvts.getParameter (sh812::pid::unison)->setValueNotifyingHost (1.0f);
         }
 
         const auto r = render (*proc, round % 2 == 0 ? 44100.0 : 96000.0, 197, 1.6, e, nullptr);
@@ -905,23 +905,23 @@ void testStress()
 void testUserPresets()
 {
     std::cout << "Egna presets:" << std::endl;
-    auto folder = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("BakelitPresetTest");
+    auto folder = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("SH812PresetTest");
     folder.deleteRecursively();
-    StesoLeadProcessor::setUserPresetFolder (folder);
+    Sh812Processor::setUserPresetFolder (folder);
 
-    std::unique_ptr<StesoLeadProcessor> a (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> a (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     a->setCurrentProgram (findPreset (*a, "Fat Ladder Bass"));
-    a->apvts.getParameter (steso::pid::cutoff)->setValueNotifyingHost (0.42f);
-    a->apvts.getParameter (steso::pid::seqLength)->setValueNotifyingHost (0.2f);
+    a->apvts.getParameter (sh812::pid::cutoff)->setValueNotifyingHost (0.42f);
+    a->apvts.getParameter (sh812::pid::seqLength)->setValueNotifyingHost (0.2f);
     a->getPattern().pitch[2] = 7;
     a->getPattern().on[5] = false;
 
     const auto file = a->saveUserPreset (juce::String::fromUTF8 ("Min Bas/Test: å"));
     check (file.existsAsFile(), "eget preset sparades inte");
-    check (StesoLeadProcessor::getUserPresetFiles().size() == 1, "fel antal egna presets");
+    check (Sh812Processor::getUserPresetFiles().size() == 1, "fel antal egna presets");
     check (a->getUserPresetName() == juce::String::fromUTF8 ("Min Bas/Test: å"), "namnet på eget preset följer inte med");
 
-    std::unique_ptr<StesoLeadProcessor> b (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> b (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     check (b->loadUserPreset (file), "eget preset gick inte att ladda");
     for (auto* p : a->getParameters())
     {
@@ -934,28 +934,19 @@ void testUserPresets()
     // Namnet överlever spara/ladda av projektet.
     juce::MemoryBlock state;
     b->getStateInformation (state);
-    std::unique_ptr<StesoLeadProcessor> c (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> c (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     c->setStateInformation (state.getData(), (int) state.getSize());
     check (c->getUserPresetName() == juce::String::fromUTF8 ("Min Bas/Test: å"), "namnet på eget preset sparas inte i projektet");
 
     // Samma namn = skriv över, inte en ny fil. Fabrikspreset nollställer namnet.
     a->saveUserPreset (juce::String::fromUTF8 ("Min Bas/Test: å"));
-    check (StesoLeadProcessor::getUserPresetFiles().size() == 1, "överskrivning skapade en ny fil");
+    check (Sh812Processor::getUserPresetFiles().size() == 1, "överskrivning skapade en ny fil");
     a->setCurrentProgram (0);
     check (a->getUserPresetName().isEmpty(), "fabrikspreset nollställer inte namnet");
     check (a->saveUserPreset ("   ") == juce::File(), "tomt namn ska inte sparas");
 
-    // Äldre förinställningar från när pluginet hette StesoLead (.stesolead) ska listas och kunna laddas.
-    {
-        auto legacy = folder.getChildFile ("Gammal" + StesoLeadProcessor::legacyPresetExtension);
-        auto xmlText = file.loadFileAsString().replace ("BakelitPreset", "StesoLeadPreset");
-        legacy.replaceWithText (xmlText);
-        check (StesoLeadProcessor::getUserPresetFiles().contains (legacy), "gamla .stesolead-filer listas inte");
-        check (b->loadUserPreset (legacy), "gamla .stesolead-filer går inte att ladda");
-    }
-
     folder.deleteRecursively();
-    StesoLeadProcessor::setUserPresetFolder ({});
+    Sh812Processor::setUserPresetFolder ({});
     std::cout << "  klart" << std::endl;
 }
 
@@ -971,18 +962,18 @@ void snapshot (juce::Component& c, const juce::File& file)
 
 void screenshot (const juce::File& file)
 {
-    std::unique_ptr<StesoLeadProcessor> proc (dynamic_cast<StesoLeadProcessor*> (createPluginFilter()));
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     proc->setCurrentProgram (findPreset (*proc, "Odd Seven Acid"));
     std::unique_ptr<juce::AudioProcessorEditor> base (proc->createEditor());
-    auto* editor = dynamic_cast<StesoLeadEditor*> (base.get());
+    auto* editor = dynamic_cast<Sh812Editor*> (base.get());
 
     // Kompakt (standard): bara synthenheten.
-    check (editor->getHeight() == StesoLeadEditor::synthH, "editorn startar inte kompakt");
+    check (editor->getHeight() == Sh812Editor::synthH, "editorn startar inte kompakt");
     snapshot (*editor, file);
 
     // Allt utfällt: synth + sekvenser + klaviatur, och storleken följer med.
     editor->setPanelsVisible (true, true);
-    check (editor->getHeight() == StesoLeadEditor::baseHeight, "editorn växer inte när delarna fälls ut");
+    check (editor->getHeight() == Sh812Editor::baseHeight, "editorn växer inte när delarna fälls ut");
     check ((bool) proc->apvts.state.getProperty ("uiShowSeq", false), "utfällt läge sparas inte");
     snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-full.png"));
 
@@ -994,7 +985,7 @@ void screenshot (const juce::File& file)
     // Skalning bevaras när man fäller in igen.
     editor->setSize (editor->getWidth() * 3 / 2, editor->getHeight() * 3 / 2);
     editor->setPanelsVisible (false, true);
-    const int expectedH = juce::roundToInt ((StesoLeadEditor::synthH + StesoLeadEditor::unitGap + StesoLeadEditor::keysH) * 1.5f);
+    const int expectedH = juce::roundToInt ((Sh812Editor::synthH + Sh812Editor::unitGap + Sh812Editor::keysH) * 1.5f);
     check (std::abs (editor->getHeight() - expectedH) <= 2, "skalningen följer inte med vid utfällning");
 }
 } // namespace
@@ -1013,7 +1004,7 @@ int main (int argc, char** argv)
     if (wavDir != juce::File())
         wavDir.createDirectory();
 
-    const bool quick = juce::SystemStats::getEnvironmentVariable ("BAKELIT_QUICK", {}).isNotEmpty();
+    const bool quick = juce::SystemStats::getEnvironmentVariable ("SH812_QUICK", {}).isNotEmpty();
     if (! quick) testPresets (wavDir);
     testVoiceModesAndPedal();
     testState();

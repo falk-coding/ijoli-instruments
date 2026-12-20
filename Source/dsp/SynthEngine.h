@@ -5,7 +5,7 @@
 #include "DspUtils.h"
 #include "../Parameters.h"
 
-namespace steso::dsp
+namespace sh812::dsp
 {
 // Värden som läses en gång per block och delas av alla röster.
 struct BlockParams
@@ -142,4 +142,4 @@ private:
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> cutoffSmoothed;
     HalfbandDecimator decimatorL, decimatorR;
 };
-} // namespace steso::dsp
+} // namespace sh812::dsp

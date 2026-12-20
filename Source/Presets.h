@@ -4,7 +4,7 @@
 #include <vector>
 #include "seq/Sequencer.h"
 
-namespace steso
+namespace sh812
 {
 struct Preset
 {
@@ -22,4 +22,4 @@ const std::vector<Preset>& getFactoryPresets();
 
 // Sätter alla parametrar (först standardvärden, sedan presetens värden) och sekvensermönstret.
 void applyPreset (juce::AudioProcessorValueTreeState& apvts, const Preset& preset, seq::Pattern& pattern);
-} // namespace steso
+} // namespace sh812

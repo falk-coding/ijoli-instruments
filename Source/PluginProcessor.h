@@ -7,11 +7,11 @@
 #include "dsp/Effects.h"
 #include "seq/Sequencer.h"
 
-class StesoLeadProcessor : public juce::AudioProcessor
+class Sh812Processor : public juce::AudioProcessor
 {
 public:
-    StesoLeadProcessor();
-    ~StesoLeadProcessor() override = default;
+    Sh812Processor();
+    ~Sh812Processor() override = default;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -23,7 +23,7 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "Bakelit"; }
+    const juce::String getName() const override { return "SH-812"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return true; }
     bool isMidiEffect() const override { return false; }
@@ -49,8 +49,8 @@ public:
 
     //==============================================================================
     // Sekvenser
-    steso::seq::Pattern& getPattern() noexcept { return pattern; }
-    steso::seq::Settings currentSeqSettings() const;
+    sh812::seq::Pattern& getPattern() noexcept { return pattern; }
+    sh812::seq::Settings currentSeqSettings() const;
 
     // Info från DAW:en (för GUI:t).
     struct HostInfo
@@ -70,7 +70,7 @@ public:
     // Skapar en MIDI-fil för exportområdet [fromPpq, toPpq). Returnerar en temporär fil.
     juce::File writeMidiExport (double fromPpq, double toPpq, const juce::String& fileName) const;
     // Ackordet/grundtonen som exporten använder (senast spelade).
-    steso::seq::Chord getExportChord() const;
+    sh812::seq::Chord getExportChord() const;
 
     // Efter en dragning till DAW:en: stäng av sekvensern så att det inte låter dubbelt.
     void sequencerExported();
@@ -78,13 +78,11 @@ public:
     bool isBypassedByExport() const noexcept { return bypassedByExport.load(); }
 
     //==============================================================================
-    // Egna förinställningar (filer i Dokument/falk elektro/Bakelit/Presets, filändelse .bakelit;
-    // äldre .stesolead-filer läses också)
+    // Egna förinställningar (filer i Dokument/Falk Instruments/SH-812/Presets, filändelse .sh812)
     static juce::File getUserPresetFolder();
     static void setUserPresetFolder (const juce::File& folder);   // för tester
     static juce::Array<juce::File> getUserPresetFiles();
-    static inline const juce::String userPresetExtension { ".bakelit" };
-    static inline const juce::String legacyPresetExtension { ".stesolead" };
+    static inline const juce::String userPresetExtension { ".sh812" };
 
     // Sparar aktuella inställningar + mönster. Skriver över om namnet finns.
     juce::File saveUserPreset (const juce::String& name);
@@ -101,12 +99,12 @@ private:
     // 0 = av, 1 = arp, 2 = seq, 3 = Polyrytm (polyOn går före seqMode).
     int effectiveSeqMode() const noexcept;
 
-    steso::ParamPointers params;
-    steso::dsp::SynthEngine engine;
-    steso::dsp::Chorus chorus;
-    steso::dsp::StereoDelay delay;
-    steso::dsp::Reverb reverb;
-    steso::dsp::DcBlocker dcL, dcR;
+    sh812::ParamPointers params;
+    sh812::dsp::SynthEngine engine;
+    sh812::dsp::Chorus chorus;
+    sh812::dsp::StereoDelay delay;
+    sh812::dsp::Reverb reverb;
+    sh812::dsp::DcBlocker dcL, dcR;
     juce::SmoothedValue<float> masterGain;
 
     static constexpr int workSize = 512;
@@ -116,11 +114,11 @@ private:
     double sampleRate = 44100.0;
 
     // Sekvenserns tillstånd (ljudtråden)
-    steso::seq::Pattern pattern;
-    steso::seq::NoteStream noteStream;
-    steso::seq::Chord physical, latched;
-    std::vector<steso::seq::NoteEvent> genEvents;
-    std::vector<steso::seq::NoteStream::Out> outEvents;
+    sh812::seq::Pattern pattern;
+    sh812::seq::NoteStream noteStream;
+    sh812::seq::Chord physical, latched;
+    std::vector<sh812::seq::NoteEvent> genEvents;
+    std::vector<sh812::seq::NoteStream::Out> outEvents;
     juce::MidiBuffer engineMidi, seqOutMidi;
     int lastSeqMode = 0;
     bool hostWasPlaying = false, freeRunning = false;
@@ -134,7 +132,7 @@ private:
     std::atomic<bool> hostHasLoop { false };
     std::atomic<double> hostLoopStart { 0 }, hostLoopEnd { 0 }, hostBpmAtomic { 120 };
     std::atomic<int> hostTsNum { 4 }, hostTsDen { 4 };
-    std::array<std::atomic<int>, steso::seq::maxHeld> exportNotes {};
+    std::array<std::atomic<int>, sh812::seq::maxHeld> exportNotes {};
     std::atomic<int> exportCount { 0 };
 
     std::atomic<bool> bypassedByExport { false };
@@ -142,5 +140,5 @@ private:
     int modeBeforeExport = 2;
     bool polyBeforeExport = false;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StesoLeadProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Sh812Processor)
 };

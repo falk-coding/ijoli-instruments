@@ -10,7 +10,7 @@
 // Sekvenser/arpeggiator. All tidsberäkning utgår från låtens position i PPQ (kvartsnoter från takt 1),
 // så att samma mönster alltid hamnar på samma ställe – och så att en MIDI-export blir identisk med
 // det som spelas. Samma kod används för realtid och export.
-namespace steso::seq
+namespace sh812::seq
 {
 inline constexpr int maxSteps = 32;
 inline constexpr int maxHeld = 16;
@@ -95,7 +95,7 @@ struct Settings
     float evolve = 0.0f;       // 0..1: tätheten andas per fras, styrkan byggs upp genom frasen, oktavlyft mot slutet
     float fills = 0.0f;        // 0..1: chans till fill (rullningar som stiger) i frasens sista taktslag
     int phraseBars = 8;        // frasens längd i takter
-    // Låtform (falk::arr, samma som Slagg): intro, uppbyggnad, huvuddel, break 32 takter med buildup, drop, outro.
+    // Låtform (falk::arr, samma som AD-6): intro, uppbyggnad, huvuddel, break 32 takter med buildup, drop, outro.
     int arrForm = 0;
     double arrStart = 0.0, arrEnd = 0.0;   // arrangemangets gränser (markörerna / exportområdet)
 
@@ -155,4 +155,4 @@ private:
 // Bygger en MIDI-fil (960 tick/kvartsnot) med mönstret från fromPpq till toPpq. Tid 0 i filen = fromPpq.
 juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings, const Chord& chord,
                                double fromPpq, double toPpq, double bpm, int timeSigNum, int timeSigDen);
-} // namespace steso::seq
+} // namespace sh812::seq

@@ -4,13 +4,13 @@
 #include "PluginProcessor.h"
 #include "PolyPanel.h"
 
-namespace steso::ui
+namespace sh812::ui
 {
 // Stegrutnät: On, Accent, Tie, Pitch, Prob, Gate × 32 steg.
 class StepGrid : public juce::Component
 {
 public:
-    explicit StepGrid (StesoLeadProcessor& p);
+    explicit StepGrid (Sh812Processor& p);
 
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
@@ -31,7 +31,7 @@ private:
     int laneLength (int row) const;
     void applyAt (const juce::MouseEvent& e, bool isDown);
 
-    StesoLeadProcessor& processor;
+    Sh812Processor& processor;
     int64_t lastStep = -2;
     int dragRow = -1, dragStep = -1, startPitch = 0;
     bool paintValue = true;
@@ -41,7 +41,7 @@ private:
 class DragBox : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    explicit DragBox (StesoLeadProcessor& p);
+    explicit DragBox (Sh812Processor& p);
 
     void paint (juce::Graphics&) override;
     void mouseDrag (const juce::MouseEvent&) override;
@@ -52,14 +52,14 @@ public:
     std::function<Range()> getRange;
 
 private:
-    StesoLeadProcessor& processor;
+    Sh812Processor& processor;
     bool dragging = false;
 };
 
 class SeqPanel : public juce::Component
 {
 public:
-    explicit SeqPanel (StesoLeadProcessor& p);
+    explicit SeqPanel (Sh812Processor& p);
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -73,7 +73,7 @@ private:
     DragBox::Range computeRange() const;
     void updatePolyVisibility();
 
-    StesoLeadProcessor& processor;
+    Sh812Processor& processor;
     std::vector<std::unique_ptr<Control>> controls;
     StepGrid grid;
     PolyPanel poly;
@@ -85,7 +85,7 @@ private:
     juce::Slider fromBar { juce::Slider::IncDecButtons, juce::Slider::TextBoxLeft };
     juce::Slider toBar { juce::Slider::IncDecButtons, juce::Slider::TextBoxLeft };
     juce::Label fromLabel, toLabel, rangeInfo, bypassLabel;
-    juce::TextButton reenableButton { juce::String::fromUTF8 ("Slå på (Re-enable)") };
+    juce::TextButton reenableButton { "Re-enable" };
 
     // Låt (song): Evolve, Fills, Phrase – gör långa exporter levande.
     std::vector<std::unique_ptr<Control>> songControls;
@@ -100,4 +100,4 @@ private:
     int lastLaneHash = -1;
     bool lastBypassVisible = false;
 };
-} // namespace steso::ui
+} // namespace sh812::ui

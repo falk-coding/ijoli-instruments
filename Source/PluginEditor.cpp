@@ -1,378 +1,263 @@
 #include "PluginEditor.h"
 #include <BinaryData.h>
 
-namespace steso::ui
+namespace sh812::ui
 {
 //==============================================================================
+namespace
+{
+    juce::Typeface::Ptr face (const char* data, int size)
+    {
+        return juce::Typeface::createSystemTypefaceFor (data, (size_t) size);
+    }
+}
+
 juce::Font panelFont (float height, bool bold)
 {
-    static juce::Typeface::Ptr boldFace = juce::Typeface::createSystemTypefaceFor (
-        StesoAssets::PT_SansNarrowWebBold_ttf, (size_t) StesoAssets::PT_SansNarrowWebBold_ttfSize);
-    static juce::Typeface::Ptr regularFace = juce::Typeface::createSystemTypefaceFor (
-        StesoAssets::PT_SansNarrowWebRegular_ttf, (size_t) StesoAssets::PT_SansNarrowWebRegular_ttfSize);
-    return juce::Font (juce::FontOptions (bold ? boldFace : regularFace).withHeight (height));
+    static juce::Typeface::Ptr b = face (Sh812Assets::texgyreheroscnbold_otf, Sh812Assets::texgyreheroscnbold_otfSize);
+    static juce::Typeface::Ptr r = face (Sh812Assets::texgyreheroscnregular_otf, Sh812Assets::texgyreheroscnregular_otfSize);
+    return juce::Font (juce::FontOptions (bold ? b : r).withHeight (height));
+}
+
+juce::Font headFont (float height)
+{
+    static juce::Typeface::Ptr t = face (Sh812Assets::texgyreherosbold_otf, Sh812Assets::texgyreherosbold_otfSize);
+    return juce::Font (juce::FontOptions (t).withHeight (height)).withExtraKerningFactor (0.14f);
+}
+
+juce::Font brandFont (float height)
+{
+    static juce::Typeface::Ptr t = face (Sh812Assets::MichromaRegular_ttf, Sh812Assets::MichromaRegular_ttfSize);
+    return juce::Font (juce::FontOptions (t).withHeight (height));
+}
+
+juce::Font monoFont (float height)
+{
+    static juce::Typeface::Ptr t = face (Sh812Assets::DejaVuSansMonoBold_ttf, Sh812Assets::DejaVuSansMonoBold_ttfSize);
+    return juce::Font (juce::FontOptions (t).withHeight (height));
+}
+
+juce::Image logoMark()
+{
+    static juce::Image img = juce::ImageCache::getFromMemory (Sh812Assets::logo_mark_png, Sh812Assets::logo_mark_pngSize);
+    return img;
 }
 
 void drawEngravedBox (juce::Graphics& g, juce::Rectangle<float> r, float alpha)
 {
-    g.setColour (colours::engraveDark.withAlpha (0.9f * alpha));
+    // Försänkt fält: mörk överkant, ljus underkant.
+    g.setColour (juce::Colours::black.withAlpha (0.45f * alpha));
     g.drawLine (r.getX(), r.getY(), r.getRight(), r.getY(), 1.2f);
-    g.drawLine (r.getX(), r.getY(), r.getX(), r.getBottom(), 1.2f);
-    g.setColour (colours::engraveLight.withAlpha (0.55f * alpha));
+    g.drawLine (r.getX(), r.getY(), r.getX(), r.getBottom(), 1.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.12f * alpha));
     g.drawLine (r.getX() + 1.0f, r.getBottom(), r.getRight(), r.getBottom(), 1.0f);
     g.drawLine (r.getRight(), r.getY() + 1.0f, r.getRight(), r.getBottom(), 1.0f);
 }
 
 void drawScrew (juce::Graphics& g, juce::Point<float> c, float radius, float slotAngle)
 {
-    g.setColour (colours::engraveDark.withAlpha (0.8f));
-    g.fillEllipse (c.x - radius - 1.0f, c.y - radius - 1.0f, radius * 2.0f + 2.0f, radius * 2.0f + 2.0f);
-    g.setGradientFill (juce::ColourGradient (juce::Colour (0xff8a8a82), c.x - radius, c.y - radius,
-                                             juce::Colour (0xff3e3e3a), c.x + radius, c.y + radius, false));
+    g.setColour (juce::Colours::black.withAlpha (0.5f));
+    g.fillEllipse (c.x - radius - 0.5f, c.y - radius + 0.5f, radius * 2.0f + 1.0f, radius * 2.0f + 1.0f);
+    g.setGradientFill (juce::ColourGradient (juce::Colour (0xffa9a498), c.x - radius, c.y - radius,
+                                             juce::Colour (0xff57534b), c.x + radius, c.y + radius, false));
     g.fillEllipse (c.x - radius, c.y - radius, radius * 2.0f, radius * 2.0f);
-    juce::Path slot;
-    slot.addRectangle (-radius * 0.85f, -0.9f, radius * 1.7f, 1.8f);
-    g.setColour (juce::Colour (0xff1c1c1a));
-    g.fillPath (slot, juce::AffineTransform::rotation (slotAngle).translated (c.x, c.y));
+    g.setColour (juce::Colour (0xff3a3732));
+    for (float a : { slotAngle, slotAngle + juce::MathConstants<float>::halfPi })
+    {
+        juce::Path slot;
+        slot.addRectangle (-radius * 0.7f, -0.65f, radius * 1.4f, 1.3f);
+        g.fillPath (slot, juce::AffineTransform::rotation (a).translated (c.x, c.y));
+    }
 }
 
 void drawLamp (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour lit, juce::Colour off, bool on, float alpha)
 {
-    const auto c = r.getCentre();
-    const float rad = std::min (r.getWidth(), r.getHeight()) * 0.5f;
-    // Infattning
-    g.setColour (juce::Colour (0xff0e0e0d).withAlpha (alpha));
-    g.fillEllipse (c.x - rad, c.y - rad, rad * 2.0f, rad * 2.0f);
-    const float lr = rad * 0.72f;
+    const float d = std::min (r.getWidth(), r.getHeight());
+    const auto e = r.withSizeKeepingCentre (d, d);
+    g.setColour (juce::Colours::black.withAlpha (0.7f * alpha));
+    g.fillEllipse (e.expanded (1.5f));
+    g.setColour ((on ? lit : off).withAlpha (alpha));
+    g.fillEllipse (e);
     if (on)
     {
-        g.setGradientFill (juce::ColourGradient (lit.brighter (0.6f).withAlpha (alpha), c.x - lr * 0.3f, c.y - lr * 0.3f,
-                                                 lit.darker (0.5f).withAlpha (alpha), c.x + lr, c.y + lr, true));
-        g.fillEllipse (c.x - lr, c.y - lr, lr * 2.0f, lr * 2.0f);
-        g.setColour (lit.withAlpha (0.18f * alpha));
-        g.fillEllipse (c.x - rad * 1.25f, c.y - rad * 1.25f, rad * 2.5f, rad * 2.5f);
+        g.setColour (lit.brighter (0.2f).withAlpha (alpha));
+        g.fillEllipse (e.reduced (d * 0.15f));
+        g.setColour (juce::Colour (0xfffcd696).withAlpha (alpha));
+        g.fillEllipse (e.getX() + d * 0.24f, e.getY() + d * 0.18f, d * 0.31f, d * 0.3f);
     }
     else
     {
-        g.setGradientFill (juce::ColourGradient (off.brighter (0.25f).withAlpha (alpha), c.x - lr * 0.3f, c.y - lr * 0.3f,
-                                                 off.darker (0.4f).withAlpha (alpha), c.x + lr, c.y + lr, true));
-        g.fillEllipse (c.x - lr, c.y - lr, lr * 2.0f, lr * 2.0f);
+        g.setColour (juce::Colours::white.withAlpha (0.09f * alpha));
+        g.fillEllipse (e.getX() + d * 0.26f, e.getY() + d * 0.2f, d * 0.24f, d * 0.22f);
     }
-    // Glasreflex
-    g.setColour (juce::Colours::white.withAlpha ((on ? 0.35f : 0.12f) * alpha));
-    g.fillEllipse (c.x - lr * 0.5f, c.y - lr * 0.6f, lr * 0.5f, lr * 0.35f);
 }
 
 void drawSectionFrame (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& title, const juce::String& note)
 {
-    // Inga boxar: bara en tunn tryckt linje till höger och under sektionen (som på en gammal frontpanel).
-    {
-        const auto outer = r.expanded (3.0f);
-        g.setColour (colours::hairline.withAlpha (0.22f));
-        g.drawLine (outer.getRight() - 0.5f, outer.getY() + 6.0f, outer.getRight() - 0.5f, outer.getBottom() - 6.0f, 1.0f);
-        g.drawLine (outer.getX() + 6.0f, outer.getBottom() - 0.5f, outer.getRight() - 6.0f, outer.getBottom() - 0.5f, 1.0f);
-    }
-
-    const auto cyr = title.upToFirstOccurrenceOf ("|", false, false);
-    const auto lat = title.fromFirstOccurrenceOf ("|", false, false);
-
-    auto header = r.removeFromTop (24.0f).reduced (10.0f, 0.0f).withTrimmedTop (3.0f);
-
-    // Krymp rubriken tills svenska + (engelska) får plats i smala sektioner.
-    const auto latUpper = lat.isNotEmpty() ? "(" + lat.toUpperCase() + ")" : juce::String();
-    const auto noteFont = panelFont (12.0f, false).withExtraKerningFactor (0.1f);
-    const float noteW = note.isNotEmpty() ? juce::GlyphArrangement::getStringWidth (noteFont, note) + 10.0f : 0.0f;
-    float size = 14.0f;
-    auto titleFont = [] (float sz) { return panelFont (sz, false).withExtraKerningFactor (0.16f); };
-    auto subFont = [] (float sz) { return panelFont (sz * 0.72f, false).withExtraKerningFactor (0.14f); };
-    auto fits = [&] (float sz)
-    {
-        const float w1 = juce::GlyphArrangement::getStringWidth (titleFont (sz), cyr);
-        const float w2 = latUpper.isEmpty() ? 0.0f : juce::GlyphArrangement::getStringWidth (subFont (sz), latUpper) + 8.0f;
-        return w1 + w2 + 12.0f + noteW <= header.getWidth();
-    };
-    while (size > 9.5f && ! fits (size))
-        size -= 0.5f;
-    const auto f1 = titleFont (size);
-    g.setFont (f1);
+    // Tryckt ram med rubriken centrerad i överkanten (som mdl4).
+    const auto f = headFont (12.0f);
+    const float tw = juce::GlyphArrangement::getStringWidth (f, title) + 16.0f;
+    const float x0 = r.getX() + 2.0f, x1 = r.getRight() - 2.0f, y0 = r.getY() + 8.0f, y1 = r.getBottom() - 2.0f, rr = 5.0f;
+    const float cx = r.getCentreX();
+    juce::Path frame;
+    frame.startNewSubPath (cx + tw * 0.5f, y0);
+    frame.lineTo (x1 - rr, y0); frame.quadraticTo (x1, y0, x1, y0 + rr);
+    frame.lineTo (x1, y1 - rr); frame.quadraticTo (x1, y1, x1 - rr, y1);
+    frame.lineTo (x0 + rr, y1); frame.quadraticTo (x0, y1, x0, y1 - rr);
+    frame.lineTo (x0, y0 + rr); frame.quadraticTo (x0, y0, x0 + rr, y0);
+    frame.lineTo (cx - tw * 0.5f, y0);
+    g.setColour (colours::hairline.withAlpha (0.6f));
+    g.strokePath (frame, juce::PathStrokeType (1.0f));
+    g.setFont (f);
     g.setColour (colours::text);
-    g.drawText (cyr, header, juce::Justification::centredLeft);
-    float x = header.getX() + juce::GlyphArrangement::getStringWidth (f1, cyr) + 8.0f;
+    g.drawText (title, juce::Rectangle<float> (cx - tw * 0.5f, y0 - 9.0f, tw, 18.0f), juce::Justification::centred, false);
 
-    if (lat.isNotEmpty() && fits (size))
-    {
-        const auto f2 = subFont (size);
-        g.setFont (f2);
-        g.setColour (colours::dimText);
-        g.drawText (latUpper, juce::Rectangle<float> (x, header.getY() + 1.0f, 220.0f, header.getHeight()),
-                    juce::Justification::centredLeft);
-    }
-
-    // Notering längst till höger (t.ex. röster).
     if (note.isNotEmpty())
     {
-        const auto f3 = noteFont;
-        const float nw = juce::GlyphArrangement::getStringWidth (f3, note) + 2.0f;
-        g.setFont (f3);
-        g.setColour (colours::lampAmber.withAlpha (0.85f));
-        g.drawText (note, juce::Rectangle<float> (header.getRight() - nw, header.getY() + 1.0f, nw, header.getHeight()),
-                    juce::Justification::centredRight);
+        const auto nf = panelFont (10.5f).withExtraKerningFactor (0.06f);
+        const float nw = juce::GlyphArrangement::getStringWidth (nf, note) + 10.0f;
+        g.setColour (colours::metal);
+        g.fillRect (juce::Rectangle<float> (x1 - 14.0f - nw, y0 - 6.0f, nw, 12.0f));
+        g.setFont (nf);
+        g.setColour (colours::dispOn);
+        g.drawText (note, juce::Rectangle<float> (x1 - 14.0f - nw, y0 - 6.0f, nw, 12.0f), juce::Justification::centred, false);
     }
 }
 
-float drawBrandHeader (juce::Graphics& g, juce::Rectangle<float> area, const juce::String& product)
+float drawBrandHeader (juce::Graphics& g, juce::Rectangle<float> area, const juce::String& product, const juce::String& subtitle)
 {
-    // falk elektro-loggan (provisorisk tills varumärkeskitet finns): gemener, lugn, ljus – längst upp till vänster.
-    const auto brandFont = panelFont (21.0f, false).withExtraKerningFactor (0.06f);
-    const juce::String brand ("falk elektro");
-    const float bw = juce::GlyphArrangement::getStringWidth (brandFont, brand);
-    g.setFont (brandFont);
-    g.setColour (juce::Colours::black.withAlpha (0.6f));
-    g.drawText (brand, area.translated (0.0f, 1.0f), juce::Justification::centredLeft);
-    g.setColour (colours::text.withAlpha (0.92f));
-    g.drawText (brand, area, juce::Justification::centredLeft);
-
-    // Tunn graverad skiljelinje, sedan produktnamnet präglat i plåten.
-    const float sx = area.getX() + bw + 16.0f;
-    g.setColour (colours::hairline.withAlpha (0.4f));
-    g.drawLine (sx, area.getY() + 10.0f, sx, area.getBottom() - 10.0f, 1.0f);
-
-    auto p = area.withTrimmedLeft (bw + 32.0f);
-    const auto title = panelFont (28.0f).withExtraKerningFactor (0.24f);
-    g.setFont (title);
-    g.setColour (juce::Colours::black.withAlpha (0.7f));
-    g.drawText (product, p.translated (-0.8f, -0.8f), juce::Justification::centredLeft);
-    g.setColour (juce::Colours::white.withAlpha (0.07f));
-    g.drawText (product, p.translated (0.8f, 0.9f), juce::Justification::centredLeft);
-    g.setColour (colours::metal.brighter (0.6f));
-    g.drawText (product, p, juce::Justification::centredLeft);
-    return bw + 32.0f + juce::GlyphArrangement::getStringWidth (title, product);
+    // Produktnamnet i Michroma; undertiteln spärras till samma bredd, vänsterkanterna i liv.
+    auto nameFont = brandFont (26.0f);
+    auto subFont = panelFont (10.0f, false);
+    const float nameW0 = juce::GlyphArrangement::getStringWidth (nameFont, product);
+    const float subW0 = juce::GlyphArrangement::getStringWidth (subFont, subtitle);
+    const float target = std::max (nameW0, subW0);
+    nameFont = nameFont.withExtraKerningFactor ((target - nameW0) / (float) std::max (1, product.length() - 1) / nameFont.getHeight());
+    subFont = subFont.withExtraKerningFactor ((target - subW0) / (float) std::max (1, subtitle.length() - 1) / subFont.getHeight());
+    g.setColour (colours::text);
+    g.setFont (nameFont);
+    g.drawText (product, juce::Rectangle<float> (area.getX(), area.getY() - 1.0f, target + 40.0f, 28.0f), juce::Justification::centredLeft, false);
+    g.setColour (colours::dimText);
+    g.setFont (subFont);
+    g.drawText (subtitle, juce::Rectangle<float> (area.getX(), area.getY() + 27.0f, target + 20.0f, 12.0f), juce::Justification::centredLeft, false);
+    return target;
 }
 
-void drawRackEar (juce::Graphics& g, juce::Rectangle<float> r)
+void drawLogo (juce::Graphics& g, juce::Point<float> topRight, float h)
 {
-    // Böjd plåt: lite ljusare än panelen, mörk fog mot panelen.
-    g.setGradientFill (juce::ColourGradient (colours::metal.brighter (0.12f), r.getX(), r.getY(),
-                                             colours::metalDark, r.getRight(), r.getBottom(), false));
-    g.fillRect (r);
-    g.setColour (colours::engraveLight.withAlpha (0.5f));
-    g.drawLine (r.getX() + 1.0f, r.getY(), r.getX() + 1.0f, r.getBottom(), 1.0f);
-    g.setColour (colours::engraveDark);
-    g.drawLine (r.getRight() - 0.5f, r.getY(), r.getRight() - 0.5f, r.getBottom(), 1.5f);
-    g.drawLine (r.getX(), r.getBottom() - 0.5f, r.getRight(), r.getBottom() - 0.5f, 1.0f);
-
-    // Ovala rackhål med skruv: upptill och nedtill (och i mitten på höga enheter).
-    std::vector<float> ys { r.getY() + 22.0f, r.getBottom() - 22.0f };
-    if (r.getHeight() > 300.0f)
-        ys.push_back (r.getCentreY());
-    for (float y : ys)
-    {
-        auto slot = juce::Rectangle<float> (r.getCentreX() - 9.0f, y - 6.0f, 18.0f, 12.0f);
-        g.setColour (juce::Colour (0xff0b0b0a));
-        g.fillRoundedRectangle (slot, 6.0f);
-        g.setColour (colours::engraveLight.withAlpha (0.4f));
-        g.drawRoundedRectangle (slot.translated (0.0f, 0.8f), 6.0f, 0.8f);
-        drawScrew (g, { r.getCentreX() + 2.0f, y }, 5.0f, 0.4f + y * 0.013f);
-    }
+    const auto img = logoMark();
+    if (! img.isValid())
+        return;
+    const float w = h * (float) img.getWidth() / (float) img.getHeight();
+    g.setOpacity (1.0f);
+    g.drawImage (img, juce::Rectangle<float> (topRight.x - w, topRight.y, w, h), juce::RectanglePlacement::centred);
 }
 
 namespace
 {
-    // Mjuka fläckar i klungor (rost, ärg, sot) – många små ovaler med låg täckning.
-    void blotch (juce::Graphics& g, juce::Random& rnd, float cx, float cy, float size, juce::Colour col, int count, float alpha)
+    float hashf (int x, int y)
     {
-        for (int k = 0; k < count; ++k)
-        {
-            const float a = rnd.nextFloat() * juce::MathConstants<float>::twoPi;
-            const float d = std::pow (rnd.nextFloat(), 0.7f) * size;
-            const float x = cx + std::cos (a) * d, y = cy + std::sin (a) * d * 0.8f;
-            const float r = 1.0f + std::pow (rnd.nextFloat(), 3.0f) * size * 0.35f;
-            g.setGradientFill (juce::ColourGradient (col.withAlpha (alpha * (0.4f + rnd.nextFloat())), x, y,
-                                                     col.withAlpha (0.0f), x + r, y, true));
-            g.fillEllipse (x - r, y - r, r * 2.0f, r * 2.0f);
-        }
+        uint32_t hsh = (uint32_t) x * 374761393u + (uint32_t) y * 668265263u;
+        hsh = (hsh ^ (hsh >> 13)) * 1274126177u;
+        return (float) ((hsh ^ (hsh >> 16)) & 0xffff) / 65535.0f;
+    }
+    float valueNoise (float x, float y)
+    {
+        const int xi = (int) std::floor (x), yi = (int) std::floor (y);
+        const float fx = x - (float) xi, fy = y - (float) yi;
+        const float sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+        const float a = hashf (xi, yi), b = hashf (xi + 1, yi), c = hashf (xi, yi + 1), d = hashf (xi + 1, yi + 1);
+        return juce::jmap (sy, juce::jmap (sx, a, b), juce::jmap (sx, c, d));
     }
 }
 
 juce::Image makePanelTexture (int w, int h)
 {
+    // Grånad, matt lackerad plåt: fläckig ton i flera skalor, fint korn, mörkare åldrade kanter.
     juce::Image img (juce::Image::RGB, w, h, false);
-    juce::Random rnd (19611961);   // fast frö: samma slitage varje gång
-
+    juce::Random rnd (812812);
     {
-        // Kall, grovkornig plåt: korn + svaga horisontella slipspår.
         juce::Image::BitmapData data (img, juce::Image::BitmapData::writeOnly);
         const auto base = colours::metal;
         for (int y = 0; y < h; ++y)
-        {
-            const float streak = (float) (rnd.nextInt (7) - 3) * 0.5f;
             for (int x = 0; x < w; ++x)
             {
-                const float n = (rnd.nextFloat() - 0.5f) * 11.0f + streak;
-                const auto px = juce::Colour::fromRGB ((juce::uint8) juce::jlimit (0, 255, (int) (base.getRed() + n * 0.95f)),
-                                                       (juce::uint8) juce::jlimit (0, 255, (int) (base.getGreen() + n)),
-                                                       (juce::uint8) juce::jlimit (0, 255, (int) (base.getBlue() + n * 1.08f)));
-                data.setPixelColour (x, y, px);
+                const float m = valueNoise ((float) x / 7.0f, (float) y / 7.0f) * 0.4f + valueNoise ((float) x / 26.0f, (float) y / 26.0f) * 0.35f
+                              + valueNoise ((float) x / 90.0f + 40.0f, (float) y / 90.0f) * 0.25f;
+                const float edge = std::min ({ (float) x, (float) (w - 1 - x), (float) y, (float) (h - 1 - y) });
+                const float vig = edge < 40.0f ? (40.0f - edge) / 40.0f : 0.0f;
+                const float n = (m - 0.5f) * 16.0f + (rnd.nextFloat() - 0.5f) * 5.0f - vig * vig * 14.0f;
+                data.setPixelColour (x, y, juce::Colour::fromRGB ((juce::uint8) juce::jlimit (0, 255, (int) (base.getRed() + n)),
+                                                                  (juce::uint8) juce::jlimit (0, 255, (int) (base.getGreen() + n * 0.98f)),
+                                                                  (juce::uint8) juce::jlimit (0, 255, (int) (base.getBlue() + n * 0.94f))));
             }
-        }
     }
-
     juce::Graphics g (img);
-
-    // Sot och nötta, ljusare partier i stor skala.
-    for (int i = 0; i < 70; ++i)
-        blotch (g, rnd, rnd.nextFloat() * (float) w, rnd.nextFloat() * (float) h, 60.0f + rnd.nextFloat() * 160.0f,
-                juce::Colour (0xff000000), 10, 0.10f);
-    for (int i = 0; i < 25; ++i)
-        blotch (g, rnd, rnd.nextFloat() * (float) w, rnd.nextFloat() * (float) h, 40.0f + rnd.nextFloat() * 120.0f,
-                juce::Colour (0xff4a5258), 8, 0.05f);
-
-    // Rost: brunröda klungor, tätast nära kanter och i hörn.
-    for (int i = 0; i < 38; ++i)
-    {
-        const bool edge = rnd.nextFloat() < 0.6f;
-        const float x = edge ? (rnd.nextBool() ? rnd.nextFloat() * 80.0f : (float) w - rnd.nextFloat() * 80.0f) : rnd.nextFloat() * (float) w;
-        const float y = rnd.nextFloat() * (float) h;
-        blotch (g, rnd, x, y, 10.0f + rnd.nextFloat() * 45.0f, juce::Colour (0xff5a2c14), 40, 0.16f);
-        blotch (g, rnd, x, y, 6.0f + rnd.nextFloat() * 20.0f, juce::Colour (0xff8a4a1e), 18, 0.10f);
-    }
-    // Ärg: kallt blågröna stänk.
-    for (int i = 0; i < 22; ++i)
-        blotch (g, rnd, rnd.nextFloat() * (float) w, rnd.nextFloat() * (float) h, 8.0f + rnd.nextFloat() * 30.0f,
-                juce::Colour (0xff3f6a66), 30, 0.10f);
-
-    // Sprickor i lacken.
+    // smuts i hörn och nötta ljusare fläckar
     for (int i = 0; i < 26; ++i)
     {
-        juce::Path crack;
-        float x = rnd.nextFloat() * (float) w, y = rnd.nextFloat() * (float) h;
-        float ang = rnd.nextFloat() * juce::MathConstants<float>::twoPi;
-        crack.startNewSubPath (x, y);
-        const int segs = 5 + rnd.nextInt (26);
-        for (int k = 0; k < segs; ++k)
-        {
-            ang += (rnd.nextFloat() - 0.5f) * 1.2f;
-            const float len = 4.0f + rnd.nextFloat() * 15.0f;
-            x += std::cos (ang) * len;
-            y += std::sin (ang) * len;
-            crack.lineTo (x, y);
-            if (rnd.nextFloat() < 0.2f)
-            {
-                float bx = x, by = y, ba = ang + (rnd.nextBool() ? 1.0f : -1.0f);
-                crack.startNewSubPath (bx, by);
-                for (int m = 0; m < 2 + rnd.nextInt (5); ++m)
-                {
-                    ba += (rnd.nextFloat() - 0.5f) * 1.0f;
-                    bx += std::cos (ba) * (3.0f + rnd.nextFloat() * 8.0f);
-                    by += std::sin (ba) * (3.0f + rnd.nextFloat() * 8.0f);
-                    crack.lineTo (bx, by);
-                }
-                crack.startNewSubPath (x, y);
-            }
-        }
-        g.setColour (juce::Colour (0xff9aa3a8).withAlpha (0.13f));
-        g.strokePath (crack, juce::PathStrokeType (0.7f), juce::AffineTransform::translation (0.6f, 0.8f));
-        g.setColour (juce::Colours::black.withAlpha (0.8f));
-        g.strokePath (crack, juce::PathStrokeType (1.0f));
+        const float x = rnd.nextFloat() * (float) w, y = rnd.nextFloat() * (float) h, r = 20.0f + rnd.nextFloat() * 90.0f;
+        const bool dark = rnd.nextFloat() < 0.6f;
+        g.setGradientFill (juce::ColourGradient ((dark ? juce::Colour (0xff1e1b17) : juce::Colour (0xffb8b2a4)).withAlpha (0.10f), x, y,
+                                                 juce::Colours::transparentBlack, x + r, y, true));
+        g.fillEllipse (x - r, y - r * 0.7f, r * 2.0f, r * 1.4f);
     }
-
-    // Repor.
-    for (int i = 0; i < 420; ++i)
+    // tunna repor
+    for (int i = 0; i < 160; ++i)
     {
         const float x1 = rnd.nextFloat() * (float) w, y1 = rnd.nextFloat() * (float) h;
-        const float len = 3.0f + std::pow (rnd.nextFloat(), 2.0f) * 80.0f;
-        const float a = rnd.nextFloat() * juce::MathConstants<float>::twoPi;
-        g.setColour (juce::Colour (0xffaab3b8).withAlpha (0.025f + rnd.nextFloat() * 0.07f));
-        g.drawLine (x1, y1, x1 + std::cos (a) * len, y1 + std::sin (a) * len, 0.5f + rnd.nextFloat() * 0.5f);
+        const float len = 6.0f + rnd.nextFloat() * 50.0f, a = (rnd.nextFloat() - 0.5f) * 0.8f;
+        g.setColour (juce::Colour (0xffe8e2d2).withAlpha (0.03f + rnd.nextFloat() * 0.05f));
+        g.drawLine (x1, y1, x1 + std::cos (a) * len, y1 + std::sin (a) * len, 0.7f);
     }
     return img;
 }
 
 juce::Image makeGrimeOverlay (int w, int h)
 {
+    // Fint korn för ojämnt tryck (ritas svagt över allt).
     juce::Image img (juce::Image::ARGB, w, h, true);
     juce::Random rnd (4242);
-    {
-        // Filmkorn: glesa mörka och ljusa prickar över allt.
-        juce::Image::BitmapData data (img, juce::Image::BitmapData::readWrite);
-        for (int y = 0; y < h; ++y)
-            for (int x = 0; x < w; ++x)
-            {
-                const float r = rnd.nextFloat();
-                if (r < 0.10f)
-                    data.setPixelColour (x, y, juce::Colour (0, 0, 0).withAlpha ((juce::uint8) (40 + rnd.nextInt (70))));
-                else if (r > 0.985f)
-                    data.setPixelColour (x, y, juce::Colour (190, 200, 205).withAlpha ((juce::uint8) (10 + rnd.nextInt (25))));
-            }
-    }
-    juce::Graphics g (img);
-    // Damm och smutsfläckar som äter på text och rattar.
-    for (int i = 0; i < 1600; ++i)
-    {
-        const float x = rnd.nextFloat() * (float) w, y = rnd.nextFloat() * (float) h;
-        const float r = 0.4f + std::pow (rnd.nextFloat(), 4.0f) * 2.6f;
-        g.setColour ((rnd.nextFloat() < 0.8f ? juce::Colour (0xff000000) : juce::Colour (0xff8a9298)).withAlpha (0.2f + rnd.nextFloat() * 0.4f));
-        g.fillEllipse (x - r, y - r, r * 2.0f, r * 2.0f);
-    }
-    for (int i = 0; i < 60; ++i)
-        blotch (g, rnd, rnd.nextFloat() * (float) w, rnd.nextFloat() * (float) h, 20.0f + rnd.nextFloat() * 70.0f,
-                juce::Colour (0xff000000), 12, 0.09f);
+    juce::Image::BitmapData data (img, juce::Image::BitmapData::readWrite);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+        {
+            const float r = rnd.nextFloat();
+            if (r < 0.06f)      data.setPixelColour (x, y, juce::Colour (0, 0, 0).withAlpha ((juce::uint8) (20 + rnd.nextInt (40))));
+            else if (r > 0.99f) data.setPixelColour (x, y, juce::Colour (240, 235, 220).withAlpha ((juce::uint8) (10 + rnd.nextInt (20))));
+        }
     return img;
-}
-
-void drawSpotLight (juce::Graphics& g, juce::Rectangle<float> area, juce::Point<float> spot)
-{
-    // Ljuskägla: genomskinlig i mitten, svart ut mot kanterna (elliptisk – bredare än hög).
-    const float rx = area.getWidth() * 0.62f;
-    juce::ColourGradient cone (juce::Colours::transparentBlack, spot.x, spot.y,
-                               juce::Colours::black.withAlpha (0.8f), spot.x + rx, spot.y, true);
-    cone.addColour (0.3, juce::Colours::black.withAlpha (0.04f));
-    cone.addColour (0.6, juce::Colours::black.withAlpha (0.32f));
-    cone.addColour (0.85, juce::Colours::black.withAlpha (0.6f));
-    g.saveState();
-    g.addTransform (juce::AffineTransform::scale (1.0f, 0.78f, spot.x, spot.y));
-    g.setGradientFill (cone);
-    g.fillRect (area.withY (area.getY() - area.getHeight()).withHeight (area.getHeight() * 4.0f));
-    g.restoreState();
-    // Själva ljuspölen: svagt kallt sken där ljuset träffar.
-    {
-        const float r = area.getWidth() * 0.32f;
-        g.saveState();
-        g.addTransform (juce::AffineTransform::scale (1.0f, 0.55f, spot.x, spot.y));
-        g.setGradientFill (juce::ColourGradient (juce::Colour (0xffc9dbe8).withAlpha (0.07f), spot.x, spot.y,
-                                                 juce::Colour (0xffc9dbe8).withAlpha (0.0f), spot.x + r, spot.y, true));
-        g.fillEllipse (spot.x - r, spot.y - r, r * 2.0f, r * 2.0f);
-        g.restoreState();
-    }
-    // Kallt släpljus: en aning blå ton över alltihop.
-    g.setColour (juce::Colour (0xff0a1a2a).withAlpha (0.18f));
-    g.fillRect (area);
 }
 
 //==============================================================================
 LookAndFeel::LookAndFeel()
 {
-    setColour (juce::ComboBox::backgroundColourId, colours::bakelite);
-    setColour (juce::ComboBox::outlineColourId, colours::engraveDark);
-    setColour (juce::ComboBox::textColourId, colours::text);
-    setColour (juce::ComboBox::arrowColourId, colours::dimText);
-    setColour (juce::PopupMenu::backgroundColourId, colours::metalDark);
+    setColour (juce::ComboBox::backgroundColourId, colours::dispGlass);
+    setColour (juce::ComboBox::outlineColourId, juce::Colours::black);
+    setColour (juce::ComboBox::textColourId, colours::dispOn);
+    setColour (juce::ComboBox::arrowColourId, colours::dispOn);
+    setColour (juce::PopupMenu::backgroundColourId, juce::Colour (0xff2a2724));
     setColour (juce::PopupMenu::textColourId, colours::text);
-    setColour (juce::PopupMenu::highlightedBackgroundColourId, colours::lampAmber.withAlpha (0.85f));
-    setColour (juce::PopupMenu::highlightedTextColourId, colours::bakelite);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, colours::lampAmber);
+    setColour (juce::PopupMenu::highlightedTextColourId, colours::blackPlastic);
     setColour (juce::PopupMenu::headerTextColourId, colours::lampAmber);
     setColour (juce::Label::textColourId, colours::text);
-    setColour (juce::TextButton::buttonColourId, colours::metal);
+    setColour (juce::TextButton::buttonColourId, colours::blackPlastic);
     setColour (juce::TextButton::textColourOffId, colours::text);
     setColour (juce::TextButton::textColourOnId, colours::text);
-    setColour (juce::Slider::textBoxBackgroundColourId, colours::bakelite);
-    setColour (juce::Slider::textBoxTextColourId, colours::text);
-    setColour (juce::Slider::textBoxOutlineColourId, colours::engraveDark);
-    setColour (juce::BubbleComponent::backgroundColourId, colours::bakelite.withAlpha (0.95f));
+    setColour (juce::Slider::textBoxBackgroundColourId, colours::dispGlass);
+    setColour (juce::Slider::textBoxTextColourId, colours::dispOn);
+    setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::black);
+    setColour (juce::BubbleComponent::backgroundColourId, juce::Colour (0xff2a2724));
     setColour (juce::BubbleComponent::outlineColourId, colours::dimText);
-    setColour (juce::TooltipWindow::backgroundColourId, colours::bakelite);
+    setColour (juce::TooltipWindow::backgroundColourId, juce::Colour (0xff2a2724));
     setColour (juce::TooltipWindow::textColourId, colours::text);
     setColour (juce::TooltipWindow::outlineColourId, colours::dimText);
+    setColour (juce::AlertWindow::backgroundColourId, colours::metal);
+    setColour (juce::AlertWindow::textColourId, colours::text);
+    setColour (juce::TextEditor::backgroundColourId, colours::dispGlass);
+    setColour (juce::TextEditor::textColourId, colours::dispOn);
+    setColour (juce::TextEditor::outlineColourId, juce::Colours::black);
 }
 
 juce::Typeface::Ptr LookAndFeel::getTypefaceForFont (const juce::Font& f)
@@ -383,201 +268,165 @@ juce::Typeface::Ptr LookAndFeel::getTypefaceForFont (const juce::Font& f)
 void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float pos,
                                     float startAngle, float endAngle, juce::Slider& slider)
 {
-    const auto bounds = juce::Rectangle<float> ((float) x, (float) y, (float) width, (float) height).reduced (2.0f);
-    const float radius = std::min (bounds.getWidth(), bounds.getHeight()) * 0.5f;
+    // Svart visarratt som mdl4: tryckta skalstreck, rund bas med upphöjd vinge och vit visarlinje.
+    const auto bounds = juce::Rectangle<float> ((float) x, (float) y, (float) width, (float) height);
+    const float R = std::min (bounds.getWidth(), bounds.getHeight()) * 0.5f;
     const auto c = bounds.getCentre();
-    const float angle = startAngle + pos * (endAngle - startAngle);
+    const float a = startAngle + pos * (endAngle - startAngle);
 
-    // Tunna tryckta skalstreck runt ratten.
     const bool bipolar = slider.getMinimum() < 0.0 && juce::approximatelyEqual (slider.getMinimum(), -slider.getMaximum());
+    g.setColour (colours::dimText.withAlpha (0.85f));
     for (int i = 0; i <= 10; ++i)
     {
-        const float a = startAngle + (endAngle - startAngle) * (float) i / 10.0f;
+        const float m = startAngle + (endAngle - startAngle) * (float) i / 10.0f;
         const bool major = i == 0 || i == 10 || (bipolar && i == 5);
-        const float r1 = radius * (major ? 0.82f : 0.87f), r2 = radius * 0.97f;
-        g.setColour (colours::text.withAlpha (major ? 0.55f : 0.32f));
-        g.drawLine (c.x + std::sin (a) * r1, c.y - std::cos (a) * r1, c.x + std::sin (a) * r2, c.y - std::cos (a) * r2, 0.9f);
+        const auto p0 = c.getPointOnCircumference (R * (major ? 0.84f : 0.88f), m), p1 = c.getPointOnCircumference (R * 0.99f, m);
+        g.drawLine ({ p0, p1 }, major ? 1.4f : 1.0f);
     }
 
-    // Skugga under ratten.
-    const float skirt = radius * 0.76f;
-    g.setColour (juce::Colours::black.withAlpha (0.6f));
-    g.fillEllipse (c.x - skirt + 1.0f, c.y - skirt + 3.0f, skirt * 2.0f, skirt * 2.0f);
+    const auto baseCol = colours::knobBody, finCol = juce::Colour (0xff38332d);
+    const float rb = R * 0.68f, wall = R * 0.09f, fwall = R * 0.08f;
+    juce::Path base;
+    base.addEllipse (c.x - rb, c.y - rb, rb * 2, rb * 2);
+    juce::DropShadow (juce::Colours::black.withAlpha (0.7f), juce::roundToInt (R * 0.16f), { 0, juce::roundToInt (R * 0.12f) }).drawForPath (g, base);
+    g.setColour (baseCol.darker (1.2f));
+    g.fillEllipse (c.x - rb, c.y - rb + wall, rb * 2, rb * 2);
+    g.fillRect (c.x - rb, c.y, rb * 2, wall);
+    g.setGradientFill (juce::ColourGradient (baseCol.brighter (0.15f), c.x - rb * 0.4f, c.y - rb * 0.6f, baseCol.darker (0.25f), c.x + rb * 0.5f, c.y + rb, true));
+    g.fillPath (base);
+    juce::Path rim;
+    rim.addCentredArc (c.x, c.y, rb - 0.8f, rb - 0.8f, 0.0f, -2.1f, -0.3f, true);
+    g.setColour (juce::Colours::white.withAlpha (0.12f));
+    g.strokePath (rim, juce::PathStrokeType (1.0f));
 
-    // Svart räfflad kjol.
-    g.setGradientFill (juce::ColourGradient (juce::Colour (0xff2a2a28), c.x, c.y - skirt,
-                                             juce::Colour (0xff050505), c.x, c.y + skirt, false));
-    g.fillEllipse (c.x - skirt, c.y - skirt, skirt * 2.0f, skirt * 2.0f);
-    for (int i = 0; i < 30; ++i)
-    {
-        const float a = angle + juce::MathConstants<float>::twoPi * (float) i / 30.0f;
-        g.setColour (juce::Colours::white.withAlpha (0.035f + 0.04f * std::max (0.0f, -std::cos (a))));
-        g.drawLine (c.x + std::sin (a) * skirt * 0.84f, c.y - std::cos (a) * skirt * 0.84f,
-                    c.x + std::sin (a) * skirt * 0.99f, c.y - std::cos (a) * skirt * 0.99f, 0.9f);
-    }
-
-    // Varje ratt får eget slitage (fast per parameter, så att det ser likadant ut varje gång).
-    juce::Random wear ((juce::int64) slider.getName().hashCode() * 7919 + 17);
-    const float corrosion = wear.nextFloat() < 0.45f ? 0.3f + wear.nextFloat() * 0.7f : 0.0f;
-    if (corrosion > 0.0f)
-    {
-        // Ärgskorpa runt kjolens fot: blågröna och rostbruna korn.
-        const float clumpA = wear.nextFloat() * juce::MathConstants<float>::twoPi;   // skorpan samlas på en sida
-        for (int k = 0; k < (int) (90 * corrosion); ++k)
-        {
-            const float a = clumpA + (wear.nextFloat() - 0.5f) * (wear.nextFloat() < 0.75f ? 2.2f : 6.3f);
-            const float d = skirt * (0.92f + std::pow (wear.nextFloat(), 1.8f) * 0.32f);
-            const float rr = 0.4f + wear.nextFloat() * 1.3f;
-            const auto col = wear.nextFloat() < 0.7f ? juce::Colour (0xff4f8a84) : juce::Colour (0xff7a4a26);
-            g.setColour (col.withMultipliedBrightness (0.6f + wear.nextFloat() * 0.5f).withAlpha ((0.2f + wear.nextFloat() * 0.45f) * corrosion));
-            g.fillEllipse (c.x + std::sin (a) * d - rr, c.y - std::cos (a) * d - rr, rr * 2.0f, rr * 2.0f);
-        }
-    }
-
-    // Kall, sliten ståltopp: koncentriska slipspår + matt reflex uppifrån vänster.
-    const float cap = skirt * 0.60f;
-    const float tone = 0.75f + wear.nextFloat() * 0.35f;
-    // falk elektros signatur: alla Cutoff-rattar har en topp av sliten koppar (samma på alla instrument).
-    const bool copper = slider.getName().endsWithIgnoreCase ("cutoff");
-    const auto capLight = copper ? juce::Colour (0xffb8764a) : juce::Colour (0xff6c7276);
-    const auto capDark  = copper ? juce::Colour (0xff2a140a) : juce::Colour (0xff121315);
-    g.setGradientFill (juce::ColourGradient (capLight.withMultipliedBrightness (tone), c.x - cap * 0.6f, c.y - cap * 0.8f,
-                                             capDark, c.x + cap * 0.6f, c.y + cap * 0.9f, false));
-    g.fillEllipse (c.x - cap, c.y - cap, cap * 2.0f, cap * 2.0f);
-    for (float rr = cap * 0.12f; rr < cap; rr += 1.2f)
-    {
-        g.setColour ((((int) (rr * 5.0f)) % 2 == 0 ? juce::Colours::white : juce::Colours::black).withAlpha (0.04f));
-        g.drawEllipse (c.x - rr, c.y - rr, rr * 2.0f, rr * 2.0f, 0.6f);
-    }
-    {
-        juce::Path wedge;
-        wedge.addPieSegment (c.x - cap, c.y - cap, cap * 2.0f, cap * 2.0f, -2.5f, -2.0f, 0.0f);
-        g.setColour (juce::Colour (0xffd8e4ec).withAlpha (0.16f));
-        g.fillPath (wedge);
-    }
-    // Repor och fläckar på toppen.
-    for (int k = 0; k < 3 + wear.nextInt (6); ++k)
-    {
-        const float a = wear.nextFloat() * juce::MathConstants<float>::twoPi, d = wear.nextFloat() * cap * 0.8f;
-        const float px = c.x + std::cos (a) * d, py = c.y + std::sin (a) * d;
-        const float la = wear.nextFloat() * juce::MathConstants<float>::twoPi, len = 1.5f + wear.nextFloat() * cap * 0.6f;
-        g.setColour ((wear.nextBool() ? juce::Colours::black : juce::Colour (0xffc8cfd2)).withAlpha (0.12f + wear.nextFloat() * 0.2f));
-        g.drawLine (px, py, px + std::cos (la) * len, py + std::sin (la) * len, 0.6f);
-    }
-    if (corrosion > 0.5f)
-    {
-        g.setColour (juce::Colour (0xff4f8a84).withAlpha (0.25f * corrosion));
-        const float a = wear.nextFloat() * juce::MathConstants<float>::twoPi;
-        g.fillEllipse (c.x + std::cos (a) * cap * 0.5f - cap * 0.3f, c.y + std::sin (a) * cap * 0.5f - cap * 0.25f, cap * 0.6f, cap * 0.5f);
-    }
-    g.setColour (juce::Colours::black.withAlpha (0.7f));
-    g.drawEllipse (c.x - cap, c.y - cap, cap * 2.0f, cap * 2.0f, 1.0f);
-
-    // Visare: kort ljus markering på kjolen.
-    juce::Path pointer;
-    pointer.addRoundedRectangle (-1.1f, -skirt * 0.98f, 2.2f, skirt - cap - 1.0f, 1.0f);
-    g.setColour (colours::text.withAlpha (0.8f));
-    g.fillPath (pointer, juce::AffineTransform::rotation (angle).translated (c.x, c.y));
+    const float L0 = rb * 0.96f, L1 = rb * 0.82f, wf = rb * 0.12f, wb = rb * 0.27f;
+    juce::Path fin;
+    fin.startNewSubPath (-wf, -L0); fin.lineTo (wf, -L0); fin.lineTo (wb, L1 * 0.7f);
+    fin.lineTo (wb * 0.75f, L1); fin.lineTo (-wb * 0.75f, L1); fin.lineTo (-wb, L1 * 0.7f); fin.closeSubPath();
+    const auto xf = juce::AffineTransform::rotation (a).translated (c);
+    g.setColour (finCol.darker (1.0f));
+    for (float dy = 1.0f; dy <= fwall; dy += 1.0f) g.fillPath (fin, xf.translated (0, dy));
+    g.setColour (finCol);
+    g.fillPath (fin, xf);
+    const auto p0 = c.getPointOnCircumference (rb * 0.15f, a), p1 = c.getPointOnCircumference (L0 * 0.98f, a);
+    g.setColour (juce::Colour (0xffe6dfcc));
+    g.drawLine ({ p0, p1 }, std::max (1.4f, R * 0.09f));
+    g.drawLine (p1.x, p1.y, p1.x, p1.y + fwall, std::max (1.4f, R * 0.07f));
 }
 
 void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool, int, int, int, int, juce::ComboBox&)
 {
-    const auto r = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height);
-    g.setColour (colours::bakelite);
-    g.fillRect (r.reduced (1.0f));
-    drawEngravedBox (g, r.reduced (0.5f));
-
+    // Väljare = liten försänkt bärnstensdisplay.
+    const auto r = juce::Rectangle<float> (0.0f, 0.0f, (float) width, (float) height).reduced (1.5f);
+    g.setColour (juce::Colours::black.withAlpha (0.6f));
+    g.fillRoundedRectangle (r.expanded (1.5f), 2.5f);
+    g.setColour (colours::dispGlass);
+    g.fillRect (r);
+    g.setColour (juce::Colours::black.withAlpha (0.45f));
+    g.fillRect (r.withHeight (2.0f));
     juce::Path arrow;
-    const float ax = (float) width - 11.0f, ay = (float) height * 0.5f;
+    const float ax = (float) width - 10.0f, ay = (float) height * 0.5f;
     arrow.addTriangle (ax - 3.5f, ay - 2.0f, ax + 3.5f, ay - 2.0f, ax, ay + 3.0f);
-    g.setColour (colours::dimText);
+    g.setColour (colours::dispOn.withAlpha (0.8f));
     g.fillPath (arrow);
 }
 
 void LookAndFeel::positionComboBoxText (juce::ComboBox& box, juce::Label& label)
 {
-    label.setBounds (4, 1, box.getWidth() - 18, box.getHeight() - 2);
+    label.setBounds (5, 1, box.getWidth() - 19, box.getHeight() - 2);
     label.setFont (getComboBoxFont (box));
+    label.setColour (juce::Label::textColourId, colours::dispOn);
 }
 
-juce::Font LookAndFeel::getComboBoxFont (juce::ComboBox&)
+juce::Font LookAndFeel::getComboBoxFont (juce::ComboBox& box)
 {
-    return panelFont (14.5f).withExtraKerningFactor (0.04f);
+    return monoFont (std::min (12.0f, (float) box.getHeight() * 0.5f));
 }
 
 juce::Font LookAndFeel::getPopupMenuFont()
 {
-    return panelFont (16.0f, false);
+    return panelFont (15.0f, false);
 }
 
 juce::Font LookAndFeel::getTextButtonFont (juce::TextButton&, int buttonHeight)
 {
-    return panelFont (std::min (15.0f, (float) buttonHeight * 0.62f));
+    return panelFont (std::min (12.5f, (float) buttonHeight * 0.5f)).withExtraKerningFactor (0.06f);
 }
 
 void LookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour&, bool highlighted, bool down)
 {
-    auto r = b.getLocalBounds().toFloat().reduced (1.0f);
-    g.setGradientFill (juce::ColourGradient (down ? colours::metalDark : colours::metal.brighter (highlighted ? 0.18f : 0.08f),
-                                             r.getX(), r.getY(),
-                                             down ? colours::metal : colours::metalDark, r.getX(), r.getBottom(), false));
-    g.fillRect (r);
-    // Upphöjd knapp: ljus kant upptill, mörk nedtill (omvänt när den trycks ner).
-    g.setColour ((down ? colours::engraveDark : colours::engraveLight).withAlpha (0.8f));
-    g.drawLine (r.getX(), r.getY(), r.getRight(), r.getY(), 1.0f);
-    g.setColour ((down ? colours::engraveLight : colours::engraveDark).withAlpha (0.9f));
-    g.drawLine (r.getX(), r.getBottom(), r.getRight(), r.getBottom(), 1.2f);
-    g.setColour (colours::engraveDark);
-    g.drawRect (r.expanded (0.5f), 1.0f);
+    // Tryckknapp som mdl4: hål i plåten, svart knapp. Uppe = ljusare yta med ljus överkant; nedtryckt = försänkt.
+    const auto r = b.getLocalBounds().toFloat().reduced (1.0f);
+    const bool pressed = down || (b.getClickingTogglesState() && b.getToggleState());
+    g.setColour (juce::Colours::black.withAlpha (0.75f));
+    g.fillRoundedRectangle (r, 2.0f);
+    if (pressed)
+    {
+        const auto face = r.reduced (2.5f).withTrimmedTop (1.0f);
+        g.setColour (colours::blackPlastic.darker (0.2f));
+        g.fillRoundedRectangle (face, 1.5f);
+        g.setColour (juce::Colours::black.withAlpha (0.55f));
+        g.fillRect (face.withHeight (2.0f));
+    }
+    else
+    {
+        const auto face = r.reduced (1.3f).withTrimmedBottom (1.8f);
+        g.setColour (colours::blackPlastic.darker (0.4f));
+        g.fillRoundedRectangle (face.translated (0.0f, 1.4f), 1.5f);
+        g.setColour (juce::Colour (0xff38332d).brighter (highlighted ? 0.25f : 0.12f));
+        g.fillRoundedRectangle (face, 1.5f);
+        g.setColour (juce::Colours::white.withAlpha (0.16f));
+        g.fillRect (face.reduced (2.0f, 0.0f).withHeight (1.0f).translated (0.0f, 1.0f));
+    }
 
-    // Växlingsknappar har en signallampa till vänster. "active" = något pågår (t.ex. sekvensern spelar).
+    // Växlingsknappar har en LED till vänster. "active" = något pågår (t.ex. sekvensern spelar).
     if (b.getClickingTogglesState())
     {
         const bool lit = b.getToggleState() || (bool) b.getProperties().getWithDefault ("active", false);
-        const auto colour = b.getToggleState() ? colours::lampRed : colours::lampAmber;
-        const float d = std::min (12.0f, r.getHeight() - 8.0f);
-        drawLamp (g, juce::Rectangle<float> (r.getX() + 6.0f, r.getCentreY() - d * 0.5f, d, d), colour,
-                  colours::lampRedOff, lit);
+        const float d = std::min (8.0f, r.getHeight() - 10.0f);
+        drawLamp (g, juce::Rectangle<float> (r.getX() + 8.0f, r.getCentreY() - d * 0.5f + (pressed ? 0.5f : 0.0f), d, d),
+                  colours::lampRed, colours::lampRedOff, lit);
     }
 }
 
-void LookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& b, bool, bool)
+void LookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& b, bool, bool down)
 {
     auto r = b.getLocalBounds().reduced (4, 0);
+    const bool pressed = down || (b.getClickingTogglesState() && b.getToggleState());
     if (b.getClickingTogglesState())
-        r.removeFromLeft (18);   // plats för lampan
+        r.removeFromLeft (14);   // plats för LED:en
     g.setFont (getTextButtonFont (b, b.getHeight()));
-    g.setColour (colours::text.withAlpha (b.isEnabled() ? 1.0f : 0.4f));
-    g.drawFittedText (b.getButtonText(), r, juce::Justification::centred, 1);
+    g.setColour (colours::text.withAlpha (b.isEnabled() ? (pressed ? 1.0f : 0.85f) : 0.4f));
+    g.drawFittedText (b.getButtonText().toUpperCase(), r.translated (0, pressed ? 1 : 0), juce::Justification::centred, 1);
 }
 
 juce::Label* LookAndFeel::createSliderTextBox (juce::Slider& slider)
 {
-    // Sifferrutor (Pulses, Från/Till …): mörkt fönster med ljus text, som resten av panelen.
+    // Sifferrutor (Pulses, From/To …): liten bärnstensdisplay.
     auto* l = LookAndFeel_V4::createSliderTextBox (slider);
-    l->setColour (juce::Label::backgroundColourId, colours::bakelite);
-    l->setColour (juce::Label::textColourId, colours::text);
-    l->setColour (juce::Label::outlineColourId, colours::engraveLight.withAlpha (0.7f));
-    l->setColour (juce::TextEditor::backgroundColourId, colours::bakelite);
-    l->setColour (juce::TextEditor::textColourId, colours::text);
+    l->setColour (juce::Label::backgroundColourId, colours::dispGlass);
+    l->setColour (juce::Label::textColourId, colours::dispOn);
+    l->setColour (juce::Label::outlineColourId, juce::Colours::black);
+    l->setColour (juce::TextEditor::backgroundColourId, colours::dispGlass);
+    l->setColour (juce::TextEditor::textColourId, colours::dispOn);
     l->setColour (juce::TextEditor::highlightColourId, colours::lampAmber.withAlpha (0.4f));
-    l->setFont (panelFont (14.0f, false));
+    l->setFont (monoFont (12.0f));
     return l;
 }
 
 void LookAndFeel::drawLabel (juce::Graphics& g, juce::Label& label)
 {
-    // Sifferrutor i sliders: mörkt nedsänkt fönster med ljus text.
     if (dynamic_cast<juce::Slider*> (label.getParentComponent()) != nullptr)
     {
-        const auto r = label.getLocalBounds().toFloat();
-        g.setColour (colours::bakelite);
-        g.fillRect (r.reduced (0.5f));
-        drawEngravedBox (g, r.reduced (0.5f));
+        const auto r = label.getLocalBounds().toFloat().reduced (1.0f);
+        g.setColour (juce::Colours::black.withAlpha (0.6f));
+        g.fillRoundedRectangle (r.expanded (1.0f), 2.0f);
+        g.setColour (colours::dispGlass);
+        g.fillRect (r);
         if (! label.isBeingEdited())
         {
-            g.setColour (colours::text.withAlpha (label.isEnabled() ? 0.95f : 0.4f));
-            g.setFont (panelFont (14.0f, false));
+            g.setColour (colours::dispOn.withAlpha (label.isEnabled() ? 1.0f : 0.4f));
+            g.setFont (monoFont (12.0f));
             g.drawFittedText (label.getText(), label.getLocalBounds().reduced (2, 0), juce::Justification::centred, 1);
         }
         return;
@@ -587,8 +436,8 @@ void LookAndFeel::drawLabel (juce::Graphics& g, juce::Label& label)
 
 void LookAndFeel::drawPopupMenuBackground (juce::Graphics& g, int width, int height)
 {
-    g.fillAll (colours::metalDark);
-    g.setColour (colours::engraveLight.withAlpha (0.6f));
+    g.fillAll (juce::Colour (0xff2a2724));
+    g.setColour (colours::dimText.withAlpha (0.5f));
     g.drawRect (0, 0, width, height, 1);
 }
 
@@ -598,8 +447,8 @@ Control::Control (juce::AudioProcessorValueTreeState& apvts, const juce::String&
 {
     label.setText (text.toUpperCase(), juce::dontSendNotification);
     label.setJustificationType (juce::Justification::centred);
-    label.setFont (panelFont (12.5f, false).withExtraKerningFactor (0.14f));
-    label.setColour (juce::Label::textColourId, colours::text.withAlpha (0.92f));
+    label.setFont (panelFont (11.0f).withExtraKerningFactor (0.06f));
+    label.setColour (juce::Label::textColourId, colours::dimText);
     label.setInterceptsMouseClicks (false, false);
     addAndMakeVisible (label);
 
@@ -620,15 +469,14 @@ Control::Control (juce::AudioProcessorValueTreeState& apvts, const juce::String&
     else
     {
         slider = std::make_unique<juce::Slider> (juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::NoTextBox);
-        slider->setName (paramId);   // eget slitage per ratt + koppartopp på Cutoff
-        slider->setName (paramId);   // ger varje ratt eget, fast slitage
+        slider->setName (paramId);
         slider->setColour (juce::Slider::rotarySliderFillColourId, colour);
         slider->setPopupDisplayEnabled (true, true, nullptr, 1500);
         slider->setMouseDragSensitivity (220);
         sliderAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (apvts, paramId, *slider);
         if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*> (param))
             slider->setDoubleClickReturnValue (true, ranged->convertFrom0to1 (ranged->getDefaultValue()));
-        slider->setTooltip (param->getName (64) + " (dubbelklick = standard / double-click = default)");
+        slider->setTooltip (param->getName (64) + " (double-click = default)");
         addAndMakeVisible (*slider);
     }
 }
@@ -669,18 +517,18 @@ void Section::paint (juce::Graphics& g)
     {
         auto box = controls[(size_t) groupFirst]->getBounds().getUnion (controls.back()->getBounds()).toFloat()
                        .expanded (2.0f, 0.0f).withTrimmedTop (-3.0f).withTrimmedBottom (-1.0f);
-        g.setColour (juce::Colours::black.withAlpha (0.28f));
+        g.setColour (juce::Colours::black.withAlpha (0.10f));
         g.fillRoundedRectangle (box, 3.0f);
-        g.setColour (colours::hairline.withAlpha (0.45f));
-        g.drawRoundedRectangle (box, 3.0f, 1.0f);
+        g.setColour (colours::hairline.withAlpha (0.4f));
+        g.drawRoundedRectangle (box, 3.0f, 0.8f);
 
-        const auto f = panelFont (9.5f, false).withExtraKerningFactor (0.12f);
+        const auto f = panelFont (9.0f).withExtraKerningFactor (0.08f);
         const float tw = juce::GlyphArrangement::getStringWidth (f, groupCaption) + 8.0f;
         auto cap = juce::Rectangle<float> (box.getCentreX() - tw * 0.5f, box.getY() - 5.0f, tw, 10.0f);
         g.setColour (colours::metal);
         g.fillRect (cap);
         g.setFont (f);
-        g.setColour (colours::text.withAlpha (0.9f));
+        g.setColour (colours::dimText);
         g.drawText (groupCaption, cap, juce::Justification::centred);
     }
 }
@@ -698,16 +546,16 @@ void Section::resized()
     for (auto& c : controls)
         c->setBounds (r.removeFromLeft (w));
 }
-} // namespace steso::ui
+} // namespace sh812::ui
 
 //==============================================================================
-StesoLeadEditor::StesoLeadEditor (StesoLeadProcessor& p)
+Sh812Editor::Sh812Editor (Sh812Processor& p)
     : AudioProcessorEditor (&p),
       processor (p),
       keyboard (p.keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard),
       seqPanel (p)
 {
-    using namespace steso;
+    using namespace sh812;
     setLookAndFeel (&lnf);
     auto& s = p.apvts;
 
@@ -716,7 +564,7 @@ StesoLeadEditor::StesoLeadEditor (StesoLeadProcessor& p)
     osc1.add (s, pid::osc1PW, "PW");
     osc1.add (s, pid::osc1SubDiv, "Sub 1 Div");
     osc1.add (s, pid::mixSubh1, "Sub 1");
-    osc1.setGroup (3, juce::String::fromUTF8 ("UNDERTON 1 (SUB 1)"));
+    osc1.setGroup (3, "SUBHARMONIC 1");
 
     osc2.add (s, pid::osc2Wave, "Wave", true);
     osc2.add (s, pid::osc2Semi, "Semi");
@@ -724,7 +572,7 @@ StesoLeadEditor::StesoLeadEditor (StesoLeadProcessor& p)
     osc2.add (s, pid::osc2PW, "PW");
     osc2.add (s, pid::osc2SubDiv, "Sub 2 Div");
     osc2.add (s, pid::mixSubh2, "Sub 2");
-    osc2.setGroup (4, juce::String::fromUTF8 ("UNDERTON 2 (SUB 2)"));
+    osc2.setGroup (4, "SUBHARMONIC 2");
 
     osc3.add (s, pid::osc3Wave, "Wave", true);
     osc3.add (s, pid::osc3Semi, "Semi");
@@ -732,7 +580,7 @@ StesoLeadEditor::StesoLeadEditor (StesoLeadProcessor& p)
     osc3.add (s, pid::osc3PW, "PW");
     osc3.add (s, pid::osc3SubDiv, "Sub 3 Div");
     osc3.add (s, pid::mixSubh3, "Sub 3");
-    osc3.setGroup (4, juce::String::fromUTF8 ("UNDERTON 3 (SUB 3)"));
+    osc3.setGroup (4, "SUBHARMONIC 3");
 
     mixer.add (s, pid::mixOsc1, "Osc 1");
     mixer.add (s, pid::mixOsc2, "Osc 2");
@@ -789,7 +637,7 @@ StesoLeadEditor::StesoLeadEditor (StesoLeadProcessor& p)
         content.addAndMakeVisible (c);
 
     rebuildPresetList();
-    presetBox.setTextWhenNothingSelected (juce::String::fromUTF8 ("Förinställning (Preset)"));
+    presetBox.setTextWhenNothingSelected ("PRESET");
     presetBox.onChange = [this]
     {
         const int id = presetBox.getSelectedId();
@@ -805,10 +653,10 @@ StesoLeadEditor::StesoLeadEditor (StesoLeadProcessor& p)
     content.addAndMakeVisible (prevButton);
     content.addAndMakeVisible (nextButton);
 
-    saveButton.setTooltip (juce::String::fromUTF8 ("Spara inställningarna som egen förinställning (save as user preset): ")
-                           + StesoLeadProcessor::getUserPresetFolder().getFullPathName());
+    saveButton.setTooltip (juce::String ("Save the current settings as a user preset: ")
+                           + Sh812Processor::getUserPresetFolder().getFullPathName());
     saveButton.onClick = [this] { savePresetDialog(); };
-    deleteButton.setTooltip (juce::String::fromUTF8 ("Ta bort den valda egna förinställningen (delete the selected user preset)"));
+    deleteButton.setTooltip ("Delete the selected user preset");
     deleteButton.onClick = [this] { deletePresetDialog(); };
     content.addAndMakeVisible (saveButton);
     content.addAndMakeVisible (deleteButton);
@@ -817,20 +665,20 @@ StesoLeadEditor::StesoLeadEditor (StesoLeadProcessor& p)
     keyboard.setAvailableRange (24, 108);
     keyboard.setLowestVisibleKey (36);
     keyboard.setKeyWidth (22.0f);
-    // Gulnade tangenter.
-    keyboard.setColour (juce::MidiKeyboardComponent::whiteNoteColourId, juce::Colour (0xffaaa597));
+    // Elfenbensvita tangenter, svarta halvtoner.
+    keyboard.setColour (juce::MidiKeyboardComponent::whiteNoteColourId, juce::Colour (0xffd8d0bc));
     keyboard.setColour (juce::MidiKeyboardComponent::blackNoteColourId, juce::Colour (0xff141412));
-    keyboard.setColour (juce::MidiKeyboardComponent::keyDownOverlayColourId, steso::ui::colours::lampRed.withAlpha (0.55f));
-    keyboard.setColour (juce::MidiKeyboardComponent::mouseOverKeyOverlayColourId, steso::ui::colours::lampAmber.withAlpha (0.25f));
+    keyboard.setColour (juce::MidiKeyboardComponent::keyDownOverlayColourId, sh812::ui::colours::lampRed.withAlpha (0.55f));
+    keyboard.setColour (juce::MidiKeyboardComponent::mouseOverKeyOverlayColourId, sh812::ui::colours::lampAmber.withAlpha (0.25f));
     keyboard.setColour (juce::MidiKeyboardComponent::shadowColourId, juce::Colours::black.withAlpha (0.35f));
     keyboard.setColour (juce::MidiKeyboardComponent::keySeparatorLineColourId, juce::Colour (0xff6e6655));
     keyboard.setColour (juce::MidiKeyboardComponent::textLabelColourId, juce::Colour (0xff5d5647));
-    keyboard.setColour (juce::MidiKeyboardComponent::upDownButtonBackgroundColourId, steso::ui::colours::metal);
-    keyboard.setColour (juce::MidiKeyboardComponent::upDownButtonArrowColourId, steso::ui::colours::text);
+    keyboard.setColour (juce::MidiKeyboardComponent::upDownButtonBackgroundColourId, sh812::ui::colours::metal);
+    keyboard.setColour (juce::MidiKeyboardComponent::upDownButtonArrowColourId, sh812::ui::colours::text);
     keyboard.setWantsKeyboardFocus (false);
     content.addAndMakeVisible (keyboard);
     content.addAndMakeVisible (seqPanel);
-    brandHotspot.setTooltip ("falk elektro  ·  Bakelit v" STESO_VERSION);
+    brandHotspot.setTooltip (juce::String::fromUTF8 ("Falk Instruments  \xc2\xb7  SH-812 v") + SH812_VERSION);
     content.addAndMakeVisible (brandHotspot);
     // Panelerna skapades före setLookAndFeel: låt alla barn (t.ex. sifferrutor) byggas om med vårt skin.
     sendLookAndFeelChange();
@@ -846,8 +694,8 @@ StesoLeadEditor::StesoLeadEditor (StesoLeadProcessor& p)
     }
     seqToggle.setToggleState (showSeq, juce::dontSendNotification);
     keysToggle.setToggleState (showKeys, juce::dontSendNotification);
-    seqToggle.setTooltip (juce::String::fromUTF8 ("Visa/dölj stegsekvenseraren (show/hide step sequencer). Lampan lyser gult när den spelar."));
-    keysToggle.setTooltip (juce::String::fromUTF8 ("Visa/dölj klaviaturen (show/hide keyboard)"));
+    seqToggle.setTooltip ("Show/hide the step sequencer. The LED lights while it plays.");
+    keysToggle.setTooltip ("Show/hide the keyboard");
     seqToggle.onClick = [this] { setPanelsVisible (seqToggle.getToggleState(), showKeys); };
     keysToggle.onClick = [this] { setPanelsVisible (showSeq, keysToggle.getToggleState()); };
 
@@ -858,17 +706,17 @@ StesoLeadEditor::StesoLeadEditor (StesoLeadProcessor& p)
     startTimerHz (30);
 }
 
-StesoLeadEditor::~StesoLeadEditor()
+Sh812Editor::~Sh812Editor()
 {
     setLookAndFeel (nullptr);
 }
 
-int StesoLeadEditor::currentBaseHeight() const
+int Sh812Editor::currentBaseHeight() const
 {
     return synthH + (showSeq ? unitGap + seqH : 0) + (showKeys ? unitGap + keysH : 0);
 }
 
-void StesoLeadEditor::setPanelsVisible (bool sequencer, bool keys)
+void Sh812Editor::setPanelsVisible (bool sequencer, bool keys)
 {
     showSeq = sequencer;
     showKeys = keys;
@@ -879,7 +727,7 @@ void StesoLeadEditor::setPanelsVisible (bool sequencer, bool keys)
     applyPanelSize (getWidth() > 0 ? (float) getWidth() / (float) baseWidth : 1.0f);
 }
 
-void StesoLeadEditor::applyPanelSize (float scale)
+void Sh812Editor::applyPanelSize (float scale)
 {
     const int h = currentBaseHeight();
     seqPanel.setVisible (showSeq);
@@ -894,52 +742,40 @@ void StesoLeadEditor::applyPanelSize (float scale)
     repaint();
 }
 
-void StesoLeadEditor::paintOverChildren (juce::Graphics& g)
+void Sh812Editor::paintOverChildren (juce::Graphics& g)
 {
-    using namespace steso::ui;
+    using namespace sh812::ui;
     g.addTransform (content.getTransform());
     if (grimeOverlay.isNull())
         grimeOverlay = makeGrimeOverlay (baseWidth, baseHeight);
-
-    // Smuts och korn över allt, sedan punktljuset – per rackenhet, så att varje enhet har sin ljuskägla.
+    // Fint korn över allt (ojämnt tryck), mycket svagt.
     const int h = currentBaseHeight();
-    g.setOpacity (0.4f);
+    g.setOpacity (0.35f);
     g.drawImage (grimeOverlay, 0, 0, baseWidth, h, 0, 0, baseWidth, h);
     g.setOpacity (1.0f);
-
-    auto light = [&] (int y, int unitH, float strength)
-    {
-        const auto area = juce::Rectangle<float> (0.0f, (float) y, (float) baseWidth, (float) unitH);
-        juce::Graphics::ScopedSaveState save (g);
-        g.reduceClipRegion (area.toNearestInt());
-        g.setOpacity (strength);
-        drawSpotLight (g, area, { (float) baseWidth * 0.46f, (float) y + (float) unitH * 0.32f });
-    };
-    int y = 0;
-    // Svagt över kontrollerna – mörkret ligger i bakgrunden (paint), så att allt går att läsa.
-    light (y, synthH, 0.1f);
-    y += synthH;
-    if (showSeq)  { y += unitGap; light (y, seqH, 0.1f);  y += seqH; }
-    if (showKeys) { y += unitGap; light (y, keysH, 0.08f); }
 }
 
-void StesoLeadEditor::paint (juce::Graphics& g)
+void Sh812Editor::paint (juce::Graphics& g)
 {
-    using namespace steso::ui;
-    g.fillAll (juce::Colour (0xff0c0c0b));   // racket bakom enheterna
+    using namespace sh812::ui;
+    g.fillAll (juce::Colour (0xff1b1a18));   // bakom enheterna
 
     g.addTransform (content.getTransform());
     if (panelTexture.isNull())
         panelTexture = makePanelTexture (innerW, baseHeight);
 
-    // Rita en rackenhet: plåt med textur + rackfästen på båda sidor.
+    // En enhet: plåt med textur, fasad kant och skruvar i hörnen.
     auto drawUnit = [&] (int y, int h)
     {
         g.drawImage (panelTexture, earW, y, innerW, h, 0, y, innerW, h);
-        g.setColour (colours::engraveDark);
-        g.drawRect (juce::Rectangle<int> (earW, y, innerW, h), 1);
-        drawRackEar (g, juce::Rectangle<float> (0.0f, (float) y, (float) earW, (float) h));
-        drawRackEar (g, juce::Rectangle<float> ((float) (earW + innerW), (float) y, (float) earW, (float) h));
+        const auto r = juce::Rectangle<float> ((float) earW, (float) y, (float) innerW, (float) h);
+        g.setColour (juce::Colours::white.withAlpha (0.12f));
+        g.drawLine (r.getX() + 1.0f, r.getY() + 1.0f, r.getRight() - 1.0f, r.getY() + 1.0f, 1.5f);
+        g.setColour (juce::Colours::black.withAlpha (0.5f));
+        g.drawRect (r, 1.0f);
+        for (auto p : { juce::Point<float> (r.getX() + 11.0f, r.getY() + 11.0f), { r.getRight() - 11.0f, r.getY() + 11.0f },
+                        { r.getX() + 11.0f, r.getBottom() - 11.0f }, { r.getRight() - 11.0f, r.getBottom() - 11.0f } })
+            drawScrew (g, p, 5.0f, 0.4f + p.x * 0.01f + p.y * 0.013f);
     };
 
     int y = 0;
@@ -948,32 +784,16 @@ void StesoLeadEditor::paint (juce::Graphics& g)
     if (showSeq)  { y += unitGap; drawUnit (y, seqH);  y += seqH; }
     if (showKeys) { y += unitGap; drawUnit (y, keysH); y += keysH; }
 
-    // Punktljuset fullt på plåten (bakom kontrollerna): mörkt i kanterna utan att texten försvinner.
-    {
-        auto spot = [&] (int uy, int uh)
-        {
-            juce::Graphics::ScopedSaveState save (g);
-            const auto area = juce::Rectangle<float> (0.0f, (float) uy, (float) baseWidth, (float) uh);
-            g.reduceClipRegion (area.toNearestInt());
-            drawSpotLight (g, area, { (float) baseWidth * 0.46f, (float) uy + (float) uh * 0.32f });
-        };
-        int uy = 0;
-        spot (uy, synthH);
-        uy += synthH;
-        if (showSeq)  { uy += unitGap; spot (uy, seqH);  uy += seqH; }
-        if (showKeys) { uy += unitGap; spot (uy, keysH); }
-    }
-
-    // falk elektro längst upp till vänster, sedan produktnamnet. Versionen står undangömt nere i hörnet
-    // (och i loggans tooltip).
-    drawBrandHeader (g, juce::Rectangle<float> ((float) earW + 20.0f, 8.0f, 600.0f, 44.0f), "BAKELIT");
+    // Produktnamn uppe till vänster, Falk-monogrammet uppe till höger. Versionen svagt nere i hörnet.
+    drawBrandHeader (g, juce::Rectangle<float> ((float) earW + 28.0f, 16.0f, 400.0f, 44.0f), "SH-812", "POLYPHONIC SYNTHESIZER");
+    drawLogo (g, { (float) (earW + innerW) - 28.0f, 14.0f }, 36.0f);
     g.setFont (panelFont (9.0f, false));
-    g.setColour (colours::dimText.withAlpha (0.35f));
-    g.drawText ("v" STESO_VERSION, juce::Rectangle<float> ((float) (earW + innerW) - 70.0f, (float) synthH - 14.0f, 60.0f, 12.0f),
+    g.setColour (colours::dimText.withAlpha (0.5f));
+    g.drawText ("v" SH812_VERSION, juce::Rectangle<float> ((float) (earW + innerW) - 90.0f, (float) synthH - 16.0f, 60.0f, 12.0f),
                 juce::Justification::centredRight);
 }
 
-void StesoLeadEditor::resized()
+void Sh812Editor::resized()
 {
     const float scale = (float) getWidth() / (float) baseWidth;
     content.setTransform (juce::AffineTransform::scale (scale));
@@ -981,9 +801,10 @@ void StesoLeadEditor::resized()
     // --- Synthenheten
     auto r = juce::Rectangle<int> (earW, 0, innerW, synthH).reduced (12, 8);
 
-    brandHotspot.setBounds (earW + 20, 8, 330, 44);
-    auto header = r.removeFromTop (46);
-    header.removeFromLeft (404);
+    brandHotspot.setBounds (earW + 24, 12, 260, 44);
+    auto header = r.removeFromTop (50);
+    header.removeFromLeft (300);
+    header.removeFromRight (58);   // plats för Falk-monogrammet
     nextButton.setBounds (header.removeFromRight (34).reduced (0, 8));
     header.removeFromRight (4);
     presetBox.setBounds (header.removeFromRight (206).reduced (0, 8));
@@ -1039,7 +860,7 @@ void StesoLeadEditor::resized()
     }
 }
 
-void StesoLeadEditor::timerCallback()
+void Sh812Editor::timerCallback()
 {
     const int counter = processor.programChangeCounter.load();
     if (counter != lastProgramCounter)
@@ -1064,21 +885,21 @@ void StesoLeadEditor::timerCallback()
     if (v != lastVoices)
     {
         lastVoices = v;
-        output.setHeaderNote (juce::String::fromUTF8 ("STÄMMOR ") + juce::String (v) + "/"
-                              + juce::String (steso::dsp::SynthEngine::maxVoices));
+        output.setHeaderNote ("VOICES " + juce::String (v) + "/"
+                              + juce::String (sh812::dsp::SynthEngine::maxVoices));
     }
 }
 
-void StesoLeadEditor::rebuildPresetList()
+void Sh812Editor::rebuildPresetList()
 {
     presetBox.clear (juce::dontSendNotification);
     presetOrder.clear();
 
     // Egna presets överst.
-    userFiles = StesoLeadProcessor::getUserPresetFiles();
+    userFiles = Sh812Processor::getUserPresetFiles();
     if (! userFiles.isEmpty())
     {
-        presetBox.addSectionHeading ("Egna (User)");
+        presetBox.addSectionHeading ("User");
         for (int i = 0; i < userFiles.size(); ++i)
         {
             presetBox.addItem (userFiles[i].getFileNameWithoutExtension(), userIdBase + i);
@@ -1088,7 +909,7 @@ void StesoLeadEditor::rebuildPresetList()
 
     // Fabrikspresets grupperade per kategori (i den ordning kategorin först förekommer).
     // ID = programnummer + 1, så ordningen i listan påverkar inte sparade projekt.
-    const auto& presets = steso::getFactoryPresets();
+    const auto& presets = sh812::getFactoryPresets();
     juce::StringArray categories;
     for (const auto& pr : presets)
         categories.addIfNotAlreadyThere (pr.category);
@@ -1104,7 +925,7 @@ void StesoLeadEditor::rebuildPresetList()
     }
 }
 
-int StesoLeadEditor::currentUserIndex() const
+int Sh812Editor::currentUserIndex() const
 {
     const auto name = processor.getUserPresetName();
     if (name.isEmpty())
@@ -1116,7 +937,7 @@ int StesoLeadEditor::currentUserIndex() const
     return -1;
 }
 
-void StesoLeadEditor::selectEntry (int entry)
+void Sh812Editor::selectEntry (int entry)
 {
     if (entry >= 0)
     {
@@ -1132,7 +953,7 @@ void StesoLeadEditor::selectEntry (int entry)
     refreshPresetBox();
 }
 
-void StesoLeadEditor::refreshPresetBox()
+void Sh812Editor::refreshPresetBox()
 {
     const int userIndex = currentUserIndex();
     if (userIndex >= 0)
@@ -1145,7 +966,7 @@ void StesoLeadEditor::refreshPresetBox()
     deleteButton.setEnabled (userIndex >= 0);
 }
 
-void StesoLeadEditor::stepPreset (int delta)
+void Sh812Editor::stepPreset (int delta)
 {
     // Bläddra i samma ordning som listan visar (egna först, sedan per kategori).
     const int n = (int) presetOrder.size();
@@ -1158,22 +979,22 @@ void StesoLeadEditor::stepPreset (int delta)
     selectEntry (presetOrder[(size_t) ((pos + delta + n) % n)]);
 }
 
-void StesoLeadEditor::savePresetDialog()
+void Sh812Editor::savePresetDialog()
 {
-    const auto folder = StesoLeadProcessor::getUserPresetFolder();
+    const auto folder = Sh812Processor::getUserPresetFolder();
     auto suggested = processor.getUserPresetName();
     if (suggested.isEmpty())
         suggested = processor.getProgramName (processor.getCurrentProgram()) + " 2";
 
-    auto* window = new juce::AlertWindow (juce::String::fromUTF8 ("Spara förinställning (Save preset)"),
-                                          juce::String::fromUTF8 ("Namn (name). Sparas i (saved in):\n") + folder.getFullPathName(),
+    auto* window = new juce::AlertWindow ("Save preset",
+                                          "Name. Saved in:\n" + folder.getFullPathName(),
                                           juce::MessageBoxIconType::NoIcon, this);
     window->setLookAndFeel (&lnf);
     window->addTextEditor ("name", suggested);
-    window->addButton ("Spara (Save)", 1, juce::KeyPress (juce::KeyPress::returnKey));
-    window->addButton ("Avbryt (Cancel)", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    window->addButton ("Save", 1, juce::KeyPress (juce::KeyPress::returnKey));
+    window->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
 
-    juce::Component::SafePointer<StesoLeadEditor> safe (this);
+    juce::Component::SafePointer<Sh812Editor> safe (this);
     window->enterModalState (true, juce::ModalCallbackFunction::create ([safe, window] (int result)
     {
         if (result != 1 || safe == nullptr)
@@ -1192,8 +1013,8 @@ void StesoLeadEditor::savePresetDialog()
             {
                 juce::AlertWindow::showAsync (juce::MessageBoxOptions()
                                                   .withIconType (juce::MessageBoxIconType::WarningIcon)
-                                                  .withTitle ("Kunde inte spara (Could not save)")
-                                                  .withMessage (StesoLeadProcessor::getUserPresetFolder().getFullPathName())
+                                                  .withTitle ("Could not save")
+                                                  .withMessage (Sh812Processor::getUserPresetFolder().getFullPathName())
                                                   .withButton ("OK"), nullptr);
                 return;
             }
@@ -1201,16 +1022,16 @@ void StesoLeadEditor::savePresetDialog()
             safe->refreshPresetBox();
         };
 
-        const auto target = StesoLeadProcessor::getUserPresetFolder()
-                                .getChildFile (juce::File::createLegalFileName (name) + StesoLeadProcessor::userPresetExtension);
+        const auto target = Sh812Processor::getUserPresetFolder()
+                                .getChildFile (juce::File::createLegalFileName (name) + Sh812Processor::userPresetExtension);
         if (target.existsAsFile())
         {
             juce::AlertWindow::showAsync (juce::MessageBoxOptions()
                                               .withIconType (juce::MessageBoxIconType::QuestionIcon)
-                                              .withTitle (juce::String::fromUTF8 ("Skriva över? (Overwrite?)"))
-                                              .withMessage ("\"" + name + juce::String::fromUTF8 ("\" finns redan (already exists)."))
-                                              .withButton (juce::String::fromUTF8 ("Skriv över (Overwrite)"))
-                                              .withButton ("Avbryt (Cancel)"),
+                                              .withTitle ("Overwrite?")
+                                              .withMessage ("\"" + name + "\" already exists.")
+                                              .withButton ("Overwrite")
+                                              .withButton ("Cancel"),
                                           [doSave] (int r) { if (r == 1) doSave(); });
         }
         else
@@ -1220,20 +1041,20 @@ void StesoLeadEditor::savePresetDialog()
     }), true);
 }
 
-void StesoLeadEditor::deletePresetDialog()
+void Sh812Editor::deletePresetDialog()
 {
     const int index = currentUserIndex();
     if (index < 0)
         return;
 
     const auto file = userFiles[index];
-    juce::Component::SafePointer<StesoLeadEditor> safe (this);
+    juce::Component::SafePointer<Sh812Editor> safe (this);
     juce::AlertWindow::showAsync (juce::MessageBoxOptions()
                                       .withIconType (juce::MessageBoxIconType::QuestionIcon)
-                                      .withTitle (juce::String::fromUTF8 ("Ta bort förinställning? (Delete preset?)"))
+                                      .withTitle ("Delete preset?")
                                       .withMessage ("\"" + file.getFileNameWithoutExtension() + "\"")
-                                      .withButton (juce::String::fromUTF8 ("Ta bort (Delete)"))
-                                      .withButton ("Avbryt (Cancel)"),
+                                      .withButton ("Delete")
+                                      .withButton ("Cancel"),
                                   [safe, file] (int r)
     {
         if (r != 1 || safe == nullptr)

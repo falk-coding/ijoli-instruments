@@ -3,7 +3,7 @@
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <vector>
 
-namespace steso::dsp
+namespace sh812::dsp
 {
 // Stereo-delaylinje med linjär interpolation.
 class DelayLine
@@ -83,4 +83,4 @@ private:
     juce::SmoothedValue<float> wet;
     std::vector<float> wetL, wetR;
 };
-} // namespace steso::dsp
+} // namespace sh812::dsp

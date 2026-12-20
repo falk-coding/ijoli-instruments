@@ -1,6 +1,6 @@
 #include "SynthEngine.h"
 
-namespace steso::dsp
+namespace sh812::dsp
 {
 namespace
 {
@@ -595,4 +595,4 @@ void SynthEngine::allNotesOff (bool hard)
     sustained.fill (false);
     keyDown.fill (false);
 }
-} // namespace steso::dsp
+} // namespace sh812::dsp
