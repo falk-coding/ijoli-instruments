@@ -6,18 +6,18 @@
 #include "LookAndFeel.h"
 #include <memory>
 
-namespace modell4::ui
+namespace mdl4::ui
 {
 class ChordPage : public juce::Component
 {
 public:
-    ChordPage (Modell4Processor&, juce::Image panelImage);
+    ChordPage (Mdl4Processor&, juce::Image panelImage);
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
 
 private:
-    Modell4Processor& proc;
+    Mdl4Processor& proc;
     juce::Image panelImg;
     int selected = 0;            // 0..6 = ackord, 7..10 = progression
     bool dragStarted = false;
@@ -39,4 +39,4 @@ private:
     void paintSelector (juce::Graphics&, juce::Rectangle<float>, const juce::String& label, const juce::String& value) const;
     void paintMiniKeys (juce::Graphics&, juce::Rectangle<float>, const std::vector<int>& notes) const;
 };
-} // namespace modell4::ui
+} // namespace mdl4::ui

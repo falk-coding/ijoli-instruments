@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace modell4
+namespace mdl4
 {
 constexpr float kPi = 3.14159265358979f;
 constexpr float kTwoPi = 6.28318530717959f;
@@ -120,4 +120,4 @@ struct Allpass
         return z - g * v;
     }
 };
-} // namespace modell4
+} // namespace mdl4

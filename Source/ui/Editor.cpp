@@ -1,7 +1,7 @@
 #include "Editor.h"
 #include "../music/Theory.h"
 
-namespace modell4::ui
+namespace mdl4::ui
 {
 using namespace layout;
 constexpr const PanelLayout& L = kLayout;
@@ -12,7 +12,7 @@ namespace
     const char* kindName (Kind k) { return k == Kind::Large ? "large" : (k == Kind::Stepped ? "stepped" : "small"); }
 }
 
-Panel::Panel (Modell4Processor& p)
+Panel::Panel (Mdl4Processor& p)
     : proc (p)
 {
     panelImg = assets::image ("panel_bg.png");
@@ -45,7 +45,7 @@ Panel::Panel (Modell4Processor& p)
     // ACKORD-sidan ligger överst och visas med knappen i topplisten
     chordPage = std::make_unique<ChordPage> (proc, panelImg);
     addChildComponent (*chordPage);
-    pageBtn.setTitle ("ACKORD");
+    pageBtn.setTitle ("CHORDS");
     pageBtn.setClickingTogglesState (true);
     pageBtn.onClick = [this] { chordPage->setVisible (pageBtn.getToggleState()); };
     addAndMakeVisible (pageBtn);
@@ -78,13 +78,13 @@ void Panel::tick()
 
     // displaytext: seed, ackordbyte, oktavläge, latch – och antal toner i tonmaterialet
     auto raw = [&] (const char* pid) { return proc.apvts.getRawParameterValue (pid)->load(); };
-    static const char* byteNames[] = { "GLID", "DIREKT", "TAKT" };
+    static const char* byteNames[] = { "GLIDE", "DIRECT", "BAR" };
     const juce::String left = "SEED " + juce::String (juce::roundToInt (raw ("seed"))).paddedLeft ('0', 3)
                             + "  " + byteNames[juce::jlimit (0, 2, juce::roundToInt (raw ("byte")))]
-                            + "  " + (raw ("oktav") > 0.5f ? "STRIKT" : "FRI")
+                            + "  " + (raw ("oktav") > 0.5f ? "STRICT" : "FREE")
                             + (raw ("latch") > 0.5f ? "  LATCH" : "");
     const auto chordName = juce::String::fromUTF8 (theory::nameNotes (heldNotes).c_str());
-    const juce::String right = held == 0 ? "-- TON" : (chordName.isNotEmpty() ? chordName : juce::String (held) + " TON");
+    const juce::String right = held == 0 ? "-- NOTES" : (chordName.isNotEmpty() ? chordName : juce::String (held) + " NOTES");
     if (left != dispLeft || right != dispRight)
     {
         dispLeft = left; dispRight = right;
@@ -168,23 +168,22 @@ void Panel::paintSilkscreen (juce::Graphics& g)
         g.fillRect (cx - s * 0.3f, base + 6.0f, s * 0.6f, 1.5f);                // spegling
         g.fillRect (cx - s * 0.15f, base + 9.5f, s * 0.3f, 1.5f);
     }
-    // produktnamn (Eurostile-stil) och undertitel spärrad till exakt samma bredd, vänsterkanterna i liv
+    // produktnamn (Eurostile-stil) och undertitel – båda spärras till samma bredd, vänsterkanterna i liv
     {
-        const auto nameFont = theme::brandFont (21.0f);
-        const juce::String name ("MODELL 4");
-        const float nameW = juce::GlyphArrangement::getStringWidth (nameFont, name);
+        const juce::String name ("MDL4"), sub ("GENERATIVE AMBIENT");
+        auto nameFont = theme::brandFont (26.0f);
+        auto subFont = theme::labelFont (10.0f, false).withExtraKerningFactor (0.0f);
+        const float nameW0 = juce::GlyphArrangement::getStringWidth (nameFont, name);
+        const float subW0 = juce::GlyphArrangement::getStringWidth (subFont, sub);
+        const float target = juce::jmax (nameW0, subW0);
+        nameFont = nameFont.withExtraKerningFactor ((target - nameW0) / (float) (name.length() - 1) / nameFont.getHeight());
+        subFont = subFont.withExtraKerningFactor ((target - subW0) / (float) (sub.length() - 1) / subFont.getHeight());
         g.setColour (theme::silk);
         g.setFont (nameFont);
-        g.drawText (name, juce::Rectangle<float> (L.logoX, L.logoY + 2, 300, 24), juce::Justification::centredLeft, false);
-
-        const juce::String sub ("GENERATIV AMBIENT");
-        auto subFont = theme::labelFont (10.0f, false).withExtraKerningFactor (0.0f);
-        const float plainW = juce::GlyphArrangement::getStringWidth (subFont, sub);
-        const float extra = (nameW - plainW) / (float) (sub.length() - 1);     // jämnt fördelat mellanrum
-        subFont = subFont.withExtraKerningFactor (extra / subFont.getHeight());
+        g.drawText (name, juce::Rectangle<float> (L.logoX, L.logoY - 1, target + 40, 28), juce::Justification::centredLeft, false);
         g.setColour (theme::silkDim);
         g.setFont (subFont);
-        g.drawText (sub, juce::Rectangle<float> (L.logoX, L.logoY + 27, nameW + 20, 12), juce::Justification::centredLeft, false);
+        g.drawText (sub, juce::Rectangle<float> (L.logoX, L.logoY + 27, target + 20, 12), juce::Justification::centredLeft, false);
     }
 
     g.setColour (theme::silkDim);
@@ -242,7 +241,7 @@ void Panel::paintSilkscreen (juce::Graphics& g)
 
     // ACKORD-knappens etikett
     {
-        const auto label = juce::String ("ACKORD");
+        const auto label = juce::String ("CHORDS");
         const float tw = juce::GlyphArrangement::getStringWidth (theme::labelFont (10.0f), label) + 8.0f;
         const auto& b = kChord.pageButton;
         const auto box = juce::Rectangle<float> (b.x + b.w * 0.5f - tw * 0.5f, b.y + b.h + 2, tw, 12);
@@ -345,7 +344,7 @@ void Panel::paintDisplay (juce::Graphics& g)
     g.drawText (dispRight, inner, juce::Justification::centredRight, false);
 }
 
-Editor::Editor (Modell4Processor& p) : juce::AudioProcessorEditor (p), panel (p)
+Editor::Editor (Mdl4Processor& p) : juce::AudioProcessorEditor (p), panel (p)
 {
     setLookAndFeel (&lnf);
     panel.setLookAndFeel (&lnf);
@@ -372,4 +371,4 @@ void Editor::resized()
     panel.setTransform (juce::AffineTransform::scale (s));
     panel.setBounds (0, 0, (int) L.refW, (int) L.refH);
 }
-} // namespace modell4::ui
+} // namespace mdl4::ui

@@ -1,11 +1,11 @@
 #pragma once
-// modell4 – generativ ambientmotor. Ingen JUCE: samma kod används av pluginet och av testerna.
+// mdl4 – generativ ambientmotor. Ingen JUCE: samma kod används av pluginet och av testerna.
 // Tonmaterialet = de MIDI-toner som hålls (eller ligger kvar via Latch).
 #include "Dsp.h"
 #include <array>
 #include <atomic>
 
-namespace modell4
+namespace mdl4
 {
 struct Params
 {
@@ -131,4 +131,4 @@ private:
 
     void control();
 };
-} // namespace modell4
+} // namespace mdl4

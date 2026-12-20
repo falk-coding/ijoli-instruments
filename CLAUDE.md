@@ -1,12 +1,12 @@
-# modell4 – regler för Claude
+# mdl4 – regler för Claude
 
-Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **modell4** (endast gemener), tillverkare **Falk Instruments**.
+Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **mdl4** (endast gemener), tillverkare **Falk Instruments**.
 Spec: `PLUGIN-SPEC.md`. Webbversionen i `docs/` är ljudreferens.
 
 Användaren (Hans) är inte utvecklare: förklara i klartext, ge enkla steg för git/GitHub, dumpa inte kod i svaren.
 
 ## Låsta id:n – får aldrig ändras
-- Tillverkarkod `Falk`, pluginkod `Mdl4`, BUNDLE_ID `com.falkinstruments.modell4`.
+- Tillverkarkod `Falk`, pluginkod `Mdl4`, BUNDLE_ID `com.falkinstruments.mdl4`.
 - Parameter-id:n i `Source/plugin/Parameters.h`. Nya parametrar får läggas till, befintliga får inte byta id eller betydelse.
 Annars hittar DAW:arna inte sparade projekt och automation.
 
@@ -15,7 +15,7 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - `Source/music/` – musikteori (ackord, progressioner, ackordnamn). Ren C++, ingen DSP – får användas av både UI och tester.
 - `Source/plugin/` – processor, parameterkoppling och MIDI-export. Enda bryggan mellan motor och UI.
 - `Source/ui/` – allt visuellt. UI:t pratar bara med parametrar via id och läser motorns atomiska visningsflaggor; det anropar aldrig DSP-kod.
-- `assets/` – PNG-filer, `fonts/` – typsnitt. Byggs in via BinaryData (`Modell4Assets`).
+- `assets/` – PNG-filer, `fonts/` – typsnitt. Byggs in via BinaryData (`Mdl4Assets`).
 
 ## UI-regler
 1. **Separat UI-lager** i `Source/ui/`. Blanda aldrig ritkod, färger eller typsnitt med DSP.
@@ -23,8 +23,9 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 3. **All layout på ett ställe:** `Source/ui/Layout.h` (positioner för rattar, knappar, etiketter, sektioner, klaviatur). `tools/preview.py` läser samma fil – behåll radformatet.
 4. **Färger och typsnitt** bara i `Source/ui/Theme.h`.
 5. **PNG-assets med reserv (exakta namn, bas 1000×470):** `panel_bg.png` (1000×470), `wear_overlay.png` (1000×470, valfri, ritas under texten), `knob_large_strip.png` (112×112/ruta, 128 vertikalt), `knob_small_strip.png` (64×64/ruta, 128 vertikalt, även stegade vred), `switch_toggle_strip.png` (48×48/ruta, 2 vertikalt: av/på), `pad_rubber_sheet.png` (120×120/ruta, 2 vertikalt, reserverad), `logo_mark.png` (falk-monogrammet, off-white på transparent, valfri – reserv: vektorsol). Antal rutor räknas från bilden. Placeholders genereras av `tools/make_assets.py`. Saknas eller är en fil trasig ritar komponenten en vektorversion – pluginet får aldrig gå sönder av en saknad bild. Filer läggs i `assets/` och plockas upp automatiskt av CMake.
-6. **Estetik:** genuin 1970/80-talshårdvara. Varm, mörk, matt och lite sliten plåt (gråbrun), off-white silkscreen med **typografi som riktiga paneler**: etiketter i smal grotesk (TeX Gyre Heros Cn ≈ Helvetica Condensed, versaler), rubriker i Heros Bold (spärrade versaler), produktnamnet MODELL 4 i Eurostile-stil (Michroma ≈ Microgramma Extended), undertiteln spärrad till samma bredd; monospace (DejaVu Sans Mono) **bara** i displayen, diskreta varma LED-lampor (bärnsten). **Inga neonfärger, ingen glow, inga gradienter som glänser, inga moderna "kort".**
-7. **Rapportera UI-ändringar:** varje gång UI:t ändras, beskriv kort i klartext vad som ändrades (vad som flyttats, lagts till, bytt utseende) – utan att dumpa kod.
+6. **Estetik:** genuin 1970/80-talshårdvara. Varm, mörk, matt och lite sliten plåt (gråbrun), off-white silkscreen med **typografi som riktiga paneler**: etiketter i smal grotesk (TeX Gyre Heros Cn ≈ Helvetica Condensed, versaler), rubriker i Heros Bold (spärrade versaler), produktnamnet MDL4 i Eurostile-stil (Michroma ≈ Microgramma Extended), undertiteln spärrad till samma bredd; monospace (DejaVu Sans Mono) **bara** i displayen, diskreta varma LED-lampor (bärnsten). **Inga neonfärger, ingen glow, inga gradienter som glänser, inga moderna "kort".**
+7. **All text i produkten är på engelska:** panelens etiketter, parameternamn (syns i DAW:en), presets, displayen, ACKORD-sidan (CHORDS), installationsfiler, release-texter och webbversionen. Svar till Hans skrivs på svenska.
+8. **Rapportera UI-ändringar:** varje gång UI:t ändras, beskriv kort i klartext vad som ändrades (vad som flyttats, lagts till, bytt utseende) – utan att dumpa kod.
 
 ## Ljudmotorns regler
 - All slump via `Rng` seedad från parametern Seed; nollställs vid transportstart → bounce = uppspelning.

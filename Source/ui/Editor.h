@@ -7,19 +7,19 @@
 #include <memory>
 #include <vector>
 
-namespace modell4::ui
+namespace mdl4::ui
 {
 // Allt ritas i referensstorlek; Panel skalas som helhet.
 class Panel : public juce::Component
 {
 public:
-    explicit Panel (Modell4Processor&);
+    explicit Panel (Mdl4Processor&);
     void paint (juce::Graphics&) override;
     void resized() override;
     void tick();
 
 private:
-    Modell4Processor& proc;
+    Mdl4Processor& proc;
     juce::Image panelImg, wearImg, logoImg, silkCache;   // silkCache: allt tryck, med ojämnhet
     std::vector<std::unique_ptr<juce::Slider>> sliders;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAtt;
@@ -41,7 +41,7 @@ private:
 class Editor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-    explicit Editor (Modell4Processor&);
+    explicit Editor (Mdl4Processor&);
     ~Editor() override;
     void resized() override;
     void paint (juce::Graphics&) override;
@@ -51,4 +51,4 @@ private:
     LookAndFeel lnf;
     Panel panel;
 };
-} // namespace modell4::ui
+} // namespace mdl4::ui

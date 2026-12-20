@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Förhandsvisning av modell4s panel utan JUCE: läser Source/ui/Layout.h och assets/*.png och ritar
+"""Förhandsvisning av mdl4s panel utan JUCE: läser Source/ui/Layout.h och assets/*.png och ritar
 samma sak som editorn (bakgrund, slitage, rattar, knappar, silkscreen, klaviatur).
 Displayen visar exempeltext (seed 001, glid, fri, latch, 5 toner).
 
@@ -30,7 +30,7 @@ DEFAULTS = dict(droneLvl=.55, droneTone=.35, sub=.5, width=.4, padLvl=.5, padTon
                 pulseLvl=.3, steps=1.0, hits=.267, rot=0, dens=.7, klang=.4, rain=0, wind=.15, crick=0, sea=0,
                 rum=.7, size=.7, dark=.5, eko=.3, ekoTid=.25, fb=.5, warm=.3, ljus=.5, rorelse=.4, vol=.8, seed=0, byte=0)
 TOGGLES_ON = {"fxOn": True, "latch": True, "oktav": False}
-TICKS = {"byte": ["GLID", "DIREKT", "TAKT"]}
+TICKS = {"byte": ["GLIDE", "DIRECT", "BAR"]}
 EXAMPLE_MAT = {45, 57, 60, 64, 71}
 EXAMPLE_SOUND = {45, 57, 64, 71, 76}
 
@@ -94,7 +94,7 @@ def frame(strip, pos):
 
 # --- liten kopia av Source/music/Theory.cpp för förhandsvisningen ---
 MODES = [[0, 2, 3, 5, 7, 8, 10], [0, 2, 3, 5, 7, 9, 10], [0, 1, 3, 5, 7, 8, 10], [0, 2, 4, 6, 7, 9, 11], [0, 2, 4, 5, 7, 9, 10], [0, 2, 4, 5, 7, 9, 11]]
-MODE_NAMES = ["MOLL", "DORISK", "FRYGISK", "LYDISK", "MIXOLYD.", "DUR"]
+MODE_NAMES = ["MINOR", "DORIAN", "PHRYGIAN", "LYDIAN", "MIXOLYD.", "MAJOR"]
 SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 FLAT = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 ROM_UP = ["I", "II", "III", "IV", "V", "VI", "VII"]; ROM_LO = [r.lower() for r in ROM_UP]
@@ -182,13 +182,12 @@ def main():
     if mark:
         mw = ms * mark.width / mark.height
         img.alpha_composite(mark.resize((int(s(mw)), int(s(ms))), Image.LANCZOS), (int(s(L["mark"][0])), int(s(L["mark"][1]))))
-    nf = brand(21 * S)
-    name_w = d.textlength("MODELL 4", font=nf) / S
-    text(lx, ly + 2, 300, 24, "MODELL 4", nf, SILK, "l", track=0)
-    sf = label(10 * S, False)
-    plain = d.textlength("GENERATIV AMBIENT", font=sf) / S
-    tr = (name_w - plain) / (len("GENERATIV AMBIENT") - 1) / (sf.size * 1.17 / S)
-    text(lx, ly + 27, name_w + 20, 12, "GENERATIV AMBIENT", sf, SILK_DIM, "l", track=tr)
+    nf, sf = brand(26 * S), label(10 * S, False)
+    name, sub = "MDL4", "GENERATIVE AMBIENT"
+    nw, sw = d.textlength(name, font=nf) / S, d.textlength(sub, font=sf) / S
+    target = max(nw, sw)
+    text(lx, ly - 1, target + 40, 28, name, nf, SILK, "l", track=(target - nw) / (len(name) - 1) / (nf.size * 1.17 / S))
+    text(lx, ly + 27, target + 20, 12, sub, sf, SILK_DIM, "l", track=(target - sw) / (len(sub) - 1) / (sf.size * 1.17 / S))
     text(L["led"][0] + 9, L["led"][1] - 7, 40, 14, "MIDI", label(10 * S), SILK_DIM, "l")
     # sektioner: sliten ram med rubrik i överkanten; DRONE/MAKRO tydligare + infälld platta
     for (lab, x, y, w, h, fr) in L["sections"]:
@@ -238,7 +237,7 @@ def main():
     d.rectangle([s(dx), s(dy), s(dx + dw), s(dy + 3)], fill=(0, 0, 0, 115))
     fd = mono(14 * S)
     text(dx + 10, dy, dw - 20, dh, "8" * 34, fd, (32, 22, 14), "l")
-    text(dx + 10, dy, dw - 20, dh, "SEED 001  GLID  FRI  LATCH", fd, (224, 148, 60), "l")
+    text(dx + 10, dy, dw - 20, dh, "SEED 001  GLIDE  FREE  LATCH", fd, (224, 148, 60), "l")
     bb = d.textbbox((0, 0), "Am9", font=fd)
     d.text((s(dx + dw - 10) - (bb[2] - bb[0]) - bb[0], s(dy) + (s(dh) - (bb[3] - bb[1])) / 2 - bb[1]), "Am9", font=fd, fill=(224, 148, 60))
 
@@ -279,10 +278,10 @@ def main():
     if tg:
         img.alpha_composite(frame(tg, 1.0 if ackord else 0.0).resize((int(s(hv[2])), int(s(hv[3]))), Image.LANCZOS), (int(s(hv[0])), int(s(hv[1]))))
     f = label(10 * S)
-    tw = (d.textlength("ACKORD", font=f) + 0.06 * f.size * 1.17 * 5) / S + 8
+    tw = (d.textlength("CHORDS", font=f) + 0.06 * f.size * 1.17 * 5) / S + 8
     bx = hv[0] + hv[2] / 2 - tw / 2
     d.rectangle([s(bx), s(hv[1] + hv[3] + 2), s(bx + tw), s(hv[1] + hv[3] + 14)], fill=SILK_LABEL)
-    text(bx, hv[1] + hv[3] + 2, tw, 12, "ACKORD", f, (59, 52, 45))
+    text(bx, hv[1] + hv[3] + 2, tw, 12, "CHORDS", f, (59, 52, 45))
 
     if ackord:
         P = chord_page(img, d, S, L)
@@ -299,11 +298,11 @@ def main():
             for (t, xx, ww, al) in (("<", x, 22, "c"), (">", x + w - 22, 22, "c"), (val, x + 22, w - 44, "c")):
                 text(xx, y, ww, h, t, mono(14 * S), (224, 148, 60), al)
         names = FLAT if flats(key, mode) else SHARP
-        selector(P["ks"], "TONART", names[key]); selector(P["ms"], "LÄGE", MODE_NAMES[mode])
+        selector(P["ks"], "KEY", names[key]); selector(P["ms"], "MODE", MODE_NAMES[mode])
         hx, hy, hw, hh = P["hint"]
-        text(hx, hy, hw, hh, "DRA EN RUTA TILL SEQUENCERN  ·  VARJE TON SKRIVS UT  ·  ELLER MARKERA OCH SPARA .MID", label(10 * S, False), SILK_DIM, "r")
+        text(hx, hy, hw, hh, "DRAG A TILE TO THE SEQUENCER  ·  EVERY NOTE WRITTEN OUT  ·  OR SELECT AND SAVE .MID", label(10 * S, False), SILK_DIM, "r")
         cx, cy, cw, ch, cg = P["c"]; px, py, pw, ph, pg = P["p"]
-        for (yy, t) in ((P["chY"], "ACKORD  (4 TAKTER)"), (P["prY"], "PROGRESSIONER  (2 TAKTER PER ACKORD)")):
+        for (yy, t) in ((P["chY"], "CHORDS  (4 BARS)"), (P["prY"], "PROGRESSIONS  (2 BARS PER CHORD)")):
             fh = head(12 * S)
             tw = (d.textlength(t, font=fh) + 0.14 * fh.size * 1.17 * (len(t) - 1)) / S + 16
             d.line([s(cx + tw), s(yy), s(956), s(yy)], fill=SILK_DIM + (150,), width=max(1, int(S)))
@@ -334,12 +333,12 @@ def main():
             led(x + pw - 9.5, py + 9.5, 7, P["sel"] == 7 + i)
             text(x, py + 8, pw, 26, " - ".join(diatonic(key, mode, dg)[2] for dg in degs), head(14 * S), SILK)
             text(x, py + 38, pw, 18, "  ·  ".join(diatonic(key, mode, dg)[1] for dg in degs), label(11.5 * S), SILK_LABEL)
-            text(x, py + 60, pw, 14, "8 TAKTER", label(9 * S, False), SILK_DIM)
+            text(x, py + 60, pw, 14, "8 BARS", label(9 * S, False), SILK_DIM)
         sbx, sby, sbw, sbh = 816, 398, 144, 32
         d.rounded_rectangle([s(sbx), s(sby), s(sbx + sbw), s(sby + sbh)], radius=s(2), fill=(0, 0, 0, 140))
         d.rounded_rectangle([s(sbx + 1.5), s(sby + 1.5), s(sbx + sbw - 1.5), s(sby + sbh - 1.5)], radius=s(1.5), fill=(37, 34, 31))
         d.rectangle([s(sbx + 10), s(sby + 9), s(sbx + sbw - 10), s(sby + sbh - 9)], fill=SILK_LABEL)
-        text(sbx + 10, sby + 9, sbw - 20, sbh - 18, "SPARA .MID", label(10 * S), (59, 52, 45))
+        text(sbx + 10, sby + 9, sbw - 20, sbh - 18, "SAVE .MID", label(10 * S), (59, 52, 45))
 
     img.convert("RGB").save(out)
     print(out)

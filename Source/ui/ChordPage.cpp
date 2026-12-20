@@ -2,7 +2,7 @@
 #include "../plugin/MidiExport.h"
 #include "Layout.h"
 
-namespace modell4::ui
+namespace mdl4::ui
 {
 using namespace layout;
 constexpr const ChordLayout& C = kChord;
@@ -14,7 +14,7 @@ namespace
     bool isBlackKey (int n) { const int p = n % 12; return p == 1 || p == 3 || p == 6 || p == 8 || p == 10; }
 }
 
-ChordPage::ChordPage (Modell4Processor& p, juce::Image panelImage) : proc (p), panelImg (std::move (panelImage))
+ChordPage::ChordPage (Mdl4Processor& p, juce::Image panelImage) : proc (p), panelImg (std::move (panelImage))
 {
     setOpaque (true);
 }
@@ -87,8 +87,8 @@ void ChordPage::save()
 {
     int bars = 4; juce::String name;
     const auto chords = tileChords (selected, bars, name);
-    chooser = std::make_unique<juce::FileChooser> ("Spara MIDI", juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
-                                                       .getChildFile (juce::File::createLegalFileName ("modell4 " + name) + ".mid"), "*.mid");
+    chooser = std::make_unique<juce::FileChooser> ("Save MIDI", juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
+                                                       .getChildFile (juce::File::createLegalFileName ("mdl4 " + name) + ".mid"), "*.mid");
     chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,
                           [chords, bars] (const juce::FileChooser& fc)
                           {
@@ -171,12 +171,12 @@ void ChordPage::paint (juce::Graphics& g)
     const bool flats = theory::usesFlats (key(), mode());
     static const char* sharp[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
     static const char* flat[12]  = { "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B" };
-    paintSelector (g, local (C.keySel.x, C.keySel.y, C.keySel.w, C.keySel.h), "TONART", (flats ? flat : sharp)[key()]);
-    paintSelector (g, local (C.modeSel.x, C.modeSel.y, C.modeSel.w, C.modeSel.h), juce::String::fromUTF8 ("LÄGE"), theory::modeName (mode()));
+    paintSelector (g, local (C.keySel.x, C.keySel.y, C.keySel.w, C.keySel.h), "KEY", (flats ? flat : sharp)[key()]);
+    paintSelector (g, local (C.modeSel.x, C.modeSel.y, C.modeSel.w, C.modeSel.h), juce::String ("MODE"), theory::modeName (mode()));
 
     g.setColour (theme::silkDim);
     g.setFont (theme::labelFont (10.0f, false));
-    g.drawText (juce::String::fromUTF8 ("DRA EN RUTA TILL SEQUENCERN  \xc2\xb7  VARJE TON SKRIVS UT  \xc2\xb7  ELLER MARKERA OCH SPARA .MID"),
+    g.drawText (juce::String::fromUTF8 ("DRAG A TILE TO THE SEQUENCER  \xc2\xb7  EVERY NOTE WRITTEN OUT  \xc2\xb7  OR SELECT AND SAVE .MID"),
                 local (C.hint.x, C.hint.y, C.hint.w, C.hint.h), juce::Justification::centredRight, false);
 
     auto header = [&] (float y, const char* text)
@@ -191,8 +191,8 @@ void ChordPage::paint (juce::Graphics& g)
         g.setColour (theme::silk);
         g.drawText (t, juce::Rectangle<float> (local (C.chordX, 0, 0, 0).getX(), ly - 9, tw, 18), juce::Justification::centredLeft, false);
     };
-    header (C.chordHeaderY, "ACKORD  (4 TAKTER)");
-    header (C.progHeaderY, "PROGRESSIONER  (2 TAKTER PER ACKORD)");
+    header (C.chordHeaderY, "CHORDS  (4 BARS)");
+    header (C.progHeaderY, "PROGRESSIONS  (2 BARS PER CHORD)");
 
     for (int i = 0; i < 7; ++i)
     {
@@ -230,7 +230,7 @@ void ChordPage::paint (juce::Graphics& g)
         g.drawText (names.joinIntoString (juce::String::fromUTF8 ("  \xc2\xb7  ")), r.withHeight (18).translated (0, 38), juce::Justification::centred, false);
         g.setColour (theme::silkDim);
         g.setFont (theme::labelFont (9.0f, false));
-        g.drawText ("8 TAKTER", r.withHeight (14).translated (0, 60), juce::Justification::centred, false);
+        g.drawText ("8 BARS", r.withHeight (14).translated (0, 60), juce::Justification::centred, false);
     }
 
     // SPARA .MID – tryckknapp med inverterad etikett
@@ -244,6 +244,6 @@ void ChordPage::paint (juce::Graphics& g)
     g.fillRect (lab);
     g.setColour (theme::plate);
     g.setFont (theme::labelFont (10.0f));
-    g.drawText ("SPARA .MID", lab, juce::Justification::centred, false);
+    g.drawText ("SAVE .MID", lab, juce::Justification::centred, false);
 }
-} // namespace modell4::ui
+} // namespace mdl4::ui

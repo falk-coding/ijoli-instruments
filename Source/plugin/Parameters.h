@@ -4,7 +4,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "../engine/Engine.h"
 
-namespace modell4::params
+namespace mdl4::params
 {
 // Id:n får inte bytas efter release (sparade projekt och automation pekar på dem).
 namespace id
@@ -29,4 +29,4 @@ private:
     std::atomic<float>* v[33] {};
     int n = 0;
 };
-} // namespace modell4::params
+} // namespace mdl4::params

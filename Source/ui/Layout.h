@@ -1,6 +1,6 @@
 #pragma once
 // ============================================================================
-//  modell4 – ALL LAYOUT PÅ ETT STÄLLE: struct PanelLayout / kLayout nedan.
+//  mdl4 – ALL LAYOUT PÅ ETT STÄLLE: struct PanelLayout / kLayout nedan.
 //  Koordinater i referensstorleken 1000 × 470 (= panel_bg.png). Fönstret skalas proportionellt.
 //  Rattarnas storlek = filmstrip-rutornas storlek (small 64, large 112), toggle 48, pad 120.
 //  Ändra här för att flytta saker. Inget här rör DSP eller parameterkopplingar.
@@ -8,7 +8,7 @@
 // ============================================================================
 #include <array>
 
-namespace modell4::ui::layout
+namespace mdl4::ui::layout
 {
 enum class Kind { Small, Large, Stepped };   // Stepped = vred för val-parametrar (använder small-strippen)
 
@@ -45,57 +45,57 @@ inline constexpr PanelLayout kLayout {
     {{
         { "DRONE",     20,  74, 230, 180, 2 },
         { "PAD",      260,  74, 230, 180, 1 },
-        { "PULS",     500,  74, 290, 180, 1 },
-        { "MAKRO",    800,  74, 180, 370, 2 },
-        { "FÄLT",      20, 264, 230, 180, 1 },
-        { "RUM",      260, 264, 330, 180, 1 },
-        { "STYRNING", 600, 264, 190, 180, 1 },
+        { "PULSE",    500,  74, 290, 180, 1 },
+        { "MACRO",    800,  74, 180, 370, 2 },
+        { "FIELD",     20, 264, 230, 180, 1 },
+        { "SPACE",    260, 264, 330, 180, 1 },
+        { "CONTROL",  600, 264, 190, 180, 1 },
     }},
 
     {{
         // drone
-        { "droneLvl",  "NIVÅ",        80, 122, Kind::Small },
-        { "droneTone", "TON",        190, 122, Kind::Small },
+        { "droneLvl",  "LEVEL",        80, 122, Kind::Small },
+        { "droneTone", "TONE",        190, 122, Kind::Small },
         { "sub",       "SUB",         80, 204, Kind::Small },
-        { "width",     "BREDD",      190, 204, Kind::Small },
+        { "width",     "WIDTH",      190, 204, Kind::Small },
         // pad
-        { "padLvl",    "NIVÅ",       320, 122, Kind::Small },
-        { "padTone",   "TON",        430, 122, Kind::Small },
-        { "glide",     "GLID",       320, 204, Kind::Small },
-        { "change",    "FÖRÄNDRING", 430, 204, Kind::Small },
+        { "padLvl",    "LEVEL",       320, 122, Kind::Small },
+        { "padTone",   "TONE",        430, 122, Kind::Small },
+        { "glide",     "GLIDE",       320, 204, Kind::Small },
+        { "change",    "EVOLVE", 430, 204, Kind::Small },
         // puls
-        { "pulseLvl",  "NIVÅ",       545, 122, Kind::Small },
-        { "steps",     "STEG",       645, 122, Kind::Small },
-        { "hits",      "SLAG",       745, 122, Kind::Small },
-        { "dens",      "TÄTHET",     545, 204, Kind::Small },
-        { "klang",     "KLANG",      645, 204, Kind::Small },
-        { "rot",       "ROTATION",   745, 204, Kind::Small },
+        { "pulseLvl",  "LEVEL",       545, 122, Kind::Small },
+        { "steps",     "STEPS",       645, 122, Kind::Small },
+        { "hits",      "HITS",       745, 122, Kind::Small },
+        { "dens",      "DENSITY",     545, 204, Kind::Small },
+        { "klang",     "TIMBRE",      645, 204, Kind::Small },
+        { "rot",       "ROTATE",   745, 204, Kind::Small },
         // makro
-        { "ljus",      "LJUS",       890, 148, Kind::Large },
-        { "rorelse",   "RÖRELSE",    890, 284, Kind::Large },
-        { "vol",       "VOLYM",      890, 394, Kind::Small },
+        { "ljus",      "BRIGHT",       890, 148, Kind::Large },
+        { "rorelse",   "MOTION",    890, 284, Kind::Large },
+        { "vol",       "VOLUME",      890, 394, Kind::Small },
         // fält
-        { "rain",      "REGN",        80, 314, Kind::Small },
-        { "wind",      "VIND",       190, 314, Kind::Small },
-        { "crick",     "SYRSOR",      80, 396, Kind::Small },
-        { "sea",       "HAV",        190, 396, Kind::Small },
+        { "rain",      "RAIN",        80, 314, Kind::Small },
+        { "wind",      "WIND",       190, 314, Kind::Small },
+        { "crick",     "CRICKETS",      80, 396, Kind::Small },
+        { "sea",       "SEA",        190, 396, Kind::Small },
         // rum
-        { "rum",       "RUM",        300, 314, Kind::Small },
-        { "size",      "STORLEK",    380, 314, Kind::Small },
-        { "dark",      "MÖRKER",     460, 314, Kind::Small },
-        { "warm",      "VÄRME",      540, 314, Kind::Small },
-        { "eko",       "EKO",        300, 396, Kind::Small },
-        { "ekoTid",    "EKOTID",     380, 396, Kind::Stepped },
-        { "fb",        "ÅTERKOPPL.", 460, 396, Kind::Small },
+        { "rum",       "REVERB",        300, 314, Kind::Small },
+        { "size",      "SIZE",    380, 314, Kind::Small },
+        { "dark",      "DARKNESS",     460, 314, Kind::Small },
+        { "warm",      "WARMTH",      540, 314, Kind::Small },
+        { "eko",       "ECHO",        300, 396, Kind::Small },
+        { "ekoTid",    "ECHO TIME",     380, 396, Kind::Stepped },
+        { "fb",        "FEEDBACK", 460, 396, Kind::Small },
         // styrning
         { "seed",      "SEED",       650, 320, Kind::Small },
-        { "byte",      "BYTE",       740, 320, Kind::Stepped },
+        { "byte",      "TRANSITION",       740, 320, Kind::Stepped },
     }},
 
     {{
-        { "fxOn",  "RUM PÅ", 516, 380 },
+        { "fxOn",  "FX ON",  516, 380 },
         { "latch", "LATCH",  626, 380 },
-        { "oktav", "STRIKT", 716, 380 },
+        { "oktav", "STRICT", 716, 380 },
     }},
 
     {{
@@ -104,13 +104,13 @@ inline constexpr PanelLayout kLayout {
 
     {},
 };
-} // namespace modell4::ui::layout
+} // namespace mdl4::ui::layout
 
 // ============================================================================
 //  ACKORD-sidan (ligger över rattsektionerna när knappen ACKORD är intryckt).
 //  Samma referenskoordinater som panelen.
 // ============================================================================
-namespace modell4::ui::layout
+namespace mdl4::ui::layout
 {
 struct ChordLayout
 {
@@ -136,4 +136,4 @@ inline constexpr ChordLayout kChord {
     40.0f, 306.0f, 222.0f, 80.0f, 10.0f,
     { 816.0f, 398.0f, 144.0f, 32.0f },
 };
-} // namespace modell4::ui::layout
+} // namespace mdl4::ui::layout

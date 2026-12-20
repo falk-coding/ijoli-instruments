@@ -1,4 +1,4 @@
-// Tester för modell4-motorn (ingen JUCE). Renderar scenarier, kollar NaN/klipp/nivå/CPU,
+// Tester för mdl4-motorn (ingen JUCE). Renderar scenarier, kollar NaN/klipp/nivå/CPU,
 // att samma seed ger identiskt ljud och skriver WAV-prov.
 //   EngineTest [--wav-dir DIR]
 #include "../Source/engine/Engine.h"
@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-using namespace modell4;
+using namespace mdl4;
 
 namespace
 {
@@ -137,7 +137,7 @@ int main (int argc, char** argv)
     const auto prog = progression();
     const double len = 32.0 * 60.0 / bpm + 8.0; // 8 takter + svans
 
-    std::puts ("modell4 – motortester");
+    std::puts ("mdl4 – motortester");
 
     Params base;
     auto a = render (base, prog, len, bpm, true);
@@ -265,11 +265,11 @@ int main (int argc, char** argv)
 
     if (! wavDir.empty())
     {
-        writeWav (wavDir + "/modell4-standard.wav", a);
-        writeWav (wavDir + "/modell4-strikt-allt.wav", c);
+        writeWav (wavDir + "/mdl4-standard.wav", a);
+        writeWav (wavDir + "/mdl4-strikt-allt.wav", c);
         Params bio = base; bio.change = 50; bio.glide = 0.9f; bio.droneTone = 0.2f; bio.width = 0.7f; bio.pulseLvl = 0.08f; bio.dens = 0.25f;
         bio.size = 0.9f; bio.dark = 0.65f; bio.wind = 0.2f; bio.ljus = 0.3f; bio.rorelse = 0.25f;
-        writeWav (wavDir + "/modell4-stilla.wav", render (bio, prog, len, bpm, true));
+        writeWav (wavDir + "/mdl4-stilla.wav", render (bio, prog, len, bpm, true));
         std::printf ("  WAV-prov skrivna till %s\n", wavDir.c_str());
     }
 

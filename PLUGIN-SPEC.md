@@ -1,21 +1,21 @@
-# modell4 – plugin-spec (VST3/AU)
+# mdl4 – plugin-spec (VST3/AU)
 
 Beslut från designdiskussion 2026-12-19. Webbversionen i `docs/` är ljudreferens: motorn ska låta likadant.
 
 ## Format och bygge
-- Instrument-plugin, VST3 + AU, JUCE + CMake. Samma upplägg som `falk-coding/Bakelit` (mall, tester, pluginval, GitHub Actions, Releases med `Installera.command`/`Installera.bat`).
-- Produktnamn `modell4` (endast gemener), tillverkare `Falk Instruments`.
+- Instrument-plugin, VST3 + AU, JUCE + CMake. Samma upplägg som `falk-coding/Bakelit` (mall, tester, pluginval, GitHub Actions, Releases med `Install.command`/`Install.bat`).
+- Produktnamn `mdl4` (endast gemener), tillverkare `Falk Instruments`.
 - Tillverkarkod `Falk`. Pluginkod `Mdl4`. **Får aldrig ändras.**
 - Osignerat på Mac, som Bakelit.
 
 ## Grundidé
-Tonmaterialet kommer från MIDI. Det MIDI-klipp som ligger på spåret visar exakt vilka toner som gäller – aldrig en enda not som triggar ett dolt ackord. modell4 genererar drone, pad och puls inom de toner som hålls just nu.
+Tonmaterialet kommer från MIDI. Det MIDI-klipp som ligger på spåret visar exakt vilka toner som gäller – aldrig en enda not som triggar ett dolt ackord. mdl4 genererar drone, pad och puls inom de toner som hålls just nu.
 
 ## Arbetsflöde i DAW
-1. Ladda modell4 på ett instrumentspår.
+1. Ladda mdl4 på ett instrumentspår.
 2. Ackordpanelen: välj tonart + läge. Rutor med ackord (m9, sus2, add9 m.fl.) och färdiga progressioner (4/8 takter). Varje ruta visar sina toner på en miniklaviatur.
 3. Dra en ruta till sequencern → MIDI-klipp med varje ton utskriven, långa notlängder, ackordbyten på rätt takt. En skala dras ut som kluster av alla skaltoner.
-4. Play: modell4 läser hållna toner.
+4. Play: mdl4 läser hållna toner.
    - Drone = lägsta hållna ton (+ subharmonier).
    - Pad = fyra röster fördelade på hållna toner.
    - Puls = väljer bland hållna toner.
@@ -64,7 +64,7 @@ Tonart/skal-väljare som ljudkälla (ersätts av MIDI; ackordpanelen finns kvar 
 - [x] 1. Motor i C++: MIDI in, hållna toner, host-tempo, seed.
 - [x] 2. Separata utgångar (Main, Drone, Pad, Puls, Fält), reverb (FDN), eko.
 - [x] 3. Ackordpanel (ACKORD-sidan) + MIDI-export (dra ut / Spara .mid). Displayen namnger hållet ackord.
-- [x] 4. UI: 80-talspanel (modell4), vingvred + makrorattar i aluminium, bärnstensdisplay.
+- [x] 4. UI: 80-talspanel (mdl4), vingvred + makrorattar i aluminium, bärnstensdisplay.
 - [x] 5. Release via GitHub Actions.
 - [x] Fabrikspresets som DAW-program.
 

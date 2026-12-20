@@ -2,7 +2,7 @@
 #include "Theme.h"
 #include <BinaryData.h>
 
-namespace modell4::ui
+namespace mdl4::ui
 {
 namespace
 {
@@ -23,7 +23,7 @@ namespace
 juce::Image assets::image (const char* fileName)
 {
     int size = 0;
-    if (auto* data = Modell4Assets::getNamedResource (resourceName (fileName).toRawUTF8(), size))
+    if (auto* data = Mdl4Assets::getNamedResource (resourceName (fileName).toRawUTF8(), size))
         return juce::ImageCache::getFromMemory (data, size);
     return {};
 }
@@ -69,26 +69,26 @@ namespace
 
 juce::Font theme::labelFont (float height, bool bold)
 {
-    static auto b = face (Modell4Assets::texgyreheroscnbold_otf, Modell4Assets::texgyreheroscnbold_otfSize);
-    static auto r = face (Modell4Assets::texgyreheroscnregular_otf, Modell4Assets::texgyreheroscnregular_otfSize);
+    static auto b = face (Mdl4Assets::texgyreheroscnbold_otf, Mdl4Assets::texgyreheroscnbold_otfSize);
+    static auto r = face (Mdl4Assets::texgyreheroscnregular_otf, Mdl4Assets::texgyreheroscnregular_otfSize);
     return make (bold ? b : r, height, 0.06f);
 }
 
 juce::Font theme::headFont (float height)
 {
-    static auto b = face (Modell4Assets::texgyreherosbold_otf, Modell4Assets::texgyreherosbold_otfSize);
+    static auto b = face (Mdl4Assets::texgyreherosbold_otf, Mdl4Assets::texgyreherosbold_otfSize);
     return make (b, height, 0.14f);
 }
 
 juce::Font theme::brandFont (float height)
 {
-    static auto b = face (Modell4Assets::MichromaRegular_ttf, Modell4Assets::MichromaRegular_ttfSize);
+    static auto b = face (Mdl4Assets::MichromaRegular_ttf, Mdl4Assets::MichromaRegular_ttfSize);
     return make (b, height, 0.0f);
 }
 
 juce::Font theme::monoFont (float height)
 {
-    static auto b = face (Modell4Assets::DejaVuSansMonoBold_ttf, Modell4Assets::DejaVuSansMonoBold_ttfSize);
+    static auto b = face (Mdl4Assets::DejaVuSansMonoBold_ttf, Mdl4Assets::DejaVuSansMonoBold_ttfSize);
     return make (b, height, 0.0f);
 }
-} // namespace modell4::ui
+} // namespace mdl4::ui

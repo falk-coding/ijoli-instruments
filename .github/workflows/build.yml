@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Installera beroenden
+      - name: Install dependencies
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ninja-build libasound2-dev libfreetype-dev libfontconfig1-dev \
@@ -39,7 +39,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: modell4-r2-juce-linux-${{ hashFiles('CMakeLists.txt') }}
+          key: mdl4-r2-juce-linux-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Bygg
         run: |
@@ -56,12 +56,12 @@ jobs:
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
           unzip -q pluginval.zip
           xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 \
-            --validate build/modell4_artefacts/Release/VST3/modell4.vst3
+            --validate build/mdl4_artefacts/Release/VST3/mdl4.vst3
 
       - name: Ladda upp ljudprov och skärmdump
         uses: actions/upload-artifact@v4
         with:
-          name: modell4-ljudprov
+          name: mdl4-ljudprov
           path: out/
           retention-days: 14
 
@@ -90,50 +90,50 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: modell4-r2-juce-macos15intel-${{ hashFiles('CMakeLists.txt') }}   # byt nyckel när runner-avbilden byts (sökvägar till Xcode sparas i cachen)
+          key: mdl4-r2-juce-macos15intel-${{ hashFiles('CMakeLists.txt') }}   # byt nyckel när runner-avbilden byts (sökvägar till Xcode sparas i cachen)
 
       - name: "Bygg (universal: Apple Silicon + Intel)"
         run: |
-          cmake -S . -B build -G Xcode -DMODELL4_BUILD_TESTS=OFF
+          cmake -S . -B build -G Xcode -DMDL4_BUILD_TESTS=OFF
           cmake --build build --config Release --parallel -- -quiet
 
       - name: Signera ad hoc
         run: |
-          A=build/modell4_artefacts/Release
-          for b in "$A/VST3/modell4.vst3" "$A/AU/modell4.component"; do
+          A=build/mdl4_artefacts/Release
+          for b in "$A/VST3/mdl4.vst3" "$A/AU/mdl4.component"; do
             codesign --force --deep --sign - "$b"
             codesign --verify --verbose "$b"
           done
-          lipo -info "$A/VST3/modell4.vst3/Contents/MacOS/modell4"
+          lipo -info "$A/VST3/mdl4.vst3/Contents/MacOS/mdl4"
 
       - name: pluginval (VST3) och auval (AU)
         run: |
-          A=build/modell4_artefacts/Release
+          A=build/mdl4_artefacts/Release
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
           unzip -q pluginval.zip
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 \
-            --validate "$A/VST3/modell4.vst3"
+            --validate "$A/VST3/mdl4.vst3"
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "$A/AU/modell4.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "$A/AU/mdl4.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           sleep 3
           auval -v aumu Mdl4 Falk
 
       - name: Paketera
         run: |
-          A=build/modell4_artefacts/Release
-          P=modell4-mac
+          A=build/mdl4_artefacts/Release
+          P=mdl4-mac
           mkdir -p "$P"
-          cp -R "$A/VST3/modell4.vst3" "$A/AU/modell4.component" "$P/"
-          cp packaging/mac/Installera.command packaging/mac/INSTALLERA.txt "$P/"
-          chmod +x "$P/Installera.command"
-          ditto -c -k --sequesterRsrc --keepParent "$P" modell4-mac.zip
+          cp -R "$A/VST3/mdl4.vst3" "$A/AU/mdl4.component" "$P/"
+          cp packaging/mac/Install.command packaging/mac/INSTALL.txt "$P/"
+          chmod +x "$P/Install.command"
+          ditto -c -k --sequesterRsrc --keepParent "$P" mdl4-mac.zip
 
       - name: Ladda upp
         uses: actions/upload-artifact@v4
         with:
-          name: modell4-mac
-          path: modell4-mac.zip
+          name: mdl4-mac
+          path: mdl4-mac.zip
           retention-days: 30
 
       - name: Release
@@ -141,14 +141,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.rel.outputs.tag }}
-          name: modell4 ${{ steps.rel.outputs.tag }}
-          files: modell4-mac.zip
+          name: mdl4 ${{ steps.rel.outputs.tag }}
+          files: mdl4-mac.zip
           body: |
-            **Mac:** ladda ner **modell4-mac.zip**, packa upp och dubbelklicka på **Installera.command**
-            (första gången: högerklicka → Öppna). Starta om Reason.
+            **Mac:** download **mdl4-mac.zip**, unzip and double-click **Install.command**
+            (first time: right-click → Open). Restart your DAW.
 
-            **Windows:** ladda ner **modell4-windows.zip**, packa upp och dubbelklicka på **Installera.bat**
-            (godkänn administratörsfrågan). Starta om din DAW.
+            **Windows:** download **mdl4-windows.zip**, unzip and double-click **Install.bat**
+            (accept the administrator prompt). Restart your DAW.
 
   windows:
     name: Windows – VST3
@@ -173,12 +173,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/_deps
-          key: modell4-r2-juce-win-${{ hashFiles('CMakeLists.txt') }}
+          key: mdl4-r2-juce-win-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Bygg (x64, statisk runtime – kräver inget extra installerat)
         shell: bash
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMODELL4_BUILD_TESTS=OFF
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DMDL4_BUILD_TESTS=OFF
           cmake --build build --config Release --parallel
 
       - name: pluginval (VST3, strikthet 10)
@@ -187,23 +187,23 @@ jobs:
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
           7z x -y pluginval.zip > /dev/null   # unzip finns inte på Windows-runnern
           ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 600000 \
-            --validate build/modell4_artefacts/Release/VST3/modell4.vst3
+            --validate build/mdl4_artefacts/Release/VST3/mdl4.vst3
 
       - name: Paketera
         shell: pwsh
         run: |
-          $A = "build/modell4_artefacts/Release"
-          $P = "modell4-windows"
+          $A = "build/mdl4_artefacts/Release"
+          $P = "mdl4-windows"
           New-Item -ItemType Directory -Force -Path $P | Out-Null
-          Copy-Item -Recurse "$A/VST3/modell4.vst3" "$P/"
-          Copy-Item packaging/windows/INSTALLERA.txt, packaging/windows/Installera.bat "$P/"
-          Compress-Archive -Path $P -DestinationPath modell4-windows.zip
+          Copy-Item -Recurse "$A/VST3/mdl4.vst3" "$P/"
+          Copy-Item packaging/windows/INSTALL.txt, packaging/windows/Install.bat "$P/"
+          Compress-Archive -Path $P -DestinationPath mdl4-windows.zip
 
       - name: Ladda upp
         uses: actions/upload-artifact@v4
         with:
-          name: modell4-windows
-          path: modell4-windows.zip
+          name: mdl4-windows
+          path: mdl4-windows.zip
           retention-days: 30
 
       - name: Release
@@ -211,5 +211,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.rel.outputs.tag }}
-          name: modell4 ${{ steps.rel.outputs.tag }}
-          files: modell4-windows.zip
+          name: mdl4 ${{ steps.rel.outputs.tag }}
+          files: mdl4-windows.zip

@@ -1,6 +1,6 @@
 #include "Parameters.h"
 
-namespace modell4::params
+namespace mdl4::params
 {
 namespace
 {
@@ -36,33 +36,33 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     juce::AudioProcessorValueTreeState::ParameterLayout l;
     const Params d;
 
-    l.add (knob (id::droneLvl, "Drone nivå", d.droneLvl), knob (id::droneTone, "Drone ton", d.droneTone),
-           knob (id::sub, "Drone sub", d.sub), knob (id::width, "Drone bredd", d.width));
+    l.add (knob (id::droneLvl, "Drone level", d.droneLvl), knob (id::droneTone, "Drone tone", d.droneTone),
+           knob (id::sub, "Drone sub", d.sub), knob (id::width, "Drone width", d.width));
 
-    l.add (knob (id::padLvl, "Pad nivå", d.padLvl), knob (id::padTone, "Pad ton", d.padTone), knob (id::glide, "Pad glid", d.glide));
-    l.add (std::make_unique<APF> (juce::ParameterID { id::change, 1 }, S ("Pad förändring"), juce::NormalisableRange<float> (4.0f, 60.0f, 0.0f, 0.6f), d.change,
+    l.add (knob (id::padLvl, "Pad level", d.padLvl), knob (id::padTone, "Pad tone", d.padTone), knob (id::glide, "Pad glide", d.glide));
+    l.add (std::make_unique<APF> (juce::ParameterID { id::change, 1 }, S ("Pad evolve"), juce::NormalisableRange<float> (4.0f, 60.0f, 0.0f, 0.6f), d.change,
                                   juce::AudioParameterFloatAttributes().withLabel ("s").withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v)) + " s"; })));
 
-    l.add (knob (id::pulseLvl, "Puls nivå", d.pulseLvl));
-    l.add (std::make_unique<API> (juce::ParameterID { id::steps, 1 }, S ("Puls steg"), 3, 16, d.steps),
-           std::make_unique<API> (juce::ParameterID { id::hits, 1 }, S ("Puls slag"), 1, 16, d.hits),
-           std::make_unique<API> (juce::ParameterID { id::rot, 1 }, S ("Puls rotation"), 0, 15, d.rot));
-    l.add (knob (id::dens, "Puls täthet", d.dens), knob (id::klang, "Puls klang", d.klang));
+    l.add (knob (id::pulseLvl, "Pulse level", d.pulseLvl));
+    l.add (std::make_unique<API> (juce::ParameterID { id::steps, 1 }, S ("Pulse steps"), 3, 16, d.steps),
+           std::make_unique<API> (juce::ParameterID { id::hits, 1 }, S ("Pulse hits"), 1, 16, d.hits),
+           std::make_unique<API> (juce::ParameterID { id::rot, 1 }, S ("Pulse rotate"), 0, 15, d.rot));
+    l.add (knob (id::dens, "Pulse density", d.dens), knob (id::klang, "Pulse timbre", d.klang));
 
-    l.add (knob (id::rain, "Regn", d.rain), knob (id::wind, "Vind", d.wind), knob (id::crick, "Syrsor", d.crick), knob (id::sea, "Hav", d.sea));
+    l.add (knob (id::rain, "Rain", d.rain), knob (id::wind, "Wind", d.wind), knob (id::crick, "Crickets", d.crick), knob (id::sea, "Sea", d.sea));
 
-    l.add (std::make_unique<APB> (juce::ParameterID { id::fxOn, 1 }, S ("Rum på"), d.fxOn));
-    l.add (knob (id::rum, "Rum", d.rum), knob (id::size, "Storlek", d.size), knob (id::dark, "Mörker", d.dark), knob (id::eko, "Eko", d.eko));
-    l.add (std::make_unique<APC> (juce::ParameterID { id::ekoTid, 1 }, S ("Ekotid"), juce::StringArray { "1/8", "3/16", "1/4", "3/8", "1/2" }, d.ekoTid));
-    l.add (std::make_unique<APF> (juce::ParameterID { id::fb, 1 }, S ("Återkoppling"), juce::NormalisableRange<float> (0.0f, 0.9f), d.fb,
+    l.add (std::make_unique<APB> (juce::ParameterID { id::fxOn, 1 }, S ("FX on"), d.fxOn));
+    l.add (knob (id::rum, "Reverb", d.rum), knob (id::size, "Size", d.size), knob (id::dark, "Darkness", d.dark), knob (id::eko, "Echo", d.eko));
+    l.add (std::make_unique<APC> (juce::ParameterID { id::ekoTid, 1 }, S ("Echo time"), juce::StringArray { "1/8", "3/16", "1/4", "3/8", "1/2" }, d.ekoTid));
+    l.add (std::make_unique<APF> (juce::ParameterID { id::fb, 1 }, S ("Feedback"), juce::NormalisableRange<float> (0.0f, 0.9f), d.fb,
                                   juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v / 0.9f * 100.0f)); })));
 
-    l.add (knob (id::warm, "Värme", d.warm), knob (id::ljus, "Ljus", d.ljus), knob (id::rorelse, "Rörelse", d.rorelse), knob (id::vol, "Volym", d.vol));
+    l.add (knob (id::warm, "Warmth", d.warm), knob (id::ljus, "Bright", d.ljus), knob (id::rorelse, "Motion", d.rorelse), knob (id::vol, "Volume", d.vol));
 
     l.add (std::make_unique<API> (juce::ParameterID { id::seed, 1 }, S ("Seed"), 1, 999, d.seed));
-    l.add (std::make_unique<APC> (juce::ParameterID { id::byte, 1 }, S ("Ackordbyte"), juce::StringArray { "Glid", "Direkt", "Takt" }, d.byte));
+    l.add (std::make_unique<APC> (juce::ParameterID { id::byte, 1 }, S ("Transition"), juce::StringArray { "Glide", "Direct", "Bar" }, d.byte));
     l.add (std::make_unique<APB> (juce::ParameterID { id::latch, 1 }, S ("Latch"), d.latch));
-    l.add (std::make_unique<APC> (juce::ParameterID { id::oktav, 1 }, S ("Oktaver"), juce::StringArray { "Fri", "Strikt" }, d.oktav));
+    l.add (std::make_unique<APC> (juce::ParameterID { id::oktav, 1 }, S ("Octaves"), juce::StringArray { "Free", "Strict" }, d.oktav));
     return l;
 }
 
@@ -86,4 +86,4 @@ void Cache::read (Params& p) const
     p.warm = f(); p.ljus = f(); p.rorelse = f(); p.vol = f();
     p.seed = k(); p.byte = k(); p.latch = f() > 0.5f; p.oktav = k();
 }
-} // namespace modell4::params
+} // namespace mdl4::params

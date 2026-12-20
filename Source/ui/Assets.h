@@ -13,7 +13,7 @@
 // Antal rutor räknas ut från bilden (höjd / bredd), så andra antal fungerar också.
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace modell4::ui::assets
+namespace mdl4::ui::assets
 {
 juce::Image image (const char* fileName);   // t.ex. "panel.png"
 
@@ -26,4 +26,4 @@ struct Filmstrip
     void draw (juce::Graphics& g, juce::Rectangle<float> area, float pos01) const;
 };
 Filmstrip filmstrip (const char* fileName);
-} // namespace modell4::ui::assets
+} // namespace mdl4::ui::assets

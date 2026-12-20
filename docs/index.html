@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>modell4</title>
-<meta name="claude:search" content="modell4 is a generative ambient and drone synthesizer that runs in the browser. You start it, steer brightness and movement on an XY pad, and shape drone, pad, euclidean pulse, field sounds, reverb and binaural layers with knobs. It looks like a cornflower-blue software plugin panel, similar to an ambient instrument or soundscape generator.">
+<title>mdl4</title>
+<meta name="claude:search" content="mdl4 is a generative ambient and drone synthesizer that runs in the browser. You start it, steer brightness and movement on an XY pad, and shape drone, pad, euclidean pulse, field sounds, reverb and binaural layers with knobs. It looks like a cornflower-blue software plugin panel, similar to an ambient instrument or soundscape generator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -32,12 +32,12 @@ button:focus-visible,select:focus-visible,.kn:focus-visible,canvas:focus-visible
 </style>
 <main class="dev">
 <header class="top">
- <div class="brand"><h1>modell4</h1><span>generativ ambient</span></div>
- <button id="pw" aria-pressed="false">Starta</button>
+ <div class="brand"><h1>mdl4</h1><span>generative ambient</span></div>
+ <button id="pw" aria-pressed="false">Start</button>
  <label>Preset<select id="pre"></select></label>
- <label>Tonart<select id="key"></select></label>
- <label>Skala<select id="scale"></select></label>
- <label>Sömn<select id="sleep"><option value="0">Av</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option></select></label>
+ <label>Key<select id="key"></select></label>
+ <label>Scale<select id="scale"></select></label>
+ <label>Sleep<select id="sleep"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option></select></label>
  <div class="kh" id="k-hdr"></div>
 </header>
 
@@ -61,15 +61,15 @@ button:focus-visible,select:focus-visible,.kn:focus-visible,canvas:focus-visible
 </style>
 <section class="perf">
  <div class="xyw">
-  <canvas id="xy" tabindex="0" aria-label="Drift: X mörkt till ljust, Y stilla till rörligt"></canvas>
-  <span class="ax t">Rörligt</span><span class="ax l">Mörkt · stilla</span><span class="ax r">Ljust</span>
+  <canvas id="xy" tabindex="0" aria-label="Drift: X dark to bright, Y still to moving"></canvas>
+  <span class="ax t">Moving</span><span class="ax l">Dark · still</span><span class="ax r">Bright</span>
  </div>
  <div class="side">
-  <canvas id="sc" aria-label="Spektrum"></canvas>
+  <canvas id="sc" aria-label="Spectrum"></canvas>
   <div class="scn">
-   <h2>Scener <button id="store">Lagra</button></h2>
+   <h2>Scenes <button id="store">Store</button></h2>
    <div class="sg" id="scenes"></div>
-   <p class="hint">Tryck Lagra och sedan en plats. En scen glider in under fyra sekunder.</p>
+   <p class="hint">Press Store, then a slot. A scene glides in over four seconds.</p>
   </div>
  </div>
 </section>
@@ -92,13 +92,13 @@ button:focus-visible,select:focus-visible,.kn:focus-visible,canvas:focus-visible
 .file input{max-width:100%;font-size:13px;color:var(--mut)}
 </style>
 <section class="mods">
- <div class="mod"><h2>Drone <small>grundton, kvint, subharmonier</small></h2><div class="kr" id="k-drone"></div></div>
- <div class="mod"><h2>Pad <small>fyra röster som glider</small></h2><div class="kr" id="k-pad"></div></div>
- <div class="mod"><h2>Puls <small>euklidisk klocka</small></h2><div class="kr" id="k-pulse"></div></div>
- <div class="mod"><h2>Fält <small>syntetiserade miljöljud</small></h2><div class="kr" id="k-field"></div>
-  <label class="file">Egen inspelning <input type="file" id="ownf" accept="audio/*"></label></div>
- <div class="mod"><h2>Rum <small>reverb och eko</small></h2><div class="kr" id="k-room"></div></div>
- <div class="mod"><h2>Binaural och master <small>hörlurar</small></h2><div class="kr" id="k-bin"></div></div>
+ <div class="mod"><h2>Drone <small>root, fifth, subharmonics</small></h2><div class="kr" id="k-drone"></div></div>
+ <div class="mod"><h2>Pad <small>four gliding voices</small></h2><div class="kr" id="k-pad"></div></div>
+ <div class="mod"><h2>Pulse <small>euclidean clock</small></h2><div class="kr" id="k-pulse"></div></div>
+ <div class="mod"><h2>Field <small>synthesized ambience</small></h2><div class="kr" id="k-field"></div>
+  <label class="file">Your own recording <input type="file" id="ownf" accept="audio/*"></label></div>
+ <div class="mod"><h2>Space <small>reverb and echo</small></h2><div class="kr" id="k-room"></div></div>
+ <div class="mod"><h2>Binaural and master <small>headphones</small></h2><div class="kr" id="k-bin"></div></div>
 </section>
 
 <style>
@@ -114,39 +114,39 @@ button:focus-visible,select:focus-visible,.kn:focus-visible,canvas:focus-visible
 .foot{font-size:13px;color:var(--mut);margin:12px 4px 0}
 </style>
 <section class="keys">
- <h2>Melodi <small class="kv" id="octl">oktav 0</small></h2>
+ <h2>Melody <small class="kv" id="octl">octave 0</small></h2>
  <div class="kb" id="kb"></div>
 </section>
-<p class="foot">Allt ljud syntetiseras i webbläsaren, utan samplingar och utan AI. Tangenterna A–L spelar skalan, Z och X byter oktav. På iPhone: stäng av ljudlöst läge. Binaural kräver hörlurar.</p>
+<p class="foot">Every sound is synthesized in the browser – no samples, no AI. Keys A–L play the scale, Z and X change octave. On iPhone: turn off silent mode. Binaural needs headphones.</p>
 </main>
 
 <script>
 {
 const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const SC={'Eolisk (moll)':[0,2,3,5,7,8,10],'Dorisk':[0,2,3,5,7,9,10],'Frygisk':[0,1,3,5,7,8,10],'Lydisk':[0,2,4,6,7,9,11],'Mixolydisk':[0,2,4,5,7,9,10],'Jonisk (dur)':[0,2,4,5,7,9,11],'Mollpentatonik':[0,3,5,7,10],'Durpentatonik':[0,2,4,7,9]};
+const SC={'Aeolian (minor)':[0,2,3,5,7,8,10],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Ionian (major)':[0,2,4,5,7,9,11],'Minor pentatonic':[0,3,5,7,10],'Major pentatonic':[0,2,4,7,9]};
 const EK=['1/8','3/16','1/4','3/8','1/2'];
 const pct=v=>Math.round(v*100);
 // [section,id,label,min,max,default,step,fmt]
 const KN=[
-['hdr','tempo','Tempo',36,120,70,1,v=>v+' bpm'],['hdr','vol','Volym',0,1,.8],
-['drone','droneLvl','Nivå',0,1,.55],['drone','droneTone','Ton',0,1,.35],['drone','sub','Sub',0,1,.5],['drone','width','Bredd',0,1,.4],
-['pad','padLvl','Nivå',0,1,.5],['pad','padTone','Ton',0,1,.4],['pad','glide','Glid',0,1,.55],['pad','change','Förändring',4,60,18,1,v=>v+' s'],
-['pulse','pulseLvl','Nivå',0,1,.3],['pulse','steps','Steg',3,16,16,1],['pulse','hits','Slag',1,16,5,1],['pulse','rot','Rotation',0,15,0,1],['pulse','dens','Täthet',0,1,.7],['pulse','klang','Klang',0,1,.4],
-['field','rain','Regn',0,1,0],['field','wind','Vind',0,1,.15],['field','crick','Syrsor',0,1,0],['field','sea','Hav',0,1,0],['field','own','Egen',0,1,.5],
-['room','rum','Rum',0,1,.7],['room','size','Storlek',0,1,.7],['room','dark','Mörker',0,1,.5],['room','eko','Eko',0,1,.3],['room','ekoTid','Ekotid',0,4,1,1,v=>EK[v]],['room','fb','Återkoppling',0,.9,.45],
-['bin','binLvl','Binaural',0,1,0],['bin','binHz','Takt',1,30,6,1,v=>v+' Hz'],['bin','warm','Värme',0,1,.3]
+['hdr','tempo','Tempo',36,120,70,1,v=>v+' bpm'],['hdr','vol','Volume',0,1,.8],
+['drone','droneLvl','Level',0,1,.55],['drone','droneTone','Tone',0,1,.35],['drone','sub','Sub',0,1,.5],['drone','width','Width',0,1,.4],
+['pad','padLvl','Level',0,1,.5],['pad','padTone','Tone',0,1,.4],['pad','glide','Glide',0,1,.55],['pad','change','Evolve',4,60,18,1,v=>v+' s'],
+['pulse','pulseLvl','Level',0,1,.3],['pulse','steps','Steps',3,16,16,1],['pulse','hits','Hits',1,16,5,1],['pulse','rot','Rotate',0,15,0,1],['pulse','dens','Density',0,1,.7],['pulse','klang','Timbre',0,1,.4],
+['field','rain','Rain',0,1,0],['field','wind','Wind',0,1,.15],['field','crick','Crickets',0,1,0],['field','sea','Sea',0,1,0],['field','own','Own',0,1,.5],
+['room','rum','Reverb',0,1,.7],['room','size','Size',0,1,.7],['room','dark','Darkness',0,1,.5],['room','eko','Echo',0,1,.3],['room','ekoTid','Echo time',0,4,1,1,v=>EK[v]],['room','fb','Feedback',0,.9,.45],
+['bin','binLvl','Binaural',0,1,0],['bin','binHz','Beat',1,30,6,1,v=>v+' Hz'],['bin','warm','Warmth',0,1,.3]
 ];
 const SPEC={};KN.forEach(k=>SPEC[k[1]]={s:k[0],l:k[2],min:k[3],max:k[4],d:k[5],st:k[6]||0,f:k[7]||pct});
-const P={key:9,scale:'Eolisk (moll)',mx:.5,my:.4};KN.forEach(k=>P[k[1]]=k[5]);
+const P={key:9,scale:'Aeolian (minor)',mx:.5,my:.4};KN.forEach(k=>P[k[1]]=k[5]);
 const PRE={
-'Dimma · Morgonfjord':{key:2,scale:'Dorisk',tempo:64,droneLvl:.55,droneTone:.3,sub:.45,width:.5,padLvl:.55,padTone:.35,glide:.65,change:20,pulseLvl:.22,steps:16,hits:5,rot:0,dens:.5,klang:.35,rain:0,wind:.22,crick:0,sea:.2,rum:.78,size:.78,dark:.55,eko:.3,ekoTid:1,fb:.45,binLvl:0,warm:.3,mx:.42,my:.35},
-'Dimma · Grått ljus':{key:7,scale:'Eolisk (moll)',tempo:56,droneLvl:.6,droneTone:.22,sub:.6,width:.6,padLvl:.5,padTone:.28,glide:.8,change:28,pulseLvl:0,dens:.4,rain:.25,wind:.1,crick:0,sea:0,rum:.85,size:.9,dark:.7,eko:.2,fb:.4,binLvl:0,warm:.4,mx:.3,my:.25},
-'Is · Kornblå':{key:4,scale:'Lydisk',tempo:76,droneLvl:.4,droneTone:.5,sub:.3,width:.3,padLvl:.5,padTone:.62,glide:.45,change:14,pulseLvl:.35,steps:13,hits:5,rot:2,dens:.75,klang:.6,rain:0,wind:.3,crick:0,sea:0,rum:.8,size:.85,dark:.2,eko:.45,ekoTid:3,fb:.55,binLvl:0,warm:.15,mx:.7,my:.5},
-'Is · Frostnatt':{key:11,scale:'Mollpentatonik',tempo:60,droneLvl:.45,droneTone:.4,sub:.4,width:.25,padLvl:.45,padTone:.5,glide:.5,change:22,pulseLvl:.3,steps:16,hits:3,rot:0,dens:.6,klang:.75,rain:0,wind:.45,crick:0,sea:0,rum:.9,size:.95,dark:.3,eko:.4,ekoTid:4,fb:.6,binLvl:0,warm:.1,mx:.62,my:.3},
-'Djup · Bottenläge':{key:5,scale:'Frygisk',tempo:50,droneLvl:.7,droneTone:.18,sub:.8,width:.55,padLvl:.4,padTone:.2,glide:.9,change:34,pulseLvl:0,dens:.3,rain:0,wind:0,crick:0,sea:.35,rum:.7,size:.8,dark:.85,eko:.15,fb:.3,binLvl:.25,binHz:4,warm:.55,mx:.2,my:.2},
-'Djup · Under ytan':{key:0,scale:'Eolisk (moll)',tempo:58,droneLvl:.6,droneTone:.26,sub:.65,width:.45,padLvl:.5,padTone:.3,glide:.7,change:24,pulseLvl:.2,steps:12,hits:5,rot:1,dens:.5,klang:.25,rain:0,wind:0,crick:0,sea:.6,rum:.8,size:.85,dark:.75,eko:.35,ekoTid:2,fb:.5,binLvl:0,warm:.45,mx:.32,my:.4},
-'Gryning · Fält':{key:2,scale:'Durpentatonik',tempo:72,droneLvl:.45,droneTone:.42,sub:.35,width:.35,padLvl:.5,padTone:.5,glide:.5,change:16,pulseLvl:.3,steps:16,hits:7,rot:0,dens:.55,klang:.4,rain:0,wind:.15,crick:.45,sea:0,rum:.7,size:.7,dark:.4,eko:.35,ekoTid:1,fb:.45,binLvl:0,warm:.3,mx:.6,my:.45},
-'Gryning · Regnet slutar':{key:9,scale:'Mixolydisk',tempo:68,droneLvl:.5,droneTone:.35,sub:.45,width:.4,padLvl:.55,padTone:.45,glide:.6,change:18,pulseLvl:.25,steps:10,hits:4,rot:0,dens:.6,klang:.5,rain:.5,wind:.1,crick:.1,sea:0,rum:.75,size:.75,dark:.45,eko:.4,ekoTid:1,fb:.5,binLvl:0,warm:.3,mx:.5,my:.4}
+'Mist · Morning Fjord':{key:2,scale:'Dorian',tempo:64,droneLvl:.55,droneTone:.3,sub:.45,width:.5,padLvl:.55,padTone:.35,glide:.65,change:20,pulseLvl:.22,steps:16,hits:5,rot:0,dens:.5,klang:.35,rain:0,wind:.22,crick:0,sea:.2,rum:.78,size:.78,dark:.55,eko:.3,ekoTid:1,fb:.45,binLvl:0,warm:.3,mx:.42,my:.35},
+'Mist · Grey Light':{key:7,scale:'Aeolian (minor)',tempo:56,droneLvl:.6,droneTone:.22,sub:.6,width:.6,padLvl:.5,padTone:.28,glide:.8,change:28,pulseLvl:0,dens:.4,rain:.25,wind:.1,crick:0,sea:0,rum:.85,size:.9,dark:.7,eko:.2,fb:.4,binLvl:0,warm:.4,mx:.3,my:.25},
+'Ice · Cornflower':{key:4,scale:'Lydian',tempo:76,droneLvl:.4,droneTone:.5,sub:.3,width:.3,padLvl:.5,padTone:.62,glide:.45,change:14,pulseLvl:.35,steps:13,hits:5,rot:2,dens:.75,klang:.6,rain:0,wind:.3,crick:0,sea:0,rum:.8,size:.85,dark:.2,eko:.45,ekoTid:3,fb:.55,binLvl:0,warm:.15,mx:.7,my:.5},
+'Ice · Frost Night':{key:11,scale:'Minor pentatonic',tempo:60,droneLvl:.45,droneTone:.4,sub:.4,width:.25,padLvl:.45,padTone:.5,glide:.5,change:22,pulseLvl:.3,steps:16,hits:3,rot:0,dens:.6,klang:.75,rain:0,wind:.45,crick:0,sea:0,rum:.9,size:.95,dark:.3,eko:.4,ekoTid:4,fb:.6,binLvl:0,warm:.1,mx:.62,my:.3},
+'Deep · Seabed':{key:5,scale:'Phrygian',tempo:50,droneLvl:.7,droneTone:.18,sub:.8,width:.55,padLvl:.4,padTone:.2,glide:.9,change:34,pulseLvl:0,dens:.3,rain:0,wind:0,crick:0,sea:.35,rum:.7,size:.8,dark:.85,eko:.15,fb:.3,binLvl:.25,binHz:4,warm:.55,mx:.2,my:.2},
+'Deep · Below the Surface':{key:0,scale:'Aeolian (minor)',tempo:58,droneLvl:.6,droneTone:.26,sub:.65,width:.45,padLvl:.5,padTone:.3,glide:.7,change:24,pulseLvl:.2,steps:12,hits:5,rot:1,dens:.5,klang:.25,rain:0,wind:0,crick:0,sea:.6,rum:.8,size:.85,dark:.75,eko:.35,ekoTid:2,fb:.5,binLvl:0,warm:.45,mx:.32,my:.4},
+'Dawn · Meadow':{key:2,scale:'Major pentatonic',tempo:72,droneLvl:.45,droneTone:.42,sub:.35,width:.35,padLvl:.5,padTone:.5,glide:.5,change:16,pulseLvl:.3,steps:16,hits:7,rot:0,dens:.55,klang:.4,rain:0,wind:.15,crick:.45,sea:0,rum:.7,size:.7,dark:.4,eko:.35,ekoTid:1,fb:.45,binLvl:0,warm:.3,mx:.6,my:.45},
+'Dawn · After the Rain':{key:9,scale:'Mixolydian',tempo:68,droneLvl:.5,droneTone:.35,sub:.45,width:.4,padLvl:.55,padTone:.45,glide:.6,change:18,pulseLvl:.25,steps:10,hits:4,rot:0,dens:.6,klang:.5,rain:.5,wind:.1,crick:.1,sea:0,rum:.75,size:.75,dark:.45,eko:.4,ekoTid:1,fb:.5,binLvl:0,warm:.3,mx:.5,my:.4}
 };
 
 const $=s=>document.querySelector(s);
@@ -306,13 +306,13 @@ document.querySelectorAll('.kn').forEach(e=>{const id=e.dataset.id,s=SPEC[id];le
 
 $('#key').innerHTML=NOTES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
 $('#scale').innerHTML=Object.keys(SC).map(n=>`<option>${n}</option>`).join('');
-$('#pre').innerHTML='<option value="">Välj…</option>'+Object.keys(PRE).map(n=>`<option>${n}</option>`).join('');
+$('#pre').innerHTML='<option value="">Choose…</option>'+Object.keys(PRE).map(n=>`<option>${n}</option>`).join('');
 $('#key').onchange=e=>setP('key',+e.target.value);
 $('#scale').onchange=e=>setP('scale',e.target.value);
 $('#sleep').onchange=setSleep;
 $('#pre').onchange=e=>{const p=PRE[e.target.value];if(p)morph(p,2.5)};
 $('#pw').onclick=()=>running?stop():start();
-function ui(){$('#pw').textContent=running?'Stoppa':'Starta';$('#pw').classList.toggle('on',running);$('#pw').setAttribute('aria-pressed',running)}
+function ui(){$('#pw').textContent=running?'Stop':'Start';$('#pw').classList.toggle('on',running);$('#pw').setAttribute('aria-pressed',running)}
 
 // morph between states
 let mRaf;
@@ -323,18 +323,18 @@ function morph(tgt,sec){cancelAnimationFrame(mRaf);const from={...P},t0=performa
 
 // scenes
 let scenes=[],curScene=-1,arm=false;
-try{scenes=JSON.parse(localStorage.getItem('modell4-scenes')||'[]')}catch(e){}
+try{scenes=JSON.parse(localStorage.getItem('mdl4-scenes')||'[]')}catch(e){}
 $('#scenes').innerHTML=[...Array(8)].map((_,i)=>`<button data-i="${i}">${i+1}</button>`).join('');
 function sceneUI(){document.querySelectorAll('#scenes button').forEach((b,i)=>{b.classList.toggle('has',!!scenes[i]);b.classList.toggle('cur',i===curScene)});$('#store').classList.toggle('arm',arm)}
 $('#store').onclick=()=>{arm=!arm;sceneUI()};
 $('#scenes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
- if(arm){scenes[i]={...P};arm=false;curScene=i;try{localStorage.setItem('modell4-scenes',JSON.stringify(scenes))}catch(e){}}
+ if(arm){scenes[i]={...P};arm=false;curScene=i;try{localStorage.setItem('mdl4-scenes',JSON.stringify(scenes))}catch(e){}}
  else if(scenes[i]){morph(scenes[i],4);curScene=i}sceneUI()};
 
 // keyboard
 const KM='asdfghjkl';
-$('#kb').innerHTML='<button class="oc" data-o="-1"><b>−</b><i>oktav Z</i></button>'+[...KM].map((k,i)=>`<button data-d="${i}"><b></b><i>${k.toUpperCase()}</i></button>`).join('')+'<button class="oc" data-o="1"><b>+</b><i>oktav X</i></button>';
-function kbLabels(){document.querySelectorAll('#kb [data-d]').forEach(b=>{b.querySelector('b').textContent=NOTES[((P.key+dm(+b.dataset.d))%12+12)%12]});$('#octl').textContent='oktav '+(oct>0?'+':'')+oct}
+$('#kb').innerHTML='<button class="oc" data-o="-1"><b>−</b><i>octave Z</i></button>'+[...KM].map((k,i)=>`<button data-d="${i}"><b></b><i>${k.toUpperCase()}</i></button>`).join('')+'<button class="oc" data-o="1"><b>+</b><i>octave X</i></button>';
+function kbLabels(){document.querySelectorAll('#kb [data-d]').forEach(b=>{b.querySelector('b').textContent=NOTES[((P.key+dm(+b.dataset.d))%12+12)%12]});$('#octl').textContent='octave '+(oct>0?'+':'')+oct}
 const setOct=d=>{oct=clamp(oct+d,-2,2);kbLabels()};
 document.querySelectorAll('#kb button').forEach(b=>{
  if(b.dataset.o){b.onclick=()=>setOct(+b.dataset.o);return}

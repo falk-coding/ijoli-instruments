@@ -1,7 +1,7 @@
 #include "Theory.h"
 #include <algorithm>
 
-namespace modell4::theory
+namespace mdl4::theory
 {
 namespace
 {
@@ -13,7 +13,7 @@ namespace
         { 0, 2, 4, 5, 7, 9, 10 },   // mixolydisk
         { 0, 2, 4, 5, 7, 9, 11 },   // dur (jonisk)
     }};
-    const char* kModeNames[kModes] = { "MOLL", "DORISK", "FRYGISK", "LYDISK", "MIXOLYD.", "DUR" };
+    const char* kModeNames[kModes] = { "MINOR", "DORIAN", "PHRYGIAN", "LYDIAN", "MIXOLYD.", "MAJOR" };
     const char* kNotes[12] = { "C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" };
     const char* kSharp[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
     const char* kFlat[12]  = { "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B" };
@@ -133,4 +133,4 @@ std::string nameNotes (const std::vector<int>& notes, int spelling)
         }
     return {};
 }
-} // namespace modell4::theory
+} // namespace mdl4::theory

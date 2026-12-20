@@ -1,6 +1,6 @@
 #include "Engine.h"
 
-namespace modell4
+namespace mdl4
 {
 namespace
 {
@@ -594,4 +594,4 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         ++sampleClock;
     }
 }
-} // namespace modell4
+} // namespace mdl4

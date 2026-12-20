@@ -1,32 +1,27 @@
-# modell4
+# mdl4
 
-Generativ ambient- och drönarsynt i kornblått. Allt ljud syntetiseras i realtid, utan samplingar och utan AI.
+A generative ambient and drone synthesizer by **Falk Instruments**. Every sound is synthesized in real time – no samples, no AI.
 
-**Spela i webbläsaren:** https://falk-coding.github.io/modell4/
+**Play it in the browser:** https://falk-coding.github.io/mdl4/
 
-## Lager
-- **drone** – grundton, kvint och oktav plus subharmonier
-- **pad** – fyra röster som långsamt glider mellan skalans toner
-- **puls** – FM-klockor i en euklidisk rytm
-- **fält** – regn, vind, syrsor, hav eller egen inspelning
-- **rum** – långt reverb och pingpong-eko
-- **binaural** – binaurala beats i tonarten (hörlurar)
+## Plugin (VST3/AU)
+Download the latest version under **Releases**. Installation: see `INSTALL.txt` in the zip.
 
-XY-paden styr ljus/mörker och stillhet/rörelse. Tangenterna A–L spelar skalan, Z/X byter oktav.
+- **Notes come from MIDI:** mdl4 generates drone, pad and pulse from exactly the notes being held (a MIDI clip with chords, or your keyboard).
+- **CHORDS page:** pick key and mode, then drag chords or progressions to your sequencer as MIDI clips – every note written out. Or select one and press SAVE .MID.
+- **Display** shows seed, transition mode, free/strict, latch and the name of the chord being held.
+- **Separate outputs:** Main plus Drone, Pad, Pulse and Field (enable them in your DAW, e.g. on the back of the device in Reason).
+- **8 factory presets** (Mist, Ice, Deep, Dawn) in the DAW's program list.
+- **Seed:** the same seed gives the same result when bouncing and playing back.
 
-På iPhone: stäng av ljudlöst läge.
+## Layers
+- **drone** – root, octave and fifth plus subharmonics
+- **pad** – four voices slowly gliding between the held notes
+- **pulse** – FM bells on a euclidean rhythm
+- **field** – rain, wind, crickets, sea
+- **space** – long reverb and ping-pong echo
 
-## Plugin (VST3/AU) – modell4
-Ladda ner senaste versionen under **Releases**. Installation: se `INSTALLERA.txt` i zip-filen.
-
-- **Tonmaterial från MIDI:** modell4 genererar drone, pad och puls av exakt de toner som hålls (ett MIDI-klipp med ackord, eller ditt keyboard).
-- **ACKORD-sidan:** välj tonart och läge och dra ut ackord eller progressioner som MIDI-klipp – varje ton skrivs ut. Eller markera och tryck SPARA .MID.
-- **Displayen** visar seed, ackordbyte, fri/strikt, latch och namnet på ackordet som hålls.
-- **Separata utgångar:** Main + Drone, Pad, Puls och Fält (aktiveras i DAW:en, t.ex. Reasons utgångar på pluginets baksida).
-- **8 fabrikspresets** (Dimma, Is, Djup, Gryning) i DAW:ens programlista.
-- **Seed:** samma seed ger samma resultat vid bounce och uppspelning.
-
-## Struktur
-- `docs/` – webbversionen (GitHub Pages)
-- `Source/engine/` – ljudmotorn, `Source/music/` – ackordteori, `Source/plugin/` – processor/parametrar/MIDI-export/presets, `Source/ui/` – panelen
-- `PLUGIN-SPEC.md` – spec för plugin-versionen
+## Structure
+- `docs/` – the web version (GitHub Pages)
+- `Source/engine/` – sound engine, `Source/music/` – chord theory, `Source/plugin/` – processor/parameters/MIDI export/presets, `Source/ui/` – the panel
+- `PLUGIN-SPEC.md` – plugin spec (Swedish)

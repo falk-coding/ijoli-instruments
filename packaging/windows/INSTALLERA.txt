@@ -1,8 +1,0 @@
-modell4 (Falk Instruments) – installation på Windows
-===============================================
-
-1. Packa upp hela zip-filen.
-2. Dubbelklicka på "Installera.bat" och godkänn administratörsfrågan.
-3. Starta om din DAW. modell4 finns under Instruments → Falk Instruments.
-
-Manuellt: kopiera modell4.vst3 till C:\Program Files\Common Files\VST3\
