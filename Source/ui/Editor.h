@@ -28,6 +28,12 @@ private:
     std::vector<std::unique_ptr<juce::ToggleButton>> toggles;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>> toggleAtt;
     juce::String dispLeft, dispRight;
+    // Display: visar parametern du vrider på (namn + värde) en stund, annars tonerna som spelas.
+    std::vector<float> lastParamVals;
+    int shownParam = -1;
+    juce::uint32 shownAt = 0;
+    bool paramReadout (juce::String& left, juce::String& right);
+
     std::vector<std::unique_ptr<LayerSlot>> slots;
     std::unique_ptr<FieldMap> fieldMap;
     std::array<bool, 4> sigLed {};

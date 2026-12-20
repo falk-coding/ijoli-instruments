@@ -59,6 +59,7 @@ public:
     std::atomic<float> eventPan { 0.0f };
     std::atomic<int> lowestNote { -1 };                     // lägsta ton som låter (-1 = ingen)
     std::atomic<int> notesHeld { 0 };                       // antal nedtryckta toner
+    std::array<std::atomic<unsigned long long>, 2> heldMask {}; // vilka toner som hålls (bit per MIDI-not)
     std::atomic<bool> running { false };                    // något låter (en ton hålls eller klingar av)
 
 private:

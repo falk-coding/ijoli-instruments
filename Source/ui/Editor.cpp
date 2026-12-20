@@ -71,6 +71,40 @@ void Panel::resized()
         toggles[i]->setBounds (juce::Rectangle<float> (L.toggles[i].x, L.toggles[i].y, L.toggleSize, L.toggleSize).toNearestInt());
 }
 
+// Ändras en parameter (ratt, knapp, automation eller MIDI-ratt) visar displayen namn och värde i 1,5 s.
+bool Panel::paramReadout (juce::String& left, juce::String& right)
+{
+    const auto& ps = proc.getParameters();
+    const auto now = juce::Time::getMillisecondCounter();
+    const bool first = lastParamVals.size() != (size_t) ps.size();
+    if (first) lastParamVals.assign ((size_t) ps.size(), 0.0f);
+    for (int i = 0; i < ps.size(); ++i)
+    {
+        const float v = ps[i]->getValue();
+        if (! first && std::abs (v - lastParamVals[(size_t) i]) > 1.0e-5f) { shownParam = i; shownAt = now; }
+        lastParamVals[(size_t) i] = v;
+    }
+    if (shownParam < 0 || now - shownAt > 1500) return false;
+    auto* prm = ps[shownParam];
+    left = prm->getName (24).toUpperCase();
+    auto txt = prm->getCurrentValueAsText();
+    if (auto* b = dynamic_cast<juce::AudioParameterBool*> (prm)) txt = b->get() ? "ON" : "OFF";
+    right = txt.toUpperCase();
+    return true;
+}
+
+namespace
+{
+    juce::String noteNames (const std::vector<int>& notes)
+    {
+        static const char* nm[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+        if (notes.size() > 5) return juce::String ((int) notes.size()) + " NOTES";
+        juce::StringArray s;
+        for (int n : notes) s.add (juce::String (nm[n % 12]) + juce::String (n / 12 - 1));
+        return s.joinIntoString (" ");
+    }
+}
+
 void Panel::tick()
 {
     for (auto& sl : slots) sl->refresh();
@@ -88,18 +122,17 @@ void Panel::tick()
     if (run != runLed) { runLed = run; ledsChanged = true; }
     if (ledsChanged) repaint();
 
-    // displaytext: seed, tonart, HOLD/FREE, PLAY/IDLE – och antal lager som spelar
-    static const char* notes[] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
-    auto raw = [&] (const juce::String& pid) { return proc.apvts.getRawParameterValue (pid)->load(); };
-    const int low = eng.lowestNote.load (std::memory_order_relaxed);
-    const int held = eng.notesHeld.load (std::memory_order_relaxed);
-    const juce::String noteName = low >= 0 ? juce::String (notes[low % 12]) + juce::String (low / 12 - 1) : juce::String ("--");
-    const juce::String left = "SEED " + juce::String (juce::roundToInt (raw ("seed"))).paddedLeft ('0', 3)
-                            + "|NOTE " + noteName
-                            + "|" + (raw ("hold") > 0.5f ? "HOLD" : "FREE")
-                            + "|";
-    const juce::String right = held == 0 ? (run ? juce::String ("RELEASE") : juce::String ("PLAY A NOTE"))
-                                         : juce::String (held) + (held == 1 ? " NOTE" : " NOTES");
+    // displaytext: parametern du vrider på – annars tonerna som hålls (och HOLD)
+    juce::String left, right;
+    if (! paramReadout (left, right))
+    {
+        std::vector<int> held;
+        for (int n = 0; n < 128; ++n)
+            if ((eng.heldMask[(size_t) (n >> 6)].load (std::memory_order_relaxed) >> (n & 63)) & 1u) held.push_back (n);
+        const bool hold = proc.apvts.getRawParameterValue ("hold")->load() > 0.5f;
+        left = ! held.empty() ? noteNames (held) : (run ? juce::String ("RELEASE") : juce::String ("PLAY A NOTE"));
+        right = hold ? juce::String ("HOLD") : juce::String();
+    }
     if (left != dispLeft || right != dispRight)
     {
         dispLeft = left; dispRight = right;
@@ -149,6 +182,7 @@ void Panel::paintInsets (juce::Graphics& g)
 
 void Panel::paintWear (juce::Graphics& g)
 {
+    g.setOpacity (1.0f);
     if (wearImg.isValid()) g.drawImage (wearImg, getLocalBounds().toFloat(), juce::RectanglePlacement::stretchToFit);
 }
 
@@ -302,6 +336,7 @@ void Panel::paint (juce::Graphics& g)
 {
     paintPlate (g);
     if (! silkCache.isValid()) buildSilk();
+    g.setOpacity (1.0f);   // drawImage ritar med senaste färgens alfa – trycket ska alltid vara fullt
     g.drawImage (silkCache, getLocalBounds().toFloat());
     LookAndFeel::drawLed (g, { L.midiLedX - 4.5f, L.midiLedY - 4.5f, 9, 9 }, runLed);
     for (size_t i = 0; i < kSignalLeds.size(); ++i)
@@ -331,7 +366,8 @@ void Panel::paintDisplay (juce::Graphics& g)
     for (int i = 0; i < juce::jmin (fields.size(), (int) kDisplayCols.size()); ++i)
     {
         const float x0 = r.getX() + kDisplayCols[(size_t) i];
-        const float x1 = (size_t) i + 1 < kDisplayCols.size() ? r.getX() + kDisplayCols[(size_t) i + 1] - 6.0f : r.getRight() - 70.0f;
+        const float x1 = fields.size() == 1 ? r.getRight() - 110.0f
+                       : (size_t) i + 1 < kDisplayCols.size() ? r.getX() + kDisplayCols[(size_t) i + 1] - 6.0f : r.getRight() - 70.0f;
         g.drawText (fields[i], juce::Rectangle<float> (x0, r.getY(), x1 - x0, r.getHeight()), juce::Justification::centredLeft, true);
     }
     g.drawText (dispRight, r.reduced (10.0f, 0.0f), juce::Justification::centredRight, false);

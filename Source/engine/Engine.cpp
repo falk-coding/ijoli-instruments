@@ -256,7 +256,11 @@ void Engine::control()
     envA = 1.0f - std::exp (-1.0f / (clampf (p.attack, 0.005f, 10.0f) * sr));
     envR = 1.0f - std::exp (-1.0f / (clampf (p.release, 0.02f, 30.0f) * sr));
     int nh = 0;
-    for (const auto& x : vo) if (x.held) ++nh;
+    unsigned long long mask[2] = { 0, 0 };
+    for (const auto& x : vo)
+        if (x.held) { ++nh; if (x.note >= 0 && x.note < 128) mask[x.note >> 6] |= 1ull << (x.note & 63); }
+    heldMask[0].store (mask[0], std::memory_order_relaxed);
+    heldMask[1].store (mask[1], std::memory_order_relaxed);
     const int low = lowestActive();
     if (low >= 0) lastNote = low;
     running.store (activeCount > 0, std::memory_order_relaxed);
