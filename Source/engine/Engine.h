@@ -27,6 +27,7 @@ struct Params
     float drone = 0.35f, droneTone = 0.35f; int seed = 17;
     float attack = 0.8f, release = 4.0f;                                   // tonernas ton-/avklingning (sekunder)
     float far = 0.5f, time = 0.5f, vol = 0.8f;                             // makro
+    float bend = 0.0f;                                                     // pitch-hjul (halvtoner), ingen parameter
 };
 
 struct Transport

@@ -22,3 +22,8 @@ All built-in sounds are synthesized in code – no borrowed recordings.
 ## Structure
 - `docs/` – the web version (GitHub Pages)
 - `Source/engine/` – sound engine and built-in sounds, `Source/plugin/` – processor/parameters/presets/sample slots, `Source/ui/` – the panel
+
+## MIDI controller
+- **Mod wheel (CC1)** raises FAR from the knob position towards maximum (wheel down = knob value).
+- **Pitch wheel** bends all layers and the drone ±2 semitones.
+- Map any knob to your controller with your DAW (in Reason: right-click a parameter → Edit Remote Override Mapping).

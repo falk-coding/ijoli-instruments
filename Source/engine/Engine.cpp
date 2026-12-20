@@ -190,7 +190,7 @@ void Engine::spawnGrain (int i)
     const float clock = (float) (sampleClock / sr);
     const float wow = 1.0f + p.weather * (0.007f * std::sin (clock * kTwoPi * 0.31f + (float) i * 1.7f) + (rng.uni() - 0.5f) * 0.003f);
     float rate = std::pow (2.0f, (lp.pitch + lp.fine / 100.0f) / 12.0f) * wow;
-    rate *= std::pow (2.0f, (float) (vo[vi].note - 60) / 12.0f);                       // C4 = originalhöjd
+    rate *= std::pow (2.0f, ((float) (vo[vi].note - 60) + p.bend) / 12.0f);            // C4 = originalhöjd, + pitch-hjul
     const double bufDur = (double) b->l.size() / (double) b->rate;
     const double span = (double) (durSec * rate);
     const float st = clampf (lp.stretch + (p.time - 0.5f) * 1.2f, 0.0f, 1.0f);
@@ -324,7 +324,7 @@ void Engine::control()
     freezeOut += ((p.hold ? 0.5f : 0.0f) - freezeOut) * tcCoef (p.hold ? 0.8f : 1.5f, rate);
 
     // drone i tonarten
-    dRoot = mtof (24.0f + (float) (lastNote % 12));                                // drone på lägsta tonen
+    dRoot = mtof (24.0f + (float) (lastNote % 12) + p.bend);                                // drone på lägsta tonen
     dSaw1.inc = dRoot * std::pow (2.0f, -4.0f / 1200.0f) / sr;
     dSaw2.inc = dRoot * 1.4983f * std::pow (2.0f, 4.0f / 1200.0f) / sr;
     dSine.inc = dRoot / sr;

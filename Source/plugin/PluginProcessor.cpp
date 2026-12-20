@@ -31,6 +31,12 @@ void Ls40Processor::prepareToPlay (double sampleRate, int)
     prepared = true;
 }
 
+void Ls40Processor::applyMidiControls (float base)
+{
+    engine.p.far = base + (1.0f - base) * modWheel;
+    engine.p.bend = bendSemis;
+}
+
 void Ls40Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
@@ -39,6 +45,8 @@ void Ls40Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     if (! prepared || buffer.getNumChannels() < 2) { midi.clear(); return; }
 
     cache.read (engine.p);
+    const float macroBase = engine.p.far;
+    applyMidiControls (macroBase);
 
     ls40::Transport t;
     if (auto* ph = getPlayHead())
@@ -86,6 +94,8 @@ void Ls40Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
         if (m.isNoteOn()) engine.noteOn (m.getNoteNumber());
         else if (m.isNoteOff()) engine.noteOff (m.getNoteNumber());
         else if (m.isAllNotesOff() || m.isAllSoundOff()) engine.allNotesOff();
+        else if (m.isControllerOfType (1)) { modWheel = (float) m.getControllerValue() / 127.0f; applyMidiControls (macroBase); }
+        else if (m.isPitchWheel()) { bendSemis = 2.0f * (float) (m.getPitchWheelValue() - 8192) / 8192.0f; applyMidiControls (macroBase); }
     }
     if (done < n) renderRange (done, n - done);
     midi.clear();
