@@ -120,6 +120,14 @@ void Ls40Processor::setStateInformation (const void* data, int sizeInBytes)
             samples.fromState (smp);
             if (smp.isValid()) state.removeChild (smp, nullptr);
             apvts.replaceState (state);
+            // tvinga in exakt sparat värde (av/på-parametrar kan annars ligga kvar på ett mellanvärde)
+            for (auto* prm : getParameters())
+                if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (prm))
+                {
+                    const auto c = state.getChildWithProperty ("id", rp->getParameterID());
+                    if (c.isValid() && c.hasProperty ("value"))
+                        rp->setValueNotifyingHost (rp->convertTo0to1 ((float) c.getProperty ("value")));
+                }
         }
 }
 
