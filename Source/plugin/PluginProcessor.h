@@ -46,6 +46,10 @@ private:
     mdl4::params::Cache cache;
     mdl4::SampleSlots samples { engine };
     bool prepared = false;
+    // Launchkey/MIDI-styrning: modulationshjulet (CC1) drar makrot mot max; hjulet nere = rattens värde.
+    float modWheel = 0.0f;
+    void applyMidiControls (float base);
+
     int currentProgram = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Mdl4Processor)

@@ -31,6 +31,12 @@ void Mdl4Processor::prepareToPlay (double sampleRate, int)
     prepared = true;
 }
 
+void Mdl4Processor::applyMidiControls (float base)
+{
+    engine.p.rorelse = base + (1.0f - base) * modWheel;
+
+}
+
 void Mdl4Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
@@ -39,6 +45,8 @@ void Mdl4Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     if (! prepared || buffer.getNumChannels() < 2) { midi.clear(); return; }
 
     cache.read (engine.p);
+    const float macroBase = engine.p.rorelse;
+    applyMidiControls (macroBase);
 
     mdl4::Transport t;
     if (auto* ph = getPlayHead())
@@ -87,6 +95,7 @@ void Mdl4Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
         if (m.isNoteOn()) engine.noteOn (m.getNoteNumber());
         else if (m.isNoteOff()) engine.noteOff (m.getNoteNumber());
         else if (m.isAllNotesOff() || m.isAllSoundOff()) engine.allNotesOff();
+        else if (m.isControllerOfType (1)) { modWheel = (float) m.getControllerValue() / 127.0f; applyMidiControls (macroBase); }
     }
     if (done < n) renderRange (done, n - done);
     midi.clear();

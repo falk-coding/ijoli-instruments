@@ -27,3 +27,7 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 - `docs/` – the web version (GitHub Pages)
 - `Source/engine/` – sound engine, `Source/music/` – chord theory, `Source/plugin/` – processor/parameters/MIDI export/presets, `Source/ui/` – the panel
 - `PLUGIN-SPEC.md` – plugin spec (Swedish)
+
+## MIDI controller
+- **Mod wheel (CC1)** raises MOTION from the knob position towards maximum (wheel down = knob value).
+- Map any knob to your controller with your DAW (in Reason: right-click a parameter → Edit Remote Override Mapping).
