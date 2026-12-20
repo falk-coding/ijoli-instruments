@@ -25,8 +25,8 @@ SILK = (230, 223, 204)
 SILK_DIM = (167, 158, 138)
 BODY = (31, 28, 25)
 SKIRT = (43, 39, 35)
-LED_ON = (217, 130, 43)
-LED_OFF = (74, 53, 36)
+LED_ON = (214, 124, 38)
+LED_OFF = (40, 29, 21)
 SS = 4  # översampling
 
 class Blend:
@@ -319,15 +319,22 @@ def strip(name, size, frames):
 
 
 def led(d, box, on):
+    # LED i svart infattning. Släckt = nästan svart, mattbrun lins. Tänd = tydlig bärnsten med ljus lins (ingen glow).
     x0, y0, x1, y1 = box
-    d.ellipse([x0 - SS, y0 - SS, x1 + SS, y1 + SS], fill=(0, 0, 0, 140))
+    w = x1 - x0
+    d.ellipse([x0 - SS * 1.5, y0 - SS * 1.5, x1 + SS * 1.5, y1 + SS * 1.5], fill=(0, 0, 0, 170))
     d.ellipse(box, fill=LED_ON if on else LED_OFF)
     if on:
-        w = (x1 - x0)
-        d.ellipse([x0 + w * 0.22, y0 + w * 0.18, x0 + w * 0.55, y0 + w * 0.5], fill=(236, 168, 90))
+        d.ellipse([x0 + w * 0.15, y0 + w * 0.15, x1 - w * 0.15, y1 - w * 0.15], fill=(238, 156, 64))
+        d.ellipse([x0 + w * 0.24, y0 + w * 0.18, x0 + w * 0.55, y0 + w * 0.48], fill=(252, 214, 150))
+    else:
+        d.ellipse([x0 + w * 0.26, y0 + w * 0.2, x0 + w * 0.5, y0 + w * 0.42], fill=(255, 235, 210, 22))
 
 
 def toggle():
+    # Fyrkantig tryckknapp med LED ovanför.
+    # AV: knappen står uppe – ljusare yta, ljus överkant, tydlig skugga under.
+    # PÅ: knappen är nedtryckt – djupt försänkt, mörk yta med skugga i överkant, LED tänd.
     size = 48
     out = Image.new("RGBA", (size, size * 2), (0, 0, 0, 0))
     for f, on in enumerate((False, True)):
@@ -337,17 +344,23 @@ def toggle():
         l = S * 0.18
         led(d, [S / 2 - l / 2, S * 0.06, S / 2 + l / 2, S * 0.06 + l], on)
         k = [S * 0.14, S * 0.06 + l + S * 0.12, S * 0.86, S * 0.94]
-        sh = Image.new("L", (S, S), 0)
-        ImageDraw.Draw(sh).rounded_rectangle([k[0], k[1] + S * 0.03, k[2], k[3] + S * 0.03], radius=SS * 2, fill=180)
-        sh = sh.filter(ImageFilter.GaussianBlur(S * 0.03))
-        img.alpha_composite(Image.merge("RGBA", (Image.new("L", (S, S), 0),) * 3 + (sh,)))
-        d = Blend(img)
-        d.rounded_rectangle(k, radius=SS * 2, fill=(10, 9, 8, 230))
-        inset = SS * (3 if on else 1.5)
-        kk = [k[0] + inset, k[1] + inset, k[2] - inset, k[3] - inset]
-        d.rounded_rectangle(kk, radius=SS * 2, fill=SKIRT if on else (40, 37, 33))
         if not on:
-            d.line([kk[0] + SS * 2, kk[1] + SS, kk[2] - SS * 2, kk[1] + SS], fill=(255, 245, 225, 30), width=SS)
+            sh = Image.new("L", (S, S), 0)
+            ImageDraw.Draw(sh).rounded_rectangle([k[0], k[1] + S * 0.04, k[2], k[3] + S * 0.04], radius=SS * 2, fill=200)
+            sh = sh.filter(ImageFilter.GaussianBlur(S * 0.03))
+            img.alpha_composite(Image.merge("RGBA", (Image.new("L", (S, S), 0),) * 3 + (sh,)))
+            d = Blend(img)
+        d.rounded_rectangle(k, radius=SS * 2, fill=(8, 7, 6, 240))                     # hål i plåten
+        if on:
+            kk = [k[0] + SS * 3.5, k[1] + SS * 4, k[2] - SS * 3.5, k[3] - SS * 2.5]
+            d.rounded_rectangle(kk, radius=SS * 2, fill=(22, 20, 18))
+            d.rectangle([kk[0] + SS, kk[1], kk[2] - SS, kk[1] + SS * 2.5], fill=(0, 0, 0, 150))   # skugga från kanten
+        else:
+            kk = [k[0] + SS * 1.2, k[1] + SS * 0.8, k[2] - SS * 1.2, k[3] - SS * 2.2]
+            d.rounded_rectangle([kk[0], kk[1], kk[2], kk[3] + SS * 1.6], radius=SS * 2, fill=(20, 18, 16))  # sidan
+            d.rounded_rectangle(kk, radius=SS * 2, fill=(64, 59, 52))
+            d.line([kk[0] + SS * 2, kk[1] + SS, kk[2] - SS * 2, kk[1] + SS], fill=(255, 245, 225, 70), width=SS)
+            d.line([kk[0] + SS, kk[1] + SS * 2, kk[0] + SS, kk[3] - SS * 2], fill=(255, 245, 225, 25), width=SS)
         out.paste(img.resize((size, size), Image.LANCZOS), (0, f * size))
     out.save(os.path.join(OUT, "switch_toggle_strip.png"))
 

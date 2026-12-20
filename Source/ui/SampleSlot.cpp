@@ -2,10 +2,19 @@
 
 namespace mdl4::ui
 {
-SampleSlot::SampleSlot (Mdl4Processor& p, int s, float lw) : proc (p), slot (s), loadW (lw)
+SampleSlot::SampleSlot (Mdl4Processor& p, int s, float lw, float lh, const char* sourceParam)
+    : proc (p), slot (s), loadW (lw), lcdH (lh)
 {
+    if (sourceParam != nullptr)
+        if (auto* prm = proc.apvts.getParameter (sourceParam))
+        {
+            srcAtt = std::make_unique<juce::ParameterAttachment> (*prm, [this] (float v) { srcOn = v > 0.5f; repaint(); });
+            srcAtt->sendInitialUpdate();
+        }
     refresh();
 }
+
+SampleSlot::~SampleSlot() = default;
 
 void SampleSlot::refresh()
 {
@@ -39,6 +48,7 @@ void SampleSlot::loadFile (const juce::File& f)
 void SampleSlot::mouseUp (const juce::MouseEvent& e)
 {
     const auto p = e.position;
+    if (srcAtt != nullptr && srcArea().contains (p)) { srcAtt->setValueAsCompleteGesture (srcOn ? 0.0f : 1.0f); return; }
     if (proc.getSamples().hasSample (slot) && clearArea().contains (p)) { proc.getSamples().clear (slot); refresh(); return; }
     if (loadArea().contains (p) || lcdArea().contains (p))
     {
@@ -52,20 +62,46 @@ void SampleSlot::mouseUp (const juce::MouseEvent& e)
     }
 }
 
+void SampleSlot::paintKey (juce::Graphics& g, juce::Rectangle<float> r, bool down)
+{
+    g.setColour (juce::Colours::black.withAlpha (0.6f));
+    g.fillRoundedRectangle (r, 2.0f);
+    const auto face = down ? r.reduced (2.5f).withTrimmedTop (1.0f) : r.reduced (1.5f);
+    g.setColour (down ? theme::knobBody : theme::knobBody.brighter (0.12f));
+    g.fillRoundedRectangle (face, 1.5f);
+    g.setColour (down ? juce::Colours::black.withAlpha (0.5f) : juce::Colours::white.withAlpha (0.08f));
+    g.fillRect (face.withHeight (1.5f).reduced (2.0f, 0.0f));
+}
+
 void SampleSlot::paint (juce::Graphics& g)
 {
     // LOAD: tryckknapp med inverterad etikett
     const auto lb = loadArea();
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.fillRoundedRectangle (lb, 2.0f);
-    g.setColour (theme::knobBody.brighter (0.08f));
-    g.fillRoundedRectangle (lb.reduced (1.5f), 1.5f);
+    paintKey (g, lb, false);
     const auto lab = lb.reduced (6.0f, 8.0f);
     g.setColour (theme::silkLabel);
     g.fillRect (lab);
     g.setColour (theme::plate);
     g.setFont (theme::labelFont (9.5f));
     g.drawText ("LOAD", lab, juce::Justification::centred, false);
+
+    if (srcAtt != nullptr)
+    {
+        // SAMPLE: låsande knapp – nedtryckt + tänd LED när pulsen spelar ditt ljud
+        const auto sb = srcArea();
+        paintKey (g, sb, srcOn);
+        const auto ledR = juce::Rectangle<float> (sb.getX() + 8.0f, sb.getCentreY() - 3.5f, 7.0f, 7.0f).translated (0.0f, srcOn ? 0.5f : 0.0f);
+        LookAndFeel::drawLed (g, ledR, srcOn);
+        g.setColour (srcOn ? theme::silk : theme::silkDim);
+        g.setFont (theme::labelFont (9.5f));
+        g.drawText ("SAMPLE", sb.withTrimmedLeft (18.0f).translated (0.0f, srcOn ? 0.5f : 0.0f), juce::Justification::centred, false);
+    }
+    else
+    {
+        g.setColour (theme::silkDim);
+        g.setFont (theme::labelFont (9.0f, false));
+        g.drawText ("OR DROP FILE", srcArea().withTrimmedLeft (2.0f), juce::Justification::centredLeft, false);
+    }
 
     // display
     const auto d = lcdArea();
@@ -90,7 +126,7 @@ void SampleSlot::paint (juce::Graphics& g)
         return;
     }
     g.setColour (theme::dispOn);
-    g.drawText (shown.toUpperCase(), txt.withTrimmedRight (18.0f), juce::Justification::centredLeft, true);
+    g.drawText (shown.toUpperCase(), txt.withTrimmedRight (14.0f), juce::Justification::centredLeft, true);
     g.drawText (juce::String::fromUTF8 ("\xc3\x97"), clearArea(), juce::Justification::centred, false);
 }
 } // namespace mdl4::ui

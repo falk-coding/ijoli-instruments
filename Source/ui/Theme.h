@@ -15,11 +15,10 @@ inline const juce::Colour silkDim    { 0xffa1977f };   // sekundärt tryck, skal
 inline const juce::Colour knobBody   { 0xff1f1c19 };   // svart bakelit
 inline const juce::Colour knobSkirt  { 0xff2b2723 };
 inline const juce::Colour knobMark   { 0xffe6dfcc };
-inline const juce::Colour ledOn      { 0xffd9822b };   // varm bärnsten
-inline const juce::Colour ledOff     { 0xff4a3524 };
+inline const juce::Colour ledOn      { 0xffd67c26 };   // varm bärnsten
+inline const juce::Colour ledOff     { 0xff281d15 };   // släckt: nästan svart, tydlig kontrast mot tänd
 inline const juce::Colour dispGlass  { 0xff160f0a };   // displayns mörka glas
 inline const juce::Colour dispOn     { 0xffe0943c };   // tänd bärnsten (ingen glow)
-inline const juce::Colour dispOff    { 0xff20160e };   // släckta segment
 inline const juce::Colour knobFin    { 0xff38332d };   // vingen på svarta rattar
 inline const juce::Colour metalHi    { 0xff9a9182 };   // borstad metallkåpa (stora rattar)
 inline const juce::Colour metalLo    { 0xff5d564b };

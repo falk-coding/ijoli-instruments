@@ -21,9 +21,11 @@ PLATE_DARK = (44, 39, 34)
 KEY_WHITE = (216, 208, 188)
 KEY_BLACK = (31, 28, 25)
 KEY_MAT = (201, 167, 122)
-LED_ON = (217, 130, 43)
-LED_OFF = (74, 53, 36)
+LED_ON = (214, 124, 38)
+LED_OFF = (40, 29, 21)
 A0, A1 = math.radians(-135), math.radians(135)
+TICK_GAP = 8
+DISP_COLS = (12, 96, 156, 206)   # displayns fasta kolumner (samma som Editor.cpp)
 
 # Standardvärden normaliserade 0..1 (som i Parameters.cpp).
 DEFAULTS = dict(droneLvl=.55, droneTone=.35, sub=.5, width=.4, padLvl=.5, padTone=.4, glide=.55, change=.435,
@@ -178,6 +180,9 @@ def main():
         r = s(dia) / 2
         d.ellipse([s(cx) - r - S, s(cy) - r - S, s(cx) + r + S, s(cy) + r + S], fill=(0, 0, 0, 128))
         d.ellipse([s(cx) - r, s(cy) - r, s(cx) + r, s(cy) + r], fill=LED_ON if on else LED_OFF)
+        if on:
+            d.ellipse([s(cx) - r * 0.7, s(cy) - r * 0.7, s(cx) + r * 0.7, s(cy) + r * 0.7], fill=(238, 156, 64))
+            d.ellipse([s(cx) - r * 0.52, s(cy) - r * 0.64, s(cx) + r * 0.1, s(cy) - r * 0.04], fill=(252, 214, 150))
 
     # logomärke: monogrammet om det finns, annars sol över horisont
     lx, ly, ms = L["logo"][0], L["logo"][1], 36
@@ -219,6 +224,14 @@ def main():
             d.rounded_rectangle([s(x0 + 4), s(y0 + 4), s(x1 - 4), s(y1 - 4)], radius=s(3), outline=SILK_DIM + (90,), width=max(1, int(0.8 * S)))
         text(cx - tw / 2, y0 - 9, tw, 18, lab, f, SILK)
 
+    # kopplingar sektion → ljudlucka: ramens sidor fortsätter ner (tryckt, samma linje som ramarna)
+    lk = src_layout[src_layout.index("kLinks"):]
+    lv = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", re.sub(r"//[^\n]*", "", lk[:lk.index("}};")]))]
+    for i in range(0, len(lv) - 3, 4):
+        x, y, w, h = lv[i:i + 4]
+        for xx in (x, x + w):
+            d.line([s(xx), s(y - 2), s(xx), s(y + h + 2)], fill=SILK_DIM + (150,), width=max(1, int(S)))
+
     # ojämnt tryck: korn + slitna fläckar på tryck-lagret
     import random
     from PIL import ImageFilter, ImageChops
@@ -239,8 +252,8 @@ def main():
     d.rectangle([s(dx), s(dy), s(dx + dw), s(dy + dh)], fill=(22, 15, 10))
     d.rectangle([s(dx), s(dy), s(dx + dw), s(dy + 3)], fill=(0, 0, 0, 115))
     fd = mono(14 * S)
-    text(dx + 10, dy, dw - 20, dh, "8" * 34, fd, (32, 22, 14), "l")
-    text(dx + 10, dy, dw - 20, dh, "SEED 001  GLIDE  FREE  LATCH", fd, (224, 148, 60), "l")
+    for (fx, t) in zip(DISP_COLS, ("SEED 001", "GLIDE", "FREE", "LATCH")):
+        text(dx + fx, dy, 80, dh, t, fd, (224, 148, 60), "l")
     bb = d.textbbox((0, 0), "Am9", font=fd)
     d.text((s(dx + dw - 10) - (bb[2] - bb[0]) - bb[0], s(dy) + (s(dh) - (bb[3] - bb[1])) / 2 - bb[1]), "Am9", font=fd, fill=(224, 148, 60))
 
@@ -257,11 +270,14 @@ def main():
         text(cx - 50, cy + dia / 2 + L["gap"] - 6, 100, 13, lab, head(11 * S) if big else label(10.5 * S), SILK if big else SILK_LABEL)
         if pid in TICKS:
             names = TICKS[pid]
-            R = dia / 2 + 11
+            R = dia / 2 + TICK_GAP
             for i, nm in enumerate(names):
                 a = A0 + (A1 - A0) * i / max(1, len(names) - 1)
                 px, py = cx + R * math.sin(a), cy - R * math.cos(a)
-                text(px - 22, py - 6, 44, 12, nm, label(9 * S, False), SILK_DIM)
+                sx_ = math.sin(a)
+                if sx_ < -0.3:   text(px - 60, py - 12, 60, 12, nm, label(9 * S, False), SILK_DIM, "r")
+                elif sx_ > 0.3:  text(px, py - 12, 60, 12, nm, label(9 * S, False), SILK_DIM, "l")
+                else:            text(px - 30, py - 12, 60, 12, nm, label(9 * S, False), SILK_DIM)
 
     tg = asset("switch_toggle_strip.png")
     for (pid, lab, x, y) in L["toggles"]:
@@ -275,19 +291,34 @@ def main():
         d.rectangle([s(bx), s(y + t + 3), s(bx + tw), s(y + t + 15)], fill=SILK_LABEL)
         text(bx, y + t + 3, tw, 12, lab, f, (59, 52, 45))
 
-    # ljudluckor (LOAD + display)
-    sv = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", re.sub(r"//[^\n]*", "", src_layout[src_layout.index("constexpr SampleLayout kSamples"):]))[:9]]
+    # ljudluckor: display överst, LOAD under (+ "OR DROP FILE")
+    sv = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", re.sub(r"//[^\n]*", "", src_layout[src_layout.index("constexpr SampleLayout kSamples"):]))[:10]]
+    lw, lh = sv[8], sv[9]
     for k, (sx, sy, sw, sh) in enumerate((sv[0:4], sv[4:8])):
-        lw = sv[8]
-        d.rounded_rectangle([s(sx), s(sy), s(sx + lw), s(sy + sh)], radius=s(2), fill=(0, 0, 0, 140))
-        d.rounded_rectangle([s(sx + 1.5), s(sy + 1.5), s(sx + lw - 1.5), s(sy + sh - 1.5)], radius=s(1.5), fill=(37, 34, 31))
-        d.rectangle([s(sx + 6), s(sy + 8), s(sx + lw - 6), s(sy + sh - 8)], fill=SILK_LABEL)
-        text(sx + 6, sy + 8, lw - 12, sh - 16, "LOAD", label(9.5 * S), (59, 52, 45))
-        lx0 = sx + lw + 6
-        d.rounded_rectangle([s(lx0 - 2.5), s(sy - 2.5), s(sx + sw + 2.5), s(sy + sh + 2.5)], radius=s(3), fill=(0, 0, 0, 140))
-        d.rectangle([s(lx0), s(sy), s(sx + sw), s(sy + sh)], fill=(22, 15, 10))
-        text(lx0 + 7, sy, sw - lw - 40, sh, SLOT_NAMES[k], mono(11 * S), (224, 148, 60), "l")
-        text(sx + sw - 22, sy, 22, sh, "×", mono(11 * S), (224, 148, 60))
+        d.rounded_rectangle([s(sx - 2.5), s(sy - 2.5), s(sx + sw + 2.5), s(sy + lh + 2.5)], radius=s(3), fill=(0, 0, 0, 140))
+        d.rectangle([s(sx), s(sy), s(sx + sw), s(sy + lh)], fill=(22, 15, 10))
+        d.rectangle([s(sx), s(sy), s(sx + sw), s(sy + 2)], fill=(0, 0, 0, 115))
+        text(sx + 7, sy, sw - 30, lh, SLOT_NAMES[k], mono(11 * S), (224, 148, 60), "l")
+        text(sx + sw - 22, sy, 22, lh, "×", mono(11 * S), (224, 148, 60))
+        by, bh = sy + lh + 8, sh - lh - 8
+        d.rounded_rectangle([s(sx), s(by), s(sx + lw), s(by + bh)], radius=s(2), fill=(0, 0, 0, 140))
+        d.rounded_rectangle([s(sx + 1.5), s(by + 1.5), s(sx + lw - 1.5), s(by + bh - 1.5)], radius=s(1.5), fill=(37, 34, 31))
+        d.rectangle([s(sx + 6), s(by + 8), s(sx + lw - 6), s(by + bh - 8)], fill=SILK_LABEL)
+        text(sx + 6, by + 8, lw - 12, bh - 16, "LOAD", label(9.5 * S), (59, 52, 45))
+        if k == 0:
+            text(sx + lw + 8, by, 100, bh, "OR DROP FILE", label(9 * S, False), SILK_DIM, "l")
+        else:   # SAMPLE-knapp (pulseSrc): nedtryckt + tänd LED när på
+            on = TOGGLES_ON.get("pulseSrc", False)
+            kx0, kx1 = sx + lw + 6, sx + sw
+            d.rounded_rectangle([s(kx0), s(by), s(kx1), s(by + bh)], radius=s(2), fill=(0, 0, 0, 155))
+            if on:
+                d.rounded_rectangle([s(kx0 + 2.5), s(by + 3.5), s(kx1 - 2.5), s(by + bh - 2.5)], radius=s(1.5), fill=(26, 24, 21))
+                d.rectangle([s(kx0 + 4), s(by + 3.5), s(kx1 - 4), s(by + 5)], fill=(0, 0, 0, 130))
+            else:
+                d.rounded_rectangle([s(kx0 + 1.5), s(by + 1.5), s(kx1 - 1.5), s(by + bh - 1.5)], radius=s(1.5), fill=(41, 37, 33))
+                d.line([s(kx0 + 3), s(by + 2.5), s(kx1 - 3), s(by + 2.5)], fill=(255, 245, 225, 20), width=max(1, int(S)))
+            led(kx0 + 11.5, by + bh / 2 + (0.5 if on else 0), 7, on)
+            text(kx0 + 18, by + (0.5 if on else 0), kx1 - kx0 - 18, bh, "SAMPLE", label(9.5 * S), SILK if on else SILK_DIM)
 
     # ACKORD-knappen i topplisten
     src = open(os.path.join(ROOT, "Source/ui/Layout.h"), encoding="utf-8").read()

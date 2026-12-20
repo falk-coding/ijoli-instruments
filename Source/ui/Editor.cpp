@@ -43,8 +43,8 @@ Panel::Panel (Mdl4Processor& p)
         toggles.push_back (std::move (b));
     }
     // ljudluckor
-    fieldSlot = std::make_unique<SampleSlot> (proc, mdl4::SampleSlots::field, kSamples.loadW);
-    pulseSlot = std::make_unique<SampleSlot> (proc, mdl4::SampleSlots::pulse, kSamples.loadW);
+    fieldSlot = std::make_unique<SampleSlot> (proc, mdl4::SampleSlots::field, kSamples.loadW, kSamples.lcdH);
+    pulseSlot = std::make_unique<SampleSlot> (proc, mdl4::SampleSlots::pulse, kSamples.loadW, kSamples.lcdH, "pulseSrc");
     addAndMakeVisible (*fieldSlot);
     addAndMakeVisible (*pulseSlot);
 
@@ -90,10 +90,11 @@ void Panel::tick()
     // displaytext: seed, ackordbyte, oktavläge, latch – och antal toner i tonmaterialet
     auto raw = [&] (const char* pid) { return proc.apvts.getRawParameterValue (pid)->load(); };
     static const char* byteNames[] = { "GLIDE", "DIRECT", "BAR" };
+    // fälten skiljs med '|' och ritas i fasta kolumner (kDisplayCols)
     const juce::String left = "SEED " + juce::String (juce::roundToInt (raw ("seed"))).paddedLeft ('0', 3)
-                            + "  " + byteNames[juce::jlimit (0, 2, juce::roundToInt (raw ("byte")))]
-                            + "  " + (raw ("oktav") > 0.5f ? "STRICT" : "FREE")
-                            + (raw ("latch") > 0.5f ? "  LATCH" : "");
+                            + "|" + byteNames[juce::jlimit (0, 2, juce::roundToInt (raw ("byte")))]
+                            + "|" + (raw ("oktav") > 0.5f ? "STRICT" : "FREE")
+                            + "|" + (raw ("latch") > 0.5f ? "LATCH" : "");
     const auto chordName = juce::String::fromUTF8 (theory::nameNotes (heldNotes).c_str());
     const juce::String right = held == 0 ? "-- NOTES" : (chordName.isNotEmpty() ? chordName : juce::String (held) + " NOTES");
     if (left != dispLeft || right != dispRight)
@@ -228,6 +229,12 @@ void Panel::paintSilkscreen (juce::Graphics& g)
         g.drawText (label, juce::Rectangle<float> (cx - tw * 0.5f, y0 - 9, tw, 18), juce::Justification::centred, false);
     }
 
+    // kopplingar sektion → ljudlucka: ramens sidor fortsätter ner till luckans ram
+    g.setColour (theme::silkDim.withAlpha (0.6f));
+    for (const auto& lk : kLinks)
+        for (const float x : { lk.x, lk.x + lk.w })
+            g.drawLine (x, lk.y - 2.0f, x, lk.y + lk.h + 2.0f, 1.0f);
+
     // rattetiketter (mindre och dovare än rubrikerna)
     g.setFont (theme::labelFont (10.5f));
     for (const auto& k : L.knobs)
@@ -270,13 +277,18 @@ void Panel::paintSilkscreen (juce::Graphics& g)
         auto* prm = dynamic_cast<juce::AudioParameterChoice*> (proc.apvts.getParameter (t.param));
         if (prm == nullptr) continue;
         const auto names = prm->choices;
-        const float R = L.knobStepped * 0.5f + 11.0f;
+        const float R = L.knobStepped * 0.5f + kTickGap;
+        g.setColour (theme::silkDim);
         for (int i = 0; i < names.size(); ++i)
         {
             const float a = kRotStart + (kRotEnd - kRotStart) * (float) i / (float) juce::jmax (1, names.size() - 1);
             const auto p = juce::Point<float> (t.cx, t.cy).getPointOnCircumference (R, a);
-            g.setColour (theme::silkDim);
-            g.drawText (names[i].toUpperCase(), juce::Rectangle<float> (p.x - 22, p.y - 6, 44, 12), juce::Justification::centred, false);
+            const float sx = std::sin (a);
+            const auto txt = names[i].toUpperCase();
+            // sidotexterna ställs utåt från skalstrecket (aldrig in mot vredet eller ner mot etiketten)
+            if (sx < -0.3f)     g.drawText (txt, juce::Rectangle<float> (p.x - 60, p.y - 12, 60, 12), juce::Justification::centredRight, false);
+            else if (sx > 0.3f) g.drawText (txt, juce::Rectangle<float> (p.x, p.y - 12, 60, 12), juce::Justification::centredLeft, false);
+            else                g.drawText (txt, juce::Rectangle<float> (p.x - 30, p.y - 12, 60, 12), juce::Justification::centred, false);
         }
     }
 }
@@ -344,15 +356,17 @@ void Panel::paintDisplay (juce::Graphics& g)
     g.fillRect (r);
     g.setColour (juce::Colours::black.withAlpha (0.45f));                    // inre skugga uppe
     g.fillRect (r.withHeight (3.0f));
-    // släckta segment (svag bakgrundstext) + tänd text
-    const auto f = theme::monoFont (14.0f);
-    g.setFont (f);
-    const auto inner = r.reduced (10.0f, 0.0f);
-    g.setColour (theme::dispOff);
-    g.drawText (juce::String::repeatedString ("8", 34), inner, juce::Justification::centredLeft, false);
+    // ren, jämn glasyta – inga släckta segment bakom texten. Fälten i fasta kolumner.
+    g.setFont (theme::monoFont (14.0f));
     g.setColour (theme::dispOn);
-    g.drawText (dispLeft, inner, juce::Justification::centredLeft, false);
-    g.drawText (dispRight, inner, juce::Justification::centredRight, false);
+    const auto fields = juce::StringArray::fromTokens (dispLeft, "|", "");
+    for (int i = 0; i < juce::jmin (fields.size(), (int) kDisplayCols.size()); ++i)
+    {
+        const float x0 = r.getX() + kDisplayCols[(size_t) i];
+        const float x1 = (size_t) i + 1 < kDisplayCols.size() ? r.getX() + kDisplayCols[(size_t) i + 1] - 6.0f : r.getRight() - 70.0f;
+        g.drawText (fields[i], juce::Rectangle<float> (x0, r.getY(), x1 - x0, r.getHeight()), juce::Justification::centredLeft, true);
+    }
+    g.drawText (dispRight, r.reduced (10.0f, 0.0f), juce::Justification::centredRight, false);
 }
 
 Editor::Editor (Mdl4Processor& p) : juce::AudioProcessorEditor (p), panel (p)

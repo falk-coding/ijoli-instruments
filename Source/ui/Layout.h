@@ -29,7 +29,7 @@ struct PanelLayout
     Rect display;                     // försänkt bärnstensdisplay i topplisten
     std::array<Section, 10> sections;
     std::array<Knob, 34> knobs;
-    std::array<Toggle, 4> toggles;
+    std::array<Toggle, 3> toggles;   // pulseSrc (SAMPLE) sitter som liten knapp i PULSE SAMPLE-luckan
     std::array<Tick, 1> ticks;
     std::array<Pad, 0> pads;
 };
@@ -45,70 +45,69 @@ inline constexpr PanelLayout kLayout {
     {{
         { "DRONE",     20,  74, 230, 180, 2 },
         { "PAD",      260,  74, 230, 180, 1 },
-        { "PULSE",    500,  74, 290, 180, 1 },
-        { "MACRO",    800,  74, 180, 370, 2 },
+        { "CONTROL",  500,  74, 290, 180, 1 },
+        { "MACRO",    800,  74, 180, 492, 2 },
         { "FIELD",     20, 264, 230, 180, 1 },
-        { "SPACE",    260, 264, 330, 180, 1 },
-        { "CONTROL",  600, 264, 190, 180, 1 },
-        { "FIELD SAMPLE",  20, 456, 300, 110, 1 },
-        { "PULSE SAMPLE", 330, 456, 330, 110, 1 },
-        { "FILTER",       670, 456, 310, 110, 2 },
+        { "SPACE",    260, 264, 300, 180, 1 },
+        { "PULSE",    570, 264, 220, 180, 1 },
+        { "FIELD SAMPLE",  20, 456, 230, 110, 1 },
+        { "FILTER",       260, 456, 300, 110, 2 },
+        { "PULSE SAMPLE", 570, 456, 220, 110, 1 },
     }},
 
     {{
         // drone
-        { "droneLvl",  "LEVEL",        80, 122, Kind::Small },
-        { "droneTone", "TONE",        190, 122, Kind::Small },
+        { "droneLvl",  "LEVEL",       80, 122, Kind::Small },
+        { "droneTone", "TONE",       190, 122, Kind::Small },
         { "sub",       "SUB",         80, 204, Kind::Small },
         { "width",     "WIDTH",      190, 204, Kind::Small },
         // pad
-        { "padLvl",    "LEVEL",       320, 122, Kind::Small },
-        { "padTone",   "TONE",        430, 122, Kind::Small },
-        { "glide",     "GLIDE",       320, 204, Kind::Small },
-        { "change",    "EVOLVE", 430, 204, Kind::Small },
-        // puls
-        { "pulseLvl",  "LEVEL",       545, 122, Kind::Small },
-        { "steps",     "STEPS",       645, 122, Kind::Small },
-        { "hits",      "HITS",       745, 122, Kind::Small },
-        { "dens",      "DENSITY",     545, 204, Kind::Small },
-        { "klang",     "TIMBRE",      645, 204, Kind::Small },
-        { "rot",       "ROTATE",   745, 204, Kind::Small },
-        // makro
-        { "ljus",      "BRIGHT",       890, 148, Kind::Large },
-        { "rorelse",   "MOTION",    890, 284, Kind::Large },
-        { "vol",       "VOLUME",      890, 394, Kind::Small },
-        // fält
+        { "padLvl",    "LEVEL",      320, 122, Kind::Small },
+        { "padTone",   "TONE",       430, 122, Kind::Small },
+        { "glide",     "GLIDE",      320, 204, Kind::Small },
+        { "change",    "EVOLVE",     430, 204, Kind::Small },
+        // control
+        { "seed",      "SEED",       553, 150, Kind::Small },
+        { "byte",      "TRANSITION", 663, 150, Kind::Stepped },
+        // macro
+        { "ljus",      "BRIGHT",     890, 150, Kind::Large },
+        { "rorelse",   "MOTION",     890, 306, Kind::Large },
+        { "vol",       "VOLUME",     890, 462, Kind::Small },
+        // field
         { "rain",      "RAIN",        80, 314, Kind::Small },
         { "wind",      "WIND",       190, 314, Kind::Small },
-        { "crick",     "CRICKETS",      80, 396, Kind::Small },
+        { "crick",     "CRICKETS",    80, 396, Kind::Small },
         { "sea",       "SEA",        190, 396, Kind::Small },
-        // rum
-        { "rum",       "REVERB",        300, 314, Kind::Small },
-        { "size",      "SIZE",    380, 314, Kind::Small },
-        { "dark",      "DARKNESS",     460, 314, Kind::Small },
-        { "warm",      "WARMTH",      540, 314, Kind::Small },
-        { "eko",       "ECHO",        300, 396, Kind::Small },
-        { "ekoTid",    "ECHO TIME",     380, 396, Kind::Stepped },
-        { "fb",        "FEEDBACK", 460, 396, Kind::Small },
-        // styrning
-        { "seed",      "SEED",       650, 320, Kind::Small },
-        // ljudluckor och filter
-        { "fieldSmp",  "LEVEL",       70, 508, Kind::Small },
-        { "pulseTune", "TUNE",       440, 508, Kind::Small },
-        { "cutoff",    "CUTOFF",     765, 508, Kind::Small },
-        { "reso",      "RESONANCE",  885, 508, Kind::Small },
-        { "byte",      "TRANSITION",       740, 320, Kind::Stepped },
+        // space
+        { "rum",       "REVERB",     297, 314, Kind::Small },
+        { "size",      "SIZE",       369, 314, Kind::Small },
+        { "dark",      "DARKNESS",   441, 314, Kind::Small },
+        { "warm",      "WARMTH",     513, 314, Kind::Small },
+        { "eko",       "ECHO",       297, 396, Kind::Small },
+        { "ekoTid",    "ECHO TIME",  369, 396, Kind::Stepped },
+        { "fb",        "FEEDBACK",   441, 396, Kind::Small },
+        // pulse
+        { "pulseLvl",  "LEVEL",      609, 314, Kind::Small },
+        { "steps",     "STEPS",      681, 314, Kind::Small },
+        { "hits",      "HITS",       753, 314, Kind::Small },
+        { "dens",      "DENSITY",    609, 396, Kind::Small },
+        { "klang",     "TIMBRE",     681, 396, Kind::Small },
+        { "rot",       "ROTATE",     753, 396, Kind::Small },
+        // field sample, filter, pulse sample
+        { "fieldSmp",  "LEVEL",       62, 508, Kind::Small },
+        { "cutoff",    "CUTOFF",     350, 508, Kind::Small },
+        { "reso",      "RESONANCE",  470, 508, Kind::Small },
+        { "pulseTune", "TUNE",       612, 508, Kind::Small },
     }},
 
     {{
-        { "fxOn",  "FX ON",  516, 380 },
-        { "latch", "LATCH",  626, 380 },
-        { "oktav", "STRICT", 716, 380 },
-        { "pulseSrc", "SAMPLE", 350, 480 },
+        { "latch",    "LATCH",  726,  92 },
+        { "oktav",    "STRICT", 726, 176 },
+        { "fxOn",     "FX ON",  489, 372 },
     }},
 
     {{
-        { "byte", 740, 320 },
+        { "byte", 663, 150 },
     }},
 
     {},
@@ -152,10 +151,22 @@ inline constexpr ChordLayout kChord {
 // ============================================================================
 namespace mdl4::ui::layout
 {
-struct SampleLayout { Rect fieldSlot, pulseSlot; float loadW; };
+struct SampleLayout { Rect fieldSlot, pulseSlot; float loadW, lcdH; };
 inline constexpr SampleLayout kSamples {
-    { 118.0f, 492.0f, 190.0f, 30.0f },
-    { 486.0f, 492.0f, 162.0f, 30.0f },
-    52.0f,
+    { 106.0f, 478.0f, 134.0f, 66.0f },     // FIELD: display överst, LOAD + "OR DROP FILE" under
+    { 656.0f, 478.0f, 124.0f, 66.0f },     // PULSE: display överst, LOAD + SAMPLE-knapp (pulseSrc) under
+    58.0f, 28.0f,                          // LOAD-bredd, displayhöjd
 };
+
+// Kopplingar mellan en sektion och dess ljudlucka: två korta tryckta linjer (x, y, bredd, höjd).
+inline constexpr std::array<Rect, 2> kLinks {{
+    {  24.0f, 444.0f, 222.0f, 12.0f },     // FIELD → FIELD SAMPLE
+    { 574.0f, 444.0f, 212.0f, 12.0f },     // PULSE → PULSE SAMPLE (samma bredd)
+}};
+
+// Lägestexter runt stegade vred: avstånd från vredets kant. Sidotexterna linjeras utåt (höger-/vänsterställda).
+inline constexpr float kTickGap = 8.0f;
+
+// Displayens fasta kolumner (x från displayens vänsterkant): SEED, övergång, oktavläge, latch. Ackordet högerställs.
+inline constexpr std::array<float, 4> kDisplayCols {{ 12.0f, 96.0f, 156.0f, 206.0f }};
 } // namespace mdl4::ui::layout

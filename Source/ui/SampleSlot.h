@@ -1,5 +1,6 @@
 #pragma once
-// Ljudlucka: LOAD-knapp + liten bärnstensdisplay med filnamnet. Dra en ljudfil hit eller klicka LOAD.
+// Ljudlucka: bärnstensdisplay med filnamnet överst, LOAD-knapp under. Dra en ljudfil hit eller klicka LOAD.
+// Pulsluckan har dessutom en liten SAMPLE-knapp med LED (parametern pulseSrc) bredvid LOAD.
 #include "../plugin/PluginProcessor.h"
 #include "LookAndFeel.h"
 
@@ -8,7 +9,8 @@ namespace mdl4::ui
 class SampleSlot : public juce::Component, public juce::FileDragAndDropTarget, private juce::Timer
 {
 public:
-    SampleSlot (Mdl4Processor&, int slot, float loadWidth);
+    SampleSlot (Mdl4Processor&, int slot, float loadWidth, float lcdHeight, const char* sourceParam = nullptr);
+    ~SampleSlot() override;
     void paint (juce::Graphics&) override;
     void mouseUp (const juce::MouseEvent&) override;
     bool isInterestedInFileDrag (const juce::StringArray& files) override;
@@ -20,14 +22,18 @@ public:
 private:
     Mdl4Processor& proc;
     int slot;
-    float loadW;
-    bool dragOver = false;
+    float loadW, lcdH;
+    bool dragOver = false, srcOn = false;
+    std::unique_ptr<juce::ParameterAttachment> srcAtt;
     juce::String shown, message;
     std::unique_ptr<juce::FileChooser> chooser;
     void timerCallback() override { stopTimer(); message.clear(); repaint(); }
     void loadFile (const juce::File&);
-    juce::Rectangle<float> loadArea() const { return getLocalBounds().toFloat().withWidth (loadW); }
-    juce::Rectangle<float> lcdArea() const  { return getLocalBounds().toFloat().withTrimmedLeft (loadW + 6.0f); }
-    juce::Rectangle<float> clearArea() const { auto r = lcdArea(); return r.withTrimmedLeft (r.getWidth() - 22.0f); }
+    juce::Rectangle<float> lcdArea() const   { return getLocalBounds().toFloat().withHeight (lcdH); }
+    juce::Rectangle<float> rowArea() const   { return getLocalBounds().toFloat().withTrimmedTop (lcdH + 8.0f); }
+    juce::Rectangle<float> loadArea() const  { return rowArea().withWidth (loadW); }
+    juce::Rectangle<float> srcArea() const   { return rowArea().withTrimmedLeft (loadW + 6.0f); }
+    juce::Rectangle<float> clearArea() const { auto r = lcdArea(); return r.withTrimmedLeft (r.getWidth() - 18.0f); }
+    static void paintKey (juce::Graphics&, juce::Rectangle<float>, bool down);
 };
 } // namespace mdl4::ui

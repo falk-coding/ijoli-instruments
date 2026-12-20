@@ -119,14 +119,23 @@ void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int w, int 
 
 void LookAndFeel::drawLed (juce::Graphics& g, juce::Rectangle<float> r, bool on)
 {
-    g.setColour (juce::Colours::black.withAlpha (0.5f));
-    g.fillEllipse (r.expanded (1.0f));
+    // svart infattning; släckt = nästan svart lins, tänd = tydlig bärnsten med ljus lins (ingen glow)
+    g.setColour (juce::Colours::black.withAlpha (0.7f));
+    g.fillEllipse (r.expanded (1.5f));
     g.setColour (on ? theme::ledOn : theme::ledOff);
     g.fillEllipse (r);
+    const float w = r.getWidth();
     if (on)
     {
-        g.setColour (theme::ledOn.brighter (0.35f));
-        g.fillEllipse (r.reduced (r.getWidth() * 0.3f).translated (-r.getWidth() * 0.08f, -r.getHeight() * 0.08f));
+        g.setColour (theme::ledOn.brighter (0.2f));
+        g.fillEllipse (r.reduced (w * 0.15f));
+        g.setColour (juce::Colour (0xfffcd696));
+        g.fillEllipse (r.getX() + w * 0.24f, r.getY() + w * 0.18f, w * 0.31f, w * 0.3f);
+    }
+    else
+    {
+        g.setColour (juce::Colours::white.withAlpha (0.09f));
+        g.fillEllipse (r.getX() + w * 0.26f, r.getY() + w * 0.2f, w * 0.24f, w * 0.22f);
     }
 }
 
@@ -140,10 +149,28 @@ void LookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bo
     const float led = r.getWidth() * 0.18f;
     drawLed (g, { r.getCentreX() - led * 0.5f, r.getY() + 3.0f, led, led }, on);
     auto key = r.withTrimmedTop (led + 9.0f).reduced (r.getWidth() * 0.14f, 2.0f);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
+    g.setColour (juce::Colours::black.withAlpha (0.8f));                        // hålet i plåten
     g.fillRoundedRectangle (key, 2.0f);
-    g.setColour (down ? theme::knobSkirt : theme::knobBody.brighter (0.08f));
-    g.fillRoundedRectangle (key.reduced (1.5f), 1.5f);
+    if (on || down)
+    {
+        // nedtryckt: djupt försänkt, mörk yta, skugga i överkant
+        const auto face = key.reduced (3.5f).withTrimmedTop (1.0f);
+        g.setColour (theme::knobBody.darker (0.2f));
+        g.fillRoundedRectangle (face, 1.5f);
+        g.setColour (juce::Colours::black.withAlpha (0.6f));
+        g.fillRect (face.withHeight (2.5f));
+    }
+    else
+    {
+        // uppe: ljusare yta med ljus överkant och synlig sida
+        const auto face = key.reduced (1.2f).withTrimmedBottom (2.2f);
+        g.setColour (theme::knobBody.darker (0.3f));
+        g.fillRoundedRectangle (face.translated (0.0f, 1.6f), 1.5f);
+        g.setColour (theme::knobFin.brighter (0.25f));
+        g.fillRoundedRectangle (face, 1.5f);
+        g.setColour (juce::Colours::white.withAlpha (0.25f));
+        g.fillRect (face.reduced (2.0f, 0.0f).withHeight (1.0f).translated (0.0f, 1.0f));
+    }
 }
 
 void LookAndFeel::drawBubble (juce::Graphics& g, juce::BubbleComponent&, const juce::Point<float>&, const juce::Rectangle<float>& body)
