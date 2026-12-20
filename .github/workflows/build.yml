@@ -57,8 +57,7 @@ jobs:
         run: |
           for f in sh-812 sh-812-full sh-812-poly; do
             [ -f "out/$f.png" ] || continue
-            convert "out/$f.png" -resize 70% -quality 80 "/tmp/$f.jpg"
-            echo "SHOT-BEGIN $f"; base64 -w0 "/tmp/$f.jpg"; echo; echo "SHOT-END $f"
+            echo "SHOT-BEGIN $f"; base64 -w0 "out/$f.png"; echo; echo "SHOT-END $f"
           done
 
       - name: pluginval (VST3, strikthet 10)
