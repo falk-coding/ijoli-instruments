@@ -58,7 +58,7 @@ juce_add_plugin(mdl4
     MICROPHONE_PERMISSION_ENABLED FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-target_sources(mdl4 PRIVATE
+set(MDL4_SOURCES
     Source/engine/Engine.cpp
     Source/music/Theory.cpp
     Source/plugin/Parameters.cpp
@@ -71,6 +71,7 @@ target_sources(mdl4 PRIVATE
     Source/ui/ChordPage.cpp
     Source/ui/SampleSlot.cpp
     Source/ui/Editor.cpp)
+target_sources(mdl4 PRIVATE ${MDL4_SOURCES})
 
 # Bilder i assets/ och typsnitt byggs in automatiskt. Lägg till/byt PNG:er utan att röra den här filen
 # (kör cmake igen efter att du lagt till en ny fil).
@@ -102,3 +103,23 @@ target_link_libraries(mdl4
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+# Skärmdump av det riktiga fönstret (granskas i CI-loggen).
+option(MDL4_BUILD_SHOT "Bygg skärmdumpsprogrammet" ON)
+if(MDL4_BUILD_SHOT)
+    juce_add_console_app(Mdl4Shot PRODUCT_NAME "Mdl4Shot")
+    target_sources(Mdl4Shot PRIVATE tests/Shot.cpp ${MDL4_SOURCES})
+    target_compile_definitions(Mdl4Shot PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+    MDL4_VERSION="${PROJECT_VERSION}")
+    target_link_libraries(Mdl4Shot
+        PRIVATE
+            mdl4Assets
+            juce::juce_audio_utils
+        PUBLIC
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags)
+endif()
