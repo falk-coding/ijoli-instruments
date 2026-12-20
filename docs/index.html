@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LS-40 – distant sample landscapes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/michroma@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-condensed@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto-condensed@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/700.css">
+<style>
+:root{
+  --plate:#d6c69e; --plateDark:#c3b088; --silk:#241d16; --label:#33291f; --dim:#5f513f; --line:rgba(36,29,22,.55);
+  --amber:#e0943c; --ledOn:#d67c26; --ledOff:#281d15; --glass:#160f0a; --knob:#1f1c19;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#1d1a17;color:var(--silk);font-family:"Roboto Condensed",Arial Narrow,sans-serif}
+body{padding:max(10px,env(safe-area-inset-top)) 10px 24px}
+.panel{
+  max-width:1180px;margin:0 auto;border-radius:6px;position:relative;padding:18px 18px 22px;
+  background-color:var(--plate);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .12  0 0 0 .42 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='2'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .08  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  box-shadow:inset 0 0 90px rgba(120,84,30,.38),inset 0 1px 0 rgba(255,250,235,.5),inset 0 -2px 0 rgba(0,0,0,.25),0 10px 30px rgba(0,0,0,.5);
+}
+.screw{position:absolute;width:11px;height:11px;border-radius:50%;background:#9a9384;box-shadow:inset 0 -1px 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.05)}
+.screw::after{content:"";position:absolute;left:2px;right:2px;top:5px;height:1.5px;background:#3a342d;transform:rotate(35deg)}
+.top{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin-bottom:22px}
+.brand{font-family:Michroma,sans-serif;font-size:26px;letter-spacing:.32em;line-height:1;color:var(--silk)}
+.sub{font-size:10px;letter-spacing:.32em;color:var(--dim);margin-top:6px}
+.maker{font-size:10px;letter-spacing:.3em;color:var(--dim);text-align:right;line-height:1.5}
+.maker b{font-family:Michroma,sans-serif;font-weight:400;font-size:15px;letter-spacing:.12em;color:var(--silk)}
+.display{background:var(--glass);border-radius:2px;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 3px 0 rgba(0,0,0,.45);height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--amber);white-space:nowrap;overflow:hidden;gap:18px}
+.display span{overflow:hidden;text-overflow:ellipsis;white-space:pre}
+.layer .knob{width:58px}.layer .row{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.sec{position:relative;border:1px solid var(--line);border-radius:5px;padding:20px 10px 12px;min-width:0}
+.sec.strong{border-width:1.4px;border-color:rgba(36,29,22,.8);background:rgba(90,60,20,.07)}
+.sec.strong::before{content:"";position:absolute;inset:4px;border:.8px solid rgba(36,29,22,.3);border-radius:3px;pointer-events:none}
+.sec>h2{position:absolute;top:-8px;left:50%;transform:translateX(-50%);margin:0;padding:0 8px;background:var(--plate);font:700 12px/16px "Roboto Condensed";letter-spacing:.24em;color:var(--silk);white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;justify-content:space-around;gap:8px 4px;align-items:flex-start}
+.knob{width:66px;display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none;cursor:ns-resize}
+.knob svg{display:block;overflow:visible}
+.knob .lab{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--label);margin-top:4px;text-align:center;white-space:nowrap}
+.knob.big{width:110px}.knob.big .lab{color:var(--silk);letter-spacing:.2em;font-size:11px}
+.btn{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;user-select:none;width:58px}
+.btn .led{width:9px;height:9px;border-radius:50%;background:var(--ledOff);box-shadow:0 0 0 1.5px rgba(0,0,0,.7)}
+.btn.on .led{background:radial-gradient(circle at 38% 34%,#fcd696 0 22%,#ee9c40 23% 60%,var(--ledOn) 61%)}
+.btn .key{width:34px;height:26px;border-radius:2px;background:#0a0908;padding:1.2px 1.2px 3px;box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.btn .key i{display:block;height:100%;border-radius:1.5px;background:#403b34;box-shadow:inset 0 1px 0 rgba(255,245,225,.25),0 2px 0 #14120f}
+.btn.on .key{box-shadow:none}
+.btn.on .key i{background:#161412;margin:2.5px 2px 0;height:calc(100% - 2.5px);box-shadow:inset 0 2.5px 0 rgba(0,0,0,.6)}
+.tag{background:var(--silk);color:var(--plate);font-size:10px;font-weight:700;letter-spacing:.08em;padding:0 4px;line-height:12px;white-space:nowrap}
+.layer{grid-column:span 3}
+.layer .slot{display:flex;gap:5px;margin:2px 0 12px;align-items:stretch}
+.lcd{flex:1;min-width:0;background:var(--glass);box-shadow:0 0 0 2.5px rgba(0,0,0,.55),inset 0 2px 0 rgba(0,0,0,.45);height:28px;display:flex;align-items:center;padding:0 6px;font:700 11px "JetBrains Mono",monospace;color:var(--amber);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lcd .nm{overflow:hidden;text-overflow:ellipsis;flex:1}
+.sbtn{background:#0a0908;border-radius:2px;padding:1.5px;cursor:pointer;user-select:none;min-width:26px;display:flex}
+.sbtn span{flex:1;display:flex;align-items:center;justify-content:center;border-radius:1.5px;background:#2b2723;box-shadow:inset 0 1px 0 rgba(255,245,225,.12);font-size:11px;color:#c9b993;font-weight:700;padding:0 6px}
+.sbtn:active span{background:#161412;box-shadow:inset 0 2px 0 rgba(0,0,0,.6)}
+.sbtn.load span{color:var(--plate)}
+.sbtn.load span b{background:#d6c69e;color:#241d16;padding:1px 4px;font-size:9.5px;letter-spacing:.06em}
+.lhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.meter{width:7px;height:7px;border-radius:50%;background:var(--ledOff);box-shadow:0 0 0 1.5px rgba(0,0,0,.7)}
+.space{grid-column:span 5}.atmo{grid-column:span 4}.macro{grid-column:span 3}
+.mapwrap{display:flex;gap:10px;align-items:center}
+canvas#map{width:190px;height:190px;flex:none;touch-action:none;border-radius:50%;background:rgba(80,55,20,.12);box-shadow:inset 0 2px 4px rgba(60,40,15,.45),0 1px 0 rgba(255,250,235,.5)}
+.start{display:flex;justify-content:center;gap:14px;align-items:flex-end;margin-top:6px}
+.hint{font-size:10px;letter-spacing:.06em;color:var(--dim);text-align:center;margin-top:8px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.presets .sbtn span{font-size:10px;letter-spacing:.08em;padding:4px 6px}
+@media (max-width:1000px){.layer{grid-column:span 6}.space{grid-column:span 12}.atmo{grid-column:span 7}.macro{grid-column:span 5}}
+@media (max-width:620px){
+  body{padding:8px 6px 20px}.panel{padding:14px 10px 16px}
+  .top{grid-template-columns:1fr auto;gap:10px}.display{grid-column:1/-1;order:3;font-size:12px}
+  .brand{font-size:21px}.layer,.space,.atmo,.macro{grid-column:span 12}
+  .mapwrap{flex-direction:column}.knob{width:62px}
+  .macro{order:-1}
+}
+</style>
+</head>
+<body>
+<div class="panel" id="panel">
+  <i class="screw" style="left:6px;top:6px"></i><i class="screw" style="right:6px;top:6px"></i>
+  <i class="screw" style="left:6px;bottom:6px"></i><i class="screw" style="right:6px;bottom:6px"></i>
+  <div class="top">
+    <div><div class="brand">LS-40</div><div class="sub">DISTANT SAMPLE LANDSCAPES</div></div>
+    <div class="display" id="display"><span id="dl">PRESS START</span><span id="dr">4 LAYERS</span></div>
+    <div class="maker"><b>FI</b><br>FALK INSTRUMENTS</div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+<input type="file" id="file" accept="audio/*" hidden>
+<script>
+"use strict";
+// ============================================================================
+//  LS-40 – generativt sample-landskap. Allt ljud byggs i webbläsaren (Web Audio).
+//  Fyra granulära lager, avstånd per lager, ett gemensamt rum med HOLD,
+//  andning, samexistens (lagren ger plats åt varandra), avlägsna händelser, väder och drone.
+// ============================================================================
+const NOTE_NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+
+// ---------------------------------------------------------------- inbyggda ljud
+// Syntetiska "inspelningar" så att det låter direkt. Egna filer laddas med LOAD.
+const GEN={
+  "ICE FIELD":(sr,key,r)=>{ // vind i byar + is som knakar
+    const N=sr*16, L=new Float32Array(N), R=new Float32Array(N);
+    for(const [ch,seedOff] of [[L,0],[R,1]]){
+      let lp1=0,lp2=0,bp=0,bpv=0,cut=600,tc=600,gust=0.5,tg=0.5;
+      for(let i=0;i<N;i++){
+        if(i%2048===0){tc=200+r()*1300;tg=0.25+r()*0.75}
+        cut+=(tc-cut)*0.00004; gust+=(tg-gust)*0.00003;
+        const w=r()*2-1; lp1+=(w-lp1)*0.08; lp2+=(lp1-lp2)*0.08;
+        const f=2*Math.sin(Math.PI*cut/sr), q=0.35;
+        bp+=f*bpv; bpv+=f*(lp2*3-bp-q*bpv);
+        ch[i]=(bpv*0.9+lp2*0.6)*gust;
+      }
+    }
+    for(let k=0;k<70;k++){ // knak
+      const at=(r()*(N-sr))|0, len=(sr*(0.004+r()*0.03))|0, a=0.15+r()*0.5, pan=r();
+      let hp=0,prev=0;
+      for(let j=0;j<len;j++){const x=(r()*2-1)*Math.exp(-j/(len*0.25)); hp=0.7*(hp+x-prev); prev=x; L[at+j]+=hp*a*(1-pan); R[at+j]+=hp*a*pan}
+    }
+    return [L,R];
+  },
+  "NIGHT RADIO":(sr,key,r)=>{ // mumlande röster genom en avlägsen radio
+    const N=sr*14, out=new Float32Array(N);
+    const V=[[730,1090,2440],[270,2290,3010],[300,870,2240],[530,1840,2480],[570,840,2410],[440,1020,2240],[640,1190,2390]];
+    const mk=()=>({b0:0,b1:0,b2:0,a1:0,a2:0,x1:0,x2:0,y1:0,y2:0});
+    const setBP=(f,fr,Q)=>{const w=2*Math.PI*fr/sr,al=Math.sin(w)/(2*Q),a0=1+al;f.b0=al/a0;f.b1=0;f.b2=-al/a0;f.a1=-2*Math.cos(w)/a0;f.a2=(1-al)/a0};
+    const run=(f,x)=>{const y=f.b0*x+f.b1*f.x1+f.b2*f.x2-f.a1*f.y1-f.a2*f.y2;f.x2=f.x1;f.x1=x;f.y2=f.y1;f.y1=y;return y};
+    const F=[mk(),mk(),mk()], fm=[[0,0,0]], cur=V[0].slice(); let tgt=V[0].slice();
+    let ph=0,f0=130,base=130,syl=0,sylLen=1,env=0,talking=true,seg=0;
+    for(let i=0;i<N;i++){
+      if(--syl<=0){
+        if(--seg<=0){talking=r()<0.72;seg=talking?3+(r()*9|0):1;base=95+r()*90}
+        sylLen=syl=(sr*(talking?0.11+r()*0.24:0.3+r()*0.7))|0; tgt=V[(r()*V.length)|0];
+      }
+      const p=1-syl/sylLen, e=talking?Math.sin(Math.PI*p)**0.6:0; env+=(e-env)*0.004;
+      for(let k=0;k<3;k++) cur[k]+=(tgt[k]-cur[k])*0.0015;
+      if(i%32===0) for(let k=0;k<3;k++) setBP(F[k],cur[k],k?9:6);
+      f0+=(base*(1+0.12*Math.sin(i/sr*2.1+p*2))-f0)*0.002;
+      ph+=f0/sr; if(ph>=1) ph-=1;
+      const src=(ph*2-1)*0.6+(r()*2-1)*0.08;
+      let y=run(F[0],src)*1.0+run(F[1],src)*0.6+run(F[2],src)*0.3;
+      out[i]=y*env;
+    }
+    // radio: bandbegränsning, lite AM och brus
+    let h=0,pr=0,lo=0; const L=new Float32Array(N),R=new Float32Array(N);
+    for(let i=0;i<N;i++){
+      const x=out[i]*(0.8+0.2*Math.sin(i/sr*2*Math.PI*0.7)); h=0.96*(h+x-pr); pr=x; lo+=(h-lo)*0.35;
+      const v=lo*1.6+(r()*2-1)*0.012; L[i]=v; R[i]=v*0.92;
+    }
+    return [L,R];
+  },
+  "CHOIR":(sr,key,r)=>{ // långsam kör/orkester-fragment i tonarten
+    const N=sr*16, L=new Float32Array(N), R=new Float32Array(N);
+    const root=45+key, notes=[root,root+7,root+15,root+19,root+26];
+    const T=2048, tab=new Float32Array(T+1);
+    for(let i=0;i<=T;i++){let v=0;for(let h=1;h<=14;h++){const fr=h*110, form=Math.exp(-(((fr-700)/380)**2))+0.6*Math.exp(-(((fr-1150)/300)**2))+0.25; v+=Math.sin(2*Math.PI*h*i/T)*form/h**0.7} tab[i]=v*0.22}
+    notes.forEach((n,ni)=>{
+      for(let v=0;v<3;v++){
+        const f=mtof(n)*(1+(v-1)*0.0035), pan=0.5+(r()-0.5)*0.8, vr=4.6+r()*0.8, vp=r()*6, sw=0.05+r()*0.08, swp=r()*6;
+        let ph=r(); const g=0.09/(1+ni*0.15);
+        for(let i=0;i<N;i++){
+          const t=i/sr; ph+=f*(1+0.003*Math.sin(2*Math.PI*vr*t+vp))/sr; ph-=ph|0;
+          const x=ph*T, xi=x|0, s=tab[xi]+(tab[xi+1]-tab[xi])*(x-xi);
+          const a=g*(0.55+0.45*Math.sin(2*Math.PI*sw*t+swp))*Math.min(1,t/1.5,(16-t)/1.5);
+          L[i]+=s*a*(1-pan); R[i]+=s*a*pan;
+        }
+      }
+    });
+    let l1=0,l2=0; for(let i=0;i<N;i++){l1+=(L[i]-l1)*0.25;l2+=(R[i]-l2)*0.25;const hs=(r()*2-1)*0.004;L[i]=l1+hs;R[i]=l2+hs}
+    return [L,R];
+  },
+  "HARBOUR":(sr,key,r)=>{ // klockor över vatten + mistlur
+    const N=sr*16, L=new Float32Array(N), R=new Float32Array(N);
+    const pent=[0,3,5,7,10,12,15];
+    let t=0.4;
+    while(t<15){
+      const n=57+key+pent[(r()*pent.length)|0]+(r()<0.3?12:0), f=mtof(n), at=(t*sr)|0, len=Math.min(N-at,(sr*5)|0), pan=0.2+r()*0.6, a=0.18+r()*0.2, ratio=r()<0.5?3.5:2.76;
+      for(let j=0;j<len;j++){const tt=j/sr, e=Math.exp(-tt*0.9), m=Math.sin(2*Math.PI*f*ratio*tt)*2.2*Math.exp(-tt*3); const s=Math.sin(2*Math.PI*f*tt+m)*e*a*Math.min(1,j/40); L[at+j]+=s*(1-pan); R[at+j]+=s*pan}
+      t+=1.4+r()*2.8;
+    }
+    for(const st of [1.5,9.0]){ // mistlur
+      const f=mtof(33+key), at=(st*sr)|0, len=(sr*4.2)|0; let ph=0,lp=0;
+      for(let j=0;j<len&&at+j<N;j++){const tt=j/sr; ph+=f*(1+0.004*Math.sin(tt*3))/sr; ph-=ph|0; const saw=ph*2-1; lp+=(saw-lp)*0.03; const e=Math.min(1,tt/0.8)*Math.min(1,(4.2-tt)/1.2); L[at+j]+=lp*e*0.5; R[at+j]+=lp*e*0.45}
+    }
+    for(let i=0;i<N;i++){const w=(r()*2-1)*0.006; L[i]+=w; R[i]+=w*0.8}
+    return [L,R];
+  },
+  "SUBSTRATE":(sr,key,r)=>{ // låg vibrerande yta, nästan inget toninnehåll
+    const N=sr*16, L=new Float32Array(N), R=new Float32Array(N);
+    const f=mtof(33+key); let a=0,b=0,n1=0,n2=0;
+    for(let i=0;i<N;i++){const t=i/sr; a+=f/sr; b+=f*1.003/sr; a-=a|0; b-=b|0;
+      n1+=((r()*2-1)-n1)*0.02; n2+=((r()*2-1)-n2)*0.02;
+      const s=Math.sin(2*Math.PI*a)*0.35+Math.sin(4*Math.PI*b)*0.08, m=0.6+0.4*Math.sin(2*Math.PI*0.07*t);
+      L[i]=(s+n1*0.9)*m; R[i]=(s*0.95+n2*0.9)*m}
+    return [L,R];
+  },
+};
+const BUILTIN=Object.keys(GEN);
+
+// ---------------------------------------------------------------- parametrar
+const P={seed:17,key:9,size:14,dark:0.55,mix:0.65,hold:false,breath:0.5,coexist:0.5,mystery:0.4,weather:0.35,droneLvl:0.35,droneTone:0.35,vol:0.8};
+const LAYER_DEF=[
+  {src:"ICE FIELD",level:0.7,dist:0.45,pitch:0,stretch:0.25,pan:-0.55,on:true},
+  {src:"CHOIR",level:0.75,dist:0.7,pitch:-12,stretch:0.75,pan:0.2,on:true},
+  {src:"NIGHT RADIO",level:0.55,dist:0.88,pitch:0,stretch:0.35,pan:0.7,on:true},
+  {src:"HARBOUR",level:0.6,dist:0.62,pitch:0,stretch:0.5,pan:-0.15,on:true},
+];
+const layers=LAYER_DEF.map((d,i)=>({i,...d,name:d.src,buf:null,custom:null,pos:0,next:0,rms:0,node:null}));
+const PRESETS={
+  "POLAR NIGHT":{p:{size:18,dark:0.65,mix:0.7,breath:0.55,coexist:0.5,mystery:0.35,weather:0.3,droneLvl:0.4,droneTone:0.25},l:[["ICE FIELD",0.75,0.4,0,0.2,-0.5],["CHOIR",0.7,0.75,-12,0.8,0.25],["NIGHT RADIO",0.45,0.92,0,0.3,0.75],["SUBSTRATE",0.6,0.55,0,0.6,-0.1]]},
+  "HARBOUR FOG":{p:{size:12,dark:0.5,mix:0.6,breath:0.4,coexist:0.6,mystery:0.25,weather:0.45,droneLvl:0.25,droneTone:0.4},l:[["HARBOUR",0.7,0.55,0,0.4,-0.2],["ICE FIELD",0.5,0.7,-5,0.5,0.6],["CHOIR",0.55,0.85,-12,0.9,-0.6],["NIGHT RADIO",0.4,0.95,-2,0.6,0.4]]},
+  "RADIO ARCTIC":{p:{size:9,dark:0.4,mix:0.55,breath:0.65,coexist:0.7,mystery:0.75,weather:0.6,droneLvl:0.3,droneTone:0.5},l:[["NIGHT RADIO",0.7,0.6,0,0.15,0.3],["SUBSTRATE",0.55,0.5,0,0.4,-0.3],["ICE FIELD",0.5,0.8,7,0.6,-0.7],["HARBOUR",0.45,0.9,-12,0.85,0.7]]},
+  "SUBSTRATA":{p:{size:20,dark:0.75,mix:0.8,breath:0.35,coexist:0.4,mystery:0.2,weather:0.2,droneLvl:0.5,droneTone:0.2},l:[["CHOIR",0.7,0.6,-24,0.95,0],["SUBSTRATE",0.65,0.4,0,0.8,-0.4],["ICE FIELD",0.45,0.85,-12,0.9,0.6],["HARBOUR",0.4,0.95,-12,0.9,-0.7]]},
+};
+
+// ---------------------------------------------------------------- ljudgraf
+let ctx=null, rng=mulberry32(P.seed), running=false, G={};
+function irBuffer(sec,dark){
+  const sr=ctx.sampleRate, N=Math.floor(sr*sec), b=ctx.createBuffer(2,N,sr), rr=mulberry32(99);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c); let lp=0;
+    for(let i=0;i<N;i++){const t=i/sr, k=0.55-0.5*dark*Math.min(1,t/sec*1.6); lp+=((rr()*2-1)-lp)*k;
+      d[i]=lp*Math.pow(0.001,t/sec)*Math.min(1,t/0.06)}
+    let e=0; for(let i=0;i<N;i++) e+=d[i]*d[i]; const k=0.9/Math.sqrt(e||1); for(let i=0;i<N;i++) d[i]*=k;}   // jämn energi oavsett storlek
+  return b;
+}
+function buildGraph(){
+  const c=ctx;
+  G.master=c.createGain(); G.comp=c.createDynamicsCompressor();
+  G.comp.threshold.value=-9; G.comp.ratio.value=20; G.comp.knee.value=6; G.comp.attack.value=0.005; G.comp.release.value=0.5;
+  G.master.connect(G.comp).connect(c.destination);
+  G.dry=c.createGain(); G.dry.connect(G.master);
+  // gemensamt rum
+  G.spaceIn=c.createGain(); G.pre=c.createDelay(0.2); G.pre.delayTime.value=0.035;
+  G.conv=c.createConvolver(); G.conv.normalize=false; G.darkF=c.createBiquadFilter(); G.darkF.type="lowpass";
+  G.spaceOut=c.createGain();
+  G.spaceIn.connect(G.pre).connect(G.conv).connect(G.darkF).connect(G.spaceOut).connect(G.master);
+  // HOLD: FDN med fyra linjer (Householder), mörknar långsamt
+  G.holdIn=c.createGain(); G.holdIn.gain.value=0; G.holdOut=c.createGain(); G.holdOut.gain.value=0;
+  G.darkF.connect(G.holdIn); const lens=[0.0897,0.1171,0.1411,0.1637]; G.fb=[];
+  const dl=lens.map(t=>{const d=c.createDelay(1);d.delayTime.value=t;const ap=Math.exp(-2*Math.PI*3000/c.sampleRate), f=c.createIIRFilter([1-ap],[1,-ap]);d.connect(f);G.holdIn.connect(d);f.connect(G.holdOut);return {d,f}});
+  dl.forEach((a,i)=>dl.forEach((b,j)=>{const g=c.createGain();g.gain.value=0;g.__m=i===j?0.5:-0.5;a.f.connect(g).connect(b.d);G.fb.push(g)}));
+  G.holdOut.connect(G.master);
+  // eko för händelser
+  G.echo=c.createDelay(2); G.echo.delayTime.value=0.62; G.echoFb=c.createGain(); G.echoFb.gain.value=0.45; G.echoLp=c.createBiquadFilter(); G.echoLp.type="lowpass"; G.echoLp.frequency.value=1800;
+  G.echo.connect(G.echoLp).connect(G.echoFb).connect(G.echo); G.echoLp.connect(G.spaceIn); const eo=c.createGain(); eo.gain.value=0.25; G.echoLp.connect(eo).connect(G.master);
+  // drone
+  G.droneLp=c.createBiquadFilter(); G.droneLp.type="lowpass"; G.droneLp.Q.value=0.9; G.droneG=c.createGain();
+  G.droneLp.connect(G.droneG); G.droneG.connect(G.dry); const ds=c.createGain(); ds.gain.value=0.6; G.droneG.connect(ds).connect(G.spaceIn);
+  G.dosc=[["sawtooth",0,-4],["sawtooth",7,4],["sine",-12,0]].map(([t,iv,dt])=>{const o=c.createOscillator();o.type=t;o.detune.value=dt;const g=c.createGain();g.gain.value=t==="sine"?0.5:0.16;o.connect(g).connect(G.droneLp);o.start();o.__iv=iv;return o});
+  const dlfo=c.createOscillator(); dlfo.frequency.value=0.043; const dlg=c.createGain(); dlg.gain.value=700; dlfo.connect(dlg).connect(G.droneLp.detune); dlfo.start();
+  // väder: band-sus och knaster
+  const nb=c.createBuffer(2,c.sampleRate*4,c.sampleRate), cb=c.createBuffer(1,c.sampleRate*6,c.sampleRate), wr=mulberry32(7);
+  for(let ch=0;ch<2;ch++){const d=nb.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=wr()*2-1}
+  {const d=cb.getChannelData(0);for(let k=0;k<160;k++){const at=(wr()*(d.length-200))|0,a=(wr()**3)*0.9;for(let j=0;j<30;j++)d[at+j]+=(wr()*2-1)*a*Math.exp(-j/6)}}
+  const hiss=c.createBufferSource(); hiss.buffer=nb; hiss.loop=true; const hhp=c.createBiquadFilter(); hhp.type="highpass"; hhp.frequency.value=3500; G.hissG=c.createGain(); hiss.connect(hhp).connect(G.hissG).connect(G.master); hiss.start();
+  const crk=c.createBufferSource(); crk.buffer=cb; crk.loop=true; G.crkG=c.createGain(); crk.connect(G.crkG).connect(G.master); crk.start();
+  // lager
+  layers.forEach((L,i)=>{
+    const n={}; n.in=c.createGain(); n.hp=c.createBiquadFilter(); n.hp.type="highpass"; n.lp=c.createBiquadFilter(); n.lp.type="lowpass"; n.lp.Q.value=0.5;
+    n.duck=c.createGain(); n.lvl=c.createGain(); n.pan=c.createStereoPanner(); n.dryG=c.createGain(); n.send=c.createGain(); n.an=c.createAnalyser(); n.an.fftSize=512; n.buf=new Float32Array(512);
+    n.in.connect(n.hp).connect(n.lp).connect(n.duck).connect(n.lvl).connect(n.pan); n.pan.connect(n.dryG).connect(G.dry); n.pan.connect(n.send).connect(G.spaceIn); n.lvl.connect(n.an);
+    n.lfo=c.createOscillator(); n.lfo.frequency.value=[0.031,0.047,0.059,0.071][i]; n.lfoG=c.createGain(); n.lfo.connect(n.lfoG).connect(n.lp.detune); n.lfo.start();
+    L.node=n;
+  });
+}
+function applyAll(){ if(!ctx) return; const t=ctx.currentTime;
+  G.master.gain.setTargetAtTime(P.vol*1.9,t,0.05);
+  G.spaceOut.gain.setTargetAtTime(P.mix*1.1,t,0.1); G.dry.gain.setTargetAtTime(1-P.mix*0.45,t,0.1);
+  G.darkF.frequency.setTargetAtTime(9000*Math.pow(0.08,P.dark),t,0.1);
+  const h=P.hold; G.fb.forEach(g=>g.gain.setTargetAtTime(h?g.__m*0.992:0,t,0.3)); G.holdIn.gain.cancelScheduledValues(t); G.holdIn.gain.setValueAtTime(G.holdIn.gain.value,t);
+  if(h&&!G.held){G.holdIn.gain.linearRampToValueAtTime(0.15,t+0.3); G.holdIn.gain.linearRampToValueAtTime(0,t+2.5)}   // fånga ~2 s av rummet, frys sedan
+  else if(!h) G.holdIn.gain.linearRampToValueAtTime(0,t+0.1);
+  G.held=h; G.holdOut.gain.setTargetAtTime(h?0.22:0,t,0.8);
+  G.hissG.gain.setTargetAtTime(P.weather*0.018,t,0.2); G.crkG.gain.setTargetAtTime(P.weather*0.35,t,0.2);
+  G.droneG.gain.setTargetAtTime(P.droneLvl*0.35,t,0.2); G.droneLp.frequency.setTargetAtTime(70*Math.pow(18,P.droneTone),t,0.2);
+  const f=mtof(24+P.key); G.dosc.forEach(o=>o.frequency.setTargetAtTime(f*Math.pow(2,o.__iv/12),t,0.5));
+  layers.forEach(applyLayer);
+}
+function applyLayer(L){ if(!ctx||!L.node) return; const n=L.node,t=ctx.currentTime,d=L.dist;
+  n.lvl.gain.setTargetAtTime(L.on?L.level*(1-0.7*d):0,t,0.08);
+  n.lp.frequency.setTargetAtTime(15000*Math.pow(0.035,d),t,0.1);
+  n.hp.frequency.setTargetAtTime(20+220*d*d,t,0.1);
+  n.dryG.gain.setTargetAtTime(1-0.55*d,t,0.1); n.send.gain.setTargetAtTime(0.15+0.95*d,t,0.1);
+  n.pan.pan.setTargetAtTime(L.pan*(0.35+0.65*d),t,0.1);
+  n.lfoG.gain.setTargetAtTime(P.breath*900,t,0.2);
+}
+async function setSource(L,name){
+  L.name=name;
+  if(GEN[name]){ const r=mulberry32(P.seed*31+L.i+name.length); const [a,b]=GEN[name](ctx.sampleRate,P.key,r); const buf=ctx.createBuffer(2,a.length,ctx.sampleRate); buf.getChannelData(0).set(a); buf.getChannelData(1).set(b); normalize(buf); L.buf=buf; L.custom=null; }
+  L.pos=0; renderLayer(L);
+}
+function normalize(buf){let pk=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]))}
+  const g=pk>0?Math.min(12,0.9/pk):1; for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i++)d[i]*=g}}
+
+// ---------------------------------------------------------------- korn, händelser, samexistens
+function spawnGrain(L,t){
+  const buf=L.buf, dur=0.42*(0.75+0.5*rng());
+  const wow=1+P.weather*(0.007*Math.sin(t*2*Math.PI*0.31+L.i*1.7)+(rng()-0.5)*0.003);
+  const rate=Math.pow(2,L.pitch/12)*wow, span=dur*rate, spray=0.05+0.6*L.stretch;
+  const max=Math.max(0.01,buf.duration-span-0.01);
+  let off=L.pos+(rng()-0.5)*spray; off=((off%max)+max)%max;
+  const s=ctx.createBufferSource(); s.buffer=buf; s.playbackRate.value=rate;
+  const g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.55,t+dur*0.5); g.gain.linearRampToValueAtTime(0,t+dur);
+  s.connect(g).connect(L.node.in); s.start(t,off,span); s.stop(t+dur+0.05);
+  const step=dur/3.2; L.pos=(L.pos+step*(Math.pow(1-L.stretch,2.4)+0.004))%buf.duration;
+  return step;
+}
+let nextEvent=0, flashes=[];
+function spawnEvent(t){
+  const cands=layers.filter(l=>l.buf); if(!cands.length) return;
+  const L=cands[(rng()*cands.length)|0], buf=L.buf, len=1.8+rng()*3.2, pitch=[0,0,-5,-12,7,12][(rng()*6)|0], pan=(rng()*2-1)*0.85;
+  const out=ctx.createGain(), bp=ctx.createBiquadFilter(), pn=ctx.createStereoPanner(); bp.type="bandpass"; bp.frequency.value=700+rng()*1500; bp.Q.value=1.6; pn.pan.value=pan;
+  out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(0.55,t+len*0.4); out.gain.linearRampToValueAtTime(0,t+len);
+  out.connect(bp).connect(pn); const sg=ctx.createGain(); sg.gain.value=0.9; pn.connect(sg).connect(G.spaceIn); const eg=ctx.createGain(); eg.gain.value=0.5; pn.connect(eg).connect(G.echo); const dg=ctx.createGain(); dg.gain.value=0.12; pn.connect(dg).connect(G.dry);
+  let pos=rng()*buf.duration;
+  for(let x=0;x<len;x+=0.09){const d=0.3,rate=Math.pow(2,pitch/12),span=d*rate,max=Math.max(0.01,buf.duration-span-0.01);
+    const s=ctx.createBufferSource(); s.buffer=buf; s.playbackRate.value=rate; const g=ctx.createGain(), tt=t+x;
+    g.gain.setValueAtTime(0,tt); g.gain.linearRampToValueAtTime(0.4,tt+d/2); g.gain.linearRampToValueAtTime(0,tt+d);
+    s.connect(g).connect(out); s.start(tt,((pos%max)+max)%max,span); s.stop(tt+d+0.05); pos+=0.02;}
+  flashes.push({born:performance.now(),pan,life:len*1000});
+}
+function tick(){
+  if(!running) return;
+  const now=ctx.currentTime, until=now+0.25;
+  for(const L of layers){ if(!L.on||!L.buf) continue; if(L.next<now) L.next=now+0.02; let guard=0; while(L.next<until&&guard++<20) L.next+=spawnGrain(L,L.next); }
+  // avlägsna händelser: i snitt 0–8 per minut
+  if(P.mystery>0.01){ if(nextEvent===0) nextEvent=now+3; if(now>=nextEvent){ spawnEvent(now+0.05); nextEvent=now+(60/(P.mystery*8))*(0.4+rng()*1.2); } }
+  // samexistens: när ett lager tar plats backar de andra
+  for(const L of layers){const n=L.node; n.an.getFloatTimeDomainData(n.buf); let s=0; for(let i=0;i<n.buf.length;i+=2) s+=n.buf[i]*n.buf[i]; L.rms+=(Math.sqrt(s/256)-L.rms)*0.3;}
+  for(const L of layers){let other=0; for(const M of layers) if(M!==L) other=Math.max(other,M.rms); const dk=1-P.coexist*clamp(other*3.5,0,0.65); L.node.duck.gain.setTargetAtTime(dk,now,0.25);}
+}
+
+// ---------------------------------------------------------------- start / stopp
+async function start(){
+  if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); show("BUILDING SOUNDS…"); await new Promise(r=>setTimeout(r,30)); buildGraph(); G.conv.buffer=irBuffer(P.size,P.dark); for(const L of layers) await setSource(L,L.name); setInterval(tick,40); }
+  await ctx.resume(); rng=mulberry32(P.seed); nextEvent=0; layers.forEach(L=>{L.pos=0;L.next=0}); running=true; applyAll(); updateDisplay(); setBtn("run",true);
+}
+function stop(){ running=false; if(ctx) ctx.suspend(); setBtn("run",false); updateDisplay(); }
+let irTimer=null; function rebuildIR(){ if(!ctx) return; clearTimeout(irTimer); irTimer=setTimeout(()=>{G.conv.buffer=irBuffer(P.size,P.dark)},250); }
+
+// ---------------------------------------------------------------- UI
+const grid=document.getElementById("grid"); let flash="", flashT=0;
+function show(s){document.getElementById("dl").textContent=s}
+function updateDisplay(msg){
+  if(msg){flash=msg;flashT=performance.now()}
+  if(flash&&performance.now()-flashT<1400){show(flash)}
+  else show(`SEED ${String(P.seed).padStart(3,"0")}   KEY ${NOTE_NAMES[P.key]}   ${P.hold?"HOLD":"FREE"}   ${running?"RUN":"STOP"}`);
+  document.getElementById("dr").textContent=`${layers.filter(l=>l.on).length} LAYERS`;
+}
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+const knobs={};
+function knob(parent,id,label,get,set,opt={}){
+  const big=!!opt.big, size=big?96:52, w=el("div","knob"+(big?" big":"")), R=size/2, pad=9, S=size+pad*2;
+  const ticks=[]; const n=opt.steps?opt.steps:(big?21:11);
+  for(let i=0;i<n;i++){const a=(-135+270*i/(n-1))*Math.PI/180, r0=R+3, r1=R+(i%2&&big?6:8); ticks.push(`<line x1="${S/2+r0*Math.sin(a)}" y1="${S/2-r0*Math.cos(a)}" x2="${S/2+r1*Math.sin(a)}" y2="${S/2-r1*Math.cos(a)}" stroke="#5f513f" stroke-width="${i%2&&big?0.8:1.3}"/>`)}
+  const body=big
+    ? `<circle cx="${S/2}" cy="${S/2+3}" r="${R*0.86}" fill="#0a0908"/><circle cx="${S/2}" cy="${S/2}" r="${R*0.86}" fill="#1a1815"/><circle cx="${S/2}" cy="${S/2}" r="${R*0.74}" fill="#2a2723" stroke="#0c0b0a" stroke-width="3" stroke-dasharray="4 3"/><circle cx="${S/2}" cy="${S/2}" r="${R*0.56}" fill="url(#al)" stroke="#000" stroke-opacity=".7"/>`
+    : `<circle cx="${S/2}" cy="${S/2+3}" r="${R*0.72}" fill="#0b0a09"/><circle cx="${S/2}" cy="${S/2}" r="${R*0.72}" fill="url(#kb)"/>`;
+  w.innerHTML=`<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}"><defs><radialGradient id="kb" cx=".35" cy=".3"><stop offset="0" stop-color="#2c2824"/><stop offset="1" stop-color="#151311"/></radialGradient><linearGradient id="al" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d2cdc4"/><stop offset=".35" stop-color="#9e998f"/><stop offset=".6" stop-color="#cfcac1"/><stop offset="1" stop-color="#8c877e"/></linearGradient></defs>${ticks.join("")}${body}<g class="ptr"><line x1="${S/2}" y1="${S/2-R*(big?0.58:0.12)}" x2="${S/2}" y2="${S/2-R*(big?0.84:0.68)}" stroke="#e6dfcc" stroke-width="${big?3:3}" stroke-linecap="round"/></g></svg><div class="lab">${label}</div>`;
+  const ptr=w.querySelector(".ptr");
+  const min=opt.min??0,max=opt.max??1,step=opt.step||0;
+  const draw=()=>{const v=(get()-min)/(max-min);ptr.setAttribute("transform",`rotate(${-135+270*v} ${S/2} ${S/2})`)};
+  const fmt=opt.fmt||(v=>Math.round((v-min)/(max-min)*100)+"%");
+  let y0=0,v0=0,id0=null,lastTap=0;
+  w.addEventListener("pointerdown",e=>{w.setPointerCapture(e.pointerId);id0=e.pointerId;y0=e.clientY;v0=get();
+    const now=performance.now(); if(now-lastTap<300&&opt.def!=null){set(opt.def);draw();updateDisplay(`${label} ${fmt(get())}`)} lastTap=now; e.preventDefault()});
+  w.addEventListener("pointermove",e=>{if(e.pointerId!==id0)return;let v=v0+(y0-e.clientY)/(e.shiftKey?600:180)*(max-min);v=clamp(v,min,max);if(step)v=Math.round(v/step)*step;if(v!==get()){set(v);draw();updateDisplay(`${label} ${fmt(v)}`)}});
+  w.addEventListener("pointerup",()=>{id0=null;if(opt.release)opt.release()});
+  draw(); parent.appendChild(w); knobs[id]={draw}; return w;
+}
+const btns={};
+function button(parent,id,label,get,toggle){
+  const b=el("div","btn",`<div class="led"></div><div class="key"><i></i></div><div class="tag">${label}</div>`);
+  b.addEventListener("click",()=>{toggle();b.classList.toggle("on",!!get())}); b.classList.toggle("on",!!get());
+  parent.appendChild(b); btns[id]={b,get}; return b;
+}
+function setBtn(id,on){btns[id]&&btns[id].b.classList.toggle("on",on)}
+function section(title,cls,strong){const s=el("div","sec "+cls+(strong?" strong":""));s.appendChild(el("h2",null,title));grid.appendChild(s);return s}
+
+// lager-sektioner
+const fileIn=document.getElementById("file"); let loadTarget=null;
+fileIn.addEventListener("change",async()=>{const f=fileIn.files[0]; if(!f||!loadTarget) return; await loadFile(loadTarget,f); fileIn.value=""});
+async function loadFile(L,f){
+  if(!ctx){updateDisplay("PRESS START FIRST");return}
+  try{const ab=await f.arrayBuffer(); let buf=await ctx.decodeAudioData(ab);
+    if(buf.duration>60){const n=Math.floor(ctx.sampleRate*60),b2=ctx.createBuffer(buf.numberOfChannels,n,buf.sampleRate);for(let c=0;c<buf.numberOfChannels;c++)b2.getChannelData(c).set(buf.getChannelData(c).subarray(0,n));buf=b2}
+    normalize(buf); L.buf=buf; L.custom=f.name; L.name=f.name.toUpperCase(); L.pos=0; renderLayer(L); updateDisplay("LOADED "+L.name);
+  }catch(e){updateDisplay("CANNOT READ FILE")}
+}
+layers.forEach(L=>{
+  const s=section("LAYER "+(L.i+1),"layer",false); L.el=s;
+  const head=el("div","lhead"); const slot=el("div","slot");
+  const prev=el("div","sbtn","<span>◀</span>"), lcd=el("div","lcd",`<span class="nm"></span>`), next=el("div","sbtn","<span>▶</span>"), ld=el("div","sbtn load","<span><b>LOAD</b></span>");
+  slot.append(prev,lcd,next,ld); s.appendChild(slot);
+  const cyc=d=>{if(!ctx){updateDisplay("PRESS START FIRST");return} let i=BUILTIN.indexOf(L.name); i=(i<0?0:(i+d+BUILTIN.length)%BUILTIN.length); setSource(L,BUILTIN[i]); updateDisplay(`LAYER ${L.i+1} ${BUILTIN[i]}`)};
+  prev.onclick=()=>cyc(-1); next.onclick=()=>cyc(1); ld.onclick=()=>{loadTarget=L;fileIn.click()};
+  s.addEventListener("dragover",e=>e.preventDefault()); s.addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)loadFile(L,f)});
+  const row=el("div","row"); s.appendChild(row);
+  const K=(k,lab,o={})=>knob(row,`l${L.i}.${k}`,lab,()=>L[k],v=>{L[k]=v;applyLayer(L)},o);
+  K("level","LEVEL",{def:0.7}); K("dist","DISTANCE",{def:0.5}); K("pitch","PITCH",{min:-24,max:12,step:1,def:0,steps:13,fmt:v=>(v>0?"+":"")+v+" ST"}); K("stretch","STRETCH",{def:0.4});
+  const brow=el("div","row"); brow.style.marginTop="8px"; s.appendChild(brow);
+  button(brow,`on${L.i}`,"ON",()=>L.on,()=>{L.on=!L.on;applyLayer(L);updateDisplay()});
+  L.meter=el("div","meter"); const mt=el("div","",""); mt.style.cssText="display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:2px;font-size:10px;letter-spacing:.08em;color:var(--label);font-weight:700"; mt.append(L.meter,el("div",null,"SIGNAL")); brow.appendChild(mt);
+});
+function renderLayer(L){ L.el.querySelector(".nm").textContent=L.name; }
+layers.forEach(renderLayer);
+
+// SPACE med fältkarta
+const sp=section("SPACE","space",true); const mw=el("div","mapwrap"); sp.appendChild(mw);
+const cv=el("canvas"); cv.id="map"; mw.appendChild(cv); const spr=el("div","row"); spr.style.flex="1"; mw.appendChild(spr);
+knob(spr,"size","SIZE",()=>P.size,v=>{P.size=v},{min:3,max:24,step:0.5,def:14,fmt:v=>v.toFixed(1)+" S",release:rebuildIR});
+knob(spr,"dark","DARKNESS",()=>P.dark,v=>{P.dark=v;applyAll()},{def:0.55,release:rebuildIR});
+knob(spr,"mix","SPACE MIX",()=>P.mix,v=>{P.mix=v;applyAll()},{def:0.65});
+button(spr,"hold","HOLD",()=>P.hold,()=>{P.hold=!P.hold;applyAll();updateDisplay(P.hold?"HOLD – SPACE FROZEN":"HOLD OFF")});
+const hint=el("div","hint","DRAG A LAYER ON THE MAP: CLOSER TO THE CENTRE = NEAR, OUTER RING = FAR"); sp.appendChild(hint);
+
+const at=section("ATMOSPHERE","atmo",false); const atr=el("div","row"); at.appendChild(atr);
+knob(atr,"breath","BREATH",()=>P.breath,v=>{P.breath=v;applyAll()},{def:0.5});
+knob(atr,"coexist","COEXIST",()=>P.coexist,v=>{P.coexist=v},{def:0.5});
+knob(atr,"mystery","MYSTERY",()=>P.mystery,v=>{P.mystery=v},{def:0.4});
+knob(atr,"weather","WEATHER",()=>P.weather,v=>{P.weather=v;applyAll()},{def:0.35});
+const atr2=el("div","row"); atr2.style.marginTop="10px"; at.appendChild(atr2);
+knob(atr2,"droneLvl","DRONE",()=>P.droneLvl,v=>{P.droneLvl=v;applyAll()},{def:0.35});
+knob(atr2,"droneTone","DRONE TONE",()=>P.droneTone,v=>{P.droneTone=v;applyAll()},{def:0.35});
+knob(atr2,"key","KEY",()=>P.key,v=>{P.key=v;applyAll()},{min:0,max:11,step:1,steps:12,def:9,fmt:v=>NOTE_NAMES[v],release:()=>{if(ctx)layers.forEach(L=>{if(GEN[L.name]&&(L.name==="CHOIR"||L.name==="HARBOUR"||L.name==="SUBSTRATE"))setSource(L,L.name)})}});
+knob(atr2,"seed","SEED",()=>P.seed,v=>{P.seed=v},{min:1,max:999,step:1,def:17,fmt:v=>String(v).padStart(3,"0"),release:()=>{rng=mulberry32(P.seed);nextEvent=0}});
+
+const mc=section("MASTER","macro",true); const mcr=el("div","row"); mc.appendChild(mcr);
+knob(mcr,"vol","VOLUME",()=>P.vol,v=>{P.vol=v;applyAll()},{big:true,def:0.8});
+const st=el("div","start"); mc.appendChild(st);
+button(st,"run","START",()=>running,()=>{running?stop():start()});
+const pr=el("div","presets"); mc.appendChild(pr);
+Object.keys(PRESETS).forEach(name=>{const b=el("div","sbtn",`<span>${name}</span>`); b.onclick=()=>loadPreset(name); pr.appendChild(b)});
+mc.appendChild(el("div","hint","DOUBLE-TAP A KNOB TO RESET"));
+async function loadPreset(name){
+  const pz=PRESETS[name]; Object.assign(P,pz.p);
+  for(let i=0;i<4;i++){const [src,level,dist,pitch,stretch,pan]=pz.l[i],L=layers[i]; Object.assign(L,{level,dist,pitch,stretch,pan,on:true}); L.name=src; if(ctx) await setSource(L,src); else renderLayer(L); setBtn("on"+i,true)}
+  Object.values(knobs).forEach(k=>k.draw()); setBtn("hold",P.hold); if(ctx){rebuildIR();applyAll()} updateDisplay(name);
+}
+
+// fältkarta: lyssnaren i mitten, lagren på sitt avstånd. Dra för att flytta.
+const mctx=cv.getContext("2d"); let dragL=null;
+function mapGeom(){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1; if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)} return {W:cv.width,H:cv.height,dpr,R:cv.width/2*0.86}}
+function layerXY(L,g){const a=L.pan*0.75*Math.PI, r=(0.15+0.85*L.dist)*g.R; return [g.W/2+r*Math.sin(a), g.H/2-r*Math.cos(a)]}
+function drawMap(){
+  const g=mapGeom(), c=mctx; c.clearRect(0,0,g.W,g.H); const cx=g.W/2,cy=g.H/2;
+  c.strokeStyle="rgba(36,29,22,.45)"; c.lineWidth=g.dpr;
+  for(let k=1;k<=4;k++){c.beginPath();c.arc(cx,cy,g.R*(0.15+0.85*k/4),0,Math.PI*2);c.stroke()}
+  c.setLineDash([2*g.dpr,4*g.dpr]); c.beginPath(); c.moveTo(cx,cy-g.R); c.lineTo(cx,cy+g.R); c.moveTo(cx-g.R,cy); c.lineTo(cx+g.R,cy); c.stroke(); c.setLineDash([]);
+  c.fillStyle="#5f513f"; c.font=`700 ${9*g.dpr}px "Roboto Condensed"`; c.textAlign="center"; c.fillText("NEAR",cx,cy-g.R*0.15-4*g.dpr); c.fillText("FAR",cx,cy-g.R-3*g.dpr+12*g.dpr);
+  c.fillStyle="#241d16"; c.fillRect(cx-2*g.dpr,cy-2*g.dpr,4*g.dpr,4*g.dpr);
+  const now=performance.now(); flashes=flashes.filter(f=>now-f.born<f.life);
+  for(const f of flashes){const p=(now-f.born)/f.life, a=f.pan*0.75*Math.PI, r=g.R*0.97; c.strokeStyle=`rgba(224,148,60,${0.6*(1-p)})`; c.beginPath(); c.arc(cx+r*Math.sin(a),cy-r*Math.cos(a),(4+16*p)*g.dpr,0,Math.PI*2); c.stroke()}
+  layers.forEach(L=>{const [x,y]=layerXY(L,g), lit=L.on?clamp(L.rms*6,0,1):0;
+    c.fillStyle="rgba(0,0,0,.6)"; c.beginPath(); c.arc(x,y+1.5*g.dpr,9*g.dpr,0,Math.PI*2); c.fill();
+    c.fillStyle=L.on?`rgb(${40+(214-40)*lit|0},${29+(124-29)*lit|0},${21+(38-21)*lit|0})`:"#281d15"; c.beginPath(); c.arc(x,y,8*g.dpr,0,Math.PI*2); c.fill();
+    c.fillStyle=lit>0.4?"#241d16":"#d6c69e"; c.font=`700 ${10*g.dpr}px "Roboto Condensed"`; c.textBaseline="middle"; c.fillText(String(L.i+1),x,y+0.5*g.dpr);
+    const m=L.meter; if(m) m.style.background=lit>0.15?"radial-gradient(circle at 38% 34%,#fcd696 0 22%,#ee9c40 23% 60%,#d67c26 61%)":"var(--ledOff)";});
+  c.textBaseline="alphabetic";
+  if(flash&&now-flashT>1400){flash="";updateDisplay()}
+  requestAnimationFrame(drawMap);
+}
+cv.addEventListener("pointerdown",e=>{const g=mapGeom(),r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*g.dpr,y=(e.clientY-r.top)*g.dpr; let best=null,bd=1e9;
+  layers.forEach(L=>{const [lx,ly]=layerXY(L,g),d=Math.hypot(lx-x,ly-y);if(d<bd){bd=d;best=L}}); if(bd<24*g.dpr){dragL=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+cv.addEventListener("pointermove",e=>{if(!dragL)return;const g=mapGeom(),r=cv.getBoundingClientRect(),dx=(e.clientX-r.left)*g.dpr-g.W/2,dy=(e.clientY-r.top)*g.dpr-g.H/2;
+  dragL.pan=clamp(Math.atan2(dx,-dy)/(0.75*Math.PI),-1,1); dragL.dist=clamp((Math.hypot(dx,dy)/g.R-0.15)/0.85,0,1); applyLayer(dragL); knobs[`l${dragL.i}.dist`].draw(); updateDisplay(`LAYER ${dragL.i+1} DISTANCE ${Math.round(dragL.dist*100)}%`)});
+cv.addEventListener("pointerup",()=>{dragL=null});
+requestAnimationFrame(drawMap); updateDisplay(); show("PRESS START");
+</script>
+</body>
+</html>

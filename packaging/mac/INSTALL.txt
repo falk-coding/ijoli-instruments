@@ -1,0 +1,28 @@
+LS-40 (Falk Instruments) – installing on Mac
+===========================================
+
+1. Double-click "Install.command".
+   The first time, macOS says it can't be opened → right-click the file → Open → Open.
+   (Or: System Settings → Privacy & Security → "Open Anyway".)
+2. Restart your DAW. In Reason: Instruments → Falk Instruments → LS-40.
+
+Manual install:
+1. Copy LS-40.vst3 to ~/Library/Audio/Plug-Ins/VST3/
+   and LS-40.component to ~/Library/Audio/Plug-Ins/Components/
+2. In Terminal:
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/LS-40.vst3 ~/Library/Audio/Plug-Ins/Components/LS-40.component
+3. Restart your DAW.
+
+The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
+
+How to play:
+- LS-40 plays while your DAW is playing, or while you hold a MIDI note.
+  A held note also sets the key of the drone and the tonal sounds.
+- Four layers: pick a built-in sound with the arrows or press LOAD to use your own
+  audio file (WAV, AIFF, FLAC, MP3, up to 60 seconds, stored inside your project).
+- DISTANCE pushes a layer far away: darker, quieter, deeper into the shared space.
+  You can also drag the numbered dots on the map.
+- HOLD freezes the space. MYSTERY sends distant fragments. COEXIST lets layers make room for each other.
+- SEED: same seed = same result when bouncing and playing back.
+- Separate outputs: each layer can have its own stereo output next to Main.
+- Presets: 6 landscapes in the plugin's program list.
