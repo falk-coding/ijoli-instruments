@@ -51,6 +51,12 @@ jobs:
           mkdir -p out
           ./build/EngineTest --wav-dir out
 
+      - name: Skärmdump (linux, riktig JUCE-rendering, skrivs i loggen)
+        continue-on-error: true
+        run: |
+          xvfb-run -a ./build/Ls40Shot_artefacts/Release/Ls40Shot shot-linux.png 57 60 64 67
+          echo "SHOT-BEGIN shot-linux"; base64 < shot-linux.png | fold -w 900; echo "SHOT-END shot-linux"
+
       - name: pluginval (VST3, strikthet 10)
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
@@ -96,6 +102,12 @@ jobs:
         run: |
           cmake -S . -B build -G Xcode -DLS40_BUILD_TESTS=OFF
           cmake --build build --config Release --parallel -- -quiet
+
+      - name: Skärmdump (mac, riktig JUCE-rendering, skrivs i loggen)
+        continue-on-error: true
+        run: |
+          ./build/Ls40Shot_artefacts/Release/Ls40Shot shot-mac.png 57 60 64 67
+          echo "SHOT-BEGIN shot-mac"; base64 < shot-mac.png | fold -w 900; echo "SHOT-END shot-mac"
 
       - name: Signera ad hoc
         run: |
@@ -178,7 +190,7 @@ jobs:
       - name: Bygg (x64, statisk runtime – kräver inget extra installerat)
         shell: bash
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DLS40_BUILD_TESTS=OFF
+          cmake -S . -B build -DMDL4_BUILD_SHOT=OFF -DLS40_BUILD_SHOT=OFF -G "Visual Studio 17 2022" -A x64 -DLS40_BUILD_TESTS=OFF
           cmake --build build --config Release --parallel
 
       - name: pluginval (VST3, strikthet 10)

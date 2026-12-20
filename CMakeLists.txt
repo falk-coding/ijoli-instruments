@@ -58,7 +58,7 @@ juce_add_plugin(ls40
     MICROPHONE_PERMISSION_ENABLED FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-target_sources(ls40 PRIVATE
+set(LS40_SOURCES
     Source/engine/Engine.cpp
     Source/engine/Sounds.cpp
     Source/plugin/Parameters.cpp
@@ -70,6 +70,7 @@ target_sources(ls40 PRIVATE
     Source/ui/SampleSlot.cpp
     Source/ui/FieldMap.cpp
     Source/ui/Editor.cpp)
+target_sources(ls40 PRIVATE ${LS40_SOURCES})
 
 # Bilder i assets/ och typsnitt byggs in automatiskt. Lägg till/byt PNG:er utan att röra den här filen
 # (kör cmake igen efter att du lagt till en ny fil).
@@ -101,3 +102,23 @@ target_link_libraries(ls40
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+# Skärmdump av det riktiga fönstret (granskas i CI-loggen).
+option(LS40_BUILD_SHOT "Bygg skärmdumpsprogrammet" ON)
+if(LS40_BUILD_SHOT)
+    juce_add_console_app(Ls40Shot PRODUCT_NAME "Ls40Shot")
+    target_sources(Ls40Shot PRIVATE tests/Shot.cpp ${LS40_SOURCES})
+    target_compile_definitions(Ls40Shot PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+    LS40_VERSION="${PROJECT_VERSION}")
+    target_link_libraries(Ls40Shot
+        PRIVATE
+            ls40Assets
+            juce::juce_audio_utils
+        PUBLIC
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags)
+endif()
