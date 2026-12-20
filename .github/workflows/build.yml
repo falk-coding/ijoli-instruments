@@ -52,6 +52,15 @@ jobs:
           cd out
           xvfb-run -a ../build/Sh812Tests_artefacts/Release/Sh812Tests --wav-dir ljudprov --screenshot sh-812.png
 
+      - name: Skärmdumpar i loggen (för granskning utan artefaktnedladdning)
+        continue-on-error: true
+        run: |
+          for f in sh-812 sh-812-full sh-812-poly; do
+            [ -f "out/$f.png" ] || continue
+            convert "out/$f.png" -resize 70% -quality 80 "/tmp/$f.jpg"
+            echo "SHOT-BEGIN $f"; base64 -w0 "/tmp/$f.jpg"; echo; echo "SHOT-END $f"
+          done
+
       - name: pluginval (VST3, strikthet 10)
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
@@ -189,7 +198,7 @@ jobs:
         shell: bash
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
-          unzip -q pluginval.zip
+          7z x -y pluginval.zip > /dev/null   # unzip finns inte på Windows-runnern
           ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 600000 \
             --validate build/SH812_artefacts/Release/VST3/SH-812.vst3
 
