@@ -1,8 +1,9 @@
 name: Build
 
-# Repot är publikt -> byggminuterna är gratis. Alla tre jobben körs vid varje push.
-# Linux = testmaskin (automatiska tester + pluginval). Leveranser = macOS och Windows.
-# Release: pusha en tagg v* eller kör "Run workflow" med release_tag.
+# Sparläge: vanlig push till main och pull request = bara Linux (tester + pluginval).
+# macOS och Windows (dyra i privata repon) byggs bara vid release eller "Run workflow", och först när Linux är grönt.
+# Release: en commit vars meddelande börjar med "Release vX.Y.Z", en tagg v* eller "Run workflow" med release_tag.
+# Bara text ändrad? Skriv [skip ci] i commit-meddelandet, så körs ingenting.
 on:
   push:
     branches: [main]
@@ -19,7 +20,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: build-${{ github.ref }}-${{ github.event_name }}
+  # En release har en egen grupp, så att nästa push inte avbryter den.
+  group: build-${{ github.ref }}-${{ github.event_name }}-${{ startsWith(github.event.head_commit.message, 'Release v') && github.sha || 'ci' }}
   cancel-in-progress: true
 
 jobs:
@@ -67,15 +69,18 @@ jobs:
           xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 \
             --validate build/ls40_artefacts/Release/VST3/LS-40.vst3
 
-      - name: Ladda upp ljudprov och skärmdump
+      - name: Ladda upp ljudprov (bara när något gått fel)
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: ls-40-ljudprov
           path: out/
-          retention-days: 14
+          retention-days: 3
 
   macos:
     name: macOS – VST3 och AU
+    needs: linux
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release v'))
     # Intel-Mac: GitHub har kapacitetsbrist på arm64-Macar (nov 2026). Xcode bygger ändå universal-binär
     # (Apple Silicon + Intel). Intel-runners finns till 2027 – byt då till macos-15/26 (och cache-nyckeln).
     runs-on: macos-15-intel
@@ -149,7 +154,7 @@ jobs:
         with:
           name: ls-40-mac
           path: ls-40-mac.zip
-          retention-days: 30
+          retention-days: 7
 
       - name: Release
         if: steps.rel.outputs.tag != ''
@@ -167,6 +172,8 @@ jobs:
 
   windows:
     name: Windows – VST3
+    needs: linux
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release v'))
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -219,7 +226,7 @@ jobs:
         with:
           name: ls-40-windows
           path: ls-40-windows.zip
-          retention-days: 30
+          retention-days: 7
 
       - name: Release
         if: steps.rel.outputs.tag != ''

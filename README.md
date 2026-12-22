@@ -2,7 +2,6 @@
 
 A generative sample landscape by **Falk Instruments**. Four layers of slowly stretched sound placed at different distances in one shared space – far away, a little mysterious, everything living together.
 
-**Play it in the browser:** https://falk-coding.github.io/ls-40/
 
 ## Plugin (VST3/AU)
 Download the latest version under **Releases**. Installation: see `INSTALL.txt` in the zip.
@@ -24,7 +23,6 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 All built-in sounds are synthesized in code – no borrowed recordings.
 
 ## Structure
-- `docs/` – the web version (GitHub Pages)
 - `Source/engine/` – sound engine and built-in sounds, `Source/plugin/` – processor/parameters/presets/sample slots, `Source/ui/` – the panel
 
 ## MIDI controller

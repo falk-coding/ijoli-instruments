@@ -1,7 +1,7 @@
 # LS-40 – regler för Claude
 
 Generativt sample-landskap som VST3/AU-plugin (JUCE). Produktnamn **LS-40**, tillverkare **Falk Instruments**.
-Byggt med mdl4 som mall. Webbversionen i `docs/` är ljudreferens.
+Byggt med mdl4 som mall. Webbversionen (den ursprungliga ljudreferensen) är borttagen 2026-12-22 på Hans begäran; den finns kvar i git-historiken: `git show dc7ddcb:docs/index.html`.
 
 Användaren (Hans) är inte utvecklare: förklara i klartext, ge enkla steg för git/GitHub, dumpa inte kod i svaren.
 
@@ -19,6 +19,8 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - Starta CI **en gång per färdig leverans**, inte per commit. Samla ändringar, pusha sällan till main, kör aldrig om CI "för säkerhets skull".
   Misslyckas ett jobb: läs loggen, rätta lokalt, kör sedan bara om det som behövs.
 - Fråga Hans innan något som kostar extra används (betaltjänster, större körningar, många parallella agenter).
+- **Byggflödet (2026-12-22):** vanlig push till main = bara Linux. Mac och Windows byggs bara vid release eller Run workflow, efter grönt Linux.
+  Bara text ändrad: skriv `[skip ci]` i commit-meddelandet. En release av en synt kostar ca 1 dollar i ett privat repo (Mac är nästan allt).
 
 ## Arkitektur
 - `Source/engine/` – ljudmotorn (DSP). Ren C++, **ingen JUCE, ingen grafik**. Testas av `tests/EngineTest.cpp`.
