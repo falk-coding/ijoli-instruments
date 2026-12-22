@@ -7,14 +7,13 @@
 #include "UiCommon.h"
 #include "SeqPanel.h"
 
-class Sh812Editor : public juce::AudioProcessorEditor, private juce::Timer
+class Sh812Editor : public juce::AudioProcessorEditor
 {
 public:
     explicit Sh812Editor (Sh812Processor&);
     ~Sh812Editor() override;
 
     void paint (juce::Graphics&) override;
-    void paintOverChildren (juce::Graphics&) override;
     void resized() override;
 
     // Synthenheten + (utfällbara) sekvenser- och klaviaturenheter, var och en en egen plåt med skruvar i hörnen.
@@ -28,12 +27,15 @@ public:
     void setPanelsVisible (bool sequencer, bool keyboard, bool modulation);
     int currentBaseHeight() const;
     // Uppdatera GUI:t direkt i stället för att vänta på timern (tester/skärmdumpar).
-    void refreshNow() { timerCallback(); }
+    void refreshNow() { tick (true); }
+    void invalidateBackground() { background.invalidate(); repaint(); }   // något som ritas i bakgrunden bytte plats
+    int getBackgroundBuilds() const noexcept { return background.getBuildCount(); }
     falk::guide::Panel& getGuide() noexcept { return *guide; }
     void clickLogo() { logoButton->onClick(); }
 
 private:
-    void timerCallback() override;
+    bool tick (bool visible);   // true = något ändrades
+    void paintBackground (juce::Graphics&, float pixelScale);
     void refreshPresetBox();
     void stepPreset (int delta);
     void rebuildPresetList();
@@ -86,10 +88,13 @@ private:
     std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med Falk-loggan
     std::unique_ptr<falk::guide::LogoButton> logoButton;
     void buildGuide();
-    juce::Image panelTexture, grimeOverlay;
+    falk::look::BackgroundCache background;
+    juce::Image plateTile;
+    float plateTileScale = 0.0f;
     std::vector<int> presetOrder;   // poster i visningsordning: >= 0 fabriksprogram, < 0 eget preset -(i+1)
     int lastProgramCounter = -1;
     int lastVoices = -1;
+    std::unique_ptr<falk::look::Clock> clock;   // sist: stoppas först
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Sh812Editor)
 };

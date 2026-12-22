@@ -17,8 +17,9 @@ public:
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
 
-    // Anropas av timern; ritar om bara när spelhuvudet flyttat sig.
-    void updatePlayhead();
+    // Anropas av klockan. Målar bara om de steg som spelhuvudet lämnar och når. true = det flyttade sig.
+    bool updatePlayhead();
+    void paintBed (juce::Graphics&) const;   // tråg, släckta steg och radnamn – ritas i bakgrunden
 
     // Sidan som visas: 0 = steg 1-32, 1 = 33-64. Sida 2 finns bara när någon längd är över 32.
     void setPage (int p) { if (p != page) { page = p; repaint(); } }
@@ -39,7 +40,8 @@ private:
 
     Sh812Processor& processor;
     int page = 0;
-    int64_t lastStep = -2;
+    std::array<int, numRows> playColumns() const;   // kolumnen som spelas per rad på den här sidan, -1 = ingen
+    std::array<int, numRows> lastColumns {};
     int dragRow = -1, dragStep = -1, startPitch = 0;
     bool paintValue = true;
 };
@@ -88,11 +90,11 @@ class SeqPanel : public juce::Component
 public:
     explicit SeqPanel (Sh812Processor& p);
 
-    void paint (juce::Graphics&) override;
+    void paintStatic (juce::Graphics&);   // fickor, rubriker och stegtråg – ritas i bakgrunden, i panelens koordinater
     void resized() override;
 
-    // Timer från editorn (30 Hz).
-    void refresh();
+    // Klockan i editorn. true = något rör sig.
+    bool refresh();
     // Kopplar om export-inställningarna efter att ett sparat läge laddats.
     void bindState();
 

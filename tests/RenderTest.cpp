@@ -1296,9 +1296,9 @@ void testUserPresets()
     std::cout << "  klart" << std::endl;
 }
 
-void snapshot (juce::Component& c, const juce::File& file)
+void snapshot (juce::Component& c, const juce::File& file, float scale = 1.0f)
 {
-    const auto image = c.createComponentSnapshot (c.getLocalBounds(), true, 1.0f);
+    const auto image = c.createComponentSnapshot (c.getLocalBounds(), true, scale);
     file.deleteFile();
     juce::FileOutputStream out (file);
     juce::PNGImageFormat png;
@@ -1314,6 +1314,107 @@ void testGuide()
     auto& panel = dynamic_cast<Sh812Editor&> (*ed).getGuide();
     for (const auto& b : falk::guide::verify (panel, *p)) check (false, "hjälpsidan: " + b);
     std::cout << "  " << panel.getBook().topics.size() << " sidor" << std::endl;
+}
+
+// Fångar vilka ytor som målas om, så att delvis ommålning kan jämföras med en full.
+struct RepaintLog : juce::CachedComponentImage
+{
+    explicit RepaintLog (juce::RectangleList<int>& a) : area (a) {}
+    void paint (juce::Graphics&) override {}
+    bool invalidateAll() override { area.add (0, 0, Sh812Editor::baseWidth, Sh812Editor::baseHeight); return false; }
+    bool invalidate (const juce::Rectangle<int>& r) override { area.add (r); return false; }
+    void releaseResources() override {}
+    juce::RectangleList<int>& area;
+};
+
+// Utseendet: bakgrunden ritas en gång, delvis ommålning = full ommålning, små ytor och låg kostnad under spelning.
+void testLook()
+{
+    std::cout << "Utseendet:" << std::endl;
+    for (const char* preset : { "Odd Seven Acid", "Glass Tide 63", "Triplet Cascade" })
+    {
+        std::unique_ptr<Sh812Processor> p (dynamic_cast<Sh812Processor*> (createPluginFilter()));
+        p->setCurrentProgram (findPreset (*p, preset));
+        TestPlayHead ph;
+        p->setPlayHead (&ph);
+        p->setRateAndBufferSizeDetails (48000.0, 512);
+        p->prepareToPlay (48000.0, 512);
+        juce::RectangleList<int> dirty;   // före fönstret: det målar om sig även när det stängs
+        std::unique_ptr<juce::AudioProcessorEditor> ed (p->createEditor());
+        auto& e = dynamic_cast<Sh812Editor&> (*ed);
+        e.setPanelsVisible (true, true, true);
+        ed->setVisible (true);
+        e.refreshNow();
+        ed->setCachedComponentImage (new RepaintLog (dirty));
+        auto screen = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        const int builds = e.getBackgroundBuilds();
+        dirty.clear();
+
+        juce::AudioBuffer<float> buf (2, 512);
+        juce::MidiBuffer midi;
+        midi.addEvent (juce::MidiMessage::noteOn (1, 48, 0.8f), 0);
+        double area = 0, ms = 0, worst = 0;
+        const int frames = 60;
+        for (int f = 0; f < frames; ++f)
+        {
+            for (int b = 0; b < 3; ++b)   // ca 32 ms ljud per bildruta
+            {
+                p->processBlock (buf, midi);
+                midi.clear();
+                ph.ppq += 512.0 / 48000.0 * ph.bpm / 60.0;
+            }
+            const auto t0 = juce::Time::getMillisecondCounterHiRes();
+            e.refreshNow();
+            for (const auto& r : dirty) area += r.getWidth() * r.getHeight();
+            if (! dirty.isEmpty())
+            {
+                juce::Graphics g (screen);
+                g.reduceClipRegion (dirty);
+                ed->paintEntireComponent (g, false);
+            }
+            const double dt = juce::Time::getMillisecondCounterHiRes() - t0;
+            ms += dt; worst = std::max (worst, dt);
+            dirty.clear();
+        }
+        check (e.getBackgroundBuilds() == builds, "bakgrunden ritades om under spelning");
+        const double share = area / frames / (Sh812Editor::baseWidth * Sh812Editor::baseHeight);
+        check (share < 0.08, "för stor yta målas om under spelning: " + juce::String (share * 100.0, 1) + " %");
+
+        const auto full = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        int differs = 0;
+        juce::Rectangle<int> where;
+        for (int y = 0; y < full.getHeight() - Sh812Editor::keysH; ++y)   // klaviaturen har en egen klocka som inte går i testet
+            for (int x = 0; x < full.getWidth(); ++x)
+            {
+                const auto a = full.getPixelAt (x, y), b = screen.getPixelAt (x, y);
+                if (std::abs (a.getRed() - b.getRed()) > 3 || std::abs (a.getGreen() - b.getGreen()) > 3) { ++differs; where = where.getUnion ({ x, y, 1, 1 }); }
+            }
+        check (differs == 0, "delvis ommålning skiljer sig från full: " + juce::String (differs) + " bildpunkter vid " + where.toString());
+        std::cout << "  " << preset << ": " << juce::String (share * 100.0, 1) << " % av ytan, " << juce::String (ms / frames, 2) << " ms per bildruta (värst "
+                  << juce::String (worst, 2) << ")" << std::endl;
+
+        // Fälls en del in ändras formen: då ska bakgrunden byggas om direkt, inte sträckas.
+        const int folded = e.getBackgroundBuilds();
+        e.setPanelsVisible (true, false, true);
+        ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        check (e.getBackgroundBuilds() == folded + 1, "bakgrunden byggs inte om när en del fälls in");
+        e.setPanelsVisible (true, true, true);
+        ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+
+        // Ny storlek: bakgrunden byggs om en gång, inte för varje steg medan fönstret dras.
+        const int before = e.getBackgroundBuilds();
+        for (int i = 1; i <= 5; ++i)
+        {
+            const int w = Sh812Editor::baseWidth + i * 30;
+            ed->setSize (w, w * Sh812Editor::baseHeight / Sh812Editor::baseWidth);
+            ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        }
+        juce::Thread::sleep (170);
+        e.refreshNow();
+        ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
+        check (e.getBackgroundBuilds() == before + 1, "bakgrunden ska byggas en gång efter storleksändring, blev " + juce::String (e.getBackgroundBuilds() - before));
+        p->setPlayHead (nullptr);
+    }
 }
 
 void screenshotGuide (juce::AudioProcessorEditor& ed, Sh812Editor& e, const juce::File& file)
@@ -1342,6 +1443,7 @@ void screenshot (const juce::File& file)
     // Kompakt (standard): bara synthenheten.
     check (editor->getHeight() == Sh812Editor::synthH, "editorn startar inte kompakt");
     snapshot (*editor, file);
+    snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-2x.png"), 2.0f);
 
     screenshotGuide (*editor, *editor, file);
 
@@ -1349,7 +1451,7 @@ void screenshot (const juce::File& file)
     editor->setPanelsVisible (true, true, true);
     check (editor->getHeight() == Sh812Editor::baseHeight, "editorn växer inte när delarna fälls ut");
     check ((bool) proc->apvts.state.getProperty ("uiShowSeq", false), "utfällt läge sparas inte");
-    snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-full.png"));
+    snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-full.png"), 2.0f);
 
     // Meet med 61 steg (förslaget USE 63) och sida 2.
     proc->setCurrentProgram (findPreset (*proc, "Glass Tide 63"));
@@ -1362,7 +1464,7 @@ void screenshot (const juce::File& file)
     // Polyrytm-vyn.
     proc->setCurrentProgram (findPreset (*proc, "Triplet Cascade"));
     editor->refreshNow();
-    snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-poly.png"));
+    snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-poly.png"), 2.0f);
 
     // Skalning bevaras när man fäller in igen.
     editor->setSize (editor->getWidth() * 3 / 2, editor->getHeight() * 3 / 2);
@@ -1403,6 +1505,10 @@ int main (int argc, char** argv)
         return 0;
     }
 
+    // SH812_LOOK=1: bara utseendet och skärmdumparna.
+    if (juce::SystemStats::getEnvironmentVariable ("SH812_LOOK", {}).isNotEmpty())
+        return testLook(), shot != juce::File() ? screenshot (shot) : void(), failures == 0 ? 0 : 1;
+
     const bool quick = juce::SystemStats::getEnvironmentVariable ("SH812_QUICK", {}).isNotEmpty();
     if (! quick) testPresets (wavDir);
     if (juce::SystemStats::getEnvironmentVariable ("SH812_PART", {}).isNotEmpty() && ! quick)
@@ -1418,6 +1524,7 @@ int main (int argc, char** argv)
     testChords();
     testModulation();
     testGuide();
+    testLook();
     testStress();
     testUserPresets();
     if (shot != juce::File())

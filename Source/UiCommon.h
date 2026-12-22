@@ -3,22 +3,24 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <juce_audio_utils/juce_audio_utils.h>
+#include "look/Hardware.h"
 
-// Skin: Falk Instruments-familjen (samma rattar, knappar, LED:er och typsnitt som mdl4 och LS-40).
-// SH-812: grånad, varmgrå plåt (åldrad lack), off-white tryck, svarta visarrattar, bärnstens-LED, svart display.
+// Skin: SH-812 i varmgrå pulverlack med off-white, graverat tryck och svarta cylindrar i aluminiumkrage.
+// Material, ljus och rattar kommer från look/Hardware.h (gemensam för Falk Instruments-familjen);
+// här finns färgerna, typsnitten och kopplingen till JUCE.
 namespace sh812::ui
 {
 namespace colours
 {
-    inline const juce::Colour metal        { 0xff6e6a63 };   // grånad plåt
+    inline const juce::Colour metal        { 0xff6b6760 };   // varmgrå pulverlack
     inline const juce::Colour metalDark    { 0xff55524c };
     inline const juce::Colour engraveDark  { 0xff2d2b28 };
     inline const juce::Colour engraveLight { 0xff8e8a82 };
-    inline const juce::Colour text         { 0xffebe5d4 };   // off-white tryck
+    inline const juce::Colour text         { 0xffefe9d8 };   // off-white tryck
     inline const juce::Colour dimText      { 0xffcdc6b3 };
     inline const juce::Colour blackPlastic { 0xff1f1c19 };   // svart plast (rattar, knappar)
     inline const juce::Colour hairline     { 0xffd9d2bf };   // tryckta ramar
-    inline const juce::Colour lampRed      { 0xffd67c26 };   // LED tänd (varm bärnsten, ingen glow)
+    inline const juce::Colour lampRed      { 0xffd67c26 };   // LED tänd (varm bärnsten)
     inline const juce::Colour lampRedOff   { 0xff281d15 };
     inline const juce::Colour lampAmber    { 0xffe0943c };
     inline const juce::Colour lampAmberOff { 0xff281d15 };
@@ -31,8 +33,11 @@ namespace colours
     inline const juce::Colour panelEdge  = engraveLight;
     inline const juce::Colour accent     = lampRed;
     inline const juce::Colour accent2    = lampAmber;
-    inline const juce::Colour knobBody   { 0xff1f1c19 };
+    inline const juce::Colour keyText    { 0xffefe8d6 };
 }
+
+inline const falk::look::Material powder { colours::metal, colours::text, juce::Colour (0xff35312c), colours::keyText,
+                                           0.1f, 0.2f, 0.26f, 0.26f, 0.55f };
 
 // Typsnitt som riktiga paneler: etiketter i smal grotesk (TeX Gyre Heros Cn), rubriker i Heros Bold,
 // produktnamnet i Michroma (Eurostile-stil), monospace bara i displayer.
@@ -42,23 +47,16 @@ juce::Font brandFont (float height);
 juce::Font monoFont (float height);
 juce::Image logoMark();
 
-// Graverad ram: mörk linje upptill/vänster, ljus nedtill/höger (nedsänkt i plåten).
-void drawEngravedBox (juce::Graphics&, juce::Rectangle<float> r, float alpha = 1.0f);
-// Stjärnskruv/spårskruv.
-void drawScrew (juce::Graphics&, juce::Point<float> centre, float radius, float slotAngle);
-// LED i svart infattning: släckt nästan svart, tänd bärnsten med ljus lins (ingen glow).
-void drawLamp (juce::Graphics&, juce::Rectangle<float> r, juce::Colour lit, juce::Colour off, bool on, float alpha = 1.0f);
-// Sektionsram: tryckt ram med rubriken centrerad i överkanten (— VCO 1 —).
-// note = kort text i bärnsten längst till höger (t.ex. röster i bruk).
-void drawSectionFrame (juce::Graphics&, juce::Rectangle<float> r, const juce::String& title, const juce::String& note = {});
+// Modulens ficka i plåten med graverad rubrik uppe till vänster. depth = hur djupt den är fräst.
+void drawModule (juce::Graphics&, juce::Rectangle<float> r, const juce::String& title, float depth = 0.07f, float lit = 0.14f);
 // Produktnamnet (Michroma) med undertitel spärrad till samma bredd, längst upp till vänster. Returnerar bredden.
 float drawBrandHeader (juce::Graphics&, juce::Rectangle<float> area, const juce::String& product, const juce::String& subtitle);
 // Falk-monogrammet längst upp till höger (h = höjd).
 void drawLogo (juce::Graphics&, juce::Point<float> topRight, float h);
-// Matt, fläckig och lite sliten plåttextur (genereras en gång).
-juce::Image makePanelTexture (int width, int height);
-// Fint korn som läggs svagt över allt (ojämnt tryck) – ARGB.
-juce::Image makeGrimeOverlay (int width, int height);
+// Det av barnen som står still ritas i bakgrunden: rattarnas skala och skugga, ljuset runt displayerna och modulernas fickor.
+void drawStaticParts (juce::Graphics&, juce::Component& root, juce::Component& parent, const juce::Component* skip);
+// Något som ritas i bakgrunden bytte plats eller syns/döljs.
+void invalidateBackground (juce::Component&);
 
 class LookAndFeel : public juce::LookAndFeel_V4
 {
@@ -79,6 +77,9 @@ public:
     void drawButtonText (juce::Graphics&, juce::TextButton&, bool highlighted, bool down) override;
     juce::Label* createSliderTextBox (juce::Slider&) override;
     void drawLabel (juce::Graphics&, juce::Label&) override;
+
+private:
+    falk::look::BrushedDiscs metal;
 };
 
 // En ratt eller en väljare med namn under.
@@ -98,7 +99,7 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> comboAttachment;
 };
 
-// Titel skrivs "SVENSKA|English" (engelskan visas inom parentes).
+// En modul: ficka i plåten med rubriken inuti och en rad kontroller.
 class Section : public juce::Component
 {
 public:
@@ -107,14 +108,17 @@ public:
 
     void add (juce::AudioProcessorValueTreeState& apvts, const juce::String& paramId, const juce::String& label,
               bool isChoice = false);
-    void paint (juce::Graphics&) override;
+    void paint (juce::Graphics&) override;         // bara noteringen, resten ligger i bakgrunden
+    void paintStatic (juce::Graphics&);
+    void setDepth (float d) { depth = d; }
     void resized() override;
     void setHeaderNote (const juce::String& n) { if (n != note) { note = n; repaint(); } }
-    // Rattarna från och med index `first` ramas in som en grupp med en liten rubrik (t.ex. undertonen).
-    void setGroup (int first, const juce::String& caption) { groupFirst = first; groupCaption = caption; repaint(); }
+    // Rattarna från och med index `first` får en egen, djupare ficka med en liten rubrik (t.ex. undertonen).
+    void setGroup (int first, const juce::String& caption) { groupFirst = first; groupCaption = caption; }
 
 private:
     int groupFirst = -1;
+    float depth = 0.07f;
     juce::String groupCaption;
     juce::String title, note;
     juce::Colour colour;

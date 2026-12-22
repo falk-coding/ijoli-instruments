@@ -23,6 +23,7 @@ namespace
 StepGrid::StepGrid (Sh812Processor& p) : processor (p)
 {
     setRepaintsOnMouseActivity (false);
+    lastColumns.fill (-1);
 }
 
 int StepGrid::laneLength (int row) const
@@ -77,76 +78,130 @@ int StepGrid::rowAt (float y) const
     return numRows - 1;
 }
 
-void StepGrid::paint (juce::Graphics& g)
+namespace
 {
-    auto& pat = processor.getPattern();
-    const auto rawStep = processor.getCurrentStep();
-    const auto step = rawStep >= 0 ? seq::cycleStep (rawStep, processor.currentSeqSettings()) : rawStep;
+    constexpr float stepGlow = 19.0f, stepGlowPlaying = 28.0f;
+    juce::Rectangle<float> padIn (juce::Rectangle<float> cell) { return cell.reduced (1.0f, 0.0f).withTrimmedTop (1.0f).withTrimmedBottom (1.4f); }
 
+    // Tänd bärnstenstangent.
+    void drawLitPad (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour lit, float alpha)
+    {
+        const auto top = r.reduced (0.6f, 0.0f).withTrimmedTop (0.5f).withTrimmedBottom (2.5f);
+        auto q = juce::ColourGradient::vertical (falk::look::shade (lit, 0.3f).withAlpha (alpha), top.getY(), falk::look::shade (lit, -0.24f).withAlpha (alpha), top.getBottom());
+        q.addColour (0.25, lit.withAlpha (alpha));
+        g.setGradientFill (q);
+        g.fillRoundedRectangle (top, 1.8f);
+    }
+}
+
+void StepGrid::paintBed (juce::Graphics& g) const
+{
+    const auto last = cell (numRows - 1, 0);
+    falk::look::drawRecess (g, juce::Rectangle<float>::leftTopRightBottom ((float) labelWidth, 0.0f, (float) getWidth(), last.getBottom()).expanded (3.0f, 2.0f), 4.0f, 0.74f, 0.2f);
     g.setFont (panelFont (12.0f).withExtraKerningFactor (0.08f));
-
     for (int row = 0; row < numRows; ++row)
     {
         const auto first = cell (row, 0);
-        g.setColour (colours::text.withAlpha (0.8f));
-        g.drawText (juce::String (rowNames[row]).toUpperCase(),
-                    juce::Rectangle<float> (0.0f, first.getY(), (float) labelWidth - 8.0f, first.getHeight()),
-                    juce::Justification::centredRight);
+        g.setColour (colours::text);
+        g.drawText (juce::String (rowNames[row]).toUpperCase(), juce::Rectangle<float> (0.0f, first.getY(), (float) labelWidth - 9.0f, first.getHeight()), juce::Justification::centredRight);
+        for (int col = 0; col < seq::baseSteps; ++col)
+        {
+            const auto r = padIn (cell (row, col));
+            if (row <= rowTie)
+            {
+                falk::look::drawPad (g, r, falk::look::padColour (col));
+                continue;
+            }
+            // Värderaderna är smala skenor att dra i: försänkta, var fjärde steg lite ljusare.
+            g.setColour (falk::look::padColour (col).withMultipliedBrightness (0.62f));
+            g.fillRoundedRectangle (r, 1.5f);
+            g.setGradientFill (juce::ColourGradient::vertical (falk::look::black (0.5f), r.getY(), falk::look::black (0.0f), r.getY() + 5.0f));
+            g.fillRect (r.withHeight (5.0f));
+        }
+    }
+}
 
-        const int len = laneLength (row);
-        const int playIdx = step >= 0 ? (int) (step % len) : -1;
+std::array<int, StepGrid::numRows> StepGrid::playColumns() const
+{
+    std::array<int, numRows> out;
+    out.fill (-1);
+    if (const auto raw = processor.getCurrentStep(); raw >= 0)
+    {
+        const auto step = seq::cycleStep (raw, processor.currentSeqSettings());
+        for (int row = 0; row < numRows; ++row)
+            if (const int i = (int) (step % laneLength (row)); i / seq::baseSteps == page)
+                out[(size_t) row] = i % seq::baseSteps;
+    }
+    return out;
+}
 
+void StepGrid::paint (juce::Graphics& g)
+{
+    auto& pat = processor.getPattern();
+    const auto play = playColumns();
+    const auto dirty = [&g] (juce::Rectangle<float> r) { return g.clipRegionIntersects (r.getSmallestIntegerContainer()); };
+
+    // Skenet från tända steg faller på grannarna, så det ritas först.
+    for (int row : { (int) rowOn, (int) rowAccent })
         for (int col = 0; col < seq::baseSteps; ++col)
         {
             const int i = page * seq::baseSteps + col;
-            const auto idx = (size_t) i;
-            const auto r = cell (row, col).reduced (1.5f);
-            const bool inLane = i < len;
-            const float alpha = inLane ? 1.0f : 0.28f;
+            if (i >= laneLength (row) || ! (row == rowOn ? pat.on : pat.accent)[(size_t) i].load())
+                continue;
+            const bool now = col == play[(size_t) row];
+            const float rad = now ? stepGlowPlaying : stepGlow;
+            const auto c = cell (row, col).getCentre();
+            if (dirty (juce::Rectangle<float> (rad * 2.0f, rad * 2.0f).withCentre (c)))
+                falk::look::blot (g, c, rad, falk::look::amberLight.withAlpha (now ? 0.45f : 0.2f));
+        }
 
-            // Nedsänkt fält, var fjärde steg lite ljusare (taktmarkering).
-            g.setColour (colours::blackPlastic.withAlpha ((i / 4) % 2 == 0 ? 0.75f : 0.55f));
-            g.fillRect (r);
-            drawEngravedBox (g, r, 0.6f);
+    for (int row = 0; row < numRows; ++row)
+    {
+        const int visible = juce::jlimit (0, seq::baseSteps, laneLength (row) - page * seq::baseSteps);
+        if (visible < seq::baseSteps)   // steg utanför längden är mörka
+        {
+            g.setColour (juce::Colours::black.withAlpha (0.5f));
+            g.fillRect (cell (row, visible).withRight ((float) getWidth()));
+        }
+
+        for (int col = 0; col < seq::baseSteps; ++col)
+        {
+            if (! dirty (cell (row, col)))
+                continue;
+            const auto idx = (size_t) (page * seq::baseSteps + col);
+            const auto r = padIn (cell (row, col));
+            const float alpha = col < visible ? 1.0f : 0.28f;
+            const bool now = col == play[(size_t) row];
+            const auto lit = now ? juce::Colour (0xffffb960) : juce::Colour (0xffe29140);
 
             switch (row)
             {
                 case rowOn:
-                {
-                    const float d = std::min (r.getWidth(), r.getHeight()) - 3.0f;
-                    drawLamp (g, r.withSizeKeepingCentre (d, d), colours::lampRed, colours::lampRedOff, pat.on[idx].load(), alpha);
+                    if (pat.on[idx].load()) drawLitPad (g, r, lit, alpha);
                     break;
-                }
                 case rowAccent:
-                {
-                    const float d = std::min (r.getWidth(), r.getHeight()) - 4.0f;
-                    drawLamp (g, r.withSizeKeepingCentre (d, d), colours::lampAmber, colours::lampAmberOff, pat.accent[idx].load(), alpha);
+                    if (pat.accent[idx].load()) drawLitPad (g, r, lit, alpha);
                     break;
-                }
                 case rowTie:
                     if (pat.tie[idx].load())
                     {
-                        g.setColour (colours::text.withAlpha (0.85f * alpha));
-                        g.fillRect (r.withHeight (3.0f).withCentre (r.getCentre()).withTrimmedLeft (2.0f));
+                        g.setColour (colours::text.withAlpha (0.9f * alpha));
+                        g.fillRect (r.withHeight (3.0f).withCentre (r.getCentre()).expanded (1.0f, 0.0f));
                     }
                     break;
                 case rowPitch:
                 {
                     const int p = pat.pitch[idx].load();
-                    const float mid = r.getCentreY();
-                    const float hh = r.getHeight() * 0.5f - 2.0f;
-                    const float y2 = mid - hh * (float) p / 24.0f;
-                    g.setColour (colours::dimText.withAlpha (0.35f));
-                    g.drawHorizontalLine ((int) mid, r.getX() + 2.0f, r.getRight() - 2.0f);
+                    const float mid = r.getCentreY(), y2 = mid - (r.getHeight() * 0.5f - 2.0f) * (float) p / 24.0f;
+                    g.setColour (colours::dimText.withAlpha (0.3f));
+                    g.fillRect (r.getX() + 2.0f, mid - 0.5f, r.getWidth() - 4.0f, 1.0f);
                     if (p != 0)
                     {
-                        g.setColour (colours::text.withAlpha (0.55f * alpha));
-                        g.fillRect (juce::Rectangle<float>::leftTopRightBottom (r.getX() + 4.0f, std::min (mid, y2),
-                                                                                r.getRight() - 4.0f, std::max (mid, y2)));
-                        g.setColour (colours::lampAmber.withAlpha (alpha));
-                        g.setFont (panelFont (11.0f));
+                        g.setColour (colours::text.withAlpha (0.5f * alpha));
+                        g.fillRect (juce::Rectangle<float>::leftTopRightBottom (r.getX() + 3.0f, std::min (mid, y2), r.getRight() - 3.0f, std::max (mid, y2)));
+                        g.setColour (falk::look::shade (falk::look::amberText, 0.25f).withAlpha (alpha));
+                        g.setFont (panelFont (11.5f));
                         g.drawText ((p > 0 ? "+" : "") + juce::String (p), r, juce::Justification::centred);
-                        g.setFont (panelFont (12.0f).withExtraKerningFactor (0.08f));
                     }
                     break;
                 }
@@ -154,19 +209,18 @@ void StepGrid::paint (juce::Graphics& g)
                 case rowGate:
                 {
                     const float v = row == rowProb ? pat.prob[idx].load() : pat.gate[idx].load();
-                    const auto col = row == rowProb ? colours::text : colours::lampAmber;
-                    g.setColour (col.withAlpha (0.5f * alpha));
-                    g.fillRect (r.reduced (3.0f, 2.0f).withTrimmedTop ((r.getHeight() - 4.0f) * (1.0f - v)));
+                    g.setColour ((row == rowProb ? colours::text : colours::lampAmber).withAlpha ((row == rowProb ? 0.5f : 0.7f) * alpha));
+                    g.fillRect (r.reduced (2.5f, 2.0f).withTrimmedTop ((r.getHeight() - 4.0f) * (1.0f - v)));
                     break;
                 }
                 default:
                     break;
             }
 
-            if (i == playIdx)
+            if (now)
             {
-                g.setColour (colours::text.withAlpha (0.9f));
-                g.drawRect (r.expanded (0.5f), 1.4f);
+                g.setColour (juce::Colour (0xffffeecd).withAlpha (0.24f));
+                g.fillRoundedRectangle (r, 2.0f);
             }
         }
     }
@@ -238,14 +292,21 @@ void StepGrid::mouseDoubleClick (const juce::MouseEvent& e)
     repaint();
 }
 
-void StepGrid::updatePlayhead()
+bool StepGrid::updatePlayhead()
 {
-    const auto s = processor.getCurrentStep();
-    if (s != lastStep)
-    {
-        lastStep = s;
-        repaint();
-    }
+    const auto now = playColumns();
+    if (now == lastColumns)
+        return processor.getCurrentStep() >= 0;
+    for (int row = 0; row < numRows; ++row)
+        if (const auto i = (size_t) row; now[i] != lastColumns[i])
+            for (int col : { lastColumns[i], now[i] })
+                if (col >= 0)
+                {
+                    const auto c = cell (row, col);
+                    repaint ((row <= rowAccent ? juce::Rectangle<float> (stepGlowPlaying * 2.0f, stepGlowPlaying * 2.0f).withCentre (c.getCentre()) : c).getSmallestIntegerContainer());
+                }
+    lastColumns = now;
+    return true;
 }
 
 //==============================================================================
@@ -255,7 +316,7 @@ StepsControl::StepsControl (juce::AudioProcessorValueTreeState& apvts, const cha
     label.setText (text.toUpperCase(), juce::dontSendNotification);
     label.setJustificationType (juce::Justification::centred);
     label.setFont (panelFont (11.0f).withExtraKerningFactor (0.06f));
-    label.setColour (juce::Label::textColourId, colours::dimText);
+    label.setColour (juce::Label::textColourId, colours::text);
     label.setInterceptsMouseClicks (false, false);
     addAndMakeVisible (label);
 
@@ -318,10 +379,12 @@ DragBox::DragBox (Sh812Processor& p) : processor (p)
 void DragBox::paint (juce::Graphics& g)
 {
     auto r = getLocalBounds().toFloat().reduced (2.0f);
-    // Präglad plåtskylt.
-    g.setColour (dragging ? colours::lampAmber.withAlpha (0.18f) : juce::Colours::black.withAlpha (0.22f));
-    g.fillRect (r);
-    drawEngravedBox (g, r);
+    falk::look::drawRecess (g, r, 4.0f, 0.2f, 0.2f);
+    if (dragging)
+    {
+        g.setColour (colours::lampAmber.withAlpha (0.2f));
+        g.fillRoundedRectangle (r, 4.0f);
+    }
 
     juce::Path border;
     border.addRectangle (r.reduced (5.0f));
@@ -483,9 +546,7 @@ SeqPanel::SeqPanel (Sh812Processor& p) : processor (p), grid (p), poly (p), drag
     meetAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (processor.apvts, pid::meetBars, meetBars);
     addAndMakeVisible (meetBars);
     meetInfo.setFont (monoFont (11.5f));
-    meetInfo.setColour (juce::Label::backgroundColourId, colours::dispGlass);
-    meetInfo.setColour (juce::Label::textColourId, colours::dispOn);
-    meetInfo.setMinimumHorizontalScale (0.8f);
+    meetInfo.getProperties().set ("glass", true);
     addAndMakeVisible (meetInfo);
     meetFix.setTooltip ("Changes Steps to the nearest length that comes out even");
     meetFix.onClick = [this]
@@ -597,21 +658,20 @@ DragBox::Range SeqPanel::computeRange() const
     return r;
 }
 
-void SeqPanel::paint (juce::Graphics& g)
+void SeqPanel::paintStatic (juce::Graphics& g)
 {
-    drawSectionFrame (g, getLocalBounds().toFloat().reduced (3.0f),
-                      polyVisible ? juce::String ("POLYRHYTHM") : juce::String ("STEP SEQUENCER / ARP"));
-
-    // LÅT (Song) och ackordföljd: ram och rubrik.
+    drawModule (g, getLocalBounds().toFloat().reduced (4.0f, 3.0f), polyVisible ? "POLYRHYTHM" : "STEP SEQUENCER / ARP");
     for (const auto& [area, title] : { std::pair { songArea, "SONG" }, std::pair { chordArea, "CHORDS" } })
     {
-        const auto a = area.toFloat();
-        g.setColour (colours::hairline.withAlpha (0.35f));
-        g.drawRoundedRectangle (a.reduced (1.0f), 3.0f, 1.0f);
-        auto t = a.withWidth (74.0f).reduced (8.0f, 8.0f);
-        g.setFont (panelFont (15.0f, false).withExtraKerningFactor (0.12f));
-        g.setColour (colours::text);
-        g.drawText (title, t.removeFromTop (t.getHeight() * 0.5f), juce::Justification::bottomLeft);
+        const auto a = area.toFloat().reduced (1.0f);
+        falk::look::drawRecess (g, a, 4.0f, 0.12f, 0.16f);
+        falk::look::drawEngraved (g, title, { a.getX() + 8.0f, a.getY() + 13.0f }, headFont (11.0f), colours::metal, colours::text);
+    }
+    if (! polyVisible)
+    {
+        juce::Graphics::ScopedSaveState save (g);
+        g.addTransform (juce::AffineTransform::translation (grid.getPosition()));
+        grid.paintBed (g);
     }
 }
 
@@ -646,7 +706,8 @@ void SeqPanel::resized()
     songArea = right.removeFromTop (60);
     {
         auto sa = songArea.reduced (0, 1);
-        sa.removeFromLeft (58);
+        sa.removeFromLeft (54);
+        sa.removeFromRight (6);    // luft till fickans kant
         songControls[0]->setBounds (sa.removeFromLeft (52));
         songControls[1]->setBounds (sa.removeFromLeft (52));
         songControls[2]->setBounds (sa.removeFromLeft (82));
@@ -656,7 +717,8 @@ void SeqPanel::resized()
     chordArea = right.removeFromTop (54);
     {
         auto ca = chordArea.reduced (0, 2);
-        ca.removeFromLeft (72);
+        ca.removeFromLeft (66);
+        ca.removeFromRight (6);
         chordControls[0]->setBounds (ca.removeFromLeft (108));
         chordControls[1]->setBounds (ca.removeFromLeft (84));
         chordControls[2]->setBounds (ca);
@@ -712,7 +774,7 @@ void SeqPanel::updatePolyVisibility()
         c->setVisible (! on);
     for (auto& b : ratioButtons)
         b->setVisible (on);
-    repaint();
+    invalidateBackground (*this);   // andra fickor och displayer syns
 }
 
 // Texten i Meet-raden: när mötet kommer, och om mönstret går jämnt upp.
@@ -769,14 +831,11 @@ void SeqPanel::refreshMeet()
     meetFix.setVisible (grids && suggestion > 0);
 }
 
-void SeqPanel::refresh()
+bool SeqPanel::refresh()
 {
     updatePolyVisibility();
     refreshMeet();
-    if (polyVisible)
-        poly.refresh();
-    else
-        grid.updatePlayhead();
+    const bool moving = polyVisible ? poly.refresh() : grid.updatePlayhead();
 
     const auto s = processor.currentSeqSettings();
     const int laneHash = s.length * 10000 + s.accentLength * 100 + s.gateLength;
@@ -801,5 +860,6 @@ void SeqPanel::refresh()
         bypassLabel.setVisible (showBypass);
         reenableButton.setVisible (showBypass);
     }
+    return moving;
 }
 } // namespace sh812::ui

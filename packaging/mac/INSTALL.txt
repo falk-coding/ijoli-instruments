@@ -4,7 +4,8 @@ SH-812 (Falk Instruments) – installing on Mac
 1. Double-click "Install.command".
    The first time, macOS says it can't be opened → right-click the file → Open → Open.
    (Or: System Settings → Privacy & Security → "Open Anyway".)
-2. Restart your DAW. In Reason: Instruments → Falk Instruments → SH-812.
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → SH-812.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
 
 Manual install:
 1. Copy SH-812.vst3 to ~/Library/Audio/Plug-Ins/VST3/

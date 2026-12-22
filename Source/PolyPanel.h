@@ -26,12 +26,15 @@ public:
     LaneSteps (Sh812Processor& p, int laneIndex);
 
     void paint (juce::Graphics&) override;
+    void refresh();   // målar om bara när spelhuvudet byter steg
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
 
 private:
     int cellAt (float x) const;
+    int playIndex() const;
+    int lastPlay = -1;
     juce::Rectangle<float> cell (int i) const;
 
     Sh812Processor& processor;
@@ -47,8 +50,7 @@ public:
 
     void paint (juce::Graphics&) override;
     void resized() override;
-    // Timer från editorn (30 Hz).
-    void refresh();
+    bool refresh();   // klockan i editorn, true = något rör sig
 
     // Snabbval. Sätter spårens parametrar (tonhöjdsstegen lämnas orörda).
     struct LaneSetup { bool on; int type, pulses, hits, pitch; };

@@ -41,9 +41,7 @@ void PolyRings::paint (juce::Graphics& g)
     auto area = getLocalBounds().toFloat().reduced (4.0f);
     const float size = std::min (area.getWidth(), area.getHeight());
     area = area.withSizeKeepingCentre (size, size);
-    g.setColour (juce::Colours::black.withAlpha (0.25f));
-    g.fillEllipse (area);
-    drawEngravedBox (g, area, 0.0f);
+    falk::look::drawRecess (g, area, size * 0.5f, 0.5f, 0.0f);
 
     const auto centre = area.getCentre();
     const float outer = size * 0.5f - 7.0f;
@@ -94,7 +92,7 @@ void PolyRings::paint (juce::Graphics& g)
             {
                 const bool lit = ppq >= t && ppq < t + std::min (0.25, interval * 0.6);
                 const float d = lit ? 11.0f : 8.0f;
-                drawLamp (g, juce::Rectangle<float> (d, d).withCentre (p), col, col.darker (2.2f), lit);
+                falk::look::drawLamp (g, p, d * 0.5f, lit ? 1.0f : 0.42f, col);
             }
             else
             {
@@ -132,20 +130,32 @@ int LaneSteps::cellAt (float x) const
     return juce::jlimit (0, seq::polyMaxSteps - 1, (int) (x / ((float) getWidth() / (float) seq::polyMaxSteps)));
 }
 
+int LaneSteps::playIndex() const
+{
+    const auto s = processor.currentSeqSettings();
+    const auto& L = s.lanes[(size_t) lane];
+    const double ppq = processor.getCurrentPpq();
+    if (ppq >= 0.0 && L.on && s.mode == seq::Mode::poly)
+        if (const auto n = lastHitAt (s, lane, ppq); n != std::numeric_limits<int64_t>::min())
+            return posMod (seq::polyHitIndex (s, lane, n), juce::jlimit (1, seq::polyMaxSteps, L.steps));
+    return -1;
+}
+
+void LaneSteps::refresh()
+{
+    if (const int now = playIndex(); now != lastPlay)
+    {
+        lastPlay = now;
+        repaint();
+    }
+}
+
 void LaneSteps::paint (juce::Graphics& g)
 {
     const auto s = processor.currentSeqSettings();
     const auto& L = s.lanes[(size_t) lane];
     const int steps = juce::jlimit (1, seq::polyMaxSteps, L.steps);
-    const double ppq = processor.getCurrentPpq();
-
-    int playIdx = -1;
-    if (ppq >= 0.0 && L.on && s.mode == seq::Mode::poly)
-    {
-        const auto n = lastHitAt (s, lane, ppq);
-        if (n != std::numeric_limits<int64_t>::min())
-            playIdx = posMod (seq::polyHitIndex (s, lane, n), steps);
-    }
+    const int playIdx = playIndex();
 
     const auto col = polyLaneColour (lane);
     auto& pat = processor.getPattern();
@@ -155,9 +165,7 @@ void LaneSteps::paint (juce::Graphics& g)
         const bool inLane = i < steps;
         const float alpha = (inLane ? 1.0f : 0.28f) * (L.on ? 1.0f : 0.5f);
 
-        g.setColour (colours::blackPlastic.withAlpha (0.7f));
-        g.fillRect (r);
-        drawEngravedBox (g, r, 0.6f);
+        falk::look::drawRecess (g, r, 2.0f, 0.62f, 0.16f);
 
         const int p = pat.lanePitch[(size_t) lane][(size_t) i].load();
         const float mid = r.getCentreY();
@@ -175,8 +183,10 @@ void LaneSteps::paint (juce::Graphics& g)
 
         if (i == playIdx)
         {
+            g.setColour (col.withAlpha (0.3f));
+            g.fillRoundedRectangle (r, 2.0f);
             g.setColour (col);
-            g.drawRect (r.expanded (0.5f), 1.4f);
+            g.drawRoundedRectangle (r, 2.0f, 1.2f);
         }
     }
 }
@@ -343,7 +353,7 @@ void PolyPanel::resized()
     }
 }
 
-void PolyPanel::refresh()
+bool PolyPanel::refresh()
 {
     const double ppq = processor.getCurrentPpq();
     if (std::abs (ppq - lastPpq) > 1.0e-9)
@@ -353,9 +363,11 @@ void PolyPanel::refresh()
         {
             rings.repaint();
             for (auto& r : rows)
-                r.notes->repaint();
+                r.notes->refresh();
         }
         lastPpq = ppq;
+        return true;
     }
+    return ppq >= 0.0;
 }
 } // namespace sh812::ui

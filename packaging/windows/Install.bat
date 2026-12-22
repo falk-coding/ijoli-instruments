@@ -26,6 +26,6 @@ echo.
 echo Done! SH-812 is installed in:
 echo   %DST%
 echo.
-echo Restart your DAW (e.g. Reason). SH-812 is under Instruments - Falk Instruments.
+echo Restart your DAW (Ableton Live, Reason ...). SH-812 is under Falk Instruments among the VST3 instruments.
 echo.
 pause

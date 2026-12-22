@@ -6,7 +6,7 @@ Repo: **github.com/falk-coding/sh-812**. GitHub-verktygen: `owner: falk-coding`,
 
 ## Användaren
 Hans: tekniskt kunnig men inte utvecklare, svarar på svenska, vill ha korta skumbara svar (ADHD), komplett lösning direkt.
-Kör Reason på Mac. Kostnadsmedveten. Säg emot om något är en dålig idé.
+Kör Ableton på Mac (bytte från Reason 2026-12-22). Kostnadsmedveten. Säg emot om något är en dålig idé.
 
 ## Hårda regler
 1. **Ändra aldrig** `PLUGIN_MANUFACTURER_CODE Falk` / `PLUGIN_CODE S812`, `BUNDLE_ID com.falkinstruments.sh812` eller
@@ -31,14 +31,15 @@ Kör Reason på Mac. Kostnadsmedveten. Säg emot om något är en dålig idé.
 - **Byggflödet (2026-12-22):** vanlig push till main = bara Linux. Mac och Windows byggs bara vid release eller Run workflow, efter grönt Linux.
   Bara text ändrad: skriv `[skip ci]` i commit-meddelandet. En release av en synt kostar ca 1 dollar i ett privat repo (Mac är nästan allt).
 
-## Utseende (Falk Instruments-familjen)
-- Samma rattar, knappar, LED:er och typsnitt som mdl4/LS-40: svarta visarrattar, svarta tryckknappar (uppe/nedtryckt),
-  bärnstens-LED utan glow, svarta försänkta displayer med bärnstenstext (väljare och sifferrutor).
-- SH-812: **grånad varmgrå plåt** med off-white tryck (inte LS-40:s elfenben, inte AD-6:s askgrå).
-- Produktnamnet SH-812 (Michroma) uppe till vänster med undertiteln POLYPHONIC SYNTHESIZER, Falk-monogrammet
-  (`assets/logo_mark.png`) uppe till höger. Etiketter TeX Gyre Heros Cn, rubriker Heros Bold spärrat, monospace bara i displayer.
-- Sektioner: tryckt ram med rubriken centrerad i överkanten. Inga neonfärger, ingen glow, inga glansiga gradienter.
-- Färger och typsnitt: `Source/UiCommon.h`; ritning: `Source/PluginEditor.cpp`.
+## Utseende (Falk Instruments-familjen, nytt 2026-12-22, godkänt av Hans)
+- **Varmgrå pulverlack** med graverade off-white rubriker inuti modulerna uppe till vänster. Cutoff, Reso och Volume har silvertopp.
+- Gemensam grund: `Source/look/Hardware.h` (`falk::look`: material, rattar, lampor, displayer, `BackgroundCache`, `Clock`).
+  **Identisk i alla fyra – ändra alltid alla kopior samtidigt.**
+- Ett enda ljus uppifrån vänster som står still. **Svag glöd bara på det som lyser på riktigt:** displayer, lampor och tända steg.
+  Inga neonfärger, inga glansiga gradienter, inga moderna "kort". Inga fläktar, VU-mätare eller rör (Hans: "ser billigt ut").
+- Rattar ska ha luft till modulens kant åt båda håll (Hans: "trillar ur").
+- Allt som står still ritas en gång i bakgrunden. Under spelning målas bara det som ändras; testet vaktar det.
+- Färger och typsnitt: `Source/UiCommon.h`; ritning: `Source/PluginEditor.cpp`, `SeqPanel.*`, `PolyPanel.*`. Flyttas en ratt: `invalidateBackground()`. `SH812_LOOK=1` kör bara utseendetestet.
 
 ## Bygga och testa
 ```bash
@@ -52,7 +53,7 @@ stresstest, egna förinställningar, Polyrytm, undertoner, låtform, skärmdumpa
 Delkörning: `SH812_PART=K/N` (var N:te preset, K från 0), `SH812_FIRST=153` (bara de nyaste). Molnmiljön kan bygga JUCE, se Kostnader.
 
 ## Hjälpsidan (gemensam, identisk i alla fyra – ändra alltid alla kopior samtidigt)
-- Falk-loggan uppe till höger ÄR hjälpknappen (Hans idé: lätt att minnas), med texten HELP under. Kod: `Source/guide/GuidePanel.h`.
+- Falk-loggan uppe till höger ÄR hjälpknappen (Hans idé: lätt att minnas), utan text (Hans tog bort HELP 2026-12-22). Tooltip och tunn ram vid pekning. Kod: `Source/guide/GuidePanel.h`.
 - `guide/together.txt` (alla fyra ihop) är också identisk. `guide/guide.txt` och `guide/controls.txt` är maskinens egna.
 - Ny parameter = ny rad i `controls.txt`, annars faller testet. Ljudnamn inom {} testas mot presetlistan. Svenska sökord i `tags:`.
 - Helt offline. COPY FOR AI kopierar fråga + inställningar + guide till urklipp. Bygg aldrig in en API-nyckel.
@@ -91,7 +92,8 @@ Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro – f�
 - `meetBars`: mönstret börjar om var N:e takt från låtens början (`seq::cycleStep`). Instanserna pratar inte med varandra, samma tal räcker.
 - Kontroll att gamla mönster är orörda: `Sh812Tests --midi-dump fil` före och efter en ändring, jämför med diff.
 
-## Status (2026-12, v2.2.0)
+## Status (2026-12, v2.3.0)
+v2.3: nytt utseende, hjälpsida om Ableton. Ljud, presets och sekvenser orörda.
 v2.2: upp till 64 steg, Meet, fyra trior (12 presets). MIDI från alla 213 äldre presets är identisk med v2.1. Släppt 2026-12-22. Nästa idé: låtformen "Drift" i alla fyra.
 v2.1: ackordföljd i sekvenseraren, LFO 2 + matris med fyra platser (enheten MOD), aftertouch, synkat delay, 60 nya presets.
 De gamla ljuden är bit-identiska med v2.0.1. Låtformen gäller bara när DAW:n rullar (provspelning utan transport är inte tyst i introt).
@@ -99,7 +101,7 @@ v2.0: ny produkt i Falk Instruments-familjen. Nya plugin-id:n (installeras som e
 som mdl4 (grånad plåt), produktnamn + monogram i huvudet, inga rackfästen. Ljudmotor, presets och sekvenser oförändrade.
 
 **Kvar innan försäljning** (i ordning):
-1. Hans lyssnar och testar i Reason (ljud, presets, dra MIDI, fönsterstorlek vid utfällning).
+1. Hans lyssnar och testar i Ableton (ljud, presets, dra MIDI, fönsterstorlek vid utfällning).
 2. ~~Byggflödet för privat repo~~ klart 2026-12-22. Kvar: Hans byter synlighet på GitHub.
 3. Signering: Apple Developer (notarisering) + Windows-kodsignering; riktiga installationsprogram (.pkg/.exe).
 4. JUCE-licens för sluten kod (kolla juce.com), varumärkessök Falk Instruments/SH-812 (TMview, klass 9).
