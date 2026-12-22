@@ -1,6 +1,6 @@
 # mdl4 – plugin-spec (VST3/AU)
 
-Beslut från designdiskussion 2026-12-19. Webbversionen i `docs/` är ljudreferens: motorn ska låta likadant.
+Beslut från designdiskussion 2026-12-19. Webbversionen (borttagen 2026-12-22, finns i git-historiken: `c6aae32:docs/index.html`) var ljudreferens för motorn.
 
 ## Format och bygge
 - Instrument-plugin, VST3 + AU, JUCE + CMake. Samma upplägg som `falk-coding/Bakelit` (mall, tester, pluginval, GitHub Actions, Releases med `Install.command`/`Install.bat`).

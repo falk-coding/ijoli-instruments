@@ -1,7 +1,7 @@
 # mdl4 – regler för Claude
 
 Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **mdl4** (endast gemener), tillverkare **Falk Instruments**.
-Spec: `PLUGIN-SPEC.md`. Webbversionen i `docs/` är ljudreferens.
+Spec: `PLUGIN-SPEC.md`. Webbversionen (den ursprungliga ljudreferensen) är borttagen 2026-12-22 på Hans begäran; den finns kvar i git-historiken: `git show c6aae32:docs/index.html`.
 
 Användaren (Hans) är inte utvecklare: förklara i klartext, ge enkla steg för git/GitHub, dumpa inte kod i svaren.
 
@@ -19,6 +19,8 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - Starta CI **en gång per färdig leverans**, inte per commit. Samla ändringar, pusha sällan till main, kör aldrig om CI "för säkerhets skull".
   Misslyckas ett jobb: läs loggen, rätta lokalt, kör sedan bara om det som behövs.
 - Fråga Hans innan något som kostar extra används (betaltjänster, större körningar, många parallella agenter).
+- **Byggflödet (2026-12-22):** vanlig push till main = bara Linux. Mac och Windows byggs bara vid release eller Run workflow, efter grönt Linux.
+  Bara text ändrad: skriv `[skip ci]` i commit-meddelandet. En release av en synt kostar ca 1 dollar i ett privat repo (Mac är nästan allt).
 
 ## Arkitektur
 - `Source/engine/` – ljudmotorn (DSP). Ren C++, **ingen JUCE, ingen grafik**. Testas av `tests/EngineTest.cpp`.
@@ -34,7 +36,7 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 4. **Färger och typsnitt** bara i `Source/ui/Theme.h`.
 5. **PNG-assets med reserv (exakta namn, bas 1000×580):** `panel_bg.png` (1000×580), `wear_overlay.png` (1000×580, valfri, ritas under texten), `knob_large_strip.png` (112×112/ruta, 128 vertikalt), `knob_small_strip.png` (64×64/ruta, 128 vertikalt, även stegade vred), `switch_toggle_strip.png` (48×48/ruta, 2 vertikalt: av/på), `pad_rubber_sheet.png` (120×120/ruta, 2 vertikalt, reserverad), `logo_mark.png` (falk-monogrammet, off-white på transparent, valfri – reserv: vektorsol). Antal rutor räknas från bilden. Placeholders genereras av `tools/make_assets.py`. Saknas eller är en fil trasig ritar komponenten en vektorversion – pluginet får aldrig gå sönder av en saknad bild. Filer läggs i `assets/` och plockas upp automatiskt av CMake.
 6. **Estetik:** genuin 1970/80-talshårdvara. Varm, mörk, matt och lite sliten plåt (gråbrun), off-white silkscreen med **typografi som riktiga paneler**: etiketter i smal grotesk (TeX Gyre Heros Cn ≈ Helvetica Condensed, versaler), rubriker i Heros Bold (spärrade versaler), produktnamnet MDL4 i Eurostile-stil (Michroma ≈ Microgramma Extended), undertiteln spärrad till samma bredd; monospace (DejaVu Sans Mono) **bara** i displayen, diskreta varma LED-lampor (bärnsten). **Inga neonfärger, ingen glow, inga gradienter som glänser, inga moderna "kort".**
-7. **All text i produkten är på engelska:** panelens etiketter, parameternamn (syns i DAW:en), presets, displayen, ACKORD-sidan (CHORDS), installationsfiler, release-texter och webbversionen. Svar till Hans skrivs på svenska.
+7. **All text i produkten är på engelska:** panelens etiketter, parameternamn (syns i DAW:en), presets, displayen, ACKORD-sidan (CHORDS), installationsfiler och release-texter. Svar till Hans skrivs på svenska.
 8. **Rapportera UI-ändringar:** varje gång UI:t ändras, beskriv kort i klartext vad som ändrades (vad som flyttats, lagts till, bytt utseende) – utan att dumpa kod.
 
 ## Ljudmotorns regler

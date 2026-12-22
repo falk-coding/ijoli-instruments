@@ -2,7 +2,6 @@
 
 A generative ambient and drone synthesizer by **Falk Instruments**. Every sound is synthesized in real time – no samples, no AI.
 
-**Play it in the browser:** https://falk-coding.github.io/mdl4/
 
 ## Plugin (VST3/AU)
 Download the latest version under **Releases**. Installation: see `INSTALL.txt` in the zip.
@@ -27,7 +26,6 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 - **space** – long reverb and ping-pong echo
 
 ## Structure
-- `docs/` – the web version (GitHub Pages)
 - `Source/engine/` – sound engine, `Source/music/` – chord theory, `Source/plugin/` – processor/parameters/MIDI export/presets, `Source/ui/` – the panel
 - `PLUGIN-SPEC.md` – plugin spec (Swedish)
 
