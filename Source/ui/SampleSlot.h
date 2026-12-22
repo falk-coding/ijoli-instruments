@@ -17,7 +17,8 @@ public:
     void fileDragEnter (const juce::StringArray&, int, int) override { dragOver = true; repaint(); }
     void fileDragExit (const juce::StringArray&) override { dragOver = false; repaint(); }
     void filesDropped (const juce::StringArray& files, int, int) override;
-    void refresh();                          // anropas av panelens timer
+    bool refresh();                          // anropas av panelens klocka, true = något ändrades
+    juce::Rectangle<float> glass() const { return lcdArea().withTrimmedTop (2.5f).reduced (2.5f, 0.0f).withHeight (lcdH - 2.0f); }   // displayens glas
 
 private:
     Mdl4Processor& proc;
@@ -34,6 +35,5 @@ private:
     juce::Rectangle<float> loadArea() const  { return rowArea().withWidth (loadW); }
     juce::Rectangle<float> srcArea() const   { return rowArea().withTrimmedLeft (loadW + 6.0f); }
     juce::Rectangle<float> clearArea() const { auto r = lcdArea(); return r.withTrimmedLeft (r.getWidth() - 18.0f); }
-    static void paintKey (juce::Graphics&, juce::Rectangle<float>, bool down);
 };
 } // namespace mdl4::ui

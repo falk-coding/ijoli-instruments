@@ -66,8 +66,19 @@ jobs:
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
           unzip -q pluginval.zip
-          xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 \
-            --validate build/mdl4_artefacts/Release/VST3/mdl4.vst3
+          kor() {
+            xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 \
+              --validate build/mdl4_artefacts/Release/VST3/mdl4.vst3 2>&1 | tee pluginval.log
+            return "${PIPESTATUS[0]}"
+          }
+          kod=0; kor || kod=$?
+          # pluginvals egen Linux-kod (JUCE RunLoop) kraschar ibland när pluginet stängs, ca 1 gång av 12 (utrett 2026-12-22).
+          # Bara just den kraschen (139) utan underkända tester får ett nytt försök. Testfel stoppar bygget direkt.
+          if [ "$kod" -eq 139 ] && ! grep -qE '^!!!|FAILED' pluginval.log; then
+            echo "::warning::pluginval kraschade (139) utan testfel, kör en gång till"
+            kod=0; kor || kod=$?
+          fi
+          exit "$kod"
 
       - name: Ladda upp ljudprov (bara när något gått fel)
         if: failure()

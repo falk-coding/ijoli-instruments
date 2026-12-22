@@ -9,7 +9,7 @@ class PresetBar : public juce::Component
 {
 public:
     explicit PresetBar (Mdl4Processor& p) : proc (p) { setTitle ("Preset"); }
-    void refresh();                                     // anropas av panelens timer
+    bool refresh();                                     // anropas av panelens klocka, true = något ändrades
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
 

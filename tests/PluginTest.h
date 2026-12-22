@@ -2,6 +2,7 @@
 // Tester av pluginlagret (körs med <Shot> --test): sparat läge, egna presets, MIDI-export av låten.
 #include "../Source/plugin/PluginProcessor.h"
 #include "../Source/guide/GuidePanel.h"
+#include "../Source/ui/Editor.h"
 #include <functional>
 #include <iostream>
 
@@ -21,6 +22,78 @@ inline juce::StringArray values (Mdl4Processor& p)
     juce::StringArray s;
     for (auto* prm : p.getParameters()) s.add (prm->getCurrentValueAsText());
     return s;
+}
+
+// Fångar vilka ytor som målas om, så att delvis ommålning kan jämföras med en full.
+struct RepaintLog : juce::CachedComponentImage
+{
+    RepaintLog (juce::RectangleList<int>& a, juce::Component& c) : area (a), comp (c) {}
+    void paint (juce::Graphics&) override {}
+    bool invalidateAll() override { area.add (comp.getLocalBounds()); return false; }
+    bool invalidate (const juce::Rectangle<int>& r) override { area.add (r); return false; }
+    void releaseResources() override {}
+    juce::RectangleList<int>& area;
+    juce::Component& comp;
+};
+
+// Utseendet: bakgrunden ritas en gång, delvis ommålning = full ommålning, små ytor och låg kostnad under spelning.
+inline void look()
+{
+    Mdl4Processor p;
+    p.setPlayConfigDetails (0, 2, 48000.0, 512); p.prepareToPlay (48000.0, 512);
+    juce::RectangleList<int> dirty;                       // måste leva längre än fönstret
+    std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor());
+    auto& e = dynamic_cast<mdl4::ui::Editor&> (*ed);
+    ed->setVisible (true);
+    e.refreshNow();
+    auto shot = [&] { return ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f); };
+    ed->setCachedComponentImage (new RepaintLog (dirty, *ed));
+    auto screen = shot();
+    const int builds = e.getBackgroundBuilds();
+    dirty.clear();
+
+    juce::AudioBuffer<float> buf (p.getTotalNumOutputChannels(), 512);
+    juce::MidiBuffer midi;
+    midi.addEvent (juce::MidiMessage::noteOn (1, 57, 0.8f), 0);
+    double area = 0, ms = 0;
+    const int frames = 60;
+    for (int f = 0; f < frames; ++f)
+    {
+        for (int b = 0; b < 3; ++b) { p.processBlock (buf, midi); midi.clear(); }
+        if (f == 20) midi.addEvent (juce::MidiMessage::noteOn (1, 64, 0.8f), 0);
+        const auto t0 = juce::Time::getMillisecondCounterHiRes();
+        e.refreshNow();
+        for (const auto& r : dirty) area += r.getWidth() * r.getHeight();
+        if (! dirty.isEmpty())
+        {
+            juce::Graphics g (screen);
+            g.reduceClipRegion (dirty);
+            ed->paintEntireComponent (g, false);
+        }
+        ms += juce::Time::getMillisecondCounterHiRes() - t0;
+        dirty.clear();
+    }
+    check (e.getBackgroundBuilds() == builds, "utseendet: bakgrunden ritas inte om under spelning");
+    const double share = area / frames / (ed->getWidth() * ed->getHeight());
+    check (share < 0.08, juce::String::fromUTF8 ("utseendet: ") + juce::String (share * 100.0, 1) + juce::String::fromUTF8 (" % av ytan och ") + juce::String (ms / frames, 2) + " ms per bildruta");
+    const auto full = shot();
+    int differs = 0;
+    for (int y = 0; y < full.getHeight(); ++y)
+        for (int x = 0; x < full.getWidth(); ++x)
+        {
+            const auto a = full.getPixelAt (x, y), b = screen.getPixelAt (x, y);
+            if (std::abs (a.getRed() - b.getRed()) > 3 || std::abs (a.getGreen() - b.getGreen()) > 3) ++differs;
+        }
+    check (differs == 0, juce::String::fromUTF8 ("utseendet: delvis ommålning = full (") + juce::String (differs) + " avvikande bildpunkter)");
+
+    // ny storlek: bakgrunden byggs en gång när man släppt, inte för varje steg
+    const int before = e.getBackgroundBuilds();
+    for (int i = 1; i <= 5; ++i) { ed->setSize (1000 + i * 50, (1000 + i * 50) * 58 / 100); shot(); }
+    juce::Thread::sleep (170);
+    e.refreshNow();
+    shot();
+    check (e.getBackgroundBuilds() == before + 1, "utseendet: bakgrunden byggs en gång efter storleksändring");
+    ed->setCachedComponentImage (nullptr);
 }
 
 inline int run()
@@ -56,6 +129,8 @@ inline int run()
             check (bad.isEmpty(), "hjälpsidan: " + (bad.isEmpty() ? juce::String ((int) panel->getBook().topics.size()) + " sidor" : bad.joinIntoString ("; ")));
         }
     }
+
+    look();
 
     // sparat läge
     a.setCurrentProgram (20);

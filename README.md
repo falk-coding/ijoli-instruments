@@ -10,7 +10,7 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 - **CHORDS page:** pick key and mode, then drag chords or progressions to your sequencer as MIDI clips – every note written out. Nine progressions, or double-click chords to build your own.
 - **SONG:** pick a song form (Classic, Long break, Hypnotic, Short), a length (your DAW locators or a fixed number of bars) and drag the whole song as one MIDI file with separate tracks: Chords, Bass, Pulse and Sections (Sections = one note per part, a map of the song). The same form in AD-6 and SH-812 puts breaks and drops on the same bars. With a form selected the sound follows the song while your DAW plays: a thin intro, atmosphere that grows in the breaks, and an outro that fades.
 - **Display** shows seed, transition mode, free/strict, latch and the name of the chord being held.
-- **Separate outputs:** Main plus Drone, Pad, Pulse and Field (enable them in your DAW, e.g. on the back of the device in Reason).
+- **Separate outputs:** Main plus Drone, Pad, Pulse and Field (in Ableton Live: an audio track with Audio From set to the plugin; in Reason: on the back of the device).
 - **Your own sounds:** load or drag an audio file into **FIELD SAMPLE** (a looped field recording under the music) or **PULSE SAMPLE** (replaces the FM bells; pitched to the chord notes, TUNE if it isn't recorded at C). The audio is saved inside your project.
 - **FILTER:** resonant low-pass (CUTOFF, RESONANCE) on all layers before the reverb and echo.
 - **64 factory presets** in ten categories, from the preset display or the DAW's program list.
@@ -32,4 +32,4 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 ## MIDI controller
 - **Sustain pedal (CC64)** holds the chord until you lift it.
 - **Mod wheel (CC1)** raises MOTION from the knob position towards maximum (wheel down = knob value).
-- Map any knob to your controller with your DAW (in Reason: right-click a parameter → Edit Remote Override Mapping).
+- Map any knob to your controller with your DAW (in Ableton Live: Configure on the device, then MIDI Map; in Reason: right-click a parameter → Edit Remote Override Mapping).

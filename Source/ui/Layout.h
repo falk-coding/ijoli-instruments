@@ -1,28 +1,26 @@
 #pragma once
 // ============================================================================
 //  mdl4 – ALL LAYOUT PÅ ETT STÄLLE: struct PanelLayout / kLayout nedan.
-//  Koordinater i referensstorleken 1000 × 580 (= panel_bg.png). Fönstret skalas proportionellt.
-//  Rattarnas storlek = filmstrip-rutornas storlek (small 64, large 112), toggle 48, pad 120.
+//  Koordinater i referensstorleken 1000 × 580. Fönstret skalas proportionellt.
+//  Rattarnas storlek: small 64, large 112, toggle 48.
 //  Ändra här för att flytta saker. Inget här rör DSP eller parameterkopplingar.
-//  tools/preview.py läser också den här filen – behåll radformatet för knobs/toggles/sections.
 // ============================================================================
 #include <array>
 
 namespace mdl4::ui::layout
 {
-enum class Kind { Small, Large, Stepped };   // Stepped = vred för val-parametrar (använder small-strippen)
+enum class Kind { Small, Large, Stepped, Silver };   // Stepped = vred för val-parametrar, Silver = metalltopp (cutoff, resonance)
 
 struct Knob    { const char* param; const char* label; float cx, cy; Kind kind; };   // mittpunkt
 struct Toggle  { const char* param; const char* label; float x, y; };                // övre vänstra hörn
-struct Pad     { const char* id;    const char* label; float x, y; };                // övre vänstra hörn (reserverad)
-struct Section { const char* label; float x, y, w, h, frame; };   // frame: 1 = sliten tryckt ram, 2 = tydligare ram + infälld platta
+struct Section { const char* label; float x, y, w, h, frame; };   // frame: 1 = grund ficka, 2 = djupare ficka, 3 = egen påskruvad platta
 struct Tick    { const char* param; float cx, cy; };                                 // lägestext runt ett vred
 struct Rect    { float x, y, w, h; };
 
 struct PanelLayout
 {
     float refW, refH;
-    float knobSmall, knobLarge, knobStepped, toggleSize, padSize, labelGap;
+    float knobSmall, knobLarge, toggleSize;
     float logoX, logoY;              // produktnamn + undertitel (vänster)
     float markX, markY;              // falk-monogrammet (höger)
     float midiLedX, midiLedY;
@@ -31,12 +29,11 @@ struct PanelLayout
     std::array<Knob, 34> knobs;
     std::array<Toggle, 3> toggles;   // pulseSrc (SAMPLE) sitter som liten knapp i PULSE SAMPLE-luckan
     std::array<Tick, 1> ticks;
-    std::array<Pad, 0> pads;
 };
 
 inline constexpr PanelLayout kLayout {
     1000.0f, 580.0f,                 // referensstorlek
-    64.0f, 112.0f, 64.0f, 48.0f, 120.0f, 10.0f,
+    64.0f, 112.0f, 48.0f,
     28.0f, 16.0f,                    // produktnamn
     928.0f, 16.0f,                   // monogram (övre vänstra hörn, 36 högt)
     262.0f, 40.0f,                   // MIDI-LED
@@ -46,7 +43,7 @@ inline constexpr PanelLayout kLayout {
         { "DRONE",     20,  74, 230, 180, 2 },
         { "PAD",      260,  74, 230, 180, 1 },
         { "CONTROL",  500,  74, 290, 180, 1 },
-        { "MACRO",    800,  74, 180, 492, 2 },
+        { "MACRO",    800,  74, 180, 492, 3 },
         { "FIELD",     20, 264, 230, 180, 1 },
         { "SPACE",    260, 264, 300, 180, 1 },
         { "PULSE",    570, 264, 220, 180, 1 },
@@ -79,38 +76,36 @@ inline constexpr PanelLayout kLayout {
         { "crick",     "CRICKETS",    80, 396, Kind::Small },
         { "sea",       "SEA",        190, 396, Kind::Small },
         // space
-        { "rum",       "REVERB",     297, 314, Kind::Small },
-        { "size",      "SIZE",       369, 314, Kind::Small },
-        { "dark",      "DARKNESS",   441, 314, Kind::Small },
-        { "warm",      "WARMTH",     513, 314, Kind::Small },
-        { "eko",       "ECHO",       297, 396, Kind::Small },
-        { "ekoTid",    "ECHO TIME",  369, 396, Kind::Stepped },
-        { "fb",        "FEEDBACK",   441, 396, Kind::Small },
+        { "rum",       "REVERB",     305, 314, Kind::Small },
+        { "size",      "SIZE",       375, 314, Kind::Small },
+        { "dark",      "DARKNESS",   445, 314, Kind::Small },
+        { "warm",      "WARMTH",     515, 314, Kind::Small },
+        { "eko",       "ECHO",       305, 396, Kind::Small },
+        { "ekoTid",    "ECHO TIME",  375, 396, Kind::Stepped },
+        { "fb",        "FEEDBACK",   445, 396, Kind::Small },
         // pulse
-        { "pulseLvl",  "LEVEL",      609, 314, Kind::Small },
-        { "steps",     "STEPS",      681, 314, Kind::Small },
-        { "hits",      "HITS",       753, 314, Kind::Small },
-        { "dens",      "DENSITY",    609, 396, Kind::Small },
-        { "klang",     "TIMBRE",     681, 396, Kind::Small },
-        { "rot",       "ROTATE",     753, 396, Kind::Small },
+        { "pulseLvl",  "LEVEL",      614, 314, Kind::Small },
+        { "steps",     "STEPS",      680, 314, Kind::Small },
+        { "hits",      "HITS",       746, 314, Kind::Small },
+        { "dens",      "DENSITY",    614, 396, Kind::Small },
+        { "klang",     "TIMBRE",     680, 396, Kind::Small },
+        { "rot",       "ROTATE",     746, 396, Kind::Small },
         // field sample, filter, pulse sample
         { "fieldSmp",  "LEVEL",       62, 508, Kind::Small },
-        { "cutoff",    "CUTOFF",     350, 508, Kind::Small },
-        { "reso",      "RESONANCE",  470, 508, Kind::Small },
+        { "cutoff",    "CUTOFF",     350, 508, Kind::Silver },
+        { "reso",      "RESONANCE",  470, 508, Kind::Silver },
         { "pulseTune", "TUNE",       612, 508, Kind::Small },
     }},
 
     {{
         { "latch",    "LATCH",  726,  92 },
         { "oktav",    "STRICT", 726, 176 },
-        { "fxOn",     "FX ON",  489, 372 },
+        { "fxOn",     "FX ON",  491, 372 },
     }},
 
     {{
         { "byte", 663, 150 },
     }},
-
-    {},
 };
 } // namespace mdl4::ui::layout
 
@@ -160,8 +155,8 @@ inline constexpr ChordLayout kChord {
 namespace mdl4::ui::layout
 {
 inline constexpr Rect kPresetBar { 736.0f, 17.0f, 176.0f, 36.0f };
-// Loggan = hjälpknappen (monogrammet + texten HELP under). Hjälpsidan ligger på samma yta som CHORDS-sidan.
-inline constexpr Rect kHelpButton { 922.0f, 13.0f, 50.0f, 52.0f };
+// Loggan = hjälpknappen. Hjälpsidan ligger på samma yta som CHORDS-sidan.
+inline constexpr Rect kHelpButton { 921.0f, 11.0f, 50.0f, 42.0f };
 } // namespace mdl4::ui::layout
 
 // ============================================================================
@@ -176,15 +171,6 @@ inline constexpr SampleLayout kSamples {
     58.0f, 28.0f,                          // LOAD-bredd, displayhöjd
 };
 
-// Kopplingar mellan en sektion och dess ljudlucka: två korta tryckta linjer (x, y, bredd, höjd).
-inline constexpr std::array<Rect, 2> kLinks {{
-    {  24.0f, 444.0f, 222.0f, 12.0f },     // FIELD → FIELD SAMPLE
-    { 574.0f, 444.0f, 212.0f, 12.0f },     // PULSE → PULSE SAMPLE (samma bredd)
-}};
-
 // Lägestexter runt stegade vred: avstånd från vredets kant. Sidotexterna linjeras utåt (höger-/vänsterställda).
 inline constexpr float kTickGap = 8.0f;
-
-// Displayens fasta kolumner (x från displayens vänsterkant): SEED, övergång, oktavläge, latch. Ackordet högerställs.
-inline constexpr std::array<float, 4> kDisplayCols {{ 12.0f, 96.0f, 156.0f, 206.0f }};
 } // namespace mdl4::ui::layout

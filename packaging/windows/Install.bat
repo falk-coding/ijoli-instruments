@@ -26,6 +26,6 @@ echo.
 echo Done! mdl4 is installed in:
 echo   %DST%
 echo.
-echo Restart your DAW (e.g. Reason). mdl4 is under Instruments - Falk Instruments.
+echo Restart your DAW (Ableton Live, Reason ...). mdl4 is under Falk Instruments among the VST3 instruments.
 echo.
 pause

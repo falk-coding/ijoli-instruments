@@ -81,7 +81,7 @@ You get separate tracks for chords, bass, pulse and sections. Put the bass on an
 
 # Mix the layers separately
 tags: outputs routing stems mix utgångar mixa separat
-mdl4 has five stereo outputs: Main, Drone, Pad, Pulse and Field. Turn them on in your DAW. In Reason they are on the back of the device.
+mdl4 has five stereo outputs: Main, Drone, Pad, Pulse and Field. Turn them on in your DAW. In Ableton Live, make an audio track and choose the machine in Audio From. In Reason they are on the back of the device.
 The separate outputs are dry, without reverb and echo. **FX ON** turns the built-in reverb and echo on or off.
 
 = WHEN SOMETHING IS WRONG

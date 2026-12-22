@@ -27,17 +27,27 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - `Source/music/` – musikteori (ackord, progressioner, ackordnamn). Ren C++, ingen DSP – får användas av både UI och tester.
 - `Source/plugin/` – processor, parameterkoppling och MIDI-export. Enda bryggan mellan motor och UI.
 - `Source/ui/` – allt visuellt. UI:t pratar bara med parametrar via id och läser motorns atomiska visningsflaggor; det anropar aldrig DSP-kod.
-- `assets/` – PNG-filer, `fonts/` – typsnitt. Byggs in via BinaryData (`Mdl4Assets`).
+- `assets/` – loggan, `fonts/` – typsnitt. Byggs in via BinaryData (`Mdl4Assets`).
 
 ## UI-regler
 1. **Separat UI-lager** i `Source/ui/`. Blanda aldrig ritkod, färger eller typsnitt med DSP.
 2. **Egen LookAndFeel** (`Source/ui/LookAndFeel.*`) – ingen standard-JUCE-design någonstans.
-3. **All layout på ett ställe:** `Source/ui/Layout.h` (positioner för rattar, knappar, etiketter, sektioner, klaviatur). `tools/preview.py` läser samma fil – behåll radformatet.
+3. **All layout på ett ställe:** `Source/ui/Layout.h`.
 4. **Färger och typsnitt** bara i `Source/ui/Theme.h`.
-5. **PNG-assets med reserv (exakta namn, bas 1000×580):** `panel_bg.png` (1000×580), `wear_overlay.png` (1000×580, valfri, ritas under texten), `knob_large_strip.png` (112×112/ruta, 128 vertikalt), `knob_small_strip.png` (64×64/ruta, 128 vertikalt, även stegade vred), `switch_toggle_strip.png` (48×48/ruta, 2 vertikalt: av/på), `pad_rubber_sheet.png` (120×120/ruta, 2 vertikalt, reserverad), `logo_mark.png` (falk-monogrammet, off-white på transparent, valfri – reserv: vektorsol). Antal rutor räknas från bilden. Placeholders genereras av `tools/make_assets.py`. Saknas eller är en fil trasig ritar komponenten en vektorversion – pluginet får aldrig gå sönder av en saknad bild. Filer läggs i `assets/` och plockas upp automatiskt av CMake.
-6. **Estetik:** genuin 1970/80-talshårdvara. Varm, mörk, matt och lite sliten plåt (gråbrun), off-white silkscreen med **typografi som riktiga paneler**: etiketter i smal grotesk (TeX Gyre Heros Cn ≈ Helvetica Condensed, versaler), rubriker i Heros Bold (spärrade versaler), produktnamnet MDL4 i Eurostile-stil (Michroma ≈ Microgramma Extended), undertiteln spärrad till samma bredd; monospace (DejaVu Sans Mono) **bara** i displayen, diskreta varma LED-lampor (bärnsten). **Inga neonfärger, ingen glow, inga gradienter som glänser, inga moderna "kort".**
+5. **Allt ritas i kod** (inga bildremsor längre). Bara `assets/logo_mark.png` är en bild. Synterns egen plåt: `Source/ui/PlateWork.h`.
+6. **Estetik:** se Utseende nedan. Etiketter i TeX Gyre Heros Cn (versaler), rubriker Heros Bold spärrat, produktnamnet i Michroma, monospace bara i displayer.
 7. **All text i produkten är på engelska:** panelens etiketter, parameternamn (syns i DAW:en), presets, displayen, ACKORD-sidan (CHORDS), installationsfiler och release-texter. Svar till Hans skrivs på svenska.
 8. **Rapportera UI-ändringar:** varje gång UI:t ändras, beskriv kort i klartext vad som ändrades (vad som flyttats, lagts till, bytt utseende) – utan att dumpa kod.
+
+## Utseende (Falk Instruments-familjen, nytt 2026-12-22, godkänt av Hans)
+- **Svartbrun skrynkellack**, vingvred, silverrattar på Cutoff/Resonance. **Macro är en egen, påskruvad, borstad brungrå plåt – ren** (Hans: "känns lappad", ska vara kvar).
+- Rubriker graverade inuti modulerna uppe till vänster.
+- Gemensam grund: `Source/look/Hardware.h` (`falk::look`: material, rattar, lampor, displayer, `BackgroundCache`, `Clock`).
+  **Identisk i alla fyra – ändra alltid alla kopior samtidigt.**
+- Ett enda ljus uppifrån vänster som står still. **Svag glöd bara på det som lyser på riktigt:** displayer, lampor och tända steg.
+  Inga neonfärger, inga glansiga gradienter, inga moderna "kort". Inga fläktar, VU-mätare eller rör (Hans: "ser billigt ut").
+- Rattar ska ha luft till modulens kant åt båda håll (Hans: "trillar ur").
+- Allt som står still ritas en gång i bakgrunden. Under spelning målas bara det som ändras; testet vaktar det.
 
 ## Ljudmotorns regler
 - All slump via `Rng` seedad från parametern Seed; nollställs vid transportstart → bounce = uppspelning.
@@ -48,21 +58,20 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - `Source/music/Arrangement.h` (`falk::arr`, låtform) är identisk i AD-6, SH-812, mdl4 och LS-40.
 - `Source/music/Harmony.h` (`falk::harm`, ackordföljder) är identisk i SH-812, mdl4 och LS-40. Nya följder sist.
 - mdl4 är mall för LS-40: `Source/music/Theory.*`, `Source/plugin/MidiExport.*`, `Source/ui/ChordPage.*`, `Source/ui/PresetBar.*`
-  och `tests/PluginTest.h` är samma kod med annat namn. Block mellan `// <pulse>` och `// </pulse>` finns bara i mdl4.
+  och `tests/PluginTest.h` är samma kod med annat namn. `Source/ui/LookAndFeel.*`, `Assets.*` likaså. Block mellan `// <pulse>` och `// </pulse>` finns bara i mdl4.
 - Låtformen (`arrForm`) gäller bara när DAW:en spelar, och är exakt neutral när den är Off.
 - Fabrikspresets ligger i `Source/plugin/PresetBank.h` – nya läggs **alltid sist** (programnumren sparas i projekt).
 - Pulsen är en ren funktion (`Source/music/Pulse.h`) som både motorn och MIDI-exporten använder – uppspelning = export.
 
 ## Hjälpsidan (gemensam, identisk i alla fyra – ändra alltid alla kopior samtidigt)
-- Falk-loggan uppe till höger ÄR hjälpknappen (Hans idé: lätt att minnas), med texten HELP under. Kod: `Source/guide/GuidePanel.h`.
+- Falk-loggan uppe till höger ÄR hjälpknappen (Hans idé: lätt att minnas), utan text (Hans tog bort HELP 2026-12-22). Tooltip och tunn ram vid pekning. Kod: `Source/guide/GuidePanel.h`.
 - `guide/together.txt` (alla fyra ihop) är också identisk. `guide/guide.txt` och `guide/controls.txt` är maskinens egna.
 - Ny parameter = ny rad i `controls.txt`, annars faller testet. Ljudnamn inom {} testas mot presetlistan. Svenska sökord i `tags:`.
 - Helt offline. COPY FOR AI kopierar fråga + inställningar + guide till urklipp. Bygg aldrig in en API-nyckel.
 
 ## Bygga
-- Plugintester: `xvfb-run -a Mdl4Shot --test`. Riktig skärmdump: `Mdl4Shot ut.png [--page] 57 60 64` (`--page` = CHORDS-sidan).
+- Plugintester: `xvfb-run -a Mdl4Shot --test`. Riktig skärmdump: `Mdl4Shot ut.png [--page] 57 60 64` (`--page` = CHORDS-sidan, `--help` = hjälpen, `--2x` = dubbel storlek).
   Motortester i delar: `EngineTest --part K/N`.
 - Lokalt (Linux, utan JUCE): `g++ -std=c++20 -O2 tests/EngineTest.cpp Source/engine/Engine.cpp Source/music/Theory.cpp -o EngineTest && ./EngineTest --wav-dir .`
 - Plugin: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build`
 - CI (GitHub Actions) bygger Linux (tester, pluginval), macOS (VST3+AU, universal) och Windows (VST3). Release: en commit vars meddelande börjar med `Release vX.Y.Z` (taggar kan inte pushas från molnmiljön), en tagg `v*`, eller Run workflow med `release_tag`.
-- UI-förhandsvisning utan JUCE: `python3 tools/preview.py` → `preview.png` (samma layout och assets).

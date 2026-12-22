@@ -17,13 +17,18 @@ class Panel : public juce::Component
 {
 public:
     explicit Panel (Mdl4Processor&);
+    ~Panel() override;
     void paint (juce::Graphics&) override;
     void resized() override;
-    void tick();
+    bool tick (bool visible);                 // true = något ändrades
+    void windowResized() { background.windowResized(); chordPage->windowResized(); }
+    int getBackgroundBuilds() const { return background.getBuildCount(); }
+    void showChords (bool);
 
 private:
     Mdl4Processor& proc;
-    juce::Image panelImg, wearImg, logoImg, silkCache;   // silkCache: allt tryck, med ojämnhet
+    falk::look::BackgroundCache background;     // plåt, fickor, tryck, skalor och skuggor – ritas bara om när storleken ändras
+    juce::Image logoImg;
     std::vector<std::unique_ptr<juce::Slider>> sliders;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAtt;
     std::vector<std::unique_ptr<juce::ToggleButton>> toggles;
@@ -43,25 +48,28 @@ private:
     std::unique_ptr<SampleSlot> fieldSlot, pulseSlot;
     bool matLed = false;
 
-    void paintPlate (juce::Graphics&);
-    void paintWear (juce::Graphics&);
-    void paintInsets (juce::Graphics&);
+    bool pageOpen() const;
+    void pageChanged();
+    void paintBackground (juce::Graphics&, float pixelScale);
+    void paintModules (juce::Graphics&, float pixelScale);
+    void paintPrint (juce::Graphics&);
     void paintDisplay (juce::Graphics&);
-    void paintSilkscreen (juce::Graphics&);
-    void buildSilk();
 };
 
-class Editor : public juce::AudioProcessorEditor, private juce::Timer
+class Editor : public juce::AudioProcessorEditor
 {
 public:
     explicit Editor (Mdl4Processor&);
     ~Editor() override;
     void resized() override;
     void paint (juce::Graphics&) override;
+    void refreshNow() { panel.tick (true); }                       // för testerna
+    int getBackgroundBuilds() const { return panel.getBackgroundBuilds(); }
+    void showChords (bool on) { panel.showChords (on); }
 
 private:
-    void timerCallback() override { panel.tick(); }
     LookAndFeel lnf;
     Panel panel;
+    std::unique_ptr<falk::look::Clock> clock;    // sist: stoppas först
 };
 } // namespace mdl4::ui

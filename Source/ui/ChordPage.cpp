@@ -1,10 +1,12 @@
 #include "ChordPage.h"
 #include "../plugin/MidiExport.h"
 #include "Layout.h"
+#include "PlateWork.h"
 
 namespace mdl4::ui
 {
 using namespace layout;
+namespace look = falk::look;
 constexpr const ChordLayout& C = kChord;
 
 namespace
@@ -15,7 +17,7 @@ namespace
     bool isBlackKey (int n) { const int p = n % 12; return p == 1 || p == 3 || p == 6 || p == 8 || p == 10; }
 }
 
-ChordPage::ChordPage (Mdl4Processor& p, juce::Image panelImage) : proc (p), panelImg (std::move (panelImage))
+ChordPage::ChordPage (Mdl4Processor& p) : proc (p)
 {
     setOpaque (true);
 }
@@ -89,14 +91,17 @@ void ChordPage::stepLength (int dir)
     repaint();
 }
 
-void ChordPage::refresh()
+bool ChordPage::refresh()
 {
-    if (! isVisible()) return;
+    if (! isVisible()) return false;
     const auto r = proc.songRange();
     const double at = proc.playPosition();
     const int head = at >= r.start && at < r.end ? (int) ((at - r.start) / (r.end - r.start) * C.map.w) : -1;
     const auto now = juce::String (r.start) + "/" + juce::String (r.end) + "/" + juce::String (r.bpm) + "/" + juce::String (form()) + "/" + juce::String (head);
-    if (now != seen) { seen = now; repaint (local (C.formSel.x, C.formSel.y - 20, 780, 120).toNearestInt()); }
+    if (now == seen) return false;
+    seen = now;
+    repaint (local (C.formSel.x, C.formSel.y - 20, 780, 120).toNearestInt());
+    return true;
 }
 
 juce::MidiFile ChordPage::makeFile (int tile, juce::String& name) const
@@ -199,31 +204,39 @@ void ChordPage::save()
                           });
 }
 
-void ChordPage::paintInset (juce::Graphics& g, juce::Rectangle<float> r) const
+// Samma plåt som panelen (ljuset fortsätter över hela fönstret), med en ficka för sidan och en för varje ruta.
+void ChordPage::paintBackground (juce::Graphics& g, float pixelScale) const
 {
-    g.setColour (juce::Colours::black.withAlpha (0.22f));
-    g.fillRoundedRectangle (r, 3.0f);
-    g.setColour (juce::Colours::black.withAlpha (0.45f));
-    g.drawLine (r.getX() + 3, r.getY() + 0.5f, r.getRight() - 3, r.getY() + 0.5f, 1.0f);
-    g.setColour (juce::Colours::white.withAlpha (0.06f));
-    g.drawLine (r.getX() + 3, r.getBottom() - 0.5f, r.getRight() - 3, r.getBottom() - 0.5f, 1.0f);
+    {
+        juce::Graphics::ScopedSaveState save (g);
+        g.addTransform (juce::AffineTransform::translation (-C.page.x, -C.page.y));
+        plate::panel (g, kLayout.refW, kLayout.refH, pixelScale);
+    }
+    plate::recess (g, getLocalBounds().toFloat().reduced (4.0f, 1.0f).withTrimmedBottom (2.0f), false);
+
+    const auto head = theme::em (theme::headFont (11.5f), 11.5f).withExtraKerningFactor (0.11f);
+    for (auto [y, text] : { std::pair { C.chordHeaderY, "CHORDS  (4 BARS)" }, std::pair { C.progHeaderY, "PROGRESSIONS" }, std::pair { C.songHeaderY, "SONG" } })
+        look::drawEngraved (g, text, local (C.chordX, y, 0, 0).getPosition(), head, theme::plate, theme::silk);
+
+    auto tile = [&] (juce::Rectangle<float> r) { look::drawRecess (g, r, 3.0f, theme::tileDepth, theme::recessLight); };
+    for (int i = 0; i < 7; ++i) tile (chordTile (i));
+    for (int i = 0; i < kProgTiles; ++i) tile (progTile (i));
+    tile (local (C.songTile.x, C.songTile.y, C.songTile.w, C.songTile.h));
+    for (const auto& r : { C.keySel, C.modeSel, C.formSel, C.lenSel, C.barsSel, C.map })
+        look::drawGlassSpill (g, local (r.x, r.y, r.w, r.h));
 }
 
 void ChordPage::paintSelector (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& label, const juce::String& value) const
 {
     // liten bärnstensdisplay med pilar, etikett ovanför
     g.setColour (theme::silkLabel);
-    g.setFont (theme::labelFont (10.0f));
-    g.drawText (label, r.withHeight (12).translated (0, -14), juce::Justification::centredLeft, false);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.fillRoundedRectangle (r.expanded (2.5f), 3.0f);
-    g.setColour (theme::dispGlass);
-    g.fillRect (r);
-    g.setColour (theme::dispOn);
-    g.setFont (theme::monoFont (14.0f));
-    g.drawText (juce::String::fromUTF8 ("\xe2\x97\x82"), r.withWidth (22), juce::Justification::centred, false);
-    g.drawText (juce::String::fromUTF8 ("\xe2\x96\xb8"), r.withTrimmedLeft (r.getWidth() - 22), juce::Justification::centred, false);
-    g.drawText (value, r.reduced (22, 0), juce::Justification::centred, false);
+    g.setFont (theme::em (theme::labelFont (10.0f), 9.5f));
+    g.drawText (label, r.withHeight (12).translated (0, -15), juce::Justification::centredLeft, false);
+    look::drawGlass (g, r, false);
+    LookAndFeel::drawArrow (g, { r.getX() + 10.0f, r.getCentreY() }, false, theme::dispOn, 3.6f);
+    LookAndFeel::drawArrow (g, { r.getRight() - 10.0f, r.getCentreY() }, true, theme::dispOn, 3.6f);
+    g.setFont (theme::em (theme::monoFont (14.0f), 12.0f));
+    look::drawAmberText (g, value, r.reduced (20, 0), juce::Justification::centred);
 }
 
 void ChordPage::paintMiniKeys (juce::Graphics& g, juce::Rectangle<float> r, const std::vector<int>& notes) const
@@ -254,21 +267,7 @@ void ChordPage::paintMiniKeys (juce::Graphics& g, juce::Rectangle<float> r, cons
 
 void ChordPage::paint (juce::Graphics& g)
 {
-    const auto area = getLocalBounds().toFloat();
-    if (panelImg.isValid())
-    {
-        const float sx = (float) panelImg.getWidth() / kLayout.refW, sy = (float) panelImg.getHeight() / kLayout.refH;
-        g.drawImage (panelImg, 0, 0, getWidth(), getHeight(),
-                     juce::roundToInt (C.page.x * sx), juce::roundToInt (C.page.y * sy),
-                     juce::roundToInt (C.page.w * sx), juce::roundToInt (C.page.h * sy));
-    }
-    else g.fillAll (theme::plate);
-
-    // ram som de andra sektionerna (dubbel = huvudsida)
-    g.setColour (theme::silkDim.withAlpha (0.9f));
-    g.drawRoundedRectangle (area.reduced (4.0f, 8.0f).withTrimmedBottom (2.0f), 5.0f, 1.4f);
-    g.setColour (theme::silkDim.withAlpha (0.35f));
-    g.drawRoundedRectangle (area.reduced (8.0f, 12.0f).withTrimmedBottom (2.0f), 3.0f, 0.8f);
+    background.draw (g, getWidth(), getHeight(), [this] (juce::Graphics& bg, float pixelScale) { paintBackground (bg, pixelScale); });
 
     const bool flats = theory::usesFlats (key(), mode());
     static const char* sharp[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
@@ -277,42 +276,25 @@ void ChordPage::paint (juce::Graphics& g)
     paintSelector (g, local (C.modeSel.x, C.modeSel.y, C.modeSel.w, C.modeSel.h), juce::String ("MODE"), theory::modeName (mode()));
 
     g.setColour (theme::silkDim);
-    g.setFont (theme::labelFont (10.0f, false));
+    g.setFont (theme::labelFont (11.5f, false));
     g.drawText (juce::String::fromUTF8 ("DRAG A TILE TO THE SEQUENCER  \xc2\xb7  DOUBLE-CLICK A CHORD TO BUILD YOUR OWN PROGRESSION"),
                 local (C.hint.x, C.hint.y, C.hint.w, C.hint.h), juce::Justification::centredRight, false);
-
-    auto header = [&] (float y, const char* text)
-    {
-        const auto f = theme::headFont (12.0f);
-        const auto t = juce::String::fromUTF8 (text);
-        const float tw = juce::GlyphArrangement::getStringWidth (f, t) + 16.0f;
-        const auto ly = y - C.page.y;
-        g.setColour (theme::silkDim.withAlpha (0.6f));
-        g.drawLine (local (C.chordX, 0, 0, 0).getX() + tw, ly, area.getRight() - 24.0f, ly, 1.0f);
-        g.setFont (f);
-        g.setColour (theme::silk);
-        g.drawText (t, juce::Rectangle<float> (local (C.chordX, 0, 0, 0).getX(), ly - 9, tw, 18), juce::Justification::centredLeft, false);
-    };
-    header (C.chordHeaderY, "CHORDS  (4 BARS)");
-    header (C.progHeaderY, "PROGRESSIONS");
-    header (C.songHeaderY, "SONG");
 
     for (int i = 0; i < 7; ++i)
     {
         const auto r = chordTile (i);
         const auto c = theory::diatonic (key(), mode(), i);
-        paintInset (g, r);
-                g.setColour (theme::silk);
-        g.setFont (theme::headFont (15.0f));
+        g.setColour (theme::silk);
+        g.setFont (theme::headFont (17.0f));
         g.drawText (U (c.roman), r.withHeight (26).translated (0, 6), juce::Justification::centred, false);
-        g.setFont (theme::labelFont (13.0f));
+        g.setFont (theme::labelFont (15.0f));
         g.setColour (theme::silkLabel);
         g.drawText (U (c.name), r.withHeight (18).translated (0, 34), juce::Justification::centred, false);
         paintMiniKeys (g, r.reduced (8, 0).withTop (r.getY() + 62).withHeight (22), c.notes);
         juce::StringArray names;
         for (int n : c.notes) names.add (juce::String ((flats ? flat : sharp)[n % 12]) + juce::String (n / 12 - 1));
         g.setColour (theme::silkDim);
-        g.setFont (theme::labelFont (9.0f, false));
+        g.setFont (theme::labelFont (11.0f, false));
         g.drawFittedText (names.joinIntoString (" "), r.withTop (r.getY() + 88).reduced (6, 0).withHeight (22).toNearestInt(), juce::Justification::centred, 2);
     }
 
@@ -329,8 +311,7 @@ void ChordPage::paint (juce::Graphics& g)
         const bool isOwn = i == kOwn - kProg;
         const auto deg = degrees (i);
         const auto pr = theory::progression (key(), mode(), deg);
-        paintInset (g, r);
-        LookAndFeel::drawLed (g, { r.getRight() - 12, r.getY() + 5, 6, 6 }, prog() == i);     // följden som låten använder
+        look::drawLamp (g, { r.getRight() - 9.0f, r.getY() + 8.0f }, 2.8f, prog() == i ? 1.0f : 0.0f);     // följden som låten använder
         outline (r, selected == kProg + i);
         const auto text = r.reduced (8, 0);
         if (isOwn && deg.empty())
@@ -339,17 +320,17 @@ void ChordPage::paint (juce::Graphics& g)
             g.setFont (theme::headFont (11.5f));
             g.drawText ("YOUR OWN", text.withHeight (20).translated (0, 6), juce::Justification::centred, false);
             g.setColour (theme::silkDim);
-            g.setFont (theme::labelFont (9.5f, false));
+            g.setFont (theme::labelFont (11.0f, false));
             g.drawText ("DOUBLE-CLICK CHORDS TO ADD", text.withHeight (14).translated (0, 27), juce::Justification::centred, false);
             continue;
         }
         g.setColour (theme::silk);
-        g.setFont (theme::headFont (deg.size() > 6 ? 9.0f : 12.0f));
+        g.setFont (theme::headFont (deg.size() > 6 ? 10.0f : 13.0f));
         g.drawText (deg.size() > 6 ? U (pr.label).replace (" - ", " ") : U (pr.label), text.withTrimmedRight (6).withHeight (20).translated (0, 6), juce::Justification::centred, false);
         juce::StringArray names;
         for (int d : deg) names.add (U (theory::diatonic (key(), mode(), d).name));
         g.setColour (theme::silkLabel);
-        g.setFont (theme::labelFont (10.0f));
+        g.setFont (theme::labelFont (12.0f));
         g.drawFittedText (names.joinIntoString (deg.size() > 4 ? " " : juce::String::fromUTF8 (" \xc2\xb7 ")), text.withTrimmedRight (isOwn ? 12.0f : 0.0f).withHeight (16).translated (0, 27).toNearestInt(),
                           juce::Justification::centred, 1, 0.55f);
         if (isOwn)
@@ -360,18 +341,8 @@ void ChordPage::paint (juce::Graphics& g)
     }
     paintSong (g);
 
-    // SPARA .MID – tryckknapp med inverterad etikett
-    const auto sb = local (C.saveButton.x, C.saveButton.y, C.saveButton.w, C.saveButton.h);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.fillRoundedRectangle (sb, 2.0f);
-    g.setColour (theme::knobBody.brighter (0.08f));
-    g.fillRoundedRectangle (sb.reduced (1.5f), 1.5f);
-    const auto lab = sb.reduced (10, 9);
-    g.setColour (theme::silkLabel);
-    g.fillRect (lab);
-    g.setColour (theme::plate);
-    g.setFont (theme::labelFont (10.0f));
-    g.drawText ("SAVE .MID", lab, juce::Justification::centred, false);
+    // SPARA .MID
+    LookAndFeel::drawTextKey (g, local (C.saveButton.x, C.saveButton.y, C.saveButton.w, C.saveButton.h), "SAVE .MID", false);
 }
 
 // SONG: låtform, längd och takter per ackord, en karta över delarna och en ruta att dra hela låten från
@@ -386,10 +357,7 @@ void ChordPage::paintSong (juce::Graphics& g)
 
     // kartan: en stapel per takt, höjden visar energin
     const auto m = local (C.map.x, C.map.y, C.map.w, C.map.h);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.fillRoundedRectangle (m.expanded (2.5f), 3.0f);
-    g.setColour (theme::dispGlass);
-    g.fillRect (m);
+    look::drawGlass (g, m, false);
     const double len = r.end - r.start;
     auto x = [&] (double ppq) { return m.getX() + (float) ((ppq - r.start) / len) * m.getWidth(); };
     if (f <= arr::off)
@@ -443,18 +411,17 @@ void ChordPage::paintSong (juce::Graphics& g)
 
     // dragrutan
     const auto t = local (C.songTile.x, C.songTile.y, C.songTile.w, C.songTile.h);
-    paintInset (g, t);
     if (selected == kSong) { g.setColour (theme::ledOn); g.drawRoundedRectangle (t.reduced (0.7f), 3.0f, 1.4f); }
     g.setColour (theme::silk);
-    g.setFont (theme::headFont (14.0f));
+    g.setFont (theme::headFont (15.0f));
     g.drawText ("DRAG THE WHOLE SONG", t.withHeight (22).translated (0, 10), juce::Justification::centred, false);
     g.setColour (theme::silkLabel);
-    g.setFont (theme::labelFont (11.0f));
+    g.setFont (theme::labelFont (12.5f));
     const double secs = len * 60.0 / juce::jmax (1.0, r.bpm);
     g.drawText (juce::String (bars) + " BARS  =  " + juce::String ((int) secs / 60) + ":" + juce::String ((int) secs % 60).paddedLeft ('0', 2) + "  AT " + juce::String (r.bpm, r.bpm == std::floor (r.bpm) ? 0 : 1) + " BPM",
                 t.withHeight (16).translated (0, 36), juce::Justification::centred, false);
     g.setColour (theme::silkDim);
-    g.setFont (theme::labelFont (10.0f, false));
+    g.setFont (theme::labelFont (11.5f, false));
     juce::String tracks ("CHORDS, BASS");
 // <pulse>
     tracks << ", PULSE";
