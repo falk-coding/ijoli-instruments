@@ -1,0 +1,81 @@
+osc1Wave|WAVE (VCO 1)|VCO 1-3|Saw = bright and full, Square = hollow, Triangle = soft, Sine = only the bottom.
+osc?Wave|WAVE (VCO 2-3)|VCO 1-3|Saw, Square, Triangle or Sine, just like VCO 1.
+osc1Octave|OCTAVE|VCO 1-3|Moves the whole synth up or down in octaves.
+osc?Semi|SEMI|VCO 1-3|Interval to VCO 1. +7 = a fifth, 12 = an octave.
+osc?Fine|FINE|VCO 1-3|A small detune against VCO 1. A little makes the sound fat.
+osc?PW|PW|VCO 1-3|Pulse width. Only heard with Square. Away from 50 % = thinner and more nasal.
+osc?SubDiv|SUB DIV|VCO 1-3|Divides the pitch by 1 to 16. 2 = one octave down, 3 = an octave and a fifth down.
+mixSubh?|SUB 1-3|VCO 1-3|How loud the subharmonic is. 0 = off.
+mixOsc?|OSC 1-3|MIXER|How loud each oscillator is.
+mixSub|SUB OCT|MIXER|A square wave one octave below VCO 1. Adds weight to a bass.
+mixNoise|NOISE|MIXER|Noise. Good for wind, breath and drums.
+filterType|TYPE|VCF|Ladder = round and fat, Steppe LP = raw and aggressive, Steppe BP = thin and nasal.
+cutoff|CUTOFF|VCF|Dark to bright. The most important knob on the synth.
+resonance|RESO|VCF|Emphasises the sound at the cutoff. At the top it whistles by itself.
+drive|DRIVE|VCF|Pushes the sound harder into the filter.
+filterEnv|ENV|VCF|How much FILTER ENV opens the filter. Left of centre = it closes instead.
+keyTrack|KEY|VCF|High notes get brighter.
+filterVel|VELOCITY (VCF)|VCF|Playing harder makes it brighter.
+feedback|FEEDBACK|VCF|Sends the filter back into itself. Dirtier and thicker.
+warmth|WARMTH|VCF|Soft saturation after the filter.
+fAttack|ATTACK (FILTER)|FILTER ENV|How slowly the filter opens.
+fDecay|DECAY (FILTER)|FILTER ENV|How quickly it closes again. Short = plucky.
+fSustain|SUSTAIN (FILTER)|FILTER ENV|How open it stays while you hold the key.
+fRelease|RELEASE (FILTER)|FILTER ENV|How quickly it closes after you let go.
+aAttack|ATTACK (AMP)|AMP ENV|How slowly the note fades in.
+aDecay|DECAY (AMP)|AMP ENV|How quickly it falls to the sustain level.
+aSustain|SUSTAIN (AMP)|AMP ENV|The volume while you hold the key. 0 = the note dies away by itself.
+aRelease|RELEASE (AMP)|AMP ENV|How long it rings after you let go.
+ampVel|VELOCITY (AMP)|AMP ENV|How much playing harder makes it louder.
+lfoWave|WAVE (LFO)|LFO|The shape of the movement. S&H = random steps.
+lfoRate|RATE (LFO)|LFO|How fast it moves.
+lfoFade|FADE IN|LFO|The movement comes in slowly after each note starts.
+lfoPitch|PITCH|LFO|Vibrato.
+lfoFilter|FILTER|LFO|Moves the filter, like a wah.
+lfoPW|PW (LFO)|LFO|Moves the pulse width. Only heard with Square.
+voiceMode|MODE (VOICE)|VOICE|Poly = chords, Mono = one note at a time, Legato = glides between tied notes.
+glide|GLIDE|VOICE|How long it slides between notes.
+bendRange|BEND|VOICE|How far the pitch wheel bends, in semitones.
+drift|DRIFT|VOICE|Small analog instability in pitch and filter.
+spread|SPREAD|VOICE|Spreads the notes between left and right.
+unison|UNISON|VOICE|1 to 4 copies of every note. Bigger, but takes more computer power.
+uniDetune|DETUNE|VOICE|How far the unison copies are detuned.
+chorus|CHORUS|EFFECTS|Width and shimmer. II is stronger than I.
+delaySync|SYNC (DELAY)|EFFECTS|Locks the delay to a note value. Time is then not used.
+delayTime|TIME|EFFECTS|Delay time when Sync is Off.
+delayFb|FEEDBACK (DELAY)|EFFECTS|How many times the delay repeats.
+delayMix|DELAY|EFFECTS|How loud the delay is.
+reverbMix|REVERB|EFFECTS|How much reverb.
+master|VOLUME|OUTPUT|The main level.
+lfo2Wave|WAVE (LFO 2)|MOD|The shape of LFO 2.
+lfo2Rate|RATE (LFO 2)|MOD|Speed when Sync is Off. Down to 50 seconds per cycle.
+lfo2Sync|SYNC (LFO 2)|MOD|Locks LFO 2 to the tempo, from 16 bars to 1/16.
+mod?Src|SOURCE|MOD|What controls the slot. Touch = aftertouch, Random = a new value for each note.
+mod?Dst|DESTINATION|MOD|What is moved.
+mod?Amt|AMOUNT|MOD|How much. Left of centre = the other way.
+seqMode|MODE (SEQ)|SEQUENCER|Off, Arp (plays the chord you hold) or Seq (plays the grid).
+seqRate|RATE (SEQ)|SEQUENCER|How long one step is.
+seqSwing|SWING|SEQUENCER|Delays every other step.
+seqGate|GATE|SEQUENCER|How long the notes are.
+arpOrder|ARP|SEQUENCER|The order the held notes are played in.
+arpOctaves|OCTAVES|SEQUENCER|How many octaves the arpeggio covers.
+seqLength|STEPS|SEQUENCER|Length of the pattern, 1 to 32.
+seqAccLen|ACC STEPS|SEQUENCER|Separate length for the accents. A different number than Steps = polymeter.
+seqGateLen|GATE STEPS|SEQUENCER|Separate length for the note lengths.
+seqLatch|LATCH|SEQUENCER|Keeps playing after you let go.
+seqMidiOut|MIDI OUT|SEQUENCER|Sends the notes to the DAW. In Reason and Logic, drag the MIDI instead.
+polyOn|POLYRHYTHM|POLYRHYTHM|Four rhythms at once, instead of Arp and Seq.
+polyBars|CYCLE BARS|POLYRHYTHM|How many bars before the lanes meet again.
+polyOn?|LANE|POLYRHYTHM|Turns the lane on or off.
+polyType?|TYPE (LANE)|POLYRHYTHM|Bar = hits spread over the cycle. Div = one hit every so many steps.
+polyPulses?|PULSES|POLYRHYTHM|Hits per cycle. With Div: how many steps between hits.
+polyHits?|HITS|POLYRHYTHM|How many of the pulses really play.
+polyPitch?|PITCH (LANE)|POLYRHYTHM|The pitch of the lane, counted from the key you hold.
+polySteps?|STEPS (LANE)|POLYRHYTHM|How many different pitches the lane walks through.
+songEvolve|EVOLVE|SONG|The pattern gets busier and sparser from phrase to phrase.
+songFills|FILLS|SONG|The chance of a fill at the end of a phrase.
+songPhrase|PHRASE|SONG|How many bars a phrase has.
+arrForm|FORM|SONG|Intro, build, main, break, build-up, drop and outro. Same bars in all four machines.
+chordProg|PROGRESSION|CHORDS|Moves the pattern through these chords while you hold one key.
+chordMode|SCALE|CHORDS|The scale that the chords are built from.
+chordBars|CHANGE|CHORDS|How many bars each chord lasts.

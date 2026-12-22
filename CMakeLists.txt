@@ -72,7 +72,10 @@ juce_add_binary_data(Sh812Assets
         fonts/texgyreheros-bold.otf
         fonts/Michroma-Regular.ttf
         fonts/DejaVuSansMono-Bold.ttf
-        assets/logo_mark.png)
+        assets/logo_mark.png
+        guide/guide.txt
+        guide/together.txt
+        guide/controls.txt)
 set_target_properties(Sh812Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 set(SH812_DEFINES

@@ -701,6 +701,7 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
     content.addAndMakeVisible (seqPanel);
     brandHotspot.setTooltip (juce::String::fromUTF8 ("Falk Instruments  \xc2\xb7  SH-812 v") + SH812_VERSION);
     content.addAndMakeVisible (brandHotspot);
+    buildGuide();
     // Panelerna skapades före setLookAndFeel: låt alla barn (t.ex. sifferrutor) byggas om med vårt skin.
     sendLookAndFeelChange();
 
@@ -729,6 +730,39 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
 
     refreshPresetBox();
     startTimerHz (30);
+}
+
+// Hjälpsidan bakom Falk-loggan.
+void Sh812Editor::buildGuide()
+{
+    using namespace sh812::ui;
+    auto text = [] (const char* d, int n) { return juce::String::fromUTF8 (d, n); };
+    falk::guide::Setup setup { "SH-812", SH812_VERSION, text (Sh812Assets::guide_txt, Sh812Assets::guide_txtSize), text (Sh812Assets::together_txt, Sh812Assets::together_txtSize),
+                               text (Sh812Assets::controls_txt, Sh812Assets::controls_txtSize), {}, {} };
+    setup.presetName = [this] { const auto u = processor.getUserPresetName(); return u.isNotEmpty() ? u : processor.getProgramName (processor.getCurrentProgram()); };
+    setup.extra = [this]
+    {
+        // Stegsekvensen: halvtoner från den hållna tangenten, . = tyst.
+        juce::String s ("STEP PATTERN (semitones from the held key, . = silent, ! = accent)\n");
+        const auto& pat = processor.getPattern();
+        const int len = juce::jlimit (1, 32, (int) processor.apvts.getRawParameterValue (sh812::pid::seqLength)->load());
+        for (int i = 0; i < len; ++i)
+            s << (pat.on[(size_t) i].load() ? juce::String (pat.pitch[(size_t) i].load()) + (pat.accent[(size_t) i].load() ? "!" : "") : juce::String (".")) << " ";
+        return s + "\n";
+    };
+    falk::guide::Style style { colours::metal, colours::text, colours::dimText, colours::hairline, colours::dispGlass, colours::dispOn, colours::blackPlastic,
+                               juce::Colour (0xffebe5d4), [] (float h) { return panelFont (h, false); }, [] (float h) { return panelFont (h, true); }, headFont, monoFont };
+    guide = std::make_unique<falk::guide::Panel> (processor, std::move (setup), std::move (style));
+    logoButton = std::make_unique<falk::guide::LogoButton> (colours::text, [] (float h) { return panelFont (h, true); });
+    guide->onClose = [this] { logoButton->setOpen (false); };
+    logoButton->onClick = [this]
+    {
+        if (guide->isVisible()) { guide->close(); return; }
+        logoButton->setOpen (true);
+        guide->open();
+    };
+    content.addChildComponent (*guide);
+    content.addAndMakeVisible (*logoButton);
 }
 
 Sh812Editor::~Sh812Editor()
@@ -833,6 +867,8 @@ void Sh812Editor::resized()
     auto r = juce::Rectangle<int> (earW, 0, innerW, synthH).reduced (12, 8);
 
     brandHotspot.setBounds (earW + 24, 12, 260, 44);
+    logoButton->setBounds (earW + innerW - 66, 11, 44, 51);
+    guide->setBounds (earW + 12, 66, innerW - 24, currentBaseHeight() - 78);
     auto header = r.removeFromTop (50);
     header.removeFromLeft (190);
     header.removeFromRight (58);   // plats för Falk-monogrammet

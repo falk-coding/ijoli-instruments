@@ -2,6 +2,7 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
+#include "guide/GuidePanel.h"
 
 #include "UiCommon.h"
 #include "SeqPanel.h"
@@ -28,6 +29,8 @@ public:
     int currentBaseHeight() const;
     // Uppdatera GUI:t direkt i stället för att vänta på timern (tester/skärmdumpar).
     void refreshNow() { timerCallback(); }
+    falk::guide::Panel& getGuide() noexcept { return *guide; }
+    void clickLogo() { logoButton->onClick(); }
 
 private:
     void timerCallback() override;
@@ -80,6 +83,9 @@ private:
     juce::MidiKeyboardComponent keyboard;
     sh812::ui::SeqPanel seqPanel;
 
+    std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med Falk-loggan
+    std::unique_ptr<falk::guide::LogoButton> logoButton;
+    void buildGuide();
     juce::Image panelTexture, grimeOverlay;
     std::vector<int> presetOrder;   // poster i visningsordning: >= 0 fabriksprogram, < 0 eget preset -(i+1)
     int lastProgramCounter = -1;

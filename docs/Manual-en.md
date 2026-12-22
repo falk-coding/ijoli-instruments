@@ -39,6 +39,7 @@ All panel labels are in English.
 - Drag up/down on a knob to turn it. The value is shown while dragging.
 - Hover over a control for a short explanation.
 - Drag the bottom-right corner of the window to resize it.
+- **Click the Falk logo** at the top right for the built-in guide: recipes, every knob explained and how the four Falk Instruments machines work together. **COPY FOR AI** copies your question, your settings and the guide, so you can paste it into any AI chat.
 - **SEQ** and **KEYS** fold out the sequencer and keyboard. The LED on SEQ lights when the sequencer is playing while folded in.
 
 ---

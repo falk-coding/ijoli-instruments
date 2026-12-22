@@ -16,6 +16,7 @@ Manual install:
 The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
 
 How to play:
+- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
 - Double-click a knob = back to its default value.
 - The mod wheel adds vibrato; pitch bend follows "Bend" in VOICE.
 - Mode: Poly (8 voices), Mono (retriggers every note), Legato (glides without retrigger - best for leads).

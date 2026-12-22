@@ -23,6 +23,7 @@ The full manual (English and Swedish) is included as PDF in both zip files and i
 - Chord progressions in the sequencer: hold one key, get a four-chord song (same rules as mdl4 and LS-40)
 - Chorus, stereo delay and reverb
 - **213 factory presets** in Bass, Lead, Keys, Pad, Brass, Pluck, FX, Sequence, Polyrhythm, Subharmonic, Song, Progression, Motion, Expression, Techno and Ambient – level calibrated
+- **Built-in guide:** click the Falk logo at the top right. Get started, recipes, every knob explained, and how AD-6, SH-812, mdl4 and LS-40 work together. Works offline. **COPY FOR AI** copies your question, your settings and the guide, ready to paste into any AI chat.
 - **User presets:** SAVE / DELETE, stored as `.sh812` files in `Documents/Falk Instruments/SH-812/Presets`
 
 ## Step sequencer and arpeggiator

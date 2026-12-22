@@ -1155,6 +1155,32 @@ void snapshot (juce::Component& c, const juce::File& file)
     std::cout << "Skärmdump: " << file.getFullPathName() << " (" << image.getWidth() << "x" << image.getHeight() << ")" << std::endl;
 }
 
+void testGuide()
+{
+    std::cout << "Hjälpsidan:" << std::endl;
+    std::unique_ptr<Sh812Processor> p (dynamic_cast<Sh812Processor*> (createPluginFilter()));
+    std::unique_ptr<juce::AudioProcessorEditor> ed (p->createEditor());
+    auto& panel = dynamic_cast<Sh812Editor&> (*ed).getGuide();
+    for (const auto& b : falk::guide::verify (panel, *p)) check (false, "hjälpsidan: " + b);
+    std::cout << "  " << panel.getBook().topics.size() << " sidor" << std::endl;
+}
+
+void screenshotGuide (juce::AudioProcessorEditor& ed, Sh812Editor& e, const juce::File& file)
+{
+    e.clickLogo();
+    for (auto [q, tag] : { std::pair { "", "-help" }, std::pair { "how do I make it darker", "-ask" } })
+    {
+        e.getGuide().setQuestion (q);
+        const auto im = ed.createComponentSnapshot (ed.getLocalBounds(), true, 1.0f);
+        const auto f = file.getSiblingFile (file.getFileNameWithoutExtension() + tag + ".png");
+        f.deleteFile();
+        juce::FileOutputStream o (f);
+        juce::PNGImageFormat png;
+        check (o.openedOk() && png.writeImageToStream (im, o), "kunde inte spara skärmdump (hjälp)");
+    }
+    e.clickLogo();
+}
+
 void screenshot (const juce::File& file)
 {
     std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
@@ -1165,6 +1191,8 @@ void screenshot (const juce::File& file)
     // Kompakt (standard): bara synthenheten.
     check (editor->getHeight() == Sh812Editor::synthH, "editorn startar inte kompakt");
     snapshot (*editor, file);
+
+    screenshotGuide (*editor, *editor, file);
 
     // Allt utfällt: synth + sekvenser + klaviatur, och storleken följer med.
     editor->setPanelsVisible (true, true, true);
@@ -1212,6 +1240,7 @@ int main (int argc, char** argv)
     testArrangement();
     testChords();
     testModulation();
+    testGuide();
     testStress();
     testUserPresets();
     if (shot != juce::File())

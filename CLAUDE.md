@@ -49,6 +49,12 @@ röstlägen/pedal, spara/ladda läge (även pluginval-liknande slumpvärden), se
 stresstest, egna förinställningar, Polyrytm, undertoner, låtform, skärmdumpar (`shot.png`, `shot-full.png`, `shot-poly.png`).
 Delkörning: `SH812_PART=K/N` (var N:te preset, K från 0), `SH812_FIRST=153` (bara de nyaste). Molnmiljön kan bygga JUCE, se Kostnader.
 
+## Hjälpsidan (gemensam, identisk i alla fyra – ändra alltid alla kopior samtidigt)
+- Falk-loggan uppe till höger ÄR hjälpknappen (Hans idé: lätt att minnas), med texten HELP under. Kod: `Source/guide/GuidePanel.h`.
+- `guide/together.txt` (alla fyra ihop) är också identisk. `guide/guide.txt` och `guide/controls.txt` är maskinens egna.
+- Ny parameter = ny rad i `controls.txt`, annars faller testet. Ljudnamn inom {} testas mot presetlistan. Svenska sökord i `tags:`.
+- Helt offline. COPY FOR AI kopierar fråga + inställningar + guide till urklipp. Bygg aldrig in en API-nyckel.
+
 ## Release
 Push till main → `.github/workflows/build.yml` kör Linux (tester + pluginval), macOS (`macos-15-intel`, universal, ad hoc-signerat,
 pluginval + auval) och Windows (pluginval). Release: en commit vars meddelande börjar med `Release vX.Y.Z`

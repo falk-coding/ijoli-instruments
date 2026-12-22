@@ -37,6 +37,7 @@ SH-812 är en polyfon analog-inspirerad synt med tre oscillatorer, undertoner, t
 - Dra uppåt/nedåt på en ratt för att vrida. Värdet visas medan du drar.
 - Hovra över en kontroll för en kort förklaring.
 - Dra i fönstrets nedre högra hörn för att göra det större eller mindre.
+- **Klicka på Falk-loggan** längst upp till höger för den inbyggda guiden (på engelska, men sökningen förstår många svenska ord): recept, alla rattar förklarade och hur de fyra Falk Instruments-maskinerna används ihop. **COPY FOR AI** kopierar din fråga, dina inställningar och guiden, så att du kan klistra in allt i valfri AI-chatt.
 - **SEQ** och **KEYS** fäller ut sekvenseraren och klaviaturen. Lampan på SEQ lyser när sekvenseraren spelar fast den är infälld.
 
 ---

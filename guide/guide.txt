@@ -1,0 +1,144 @@
+= START HERE
+# Up and running in two minutes
+tags: start begin first quick intro kom igång börja komma igång första
+1. Play a few notes.
+2. Browse sounds with **<** and **>** at the top right, or click the name to see them by category. Try {Fat Bass}, {Warm Pad} and {Falk Lead}.
+3. Pick a sound that plays by itself: {Midnight Changes} or {Four Against Three}. Hold one key and press play in your DAW.
+4. Turn **Cutoff** in VCF while it plays. That is the most important knob on the synth.
+5. Like it? Press **SAVE**.
+
+You can use SH-812 for a long time with only presets and Cutoff. The rest can wait.
+
+# How the sound travels
+tags: overview structure signal flow layout översikt hur fungerar uppbyggnad signal
+Read the panel from the top left:
+1. **VCO 1-3** make the raw tone.
+2. **MIXER** sets how much of each.
+3. **VCF** takes away the top. **FILTER ENV** moves it for every note.
+4. **AMP ENV** shapes the volume of every note.
+5. **EFFECTS** add chorus, delay and reverb.
+
+**LFO** and **MOD** move things over time. **SEQ** and **KEYS** fold out the sequencer and the keyboard.
+
+# Good habits
+tags: tips tricks save default habits tips knep spara
+- Double-click a knob to reset it.
+- Start from a preset close to what you want. Building from zero takes much longer.
+- Change one section at a time: first VCF, then AMP ENV, then the rest.
+- Turn a knob, then click the Falk logo at the top right, and this guide explains that knob.
+
+= HOW DO I ...
+# Make a bass
+tags: bass low sub fat acid mono bas fet tung
+1. Start from {Fat Bass}, or from {Acid Mono} for a line that slides.
+2. Set **Mode** in VOICE to Mono or Legato, and play low.
+3. Lower **Cutoff**, then raise **Env** so that every note opens a little.
+4. Add **Sub Oct** in MIXER for weight.
+5. Shorten **Decay** in FILTER ENV for a tighter bass.
+
+# Make a warm pad
+tags: pad strings soft warm slow ambient matta stråkar mjuk varm
+1. Start from {Warm Pad}.
+2. Raise **Attack** and **Release** in AMP ENV to 1 second or more.
+3. Lower **Cutoff** until it sits behind the other instruments.
+4. Set **Unison** to 2 and raise **Spread** for width.
+5. Add **Chorus** I and some **Reverb**.
+
+# Make a lead or a stab
+tags: lead stab solo melody rave melodi
+- **Lead:** Mode Legato, a little **Glide**, delay on. Start from {Falk Lead}.
+- **Stab:** Mode Poly, **Sustain** at 0 and short **Decay** in AMP ENV. Start from {Warehouse Stab}.
+
+# Make it darker or brighter
+tags: dark bright calm soft sharp harsh dull mörk mörkare ljus ljusare mjuk vass skarp
+1. Turn **Cutoff** in VCF: left = darker, right = brighter.
+2. Still sharp? Lower **Reso**, then **Env**, so that the filter opens less.
+3. Change **Wave** on VCO 1 from Saw to Triangle for a softer start.
+4. Only bright when you play hard? Lower **Velocity** in VCF.
+
+For a dark sound with life in it, keep Cutoff low and let LFO 2 move it slowly.
+
+# Make it fatter
+tags: fat thick big thin weak unison detune warmth fet tjock större tunn svag
+1. Raise VCO 2 in the mixer and set its **Fine** to 5 to 10.
+2. Set **Unison** to 2 to 4, with a little **Detune**.
+3. Raise **Drive** and **Warmth** in VCF.
+4. Try a subharmonic: **Sub 1 Div** 2 and **Sub 1** about 40 %.
+
+Unison takes computer power. Bass is often stronger without it.
+
+# Make it move
+tags: movement alive static boring lfo modulation wobble sweep rörelse levande statisk tråkig svep
+1. Press **MOD** to fold out LFO 2 and the four slots.
+2. Set LFO 2 **Sync** to 8 bars.
+3. In MOD 1, choose LFO 2, then Cutoff, and **Amount** 30 %. That is a slow filter sweep.
+4. In MOD 2, choose Random, then Pan. Every note lands in a new place.
+
+For pumping: LFO 2 wave Saw, Sync 1/4, to Volume.
+
+# Use the sequencer
+tags: sequencer steps pattern arp arpeggio latch sekvenser mönster arpeggio steg
+1. Press **SEQ** to fold it out.
+2. Set **Mode** to Arp (plays the chord you hold) or Seq (plays the grid).
+3. Hold a key. The pattern follows your DAW's tempo.
+4. In the grid: click **Step** on or off, and drag **Pitch** up or down.
+5. Set **Prob** below 100 % on some steps for variation.
+
+**Latch** keeps it going after you let go. Set Steps, Acc steps and Gate steps to different lengths for patterns that take a long time to repeat.
+
+# Play a chord progression with one key
+tags: chords progression harmony key scale one finger ackord följd tonart skala harmonik
+1. Press **SEQ** and choose Mode Arp or Seq.
+2. In CHORDS, choose **Progression**, **Scale** and **Change** (bars per chord).
+3. Hold the root note.
+
+Start from {Midnight Changes}. Use the same choices in mdl4 or LS-40, and they change chords together.
+
+# Try a polyrhythm
+tags: polyrhythm polymeter hypnotic rhythm 4:3 polyrytm hypnotisk rytm
+1. Fold out **SEQ** and turn on **Polyrhythm**.
+2. Click **4:3** and hold a key.
+3. Change **Pulses** on one lane, for example to 5.
+4. Give every lane its own **Pitch** from the same chord.
+
+Start from {Four Against Three}. Two lanes are often enough.
+
+# Move the notes to my DAW
+tags: export midi drag clip reason exportera midi dra klipp
+1. Set the length with your DAW locators, or with From/To.
+2. Hold the key or chord that you want, or leave Latch on.
+3. Drag **DRAG MIDI TO DAW** to a MIDI track.
+
+The sequencer switches off afterwards, so that notes do not play twice. **Re-enable** switches it on again.
+
+# Turn a loop into a whole track
+tags: song arrangement form intro break drop evolve låt arrangemang hel låt inspiration
+1. Set the DAW locators around the whole track.
+2. In SONG, set **Form** to Classic, and **Evolve** and **Fills** to about 30 %.
+3. Drag the MIDI to your DAW.
+
+Or start from a finished setup, such as {Song - Four Chord Night}. AD-6 follows exactly the same form.
+
+= WHEN SOMETHING IS WRONG
+# I hear nothing
+tags: silent silence no sound quiet mute tyst inget ljud hörs inte
+- Is **Form** on? The first half of the intro is silent on purpose. Set Form to Off.
+- Is the sequencer on? It needs a held key, and Mode or Polyrhythm switched on.
+- **Cutoff** near the bottom takes away everything. Turn it up.
+- Check that at least one VCO is up in the MIXER, and **Volume** in OUTPUT.
+
+# Notes play twice
+tags: double doubled twice dubbelt dubbla toner
+The sequencer and a MIDI clip are playing at the same time. Set sequencer **Mode** and **Polyrhythm** to Off, or mute the clip.
+
+# Notes keep playing
+tags: hanging stuck latch endless hänger sig slutar inte fastnar ligger kvar
+- Turn off **Latch** in the sequencer.
+- Lift the sustain pedal.
+- Shorten **Release** in AMP ENV.
+
+# It crackles
+tags: cpu slow crackle dropouts performance långsam knastrar datorn seg
+- Lower **Unison** first. It multiplies the number of voices.
+- Raise the buffer size in your DAW.
+- Shorten **Release** on pads, so that old notes end sooner.
