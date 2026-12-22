@@ -28,6 +28,8 @@ Kör Reason på Mac. Kostnadsmedveten. Säg emot om något är en dålig idé.
 - Starta CI **en gång per färdig leverans**, inte per commit. Samla ändringar, pusha sällan till main, kör aldrig om CI "för säkerhets skull".
   Misslyckas ett jobb: läs loggen, rätta lokalt, kör sedan bara om det som behövs.
 - Fråga Hans innan något som kostar extra används (betaltjänster, större körningar, många parallella agenter).
+- **Byggflödet (2026-12-22):** vanlig push till main = bara Linux. Mac och Windows byggs bara vid release eller Run workflow, efter grönt Linux.
+  Bara text ändrad: skriv `[skip ci]` i commit-meddelandet. En release av en synt kostar ca 1 dollar i ett privat repo (Mac är nästan allt).
 
 ## Utseende (Falk Instruments-familjen)
 - Samma rattar, knappar, LED:er och typsnitt som mdl4/LS-40: svarta visarrattar, svarta tryckknappar (uppe/nedtryckt),
@@ -56,7 +58,7 @@ Delkörning: `SH812_PART=K/N` (var N:te preset, K från 0), `SH812_FIRST=153` (b
 - Helt offline. COPY FOR AI kopierar fråga + inställningar + guide till urklipp. Bygg aldrig in en API-nyckel.
 
 ## Release
-Push till main → `.github/workflows/build.yml` kör Linux (tester + pluginval), macOS (`macos-15-intel`, universal, ad hoc-signerat,
+Release-commit på main → `.github/workflows/build.yml` kör Linux (tester + pluginval), macOS (`macos-15-intel`, universal, ad hoc-signerat,
 pluginval + auval) och Windows (pluginval). Release: en commit vars meddelande börjar med `Release vX.Y.Z`
 (taggar kan inte pushas från molnmiljön), en tagg `v*` eller Run workflow med `release_tag`. Kontrollera att
 `sh-812-mac.zip` och `sh-812-windows.zip` finns. Höj `project(... VERSION x.y.z)` i CMakeLists.txt.
@@ -98,7 +100,7 @@ som mdl4 (grånad plåt), produktnamn + monogram i huvudet, inga rackfästen. Lj
 
 **Kvar innan försäljning** (i ordning):
 1. Hans lyssnar och testar i Reason (ljud, presets, dra MIDI, fönsterstorlek vid utfällning).
-2. Byggflödet för privat repo: Mac/Windows bara vid release (Linux-tester vid push) – gör INNAN repot blir privat.
+2. ~~Byggflödet för privat repo~~ klart 2026-12-22. Kvar: Hans byter synlighet på GitHub.
 3. Signering: Apple Developer (notarisering) + Windows-kodsignering; riktiga installationsprogram (.pkg/.exe).
 4. JUCE-licens för sluten kod (kolla juce.com), varumärkessök Falk Instruments/SH-812 (TMview, klass 9).
 5. Betatest, ljuddemos, produktsida, butik via merchant of record (Paddle/Lemon Squeezy).
