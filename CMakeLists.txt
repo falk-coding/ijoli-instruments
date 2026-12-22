@@ -86,6 +86,9 @@ juce_add_binary_data(mdl4Assets
         fonts/texgyreheroscn-regular.otf
         fonts/texgyreheros-bold.otf
         fonts/Michroma-Regular.ttf
+        guide/guide.txt
+        guide/together.txt
+        guide/controls.txt
         ${MDL4_PNGS})
 set_target_properties(mdl4Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 

@@ -16,6 +16,7 @@ Manual install:
 The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
 
 How to play:
+- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
 - Put a MIDI clip with chords (every note written out) on the track and press play.
   mdl4 generates drone, pad and pulse from exactly the notes that are held.
 - LATCH: the last chord keeps sounding after you let go.
@@ -27,4 +28,4 @@ How to play:
 - FIELD SAMPLE / PULSE SAMPLE: press LOAD or drag an audio file (WAV, AIFF, FLAC, MP3) onto the slot.
   Up to 60 seconds; the audio is stored inside your project. Turn on SAMPLE to use it for the pulse.
 - FILTER: CUTOFF and RESONANCE shape all layers before the reverb.
-- Presets: 8 moods in the plugin's program list.
+- Presets: 64 moods in the plugin's program list.

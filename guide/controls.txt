@@ -1,0 +1,39 @@
+droneLvl|LEVEL (DRONE)|DRONE|How loud the drone is. It follows the lowest note you hold.
+droneTone|TONE (DRONE)|DRONE|Dark on the left, brighter and richer on the right.
+sub|SUB|DRONE|Extra deep tones below the drone. Turn down when another instrument plays the bass.
+width|WIDTH|DRONE|Detunes the drone's oscillators against each other. Low = pure and still, high = wide and beating.
+padLvl|LEVEL (PAD)|PAD|How loud the four pad voices are.
+padTone|TONE (PAD)|PAD|Dark on the left, bright on the right.
+glide|GLIDE|PAD|How slowly the voices slide to a new note.
+change|EVOLVE|PAD|How often the pad voices pick a new note, from every 4 seconds to once a minute.
+pulseLvl|LEVEL (PULSE)|PULSE|How loud the bells are. 0 = no rhythm at all.
+steps|STEPS|PULSE|Length of the rhythm, 3 to 16 steps. Odd numbers drift against the beat.
+hits|HITS|PULSE|How many notes are spread evenly over the steps.
+rot|ROTATE|PULSE|Moves the start of the rhythm.
+dens|DENSITY|PULSE|The chance that each hit plays. Lower = more air.
+klang|TIMBRE|PULSE|Soft and short on the left, bright and long on the right.
+rain|RAIN|FIELD|Level of the rain.
+wind|WIND|FIELD|Level of the wind.
+crick|CRICKETS|FIELD|Level of the crickets.
+sea|SEA|FIELD|Level of the sea.
+fxOn|FX ON|SPACE|Turns reverb and echo on or off. Turn off if you use your own effects.
+rum|REVERB|SPACE|How much reverb.
+size|SIZE|SPACE|The size of the room. Large = longer tail.
+dark|DARKNESS|SPACE|Takes away the top of the reverb.
+warm|WARMTH|SPACE|Soft saturation on the whole sound.
+eko|ECHO|SPACE|How much echo. It bounces from side to side.
+ekoTid|ECHO TIME|SPACE|Echo length in note values, locked to the tempo.
+fb|FEEDBACK|SPACE|How many times the echo repeats.
+ljus|BRIGHT|MACRO|Brightness of the whole sound. The first knob to reach for.
+rorelse|MOTION|MACRO|How much everything moves. The mod wheel raises it.
+vol|VOLUME|MACRO|The main level.
+seed|SEED|CONTROL|The dice. Each number gives its own variation, and the same number always gives the same result.
+byte|TRANSITION|CONTROL|What happens when the chord changes: Glide slides, Direct switches at once, Bar waits for the next bar.
+latch|LATCH|CONTROL|Keeps the last chord sounding after you let go.
+oktav|STRICT|CONTROL|On = only the exact notes you hold. Off = the same note names in any octave.
+fieldSmp|LEVEL (FIELD SAMPLE)|FIELD SAMPLE|How loud your own looped recording is.
+pulseSrc|SAMPLE|PULSE SAMPLE|On = the pulse plays your own sound instead of the bells.
+pulseTune|TUNE|PULSE SAMPLE|Transposes your sound. Use it if the recording is not a C.
+cutoff|CUTOFF|FILTER|Low-pass filter on all layers. Everything above this frequency is taken away.
+reso|RESONANCE|FILTER|Emphasises the sound right at the cutoff.
+arrForm|SONG FORM|CHORDS PAGE|Shapes the sound as a song while the DAW plays: intro, build, main, break, drop, outro. Same bars in all four machines.

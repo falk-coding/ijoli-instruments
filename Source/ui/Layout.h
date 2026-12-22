@@ -160,6 +160,8 @@ inline constexpr ChordLayout kChord {
 namespace mdl4::ui::layout
 {
 inline constexpr Rect kPresetBar { 736.0f, 17.0f, 176.0f, 36.0f };
+// Loggan = hjälpknappen (monogrammet + texten HELP under). Hjälpsidan ligger på samma yta som CHORDS-sidan.
+inline constexpr Rect kHelpButton { 922.0f, 13.0f, 50.0f, 52.0f };
 } // namespace mdl4::ui::layout
 
 // ============================================================================

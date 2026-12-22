@@ -4,6 +4,7 @@
 #include "PluginTest.h"
 #include <iostream>
 #include "../Source/ui/ChordPage.h"
+#include "../Source/guide/GuidePanel.h"
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
 
@@ -19,13 +20,25 @@ int main (int argc, char** argv)
     proc->prepareToPlay (48000.0, 512);
     juce::AudioBuffer<float> buf (proc->getTotalNumOutputChannels(), 512);
     juce::MidiBuffer midi;
-    bool page = false;
+    bool page = false, help = false;
+    juce::String ask;
+    for (int i = 2; i < argc; ++i) if (juce::String (argv[i]).startsWith ("--help")) { help = true; ask = juce::String::fromUTF8 (argv[i]).fromFirstOccurrenceOf ("=", false, false); }
     for (int i = 2; i < argc; ++i) if (juce::String (argv[i]) == "--page") page = true;
     for (int i = 2; i < argc; ++i) if (argv[i][0] != '-') midi.addEvent (juce::MidiMessage::noteOn (1, juce::String (argv[i]).getIntValue(), (juce::uint8) 100), 0);
     for (int b = 0; b < 200; ++b) { proc->processBlock (buf, midi); midi.clear(); }
 
     std::unique_ptr<juce::AudioProcessorEditor> ed (proc->createEditor());
     ed->setVisible (true);
+    if (help)
+    {
+        std::function<void (juce::Component*)> openHelp = [&] (juce::Component* c)
+        {
+            if (auto* b = dynamic_cast<falk::guide::LogoButton*> (c)) b->onClick();
+            if (auto* p = dynamic_cast<falk::guide::Panel*> (c)) if (ask.isNotEmpty()) p->setQuestion (ask);
+            for (auto* k : c->getChildren()) openHelp (k);
+        };
+        openHelp (ed.get());
+    }
     if (page)
     {
         auto& p = dynamic_cast<Mdl4Processor&> (*proc);

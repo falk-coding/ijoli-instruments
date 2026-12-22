@@ -1,4 +1,5 @@
 #include "Editor.h"
+#include <BinaryData.h>
 #include "../music/Theory.h"
 
 namespace mdl4::ui
@@ -53,10 +54,32 @@ Panel::Panel (Mdl4Processor& p)
     addChildComponent (*chordPage);
     pageBtn.setTitle ("CHORDS");
     pageBtn.setClickingTogglesState (true);
-    pageBtn.onClick = [this] { chordPage->setVisible (pageBtn.getToggleState()); };
+    pageBtn.onClick = [this] { guide->close(); chordPage->setVisible (pageBtn.getToggleState()); };
     addAndMakeVisible (pageBtn);
     presetBar = std::make_unique<PresetBar> (proc);
     addAndMakeVisible (*presetBar);
+
+    // Hjälpsidan bakom loggan
+    {
+        auto text = [] (const char* d, int n) { return juce::String::fromUTF8 (d, n); };
+        falk::guide::Setup setup { "mdl4", MDL4_VERSION, text (Mdl4Assets::guide_txt, Mdl4Assets::guide_txtSize), text (Mdl4Assets::together_txt, Mdl4Assets::together_txtSize),
+                                   text (Mdl4Assets::controls_txt, Mdl4Assets::controls_txtSize), [this] { return proc.getPresetName(); }, {} };
+        falk::guide::Style style { theme::plate, theme::silk, theme::silkDim, theme::silkDim, theme::dispGlass, theme::dispOn, theme::knobBody, theme::knobMark,
+                                   [] (float h) { return theme::labelFont (h, false); }, [] (float h) { return theme::labelFont (h, true); }, theme::headFont, theme::monoFont };
+        guide = std::make_unique<falk::guide::Panel> (proc, std::move (setup), std::move (style));
+        logoBtn = std::make_unique<falk::guide::LogoButton> (theme::silk, [] (float h) { return theme::labelFont (h, true); });
+        guide->onClose = [this] { logoBtn->setOpen (false); };
+        logoBtn->onClick = [this]
+        {
+            if (guide->isVisible()) { guide->close(); return; }
+            pageBtn.setToggleState (false, juce::dontSendNotification);
+            chordPage->setVisible (false);
+            logoBtn->setOpen (true);
+            guide->open();
+        };
+        addChildComponent (*guide);
+        addAndMakeVisible (*logoBtn);
+    }
 
     setSize ((int) L.refW, (int) L.refH);
 }
@@ -66,6 +89,8 @@ void Panel::resized()
     fieldSlot->setBounds (juce::Rectangle<float> (kSamples.fieldSlot.x, kSamples.fieldSlot.y, kSamples.fieldSlot.w, kSamples.fieldSlot.h).toNearestInt());
     pulseSlot->setBounds (juce::Rectangle<float> (kSamples.pulseSlot.x, kSamples.pulseSlot.y, kSamples.pulseSlot.w, kSamples.pulseSlot.h).toNearestInt());
     pageBtn.setBounds (juce::Rectangle<float> (kChord.pageButton.x, kChord.pageButton.y, kChord.pageButton.w, kChord.pageButton.h).toNearestInt());
+    logoBtn->setBounds (juce::Rectangle<float> (kHelpButton.x, kHelpButton.y, kHelpButton.w, kHelpButton.h).toNearestInt());
+    guide->setBounds (juce::Rectangle<float> (kChord.page.x, kChord.page.y, kChord.page.w, kChord.page.h).toNearestInt());
     presetBar->setBounds (juce::Rectangle<float> (kPresetBar.x, kPresetBar.y, kPresetBar.w, kPresetBar.h).toNearestInt());
     chordPage->setBounds (juce::Rectangle<float> (kChord.page.x, kChord.page.y, kChord.page.w, kChord.page.h).toNearestInt());
     for (size_t i = 0; i < L.knobs.size(); ++i)

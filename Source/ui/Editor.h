@@ -5,6 +5,7 @@
 #include "LookAndFeel.h"
 #include "ChordPage.h"
 #include "PresetBar.h"
+#include "../guide/GuidePanel.h"
 #include "SampleSlot.h"
 #include <memory>
 #include <vector>
@@ -37,6 +38,8 @@ private:
     juce::ToggleButton pageBtn;                 // ACKORD-sidan av/på
     std::unique_ptr<ChordPage> chordPage;
     std::unique_ptr<PresetBar> presetBar;
+    std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med loggan
+    std::unique_ptr<falk::guide::LogoButton> logoBtn;
     std::unique_ptr<SampleSlot> fieldSlot, pulseSlot;
     bool matLed = false;
 

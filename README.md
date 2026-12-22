@@ -16,6 +16,7 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 - **FILTER:** resonant low-pass (CUTOFF, RESONANCE) on all layers before the reverb and echo.
 - **64 factory presets** in ten categories, from the preset display or the DAW's program list.
 - **Your own presets:** click the preset name to browse, save, load and delete. Files (.mdl4) live in Documents/Falk Instruments/mdl4/Presets and include your loaded samples.
+- **Built-in guide:** click the Falk logo at the top right. Get started, recipes, every knob explained, and how AD-6, SH-812, mdl4 and LS-40 work together. Works offline. **COPY FOR AI** copies your question, your settings and the guide, ready to paste into any AI chat.
 - **Seed:** the same seed gives the same result when bouncing and playing back.
 
 ## Layers
