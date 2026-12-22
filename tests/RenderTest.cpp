@@ -974,11 +974,12 @@ void testMeet()
             check (ons == offs && ons > 10, name + ": hängande toner eller för få");
             check (sameNotes (notes, readMidiFile (proc->writeMidiExport (0.0, 72.0, "test-trio.mid"), 0.0), why), name + ": export skiljer sig: " + why);
 
-            // 24 takter ljud i 100 BPM.
+            // 24 takter ljud i 100 BPM (SH812_TRIO_BARS för längre ljudprov).
+            const double trioBars = juce::SystemStats::getEnvironmentVariable ("SH812_TRIO_BARS", "24").getDoubleValue();
             ph.bpm = 100.0;
             proc->setPlayHead (&ph);
             proc->prepareToPlay (44100.0, 512);
-            const int total = (int) (24.0 * 4.0 * 0.6 * 44100.0);
+            const int total = (int) (trioBars * 4.0 * 0.6 * 44100.0);
             if (sum.getNumSamples() == 0) { sum.setSize (2, total); sum.clear(); }
             juce::AudioBuffer<float> b (2, 512);
             juce::MidiBuffer midi;
