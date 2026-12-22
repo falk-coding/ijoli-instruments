@@ -7,6 +7,7 @@
 #include "FieldMap.h"
 #include "ChordPage.h"
 #include "PresetBar.h"
+#include "../guide/GuidePanel.h"
 #include <array>
 #include <memory>
 #include <vector>
@@ -41,6 +42,8 @@ private:
     juce::ToggleButton pageBtn;                 // CHORDS-sidan av/på
     std::unique_ptr<ChordPage> chordPage;
     std::unique_ptr<PresetBar> presetBar;
+    std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med loggan
+    std::unique_ptr<falk::guide::LogoButton> logoBtn;
     std::array<bool, 4> sigLed {};
     bool runLed = false;
 

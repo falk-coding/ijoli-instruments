@@ -88,6 +88,9 @@ juce_add_binary_data(ls40Assets
         fonts/texgyreheroscn-regular.otf
         fonts/texgyreheros-bold.otf
         fonts/Michroma-Regular.ttf
+        guide/guide.txt
+        guide/together.txt
+        guide/controls.txt
         ${LS40_PNGS})
 set_target_properties(ls40Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 

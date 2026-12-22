@@ -50,6 +50,12 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - Låtformen (`arrForm`) gäller bara när DAW:en spelar, och är exakt neutral när den är Off.
 - Fabrikspresets ligger i `Source/plugin/PresetBank.h` – nya läggs **alltid sist** (programnumren sparas i projekt).
 
+## Hjälpsidan (gemensam, identisk i alla fyra – ändra alltid alla kopior samtidigt)
+- Falk-loggan uppe till höger ÄR hjälpknappen (Hans idé: lätt att minnas), med texten HELP under. Kod: `Source/guide/GuidePanel.h`.
+- `guide/together.txt` (alla fyra ihop) är också identisk. `guide/guide.txt` och `guide/controls.txt` är maskinens egna.
+- Ny parameter = ny rad i `controls.txt`, annars faller testet. Ljudnamn inom {} testas mot presetlistan. Svenska sökord i `tags:`.
+- Helt offline. COPY FOR AI kopierar fråga + inställningar + guide till urklipp. Bygg aldrig in en API-nyckel.
+
 ## Bygga
 - Plugintester: `xvfb-run -a Ls40Shot --test`. Riktig skärmdump: `Ls40Shot ut.png [--page] 57 60 64` (`--page` = CHORDS-sidan).
   Motortester i delar: `EngineTest --part K/N`.

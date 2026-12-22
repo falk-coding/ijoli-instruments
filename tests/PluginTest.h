@@ -1,6 +1,8 @@
 #pragma once
 // Tester av pluginlagret (körs med <Shot> --test): sparat läge, egna presets, MIDI-export av låten.
 #include "../Source/plugin/PluginProcessor.h"
+#include "../Source/guide/GuidePanel.h"
+#include <functional>
 #include <iostream>
 
 namespace plugintest
@@ -35,6 +37,24 @@ inline int run()
         juce::StringArray seen;
         for (int i = 0; i < a.getNumPrograms(); ++i) { a.setCurrentProgram (i); seen.addIfNotAlreadyThere (values (a).joinIntoString ("|")); }
         check (seen.size() == names.size(), "presets: alla ger olika inställningar");
+    }
+
+    // hjälpsidan: text till varje ratt, inga döda ljudnamn, allt går att söka fram
+    {
+        std::unique_ptr<juce::AudioProcessorEditor> ed (b.createEditor());
+        falk::guide::Panel* panel = nullptr;
+        std::function<void (juce::Component*)> look = [&] (juce::Component* c)
+        {
+            if (auto* p = dynamic_cast<falk::guide::Panel*> (c)) panel = p;
+            for (auto* k : c->getChildren()) look (k);
+        };
+        look (ed.get());
+        check (panel != nullptr, "hjälpsidan finns");
+        if (panel != nullptr)
+        {
+            const auto bad = falk::guide::verify (*panel, b);
+            check (bad.isEmpty(), "hjälpsidan: " + (bad.isEmpty() ? juce::String ((int) panel->getBook().topics.size()) + " sidor" : bad.joinIntoString ("; ")));
+        }
     }
 
     // sparat läge

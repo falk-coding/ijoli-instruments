@@ -1,0 +1,121 @@
+= START HERE
+# Up and running in two minutes
+tags: start begin first quick intro kom igång börja komma igång första
+LS-40 is a landscape of four sounds at different distances. You play it like an instrument. No notes, no sound.
+1. Hold one note around C4 (the original pitch of the sounds). Let it ring.
+2. Change preset with the arrows at the top right. Try {Arctic - Polar Night}, {Coast - Night Ferry} and {Choir - Snow Chapel}.
+3. Turn the two big knobs. **FAR** moves everything away from you, **TIME** stretches everything.
+4. Drag the numbered dots on the map in SPACE. Near the middle = close to you.
+
+Use it quietly behind other instruments. It is made to be felt more than heard.
+
+# How it is built
+tags: layers overview structure lager översikt hur fungerar uppbyggnad
+- **LAYER 1-4** each play one sound, slowly stretched. Choose it with the arrows on the small display.
+- **SPACE** is one shared room. Distant layers have more of it.
+- **ATMOSPHERE** adds life: breathing, distant fragments, tape noise and a drone.
+- **MACRO** moves everything at once.
+
+All layers follow the note you play. Chords work, up to 8 notes.
+
+# Good habits
+tags: tips tricks default reset save habits tips knep
+- Double-click a knob to reset it. The display at the top shows the name and value while you turn.
+- Turn layers off with **ON** and build up again one at a time. Two layers are often enough.
+- Click the preset name to browse, save and delete your own sounds.
+- Turn a knob, then click the Falk logo at the top right, and this guide explains that knob.
+
+= HOW DO I ...
+# Make it more distant
+tags: far away distance background distant depth avlägsen långt bort bakgrund djup
+1. Turn **FAR** up. The mod wheel does the same thing.
+2. Raise **SPACE MIX** and **SIZE**.
+3. Turn **DARKNESS** up, so the room loses its top.
+
+Leave one layer closer than the others. The contrast is what gives the feeling of depth.
+
+# Make it darker or warmer
+tags: dark warm soft calm harsh sharp mörk mörkare varm mjuk vass skarp
+1. Turn **TONE** down on the brightest layer.
+2. Turn **DARKNESS** up in SPACE.
+3. Lower **WEATHER**, because hiss and crackle are bright.
+4. Raise **DRONE** a little and keep **DRONE TONE** low.
+
+Start from {Deep - Substrata}.
+
+# Make it clearer and closer
+tags: close near clear muddy bright tydligare nära grötigt ljusare klar
+1. Turn **FAR** down, then **DISTANCE** on the most important layer.
+2. Lower **SPACE MIX**.
+3. Raise **COEXIST**, so the layers make room for each other.
+4. Turn off a layer, or move **TONE** apart: one dark, one bright.
+
+Start from {Near - Bedside}.
+
+# Get a layer in tune
+tags: tune pitch key sour detuned fine stämma tonart falskt ostämt
+1. Turn off the other layers with **ON**.
+2. Hold a C and play a C on another instrument.
+3. Turn **PITCH** in semitones until it is close, then **FINE** in cents until the beating stops.
+4. Lower **WEATHER**. It adds tape wobble, which blurs the pitch.
+
+# Use my own recordings
+tags: sample load audio file wav own field recording ljudfil egen inspelning sampling ladda
+1. Drag an audio file onto a layer, or press **LOAD**.
+2. Raise **STRETCH** to turn it into a long texture.
+3. Set **PITCH** and **FINE** if it should be in key.
+
+Files up to 60 seconds. The audio is saved inside your project and in your own presets. Voices, trains and kitchens work better than music.
+
+# Freeze a moment
+tags: freeze hold infinite drone frysa hålla kvar
+Turn on **HOLD** in SPACE. The room keeps sounding with what is in it right now. Play new notes on top, and turn it off to let the room empty.
+
+# Make it stranger
+tags: strange weird mystery fragments eerie horror konstig mystisk skum läskig
+- **MYSTERY** sends short distant fragments through the room.
+- **WEATHER** adds hiss, crackle and tape wobble.
+- Turn **PITCH** on one layer to -12 or +7.
+- Change **SEED** until something interesting happens.
+
+Start from {Radio - Numbers Station} or {Space - Airlock}.
+
+# Get chords without knowing theory
+tags: chords theory progression key mode midi export drag ackord teori tonart dra exportera
+1. Press **CHORDS**, then choose a key and a mode. Minor is the safe choice.
+2. Drag one of the ready progressions to your track. Every note is written out.
+3. To build your own, double-click chords in the order you want, then drag the tile called YOUR OWN.
+
+If dragging does not work in your DAW, select a tile, press **SAVE .MID** and import the file.
+
+# Export a whole song
+tags: song export midi arrangement form structure drag låt exportera midi arrangemang inspiration
+1. Press **CHORDS** and choose key, mode and a progression.
+2. Under SONG, pick a form, a length and bars per chord.
+3. Drag **DRAG THE WHOLE SONG** to your DAW.
+
+You get separate tracks for chords, bass and sections. While the DAW plays, LS-40 follows the form: layers arrive one by one in the intro, come closer in breaks and leave in the outro.
+
+# Mix the layers separately
+tags: outputs routing stems mix utgångar mixa separat
+Each layer has its own stereo output next to Main. Turn them on in your DAW. In Reason they are on the back of the device. The layer outputs are dry, without the shared room.
+
+= WHEN SOMETHING IS WRONG
+# I hear nothing
+tags: silent silence no sound quiet mute tyst inget ljud hörs inte
+- LS-40 only sounds while you play notes. Hold a key, or check that the clip has notes.
+- **ATTACK** can be up to 10 seconds. Turn it down.
+- Is a song form on? The first layer fades in slowly. Set the form to OFF on the CHORDS page.
+- Check that the layers are **ON** and that **VOLUME** is up.
+
+# The sound never stops
+tags: hanging stuck notes endless hold hänger sig slutar inte fastnar ligger kvar
+- Turn off **HOLD**. It freezes the room on purpose.
+- Lift the sustain pedal.
+- **RELEASE** can be up to 30 seconds and **SIZE** up to 24. Turn both down for shorter tails.
+
+# It uses too much computer power
+tags: cpu slow crackle dropouts performance långsam knastrar datorn seg
+- Play fewer notes at the same time. Each note runs four layers.
+- Turn off layers you do not hear.
+- Raise the buffer size in your DAW, or bounce the track to audio.

@@ -16,6 +16,7 @@ Manual install:
 The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
 
 How to play:
+- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
 - LS-40 is an instrument: it is silent until you play MIDI notes (keyboard or a clip).
   Every note transposes all layers (C4 = original pitch). Chords work. ATTACK / RELEASE shape each note.
 - TONE per layer makes it darker or brighter so the layers blend. PITCH and FINE tune a layer so it sits in key.
@@ -26,4 +27,4 @@ How to play:
 - HOLD freezes the space. MYSTERY sends distant fragments. COEXIST lets layers make room for each other.
 - SEED: same seed = same result when bouncing and playing back.
 - Separate outputs: each layer can have its own stereo output next to Main.
-- Presets: 6 landscapes in the plugin's program list.
+- Presets: 59 landscapes in the plugin's program list.
