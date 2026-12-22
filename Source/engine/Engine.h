@@ -48,6 +48,7 @@ public:
     void noteOn (int note, float velocity = 1.0f);
     void noteOff (int note);
     void allNotesOff();
+    void setSustain (bool down);           // pedal (CC64): släppta toner ligger kvar tills pedalen går upp
     void setTransport (const Transport& t);
     // Eget ljud per lager (trådsäkert; pekaren måste leva tills nästa byte + ett block).
     void setUserSample (int layer, const SampleBuf* s) { userNext[(size_t) layer].store (s, std::memory_order_release); }
@@ -70,9 +71,10 @@ private:
     Rng rng, noise;
     Transport tr; bool wasPlaying = false;
     static constexpr int kVoices = 8;
-    struct Voice { int note = -1; float vel = 0, env = 0, target = 0; long long age = 0; bool held = false; };
+    struct Voice { int note = -1; float vel = 0, env = 0, target = 0; long long age = 0; bool held = false, sus = false; };
     Voice vo[kVoices];
     long long voiceClock = 0;
+    bool sustain = false;
     float maxEnv = 0.0f, envA = 0.001f, envR = 0.0001f;
     int activeCount = 0, lastNote = 57;
     int pickVoice();
@@ -120,7 +122,7 @@ private:
         void process (float inL, float inR, float& oL, float& oR, float mod);
     };
     Fdn space, freeze;
-    float freezeIn = 0.0f, freezeOut = 0.0f, holdTimer = 0.0f; bool wasHold = false;
+    float freezeIn = 0.0f, freezeOut = 0.0f, holdTimer = 0.0f; bool wasHold = false, holdMute = false;
     Lfo spaceMod;
 
     // eko för händelser

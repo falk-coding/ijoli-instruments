@@ -108,6 +108,7 @@ void Engine::resetGenerative()
 void Engine::noteOn (int note, float velocity)
 {
     if (note < 0 || note > 127) return;
+    if (holdMute) { holdMute = false; wasHold = false; }                              // ny ton efter stopp: HOLD fångar på nytt
     Voice* v = nullptr;
     for (auto& x : vo) if (x.note == note) { v = &x; break; }                         // samma ton: spela om
     if (v == nullptr) for (auto& x : vo) if (! x.held && x.env < 1.0e-4f) { v = &x; break; }
@@ -116,17 +117,30 @@ void Engine::noteOn (int note, float velocity)
     v->vel = clampf (0.35f + 0.65f * velocity, 0.0f, 1.0f);
     v->target = 1.0f;
     v->held = true;
+    v->sus = false;
     v->age = ++voiceClock;
 }
 
 void Engine::noteOff (int note)
 {
-    for (auto& x : vo) if (x.note == note && x.held) { x.held = false; x.target = 0.0f; }
+    for (auto& x : vo)
+        if (x.note == note && x.held)
+        {
+            if (sustain) x.sus = true;
+            else { x.held = false; x.target = 0.0f; }
+        }
 }
 
 void Engine::allNotesOff()
 {
-    for (auto& x : vo) { x.held = false; x.target = 0.0f; }
+    sustain = false;
+    for (auto& x : vo) { x.held = x.sus = false; x.target = 0.0f; }
+}
+
+void Engine::setSustain (bool down)
+{
+    sustain = down;
+    if (! down) for (auto& x : vo) if (x.sus) { x.sus = false; x.held = false; x.target = 0.0f; }
 }
 
 int Engine::lowestActive() const
@@ -145,6 +159,8 @@ int Engine::pickVoice()
 
 void Engine::setTransport (const Transport& t)
 {
+    // DAW:en stoppar: släpp allt och tona ut ett fryst HOLD-rum, även om DAW:en inte skickar note-off
+    if (t.valid && ! t.playing && wasPlaying) { allNotesOff(); holdMute = true; }
     if (t.valid && t.playing && ! wasPlaying) resetGenerative();     // bounce = uppspelning
     wasPlaying = t.valid && t.playing;
     tr = t;
@@ -254,7 +270,8 @@ void Engine::control()
 
     // toner: tona in/klinga av
     envA = 1.0f - std::exp (-1.0f / (clampf (p.attack, 0.005f, 10.0f) * sr));
-    envR = 1.0f - std::exp (-1.0f / (clampf (p.release, 0.02f, 30.0f) * sr));
+    // RELEASE = tiden till −60 dB (6,9 tidskonstanter)
+    envR = 1.0f - std::exp (-1.0f / (clampf (p.release, 0.02f, 30.0f) / 6.9f * sr));
     int nh = 0;
     unsigned long long mask[2] = { 0, 0 };
     for (const auto& x : vo)
@@ -320,12 +337,13 @@ void Engine::control()
     // rum och HOLD
     const float size = clampf (p.size, 3.0f, 24.0f);
     space.set (0.6f + (size - 3.0f) / 21.0f * 2.4f, size, 9000.0f * std::pow (0.08f, p.dark), sr);
+    const bool holdOn = p.hold && ! holdMute;
     if (p.hold && ! wasHold) holdTimer = 2.5f;                       // fånga ~2,5 s av rummet, frys sedan
     wasHold = p.hold;
     if (holdTimer > 0.0f) holdTimer -= ctlDt;
-    freeze.set (1.6f, p.hold ? 300.0f : 0.6f, 3200.0f, sr);
-    freezeIn += (((p.hold && holdTimer > 0.0f) ? 0.25f : 0.0f) - freezeIn) * tcCoef (0.2f, rate);
-    freezeOut += ((p.hold ? 0.5f : 0.0f) - freezeOut) * tcCoef (p.hold ? 0.8f : 1.5f, rate);
+    freeze.set (1.6f, holdOn ? 300.0f : 0.6f, 3200.0f, sr);
+    freezeIn += (((holdOn && holdTimer > 0.0f) ? 0.25f : 0.0f) - freezeIn) * tcCoef (0.2f, rate);
+    freezeOut += ((holdOn ? 0.5f : 0.0f) - freezeOut) * tcCoef (holdOn ? 0.8f : 1.5f, rate);
 
     // drone i tonarten
     dRoot = mtof (24.0f + (float) (lastNote % 12) + p.bend);                                // drone på lägsta tonen

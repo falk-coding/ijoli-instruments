@@ -1,6 +1,6 @@
 // Tester för LS-40-motorn (ingen JUCE). Renderar scenarier, kollar NaN/klipp/nivå/CPU,
 // att samma seed ger identiskt ljud, att HOLD är stabilt och skriver WAV-prov.
-//   EngineTest [--wav-dir DIR]
+//   EngineTest [--wav-dir DIR] [--part K/N]   (K/N: kör bara var N:e testblock, för parallell körning)
 #include "../Source/engine/Engine.h"
 #include <algorithm>
 #include <chrono>
@@ -100,11 +100,15 @@ void writeWav (const std::string& path, const Result& r, int sr)
 int main (int argc, char** argv)
 {
     std::string wavDir;
+    int partK = 0, partN = 1, block = 0;
     for (int i = 1; i < argc; ++i) if (std::strcmp (argv[i], "--wav-dir") == 0 && i + 1 < argc) wavDir = argv[++i];
+        else if (std::strcmp (argv[i], "--part") == 0 && i + 1 < argc) std::sscanf (argv[++i], "%d/%d", &partK, &partN);
+    auto part = [&] { return block++ % partN == partK; };
 
     std::printf ("LS-40 motortester\n");
 
     // inbyggda ljud
+    if (part())
     {
         bool ok = true;
         for (int i = 0; i < sounds::kCount; ++i)
@@ -119,6 +123,8 @@ int main (int argc, char** argv)
     }
 
     // standardläge
+    if (part())
+    {
     Run base; base.seconds = 40.0;
     const auto r0 = render (base);
     const double lvl = rms (r0, base.sr, 10, 40);
@@ -127,8 +133,10 @@ int main (int argc, char** argv)
     check (lvl > 0.03 && lvl < 0.35, "nivå rimlig (RMS " + std::to_string (lvl) + ")");
     check (r0.cpu < 0.25, "CPU < 25 % av realtid (" + std::to_string (r0.cpu * 100.0) + " %)");
     if (! wavDir.empty()) writeWav (wavDir + "/ls40-default.wav", r0, 48000);
+    }
 
     // determinism
+    if (part())
     {
         Run a; a.seconds = 12.0;
         const auto x = render (a), y = render (a);
@@ -144,6 +152,7 @@ int main (int argc, char** argv)
     }
 
     // ett instrument: tyst utan MIDI, ljud när en ton spelas, klingar av när den släpps
+    if (part())
     {
         Run s; s.seconds = 8.0; s.notes.clear();
         check (rms (render (s), s.sr, 0, 8) < 1.0e-5, "tyst utan MIDI-toner (även när DAW:en spelar)");
@@ -168,7 +177,56 @@ int main (int argc, char** argv)
         check (a.finite && b.finite && a.peak <= 1.0f && b.peak <= 1.0f && a.l != b.l, "TONE per lager: mörk/ljus fungerar");
     }
 
+    // DAW:en stoppar utan att skicka note-off (hängande toner): allt ska klinga ut av sig självt
+    if (part())
+    {
+        auto hang = [] (bool hold)
+        {
+            Run h; h.seconds = 30.0; h.p.mystery = 0; h.p.size = 6; h.p.release = 1.0f; h.p.hold = hold;
+            auto e = std::make_unique<Engine>();
+            e->p = h.p; e->prepare (h.sr);
+            Result r; const int total = (int) (h.seconds * h.sr);
+            r.l.resize ((size_t) total); r.r.resize ((size_t) total);
+            for (int pos = 0; pos < total; pos += kBlock)
+            {
+                Transport t; t.valid = true; t.playing = pos / h.sr < 8.0; t.ppq = pos / h.sr * 1.5;
+                e->setTransport (t);
+                if (pos == 0) e->noteOn (57, 0.8f);
+                e->render (r.l.data() + pos, r.r.data() + pos, std::min (kBlock, total - pos));
+            }
+            return r;
+        };
+        const auto a = hang (false), b = hang (true);
+        check (rms (a, 48000, 4, 8) > 0.02 && rms (a, 48000, 25, 30) < 1.0e-3, "DAW-stopp utan note-off: tystnar");
+        check (rms (b, 48000, 4, 8) > 0.02 && rms (b, 48000, 25, 30) < 1.0e-3, "DAW-stopp med HOLD: tystnar");
+    }
+    // RELEASE i sekunder stämmer (−60 dB efter ungefär RELEASE), torrt lager utan rum
+    if (part())
+    {
+        Run q; q.seconds = 14.0; q.p.mix = 0; q.p.mystery = 0; q.p.weather = 0; q.p.size = 3; q.p.release = 2.0f; q.p.far = 0;
+        for (auto& l : q.p.layer) l.dist = 0;
+        q.notes = { { 0.0, 57, true }, { 6.0, 57, false } };
+        const auto r = render (q);
+        const double full = rms (r, q.sr, 4, 6), tail = rms (r, q.sr, 10.5, 11.5);
+        check (tail < full * 0.003, "RELEASE 2 s har klingat ut efter 4,5 s (" + std::to_string (20 * std::log10 (tail / full + 1e-9)) + " dB)");
+    }
+    // sustainpedal: tonen ligger kvar tills pedalen släpps
+    if (part())
+    {
+        auto ped = [] (bool lift)
+        {
+            Run q; q.seconds = 24.0; q.p.mystery = 0; q.p.size = 3; q.p.release = 0.5f;
+            q.notes = { { 0.0, 57, true }, { 4.0, 57, false } };
+            q.tweak = [lift] (Engine& e, double t) { e.setSustain (! (lift && t > 8.0)); };
+            return render (q);
+        };
+        const auto a = ped (false), b = ped (true);
+        check (rms (a, 48000, 18, 24) > 0.02, "pedal nere: tonen ligger kvar");
+        check (rms (b, 48000, 6, 8) > 0.02 && rms (b, 48000, 20, 24) < 1.0e-3, "pedal upp: tonen släpps");
+    }
+
     // HOLD: stabilt, växer inte
+    if (part())
     {
         Run h; h.seconds = 70.0;
         h.tweak = [] (Engine& e, double t) { e.p.hold = t > 8.0; };
@@ -180,6 +238,7 @@ int main (int argc, char** argv)
     }
 
     // eget ljud och saknat eget ljud
+    if (part())
     {
         SampleBuf user; user.rate = 44100.0f;
         user.l.resize (44100 * 3);
@@ -197,6 +256,7 @@ int main (int argc, char** argv)
     }
 
     // 96 kHz och ytterlägen
+    if (part())
     {
         Run hi; hi.sr = 96000.0; hi.seconds = 10.0;
         const auto r = render (hi);

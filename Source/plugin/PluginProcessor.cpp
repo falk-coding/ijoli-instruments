@@ -91,10 +91,12 @@ void Ls40Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
         const int at = juce::jlimit (0, n, meta.samplePosition);
         if (at > done) { renderRange (done, at - done); done = at; }
         const auto m = meta.getMessage();
-        if (m.isNoteOn()) engine.noteOn (m.getNoteNumber());
+        if (m.isNoteOn()) engine.noteOn (m.getNoteNumber(), m.getFloatVelocity());
         else if (m.isNoteOff()) engine.noteOff (m.getNoteNumber());
         else if (m.isAllNotesOff() || m.isAllSoundOff()) engine.allNotesOff();
         else if (m.isControllerOfType (1)) { modWheel = (float) m.getControllerValue() / 127.0f; applyMidiControls (macroBase); }
+        else if (m.isSustainPedalOn()) engine.setSustain (true);
+        else if (m.isSustainPedalOff()) engine.setSustain (false);
         else if (m.isPitchWheel()) { bendSemis = 2.0f * (float) (m.getPitchWheelValue() - 8192) / 8192.0f; applyMidiControls (macroBase); }
     }
     if (done < n) renderRange (done, n - done);
