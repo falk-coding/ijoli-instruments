@@ -90,7 +90,7 @@ Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro – f�
 - Kontroll att gamla mönster är orörda: `Sh812Tests --midi-dump fil` före och efter en ändring, jämför med diff.
 
 ## Status (2026-12, v2.2.0)
-v2.2: upp till 64 steg, Meet, fyra trior (12 presets). MIDI från alla 213 äldre presets är identisk med v2.1. Nästa idé: låtformen "Drift" i alla fyra.
+v2.2: upp till 64 steg, Meet, fyra trior (12 presets). MIDI från alla 213 äldre presets är identisk med v2.1. Släppt 2026-12-22. Nästa idé: låtformen "Drift" i alla fyra.
 v2.1: ackordföljd i sekvenseraren, LFO 2 + matris med fyra platser (enheten MOD), aftertouch, synkat delay, 60 nya presets.
 De gamla ljuden är bit-identiska med v2.0.1. Låtformen gäller bara när DAW:n rullar (provspelning utan transport är inte tyst i introt).
 v2.0: ny produkt i Falk Instruments-familjen. Nya plugin-id:n (installeras som en ny plugin), engelska texter, nytt utseende
