@@ -28,7 +28,7 @@ namespace
         id::fxOn, id::rum, id::size, id::dark, id::eko, id::ekoTid, id::fb,
         id::warm, id::ljus, id::rorelse, id::vol,
         id::seed, id::byte, id::latch, id::oktav,
-        id::fieldSmp, id::pulseSrc, id::pulseTune, id::cutoff, id::reso
+        id::fieldSmp, id::pulseSrc, id::pulseTune, id::cutoff, id::reso, id::arrForm
     };
 }
 
@@ -73,6 +73,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
                                   juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) {
                                       return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz"; })));
     l.add (knob (id::reso, "Resonance", d.reso));
+    l.add (std::make_unique<APC> (juce::ParameterID { id::arrForm, 2 }, S ("Song form"), juce::StringArray { "Off", "Classic", "Long break", "Hypnotic", "Short" }, 0));
     return l;
 }
 
@@ -80,7 +81,7 @@ void Cache::init (juce::AudioProcessorValueTreeState& s)
 {
     n = 0;
     for (auto* pid : kOrder) v[n++] = s.getRawParameterValue (pid);
-    jassert (n == 38);
+    jassert (n == 39);
 }
 
 void Cache::read (Params& p) const
@@ -96,5 +97,6 @@ void Cache::read (Params& p) const
     p.warm = f(); p.ljus = f(); p.rorelse = f(); p.vol = f();
     p.seed = k(); p.byte = k(); p.latch = f() > 0.5f; p.oktav = k();
     p.fieldSmp = f(); p.pulseSample = f() > 0.5f; p.pulseTune = (float) k(); p.cutoff = f(); p.reso = f();
+    p.arrForm = k();
 }
 } // namespace mdl4::params

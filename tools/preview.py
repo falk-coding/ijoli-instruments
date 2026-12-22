@@ -348,7 +348,7 @@ def main():
         names = FLAT if flats(key, mode) else SHARP
         selector(P["ks"], "KEY", names[key]); selector(P["ms"], "MODE", MODE_NAMES[mode])
         hx, hy, hw, hh = P["hint"]
-        text(hx, hy, hw, hh, "DRAG A TILE TO THE SEQUENCER  ·  EVERY NOTE WRITTEN OUT  ·  OR SELECT AND SAVE .MID", label(10 * S, False), SILK_DIM, "r")
+        text(hx, hy, hw, hh, "DRAG A TILE TO THE SEQUENCER", label(10 * S, False), SILK_DIM, "r")
         cx, cy, cw, ch, cg = P["c"]; px, py, pw, ph, pg = P["p"]
         for (yy, t) in ((P["chY"], "CHORDS  (4 BARS)"), (P["prY"], "PROGRESSIONS  (2 BARS PER CHORD)")):
             fh = head(12 * S)

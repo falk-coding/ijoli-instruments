@@ -13,6 +13,12 @@ LookAndFeel::LookAndFeel()
     setColour (juce::BubbleComponent::backgroundColourId, theme::plateDark);
     setColour (juce::BubbleComponent::outlineColourId, theme::silkDim);
     setColour (juce::TooltipWindow::textColourId, theme::silk);
+    // presetlistan: svart glas med bärnstenstext, som displayerna
+    setColour (juce::PopupMenu::backgroundColourId, theme::dispGlass);
+    setColour (juce::PopupMenu::textColourId, theme::dispOn);
+    setColour (juce::PopupMenu::headerTextColourId, theme::dispOn);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, theme::dispOn);
+    setColour (juce::PopupMenu::highlightedTextColourId, theme::dispGlass);
 }
 
 void LookAndFeel::drawVectorKnob (juce::Graphics& g, juce::Rectangle<float> r, float pos, bool stepped, int steps, bool large)

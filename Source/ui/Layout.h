@@ -129,21 +129,37 @@ struct ChordLayout
     float chordHeaderY;       // rubrik "ACKORD"
     float chordX, chordY, chordW, chordH, chordGap;      // 7 ackordrutor
     float progHeaderY;        // rubrik "PROGRESSIONER"
-    float progX, progY, progW, progH, progGap;           // 4 progressionsrutor
+    float progX, progY, progW, progH, progGap;           // progressionsrutor, 2 rader med 5 (sista = egen följd)
     Rect saveButton;          // SPARA .MID
+    float songHeaderY;        // rubrik "SONG"
+    Rect formSel, lenSel, barsSel;   // låtform, längd, takter per ackord
+    Rect map;                 // karta över låten
+    Rect songTile;            // dragruta för hela låten
 };
 
 inline constexpr ChordLayout kChord {
     { 688.0f, 14.0f, 34.0f, 34.0f },
-    { 20.0f, 66.0f, 960.0f, 384.0f },
+    { 20.0f, 66.0f, 960.0f, 503.0f },
     { 40.0f, 98.0f, 150.0f, 28.0f }, { 206.0f, 98.0f, 190.0f, 28.0f },
     { 420.0f, 98.0f, 540.0f, 28.0f },
-    148.0f,
-    40.0f, 162.0f, 124.0f, 112.0f, 8.0f,
-    292.0f,
-    40.0f, 306.0f, 222.0f, 80.0f, 10.0f,
-    { 816.0f, 398.0f, 144.0f, 32.0f },
+    146.0f,
+    40.0f, 158.0f, 124.0f, 112.0f, 8.0f,
+    288.0f,
+    40.0f, 300.0f, 176.0f, 50.0f, 10.0f,
+    { 816.0f, 512.0f, 144.0f, 32.0f },
+    428.0f,
+    { 40.0f, 456.0f, 176.0f, 26.0f }, { 232.0f, 456.0f, 176.0f, 26.0f }, { 424.0f, 456.0f, 120.0f, 26.0f },
+    { 40.0f, 500.0f, 504.0f, 44.0f },
+    { 560.0f, 442.0f, 240.0f, 102.0f },
 };
+} // namespace mdl4::ui::layout
+
+// ============================================================================
+//  Presetraden i topplisten (pilar + display med ljudets namn).
+// ============================================================================
+namespace mdl4::ui::layout
+{
+inline constexpr Rect kPresetBar { 736.0f, 17.0f, 176.0f, 36.0f };
 } // namespace mdl4::ui::layout
 
 // ============================================================================

@@ -42,7 +42,18 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - Händelser schemaläggs sampelnoggrant i `render()`, inga timers eller trådar.
 - Kör `EngineTest` efter varje motorändring (NaN, klipp, nivå, CPU, determinism, att bara tonmaterialet låter).
 
+## Gemensamma filer – ändra alltid alla kopior samtidigt
+- `Source/music/Arrangement.h` (`falk::arr`, låtform) är identisk i AD-6, SH-812, mdl4 och LS-40.
+- `Source/music/Harmony.h` (`falk::harm`, ackordföljder) är identisk i SH-812, mdl4 och LS-40. Nya följder sist.
+- mdl4 är mall för LS-40: `Source/music/Theory.*`, `Source/plugin/MidiExport.*`, `Source/ui/ChordPage.*`, `Source/ui/PresetBar.*`
+  och `tests/PluginTest.h` är samma kod med annat namn. Block mellan `// <pulse>` och `// </pulse>` finns bara i mdl4.
+- Låtformen (`arrForm`) gäller bara när DAW:en spelar, och är exakt neutral när den är Off.
+- Fabrikspresets ligger i `Source/plugin/PresetBank.h` – nya läggs **alltid sist** (programnumren sparas i projekt).
+- Pulsen är en ren funktion (`Source/music/Pulse.h`) som både motorn och MIDI-exporten använder – uppspelning = export.
+
 ## Bygga
+- Plugintester: `xvfb-run -a Mdl4Shot --test`. Riktig skärmdump: `Mdl4Shot ut.png [--page] 57 60 64` (`--page` = CHORDS-sidan).
+  Motortester i delar: `EngineTest --part K/N`.
 - Lokalt (Linux, utan JUCE): `g++ -std=c++20 -O2 tests/EngineTest.cpp Source/engine/Engine.cpp Source/music/Theory.cpp -o EngineTest && ./EngineTest --wav-dir .`
 - Plugin: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build`
 - CI (GitHub Actions) bygger Linux (tester, pluginval), macOS (VST3+AU, universal) och Windows (VST3). Release: en commit vars meddelande börjar med `Release vX.Y.Z` (taggar kan inte pushas från molnmiljön), en tagg `v*`, eller Run workflow med `release_tag`.

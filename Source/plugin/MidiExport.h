@@ -1,11 +1,29 @@
 #pragma once
-// Skriver ackord som en standard-MIDI-fil (varje ton utskriven) för att dras in i DAW:en.
+// MIDI-filer för att dras in i DAW:en: enstaka ackord, ackordföljder eller en hel låt (ett spår per roll).
 #include <juce_audio_basics/juce_audio_basics.h>
+#include "../music/Harmony.h"
+// <pulse>
+#include "../music/Pulse.h"
+// </pulse>
 #include <vector>
 
 namespace mdl4::midi
 {
-// chords: ett ackord per steg, barsEach takter (4/4) per ackord. Returnerar en fil i en temporär mapp.
-juce::File writeChordsToTemp (const juce::String& name, const std::vector<std::vector<int>>& chords, int barsEach);
-bool writeChords (const juce::File& file, const std::vector<std::vector<int>>& chords, int barsEach);
+struct Song
+{
+    int key = 9, mode = 0;
+    std::vector<int> degrees { 0 };          // ackordföljden, skalsteg 0..6
+    int barsPerChord = 2, form = 0;          // form = falk::arr::Form
+    double start = 0, end = 512, barPpq = 4, bpm = 120;
+    int sigNum = 4, sigDen = 4;
+// <pulse>
+    pulse::Settings pulse;                   // pulsen skrivs ut exakt som den hörs
+// </pulse>
+};
+
+juce::MidiFile chordFile (const juce::String& name, const std::vector<std::vector<int>>& chords, int barsEach);
+juce::MidiFile songFile (const Song&);
+
+bool write (const juce::MidiFile&, const juce::File&);
+juce::File writeTemp (const juce::MidiFile&, const juce::String& name);     // tom File om det misslyckas
 } // namespace mdl4::midi

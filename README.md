@@ -8,12 +8,14 @@ A generative ambient and drone synthesizer by **Falk Instruments**. Every sound 
 Download the latest version under **Releases**. Installation: see `INSTALL.txt` in the zip.
 
 - **Notes come from MIDI:** mdl4 generates drone, pad and pulse from exactly the notes being held (a MIDI clip with chords, or your keyboard).
-- **CHORDS page:** pick key and mode, then drag chords or progressions to your sequencer as MIDI clips – every note written out. Or select one and press SAVE .MID.
+- **CHORDS page:** pick key and mode, then drag chords or progressions to your sequencer as MIDI clips – every note written out. Nine progressions, or double-click chords to build your own.
+- **SONG:** pick a song form (Classic, Long break, Hypnotic, Short), a length (your DAW locators or a fixed number of bars) and drag the whole song as one MIDI file with separate tracks: Chords, Bass, Pulse and Sections (Sections = one note per part, a map of the song). The same form in AD-6 and SH-812 puts breaks and drops on the same bars. With a form selected the sound follows the song while your DAW plays: a thin intro, atmosphere that grows in the breaks, and an outro that fades.
 - **Display** shows seed, transition mode, free/strict, latch and the name of the chord being held.
 - **Separate outputs:** Main plus Drone, Pad, Pulse and Field (enable them in your DAW, e.g. on the back of the device in Reason).
 - **Your own sounds:** load or drag an audio file into **FIELD SAMPLE** (a looped field recording under the music) or **PULSE SAMPLE** (replaces the FM bells; pitched to the chord notes, TUNE if it isn't recorded at C). The audio is saved inside your project.
 - **FILTER:** resonant low-pass (CUTOFF, RESONANCE) on all layers before the reverb and echo.
-- **8 factory presets** (Mist, Ice, Deep, Dawn) in the DAW's program list.
+- **64 factory presets** in ten categories, from the preset display or the DAW's program list.
+- **Your own presets:** click the preset name to browse, save, load and delete. Files (.mdl4) live in Documents/Falk Instruments/mdl4/Presets and include your loaded samples.
 - **Seed:** the same seed gives the same result when bouncing and playing back.
 
 ## Layers
@@ -29,5 +31,6 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 - `PLUGIN-SPEC.md` – plugin spec (Swedish)
 
 ## MIDI controller
+- **Sustain pedal (CC64)** holds the chord until you lift it.
 - **Mod wheel (CC1)** raises MOTION from the knob position towards maximum (wheel down = knob value).
 - Map any knob to your controller with your DAW (in Reason: right-click a parameter → Edit Remote Override Mapping).

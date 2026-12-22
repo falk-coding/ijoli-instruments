@@ -68,6 +68,7 @@ void Engine::prepare (double sampleRate)
     sVol = p.vol; sWarm = p.warm; sFx = p.fxOn ? 1.0f : 0.0f;
     sCutLog = std::log (clampf (p.cutoff, 20.0f, 20000.0f)); sRes = p.reso; sFieldSmp = p.fieldSmp;
 
+    padCands.reserve (128); pulseCands.reserve (128);
     resetGenerative();
 }
 
@@ -111,10 +112,21 @@ int Engine::matCount() const
 void Engine::noteOn (int note)
 {
     if (note < 0 || note > 127) return;
-    if (p.latch && keysDown == 0) mat.fill (false);
+    if (p.latch && keysDown == 0 && ! sustain) { mat.fill (false); sus.fill (false); }
     if (! keys[(size_t) note]) { keys[(size_t) note] = true; ++keysDown; }
     mat[(size_t) note] = true;
+    sus[(size_t) note] = false;
     matDirty = true;
+    ctlCount = 0;      // tonerna gäller från nästa sampel (pulsen på samma taktslag ska få det nya ackordet)
+}
+
+void Engine::setSustain (bool down)
+{
+    sustain = down;
+    if (down) return;
+    const bool keep = p.latch && keysDown == 0;     // LATCH: ackordet ligger kvar även när pedalen släpps
+    for (size_t n = 0; n < 128; ++n)
+        if (sus[n]) { sus[n] = false; if (! keep) { mat[n] = false; matDirty = true; } }
 }
 
 void Engine::noteOff (int note)
@@ -122,6 +134,7 @@ void Engine::noteOff (int note)
     if (note < 0 || note > 127 || ! keys[(size_t) note]) return;
     keys[(size_t) note] = false;
     keysDown = std::max (0, keysDown - 1);
+    if (sustain) { sus[(size_t) note] = true; return; }
     // Latch: senaste hållna ackordet ligger kvar när allt släpps.
     if (keysDown > 0 || ! p.latch) { mat[(size_t) note] = false; matDirty = true; }
 }
@@ -130,22 +143,20 @@ void Engine::allNotesOff()
 {
     // "All notes off" (panik, eller DAW:en stoppar) släpper allt, även ett låst ackord.
     keys.fill (false); keysDown = 0;
+    sus.fill (false); sustain = false;
     mat.fill (false); matDirty = true;
 }
 
 void Engine::buildCands()
 {
+    pulse::candidates ([this] (int n) { return mat[(size_t) n]; }, p.oktav != 0, padCands, pulseCands);
+    if (pulseCands.empty()) return;
+    const int lowest = pulseCands.front();
     bool pc[12] = {};
-    int lowest = -1;
-    for (int n = 0; n < 128; ++n)
-        if (mat[(size_t) n]) { pc[n % 12] = true; if (lowest < 0) lowest = n; }
-    padCands.clear(); pulseCands.clear();
-    if (lowest < 0) return;
+    for (int n : pulseCands) pc[n % 12] = true;
 
     if (p.oktav == 0) // fri: samma tonnamn i valfri oktav
     {
-        for (int n = 45; n <= 76; ++n) if (pc[n % 12]) padCands.push_back (n);
-        for (int n = 64; n <= 88; ++n) if (pc[n % 12]) pulseCands.push_back (n);
         int d = lowest;
         while (d > 47) d -= 12;
         while (d < 36) d += 12;
@@ -153,7 +164,6 @@ void Engine::buildCands()
     }
     else // strikt: exakt de noter som hålls
     {
-        for (int n = 0; n < 128; ++n) if (mat[(size_t) n]) { padCands.push_back (n); pulseCands.push_back (n); }
         droneTarget = (float) lowest;
     }
     const int fifth = ((int) droneTarget + 7) % 12;
@@ -250,8 +260,10 @@ void Engine::setTransport (const Transport& t)
     wasPlaying = t.valid && t.playing;
 }
 
-void Engine::trigBell (int note, float vel, int delay)
+void Engine::trigBell (const pulse::Hit& h)
 {
+    const int note = h.note, delay = (int) (h.delay * 0.008f * sr);
+    const float vel = h.vel;
     int slot = -1; float quiet = 1e9f;
     for (int i = 0; i < kBells; ++i)
     {
@@ -260,8 +272,8 @@ void Engine::trigBell (int note, float vel, int delay)
     }
     auto& b = bells[slot];
     const float f = mtof ((float) note);
-    const float ratio = rng.uni() < 0.2f ? 3.0f : 2.0f;
-    const float pan = rng.bi() * 0.6f;
+    const float ratio = h.bright ? 3.0f : 2.0f;
+    const float pan = h.pan;
     if (p.pulseSample && pulseBuf != nullptr && ! pulseBuf->l.empty()) { trigSample (note, vel, delay, pan); return; }
     const float dec = 0.8f + p.klang * 4.2f;
     const float bright = std::pow (2.0f, (p.ljus - 0.5f) * 2.4f);
@@ -304,23 +316,45 @@ void Engine::trigSample (int note, float vel, int delay, float pan)
 void Engine::pulseStep (long long e)
 {
     if (gate < 0.3f || padCands.empty() || p.pulseLvl <= 0.0001f) return;
-    const int steps = std::max (1, p.steps);
-    const int hits = std::min (std::max (0, p.hits), steps);
-    const int s = (int) (((e % steps) + steps) % steps);
-    const int ri = (s + std::max (0, p.rot)) % steps;
-    const bool hit = (ri * hits) % steps < hits;
-    const float m = p.rorelse;
-    float amt = 0.0f;
-    if (hit && rng.uni() < p.dens * (0.45f + m * 0.8f)) amt = 1.0f;
-    else if (! hit && rng.uni() < m * 0.06f * p.dens) amt = 0.35f;
-    if (amt <= 0.0f) return;
+    pulse::Settings q;
+    q.seed = p.seed; q.steps = p.steps; q.hits = p.hits; q.rot = p.rot;
+    q.dens = p.dens; q.motion = p.rorelse; q.strict = p.oktav != 0;
+    pulse::Hit h;
+    if (! pulse::stepAt (q, e, padCands, pulseCands, pulse::shape (section ((double) e * 0.5)), h)) return;
+    trigBell (h);
+    if (pulseLog != nullptr) pulseLog->push_back ({ e, h });
+}
 
-    int note;
-    if (p.oktav == 0) note = pv[rng.range (kPad)].note + 12 + (rng.uni() < 0.35f ? 12 : 0);
-    else note = pulseCands[(size_t) rng.range ((int) pulseCands.size())];
-    const float vel = (0.1f + rng.uni() * 0.1f) * amt;
-    const int delay = amt >= 1.0f ? (int) (rng.uni() * 0.008f * sr) : 0;
-    trigBell (std::min (127, note), vel, delay);
+falk::arr::Section Engine::section (double ppq) const
+{
+    if (p.arrForm <= falk::arr::off || ! tr.valid || ! tr.playing) return {};
+    return falk::arr::sectionAt (p.arrForm, ppq, tr.arrStart, tr.arrEnd, tr.barPpq);
+}
+
+// Introt öppnar långsamt, breaken byter sub och puls mot rum, fält och ljus, dropet är rattarnas egna värden.
+Engine::SongMix Engine::songTarget (const falk::arr::Section& s)
+{
+    const auto x = (float) s.progress;
+    auto mix = [x] (float a, float b) { return a + (b - a) * x; };
+    SongMix m;
+    switch (s.part)
+    {
+        case falk::arr::Part::intro:
+            m.drone = mix (0.7f, 1.0f); m.sub = mix (0.3f, 0.8f); m.pad = mix (0.0f, 0.6f); m.bright = mix (-1.0f, -0.4f); break;
+        case falk::arr::Part::build:
+            m.sub = mix (0.8f, 1.0f); m.pad = mix (0.6f, 1.0f); m.bright = mix (-0.4f, 0.0f); break;
+        case falk::arr::Part::breakdown:
+            m.drone = mix (0.8f, 0.5f); m.sub = mix (0.4f, 0.1f); m.pad = mix (1.0f, 1.2f);
+            m.field = mix (1.2f, 1.9f); m.room = mix (1.05f, 1.25f); m.bright = mix (0.0f, 0.5f); break;
+        case falk::arr::Part::buildup:
+            m.drone = mix (0.5f, 0.7f); m.sub = mix (0.1f, 0.0f); m.pad = mix (1.2f, 1.1f);
+            m.field = mix (1.9f, 1.3f); m.room = 1.25f; m.bright = mix (0.5f, 1.1f); break;
+        case falk::arr::Part::outro:
+            m.sub = mix (0.8f, 0.2f); m.pad = mix (1.0f, 0.4f); m.drone = mix (1.0f, 0.8f); m.bright = mix (0.0f, -1.0f);
+            m.vol = x < 0.5f ? 1.0f : std::cos ((x - 0.5f) * kPi); break;
+        default: break;
+    }
+    return m;
 }
 
 void Engine::updateRoom()
@@ -344,11 +378,22 @@ void Engine::updateRoom()
 void Engine::control()
 {
     const float c = tcCoef (0.08f, sr / (float) kCtl);
-    sDrone += (p.droneLvl - sDrone) * c; sSub += (p.sub - sSub) * c; sPad += (p.padLvl - sPad) * c;
-    sPulse += (p.pulseLvl - sPulse) * c; sRain += (p.rain - sRain) * c; sWind += (p.wind - sWind) * c;
-    sSea += (p.sea - sSea) * c; sRum += (p.rum - sRum) * c; sEko += (p.eko - sEko) * c; sFb += (p.fb - sFb) * c;
-    sVol += (p.vol - sVol) * c; sWarm += (p.warm - sWarm) * c; sFx += ((p.fxOn ? 1.0f : 0.0f) - sFx) * c;
-    sFieldSmp += (p.fieldSmp - sFieldSmp) * c;
+    {
+        // drop och uppstart tar rattarnas värden direkt, övriga delar glider över på någon sekund
+        const auto sec = section (eighthPos * 0.5);
+        const auto t = songTarget (sec);
+        const bool on = sec.part != falk::arr::Part::none;
+        const float k = ! on || ! songOn || sec.part == falk::arr::Part::main ? 1.0f : tcCoef (0.8f, sr / (float) kCtl);
+        songOn = on;
+        auto to = [k] (float& v, float target) { v = k >= 1.0f ? target : v + (target - v) * k; };
+        to (sm.drone, t.drone); to (sm.sub, t.sub); to (sm.pad, t.pad); to (sm.field, t.field);
+        to (sm.room, t.room); to (sm.vol, t.vol); to (sm.bright, t.bright);
+    }
+    sDrone += (p.droneLvl * sm.drone - sDrone) * c; sSub += (p.sub * sm.sub - sSub) * c; sPad += (p.padLvl * sm.pad - sPad) * c;
+    sPulse += (p.pulseLvl - sPulse) * c; sRain += (p.rain * sm.field - sRain) * c; sWind += (p.wind * sm.field - sWind) * c;
+    sSea += (p.sea * sm.field - sSea) * c; sRum += (p.rum * sm.room - sRum) * c; sEko += (p.eko - sEko) * c; sFb += (p.fb - sFb) * c;
+    sVol += (p.vol * sm.vol - sVol) * c; sWarm += (p.warm - sWarm) * c; sFx += ((p.fxOn ? 1.0f : 0.0f) - sFx) * c;
+    sFieldSmp += (p.fieldSmp * sm.field - sFieldSmp) * c;
     sCutLog += (std::log (clampf (p.cutoff, 20.0f, 20000.0f)) - sCutLog) * c;
     sRes += (p.reso - sRes) * c;
     {
@@ -371,7 +416,7 @@ void Engine::control()
     const bool has = matCount() > 0 && ! padCands.empty();
     gate += ((has ? 1.0f : 0.0f) - gate) * tcCoef (has ? 1.5f : 3.0f, sr / (float) kCtl);
 
-    const float bright = std::pow (2.0f, (p.ljus - 0.5f) * 2.4f);
+    const float bright = std::pow (2.0f, (p.ljus - 0.5f) * 2.4f + sm.bright);
     const float motion = p.rorelse;
 
     // drone
@@ -467,7 +512,8 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         if (++ctlCount >= kCtl) ctlCount = 0;
 
         // klocka för pulsen
-        const long long e = (long long) std::floor (eighthPos);
+        // tre sampel efter taktslaget: ett ackord på samma slag har då alltid hunnit fram, även med avrundade noter
+        const long long e = (long long) std::floor (eighthPos - 3.0 * eighthPerSample);
         if (e != lastEighth) { lastEighth = e; pulseStep (e); }
         eighthPos += eighthPerSample;
 

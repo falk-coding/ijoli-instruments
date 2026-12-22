@@ -18,6 +18,8 @@ namespace id
     inline constexpr const char* seed = "seed", *byte = "byte", *latch = "latch", *oktav = "oktav";
     // tillagda i v0.3 (ljudluckor och filter)
     inline constexpr const char* fieldSmp = "fieldSmp", *pulseSrc = "pulseSrc", *pulseTune = "pulseTune", *cutoff = "cutoff", *reso = "reso";
+    // tillagd i v0.4: låtform, av som standard
+    inline constexpr const char* arrForm = "arrForm";
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout createLayout();

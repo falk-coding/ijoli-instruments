@@ -6,7 +6,7 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
-project(mdl4 VERSION 0.3.3 LANGUAGES C CXX)
+project(mdl4 VERSION 0.4.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -69,6 +69,7 @@ set(MDL4_SOURCES
     Source/ui/Assets.cpp
     Source/ui/LookAndFeel.cpp
     Source/ui/ChordPage.cpp
+    Source/ui/PresetBar.cpp
     Source/ui/SampleSlot.cpp
     Source/ui/Editor.cpp)
 target_sources(mdl4 PRIVATE ${MDL4_SOURCES})

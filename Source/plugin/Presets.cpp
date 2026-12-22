@@ -1,4 +1,5 @@
 #include "Presets.h"
+#include "PresetBank.h"
 #include <algorithm>
 #include <utility>
 #include <vector>
@@ -37,7 +38,19 @@ namespace
                                        { "pulseLvl", .25f }, { "steps", 10 }, { "hits", 4 }, { "dens", .6f }, { "klang", .5f }, { "rain", .5f }, { "wind", .1f }, { "crick", .1f }, { "rum", .75f },
                                        { "size", .75f }, { "dark", .45f }, { "eko", .4f }, { "ekoTid", 1 }, { "fb", .5f }, { "warm", .3f }, { "ljus", .5f }, { "rorelse", .4f } } },
         };
-        return p;
+        static const std::vector<Preset> joined = []
+        {
+            auto v = p;
+            for (const auto& b : bank::rows)
+                v.push_back ({ b.name, { { "droneLvl", b.droneLvl }, { "droneTone", b.droneTone }, { "sub", b.sub }, { "width", b.width },
+                                         { "padLvl", b.padLvl }, { "padTone", b.padTone }, { "glide", b.glide }, { "change", b.change },
+                                         { "pulseLvl", b.pulseLvl }, { "steps", (float) b.steps }, { "hits", (float) b.hits }, { "rot", (float) b.rot }, { "dens", b.dens }, { "klang", b.klang },
+                                         { "rain", b.rain }, { "wind", b.wind }, { "crick", b.crick }, { "sea", b.sea },
+                                         { "rum", b.rum }, { "size", b.size }, { "dark", b.dark }, { "eko", b.eko }, { "ekoTid", (float) b.ekoTid }, { "fb", b.fb },
+                                         { "warm", b.warm }, { "ljus", b.ljus }, { "rorelse", b.rorelse }, { "cutoff", b.cutoff }, { "reso", b.reso } } });
+            return v;
+        }();
+        return joined;
     }
 }
 
@@ -48,7 +61,7 @@ void apply (juce::AudioProcessorValueTreeState& s, int index)
 {
     const auto& pr = all()[(size_t) juce::jlimit (0, count() - 1, index)];
     // ljud- och spelinställningar återställs; seed, byte, latch, oktav, rum på och volym lämnas orörda
-    static const char* keep[] = { "seed", "byte", "latch", "oktav", "fxOn", "vol", "pulseSrc", "pulseTune", "fieldSmp" };
+    static const char* keep[] = { "seed", "byte", "latch", "oktav", "fxOn", "vol", "pulseSrc", "pulseTune", "fieldSmp", "arrForm" };
     for (auto* p : s.processor.getParameters())
     {
         auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p);

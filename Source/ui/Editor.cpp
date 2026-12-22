@@ -55,6 +55,8 @@ Panel::Panel (Mdl4Processor& p)
     pageBtn.setClickingTogglesState (true);
     pageBtn.onClick = [this] { chordPage->setVisible (pageBtn.getToggleState()); };
     addAndMakeVisible (pageBtn);
+    presetBar = std::make_unique<PresetBar> (proc);
+    addAndMakeVisible (*presetBar);
 
     setSize ((int) L.refW, (int) L.refH);
 }
@@ -64,6 +66,7 @@ void Panel::resized()
     fieldSlot->setBounds (juce::Rectangle<float> (kSamples.fieldSlot.x, kSamples.fieldSlot.y, kSamples.fieldSlot.w, kSamples.fieldSlot.h).toNearestInt());
     pulseSlot->setBounds (juce::Rectangle<float> (kSamples.pulseSlot.x, kSamples.pulseSlot.y, kSamples.pulseSlot.w, kSamples.pulseSlot.h).toNearestInt());
     pageBtn.setBounds (juce::Rectangle<float> (kChord.pageButton.x, kChord.pageButton.y, kChord.pageButton.w, kChord.pageButton.h).toNearestInt());
+    presetBar->setBounds (juce::Rectangle<float> (kPresetBar.x, kPresetBar.y, kPresetBar.w, kPresetBar.h).toNearestInt());
     chordPage->setBounds (juce::Rectangle<float> (kChord.page.x, kChord.page.y, kChord.page.w, kChord.page.h).toNearestInt());
     for (size_t i = 0; i < L.knobs.size(); ++i)
     {
@@ -111,6 +114,8 @@ namespace
 
 void Panel::tick()
 {
+    presetBar->refresh();
+    chordPage->refresh();
     fieldSlot->refresh();
     pulseSlot->refresh();
 

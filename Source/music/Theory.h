@@ -24,11 +24,11 @@ Chord diatonic (int keyPc, int mode, int degree);
 
 struct Progression
 {
-    std::vector<int> degrees;       // ett ackord per 2 takter
+    std::vector<int> degrees;       // skalsteg 0..6
     std::string label;              // t.ex. "i – VI – III – VII"
 };
-const std::vector<std::vector<int>>& progressionDegrees();
-Progression progression (int keyPc, int mode, int index);
+Progression progression (int keyPc, int mode, int index);                         // de gemensamma följderna (Harmony.h)
+Progression progression (int keyPc, int mode, const std::vector<int>& degrees);  // egen följd
 
 // Ska tonarten skrivas med b (true) eller # (false)?
 bool usesFlats (int keyPc, int mode);

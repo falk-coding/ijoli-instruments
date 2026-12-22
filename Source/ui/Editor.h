@@ -4,6 +4,7 @@
 #include "Layout.h"
 #include "LookAndFeel.h"
 #include "ChordPage.h"
+#include "PresetBar.h"
 #include "SampleSlot.h"
 #include <memory>
 #include <vector>
@@ -35,6 +36,7 @@ private:
 
     juce::ToggleButton pageBtn;                 // ACKORD-sidan av/på
     std::unique_ptr<ChordPage> chordPage;
+    std::unique_ptr<PresetBar> presetBar;
     std::unique_ptr<SampleSlot> fieldSlot, pulseSlot;
     bool matLed = false;
 

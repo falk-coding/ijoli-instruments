@@ -1,4 +1,5 @@
 #include "Theory.h"
+#include "Harmony.h"
 #include <algorithm>
 
 namespace mdl4::theory
@@ -88,17 +89,16 @@ Chord diatonic (int keyPc, int mode, int degree)
     return c;
 }
 
-const std::vector<std::vector<int>>& progressionDegrees()
-{
-    static const std::vector<std::vector<int>> p { { 0, 5, 2, 6 }, { 0, 3, 5, 4 }, { 0, 6, 5, 6 }, { 5, 3, 0, 4 } };
-    return p;
-}
-
 Progression progression (int keyPc, int mode, int index)
 {
-    const auto& all = progressionDegrees();
+    const auto& p = falk::harm::progressions[std::clamp (index, 0, falk::harm::numProgressions - 1)];
+    return progression (keyPc, mode, std::vector<int> (p.degree.begin(), p.degree.begin() + p.count));
+}
+
+Progression progression (int keyPc, int mode, const std::vector<int>& degrees)
+{
     Progression pr;
-    pr.degrees = all[(size_t) std::clamp (index, 0, (int) all.size() - 1)];
+    pr.degrees = degrees;
     for (size_t i = 0; i < pr.degrees.size(); ++i)
     {
         if (i) pr.label += " - ";

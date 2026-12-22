@@ -1,8 +1,10 @@
 // Tester för mdl4-motorn (ingen JUCE). Renderar scenarier, kollar NaN/klipp/nivå/CPU,
 // att samma seed ger identiskt ljud och skriver WAV-prov.
-//   EngineTest [--wav-dir DIR]
+//   EngineTest [--wav-dir DIR] [--part K/N]
 #include "../Source/engine/Engine.h"
+#include "../Source/music/Harmony.h"
 #include "../Source/music/Theory.h"
+#include "../Source/plugin/PresetBank.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -126,12 +128,141 @@ void report (const char* name, const Result& r)
     const auto s = stats (r);
     std::printf ("  %-28s topp %6.1f dBFS  rms %6.1f dBFS  cpu %.1f%% av realtid\n", name, db (s.peak), db (s.rms), 100.0 * r.cpu / r.seconds);
 }
+// ---------------------------------------------------------------- låtform, pulsexport och pedal
+struct SongRun { Result r; std::vector<Engine::PulseLog> log; };
+SongRun song (Params p, double fromBeat, double beats, double bpm, double arrEnd, const std::vector<Note>& notes)
+{
+    auto e = std::make_unique<Engine>();
+    SongRun out; e->pulseLog = &out.log;
+    e->p = p; e->prepare (kSr);
+    const int total = (int) (beats * 60.0 / bpm * kSr);
+    out.r.l.resize ((size_t) total); out.r.r.resize ((size_t) total); out.r.seconds = total / kSr;
+    size_t ni = 0;
+    for (int pos = 0; pos < total; pos += kBlock)
+    {
+        const int n = std::min (kBlock, total - pos);
+        Transport t; t.valid = t.playing = true; t.bpm = bpm; t.ppq = fromBeat + pos / kSr * bpm / 60.0; t.arrEnd = arrEnd;
+        e->setTransport (t);
+        int done = 0;
+        while (done < n)
+        {
+            // noterna hamnar på närmaste sampel, precis som i en DAW
+            while (ni < notes.size() && std::lround ((notes[ni].beat - fromBeat) * 60.0 / bpm * kSr) <= pos + done)
+            {
+                if (notes[ni].on) e->noteOn (notes[ni].note); else e->noteOff (notes[ni].note);
+                ++ni;
+            }
+            int until = n;
+            if (ni < notes.size())
+            {
+                const auto at = std::lround ((notes[ni].beat - fromBeat) * 60.0 / bpm * kSr) - pos;
+                if (at > done && at < n) until = (int) at;
+            }
+            e->render (out.r.l.data() + pos + done, out.r.r.data() + pos + done, until - done);
+            done = until;
+        }
+    }
+    return out;
+}
+
+void songTests()
+{
+    using namespace falk;
+    const double bpm = 174.0, end = 64.0 * 4.0;      // Short på 64 takter: intro 8, build 8, main 16, break 16, main 8, outro 8
+    // ackordklippet: samma funktion som MIDI-exporten använder
+    const auto& pr = harm::progressions[0];
+    std::vector<Note> notes;
+    std::vector<std::vector<int>> chordNotes;
+    const auto cs = harm::chords (pr.count, 2, arr::shortForm, 0.0, end, 4.0);
+    for (const auto& c : cs)
+    {
+        chordNotes.push_back (theory::diatonic (9, 0, pr.degree[(size_t) c.index]).notes);
+        for (int n : chordNotes.back()) { notes.push_back ({ c.start, n, true }); notes.push_back ({ c.end - 0.01, n, false }); }
+    }
+    std::stable_sort (notes.begin(), notes.end(), [] (const Note& a, const Note& b) { return a.beat < b.beat; });
+
+    Params p; p.arrForm = arr::shortForm; p.pulseLvl = 0.6f; p.dens = 1.0f; p.hits = 9; p.byte = 1; p.wind = 0.4f;
+    const auto s = song (p, 0.0, end, bpm, end, notes);
+    check (stats (s.r).finite && stats (s.r).peak <= 1.0f, "låtform: inga NaN, ingen klippning");
+
+    // pulsen i motorn = pulsen i exporten
+    pulse::Settings q; q.seed = p.seed; q.steps = p.steps; q.hits = p.hits; q.rot = p.rot; q.dens = p.dens; q.motion = p.rorelse;
+    std::vector<Engine::PulseLog> ex;
+    std::vector<int> pad, exact;
+    size_t ci = 0;
+    for (long long e = 0; e < (long long) (end * 2.0); ++e)
+    {
+        const double at = (double) e * 0.5;
+        while (ci + 1 < cs.size() && cs[ci].end <= at) ++ci;
+        pulse::candidates ([&] (int n) { return std::find (chordNotes[ci].begin(), chordNotes[ci].end(), n) != chordNotes[ci].end(); }, false, pad, exact);
+        pulse::Hit h;
+        if (pulse::stepAt (q, e, pad, exact, pulse::shape (arr::sectionAt (p.arrForm, at, 0.0, end, 4.0)), h)) ex.push_back ({ e, h });
+    }
+    size_t same = 0;
+    for (size_t i = 0; i < std::min (ex.size(), s.log.size()); ++i) same += ex[i].step == s.log[i].step && ex[i].hit.note == s.log[i].hit.note && ex[i].hit.vel == s.log[i].hit.vel;
+    check (ex.size() > 60 && ex.size() == s.log.size() && same == ex.size(), "pulsen i exporten = pulsen som hörs (" + std::to_string (same) + " av " + std::to_string (ex.size()) + ", motorn " + std::to_string (s.log.size()) + ")");
+    int intro = 0, late = 0;
+    for (const auto& h : s.log) { intro += h.step < 8 * 8; late += h.step >= 62 * 8; }
+    check (intro == 0, "låtform: ingen puls i introt");
+
+    // delarna låter olika: tunt intro, tyst slut
+    auto bar = [&] (int a, int b) { return stats (s.r, a * 4.0 * 60.0 / bpm, b * 4.0 * 60.0 / bpm).rms; };
+    std::printf ("    rms: intro %.1f  main %.1f  break %.1f  slut %.1f dBFS\n", db (bar (2, 4)), db (bar (20, 30)), db (bar (36, 40)), db (bar (63, 64)));
+    check (bar (2, 4) < bar (20, 30), "låtform: introt är tunnare än huvuddelen");
+    check (bar (63, 64) < bar (20, 30) * 0.5, "låtform: slutet tonar ut");
+
+    // av = exakt som utan låtform, och stillastående DAW påverkas inte
+    Params off = p; off.arrForm = 0;
+    const std::vector<Note> hold { { 0, 45, true }, { 0, 57, true }, { 0, 60, true }, { 0, 64, true } };
+    const auto a = song (off, 128.0, 32.0, bpm, 0.0, hold), b = song (off, 128.0, 32.0, bpm, end, hold);
+    check (a.r.l == b.r.l, "låtform av: markörerna påverkar inte ljudet");
+    check (render (off, hold, 6.0, bpm, false).l == render (p, hold, 6.0, bpm, false).l, "låtform: gäller bara när DAW:en spelar");
+
+    // pedal
+    {
+        Engine e; e.prepare (kSr); std::vector<float> l (4800), r (4800);
+        auto held = [&] { int n = 0; for (int k = 0; k < 2; ++k) e.render (l.data(), r.data(), 4800); for (auto& m : e.material) n += m.load(); return n; };
+        e.noteOn (57); e.noteOn (60); e.setSustain (true); e.noteOff (57); e.noteOff (60);
+        const int down = held(); e.noteOn (64); const int more = held(); e.setSustain (false); const int up = held();
+        e.noteOff (64); const int none = held();
+        check (down == 2 && more == 3 && up == 1 && none == 0, "sustainpedal: släppta toner ligger kvar tills pedalen går upp");
+        e.p.latch = true; e.noteOn (57); e.setSustain (true); e.noteOff (57); e.setSustain (false);
+        check (held() == 1, "sustainpedal + LATCH: ackordet ligger kvar");
+        e.setSustain (true); e.noteOn (60); e.noteOff (60); e.allNotesOff();
+        check (held() == 0, "sustainpedal: panik släpper allt");
+    }
+}
+
+void presetTests (int k, int n)
+{
+    for (int i = k; i < bank::count; i += n)
+    {
+        const auto& b = bank::rows[i];
+        Params p;
+        p.droneLvl = b.droneLvl; p.droneTone = b.droneTone; p.sub = b.sub; p.width = b.width;
+        p.padLvl = b.padLvl; p.padTone = b.padTone; p.glide = b.glide; p.change = b.change;
+        p.pulseLvl = b.pulseLvl; p.steps = b.steps; p.hits = b.hits; p.rot = b.rot; p.dens = b.dens; p.klang = b.klang;
+        p.rain = b.rain; p.wind = b.wind; p.crick = b.crick; p.sea = b.sea;
+        p.rum = b.rum; p.size = b.size; p.dark = b.dark; p.eko = b.eko; p.ekoTid = b.ekoTid; p.fb = b.fb;
+        p.warm = b.warm; p.ljus = b.ljus; p.rorelse = b.rorelse; p.cutoff = b.cutoff; p.reso = b.reso;
+        const auto r = render (p, { { 0, 45, true }, { 0, 57, true }, { 0, 60, true }, { 0, 64, true } }, 16.0, 120.0, true);
+        const auto s = stats (r, 4, 16);
+        char t[160]; std::snprintf (t, sizeof t, "%-28s rms %5.1f topp %5.1f cpu %.0f%%", b.name, db (s.rms), db (s.peak), 100.0 * r.cpu / r.seconds);
+        check (s.finite && s.peak <= 1.0f && db (s.rms) > -28.0 && db (s.rms) < -11.0 && b.hits <= b.steps && b.change >= 4 && b.change <= 60 && b.fb <= 0.9f, t);
+    }
+}
 } // namespace
 
 int main (int argc, char** argv)
 {
     std::string wavDir;
+    int partK = 0, partN = 1;
     for (int i = 1; i < argc; ++i) if (! std::strcmp (argv[i], "--wav-dir") && i + 1 < argc) wavDir = argv[++i];
+        else if (! std::strcmp (argv[i], "--part") && i + 1 < argc) std::sscanf (argv[++i], "%d/%d", &partK, &partN);
+    // --part K/N: presets delas i N, låtformen körs i del 1 och resten i del 0 (för parallell körning)
+    presetTests (partK, partN);
+    if (partK == 1 || partN == 1) songTests();
+    if (partK > 0) { std::printf ("%s (%d fel)\n", failures ? "MISSLYCKADES" : "Alla tester OK", failures); return failures ? 1 : 0; }
 
     const double bpm = 70.0;
     const auto prog = progression();
@@ -208,7 +339,7 @@ int main (int argc, char** argv)
 
     // Stems: skrivs, är ändliga, och påverkar inte huvudmixen
     {
-        Engine e1, e2; e1.p = base; e2.p = base; e1.prepare (kSr); e2.prepare (kSr);
+        Engine e1, e2; e1.p = base; e1.p.hits = 16; e2.p = e1.p; e1.prepare (kSr); e2.prepare (kSr);
         Transport tt; tt.valid = true; tt.playing = true; tt.bpm = 70;
         e1.setTransport (tt); e2.setTransport (tt);
         for (int nn : { 45, 57, 60, 64 }) { e1.noteOn (nn); e2.noteOn (nn); }
@@ -240,7 +371,7 @@ int main (int argc, char** argv)
             Transport tt; tt.valid = true; tt.playing = true; tt.bpm = 80; e->setTransport (tt);
             for (int nn : { 45, 57, 60, 64, 67 }) e->noteOn (nn);
             Result res; const int n = (int) (secs * kSr); res.l.resize ((size_t) n); res.r.resize ((size_t) n); res.seconds = secs;
-            for (int pos = 0; pos < n; pos += kBlock) { e->setTransport (tt); e->render (res.l.data() + pos, res.r.data() + pos, std::min (kBlock, n - pos)); }
+            for (int pos = 0; pos < n; pos += kBlock) { tt.ppq = pos / kSr * tt.bpm / 60.0; e->setTransport (tt); e->render (res.l.data() + pos, res.r.data() + pos, std::min (kBlock, n - pos)); }
             return res;
         };
         Params q = base; q.pulseSample = true; q.pulseLvl = 0.6f; q.dens = 1.0f; q.fieldSmp = 0.8f; q.wind = 0;
@@ -248,10 +379,11 @@ int main (int argc, char** argv)
         check (stats (s1).finite && stats (s1).peak <= 1.0f, "ljudluckor: inga NaN, ingen klippning");
         check (s1.l == s2.l, "ljudluckor: deterministiskt");
         check (s1.l != s0.l && stats (s1, 2, 12).rms > stats (s0, 2, 12).rms, "ljudluckor: fält- och pulsljud hörs");
-        Params lo = base; lo.cutoff = 300.0f; lo.reso = 0.2f;
-        auto f0 = run (base, 8.0, false), f1 = run (lo, 8.0, false);
+        Params br = base; br.ljus = 0.9f; br.hits = 16; br.pulseLvl = 0.6f;      // ljust ljud, så att det finns diskant att dämpa
+        Params lo = br; lo.cutoff = 300.0f; lo.reso = 0.2f;
+        auto f0 = run (br, 8.0, false), f1 = run (lo, 8.0, false);
         auto hf = [] (const Result& r) { double a = 0; for (size_t i = 1; i < r.l.size(); ++i) { const double d = r.l[i] - r.l[i - 1]; a += d * d; } return a; };
-        check (hf (f1) < hf (f0) * 0.5, "filter: låg cutoff dämpar diskanten");
+        check (hf (f1) < hf (f0) * 0.5, "filter: låg cutoff dämpar diskanten (" + std::to_string (hf (f1) / hf (f0)) + ")");
         Params rs = base; rs.cutoff = 800.0f; rs.reso = 1.0f; rs.warm = 1.0f;
         auto f2 = run (rs, 8.0, true);
         check (stats (f2).finite && stats (f2).peak <= 1.0f, "filter: max resonans är stabil");

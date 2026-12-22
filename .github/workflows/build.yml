@@ -51,6 +51,9 @@ jobs:
           mkdir -p out
           ./build/EngineTest --wav-dir out
 
+      - name: Plugintester (sparat läge, egna presets, låten som MIDI)
+        run: xvfb-run -a ./build/Mdl4Shot_artefacts/Release/Mdl4Shot --test
+
       - name: Skärmdump (linux, riktig JUCE-rendering, skrivs i loggen)
         continue-on-error: true
         run: |

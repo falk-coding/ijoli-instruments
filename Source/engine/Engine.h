@@ -2,6 +2,7 @@
 // mdl4 – generativ ambientmotor. Ingen JUCE: samma kod används av pluginet och av testerna.
 // Tonmaterialet = de MIDI-toner som hålls (eller ligger kvar via Latch).
 #include "Dsp.h"
+#include "../music/Pulse.h"
 #include <array>
 #include <atomic>
 
@@ -36,6 +37,7 @@ struct Params
     int byte = 0;      // 0 glid, 1 direkt, 2 nästa takt
     bool latch = false;   // av som standard: tyst när inga tangenter hålls
     int oktav = 0;     // 0 fri, 1 strikt
+    int arrForm = 0;   // låtform (falk::arr), 0 = av. Gäller bara när DAW:en spelar.
 };
 
 struct Transport
@@ -43,6 +45,7 @@ struct Transport
     bool valid = false, playing = false;
     double bpm = 70.0, ppq = 0.0;
     int beatsPerBar = 4;
+    double barPpq = 4.0, arrStart = 0.0, arrEnd = 0.0;   // låtformens gränser (arrEnd <= arrStart = inget slut)
 };
 
 class Engine
@@ -54,6 +57,7 @@ public:
     void noteOn (int note);
     void noteOff (int note);
     void allNotesOff();
+    void setSustain (bool down);           // pedal (CC64): släppta toner ligger kvar tills pedalen går upp
     // Byt ljud i luckorna (trådsäkert; pekaren måste leva tills nästa byte + ett block).
     void setFieldSample (const SampleBuf* s) { fieldNext.store (s, std::memory_order_release); }
     void setPulseSample (const SampleBuf* s) { pulseNext.store (s, std::memory_order_release); }
@@ -66,6 +70,8 @@ public:
     // För GUI/tester: tonmaterial och toner som låter (bitmask per MIDI-not).
     std::array<std::atomic<bool>, 128> material {};
     std::array<std::atomic<bool>, 128> sounding {};
+    struct PulseLog { long long step; pulse::Hit hit; };
+    std::vector<PulseLog>* pulseLog = nullptr;    // bara för tester
 
 private:
     static constexpr int kCtl = 32;           // kontrollhastighet i sampel
@@ -82,6 +88,8 @@ private:
     // MIDI / tonmaterial
     std::array<bool, 128> keys {};
     std::array<bool, 128> mat {};
+    std::array<bool, 128> sus {};
+    bool sustain = false;
     int keysDown = 0;
     bool matDirty = false, pendingBar = false;
     long long lastBar = -1;
@@ -90,6 +98,13 @@ private:
     void buildCands();
     void applyMaterial (bool instant);
     void resetGenerative();
+
+    // låtform: lagrens nivåer per del. Allt exakt 1 (och 0) när formen är av, så att ljudet är oförändrat.
+    struct SongMix { float drone = 1, sub = 1, pad = 1, field = 1, room = 1, vol = 1, bright = 0; };
+    SongMix sm;
+    bool songOn = false;
+    falk::arr::Section section (double ppq) const;
+    static SongMix songTarget (const falk::arr::Section&);
 
     float gate = 0.0f;           // mjuk till/från när tonmaterial finns
 
@@ -113,7 +128,7 @@ private:
     Bell bells[kBells];
     Svf pulseFL, pulseFR;
     void pulseStep (long long step);
-    void trigBell (int note, float vel, int delay);
+    void trigBell (const pulse::Hit&);
 
     // fält
     Pink pinkA, pinkB, pinkC, pinkD, pinkE;

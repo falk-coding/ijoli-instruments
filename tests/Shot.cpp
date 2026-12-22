@@ -1,7 +1,9 @@
 // Skärmdump av pluginets riktiga fönster (JUCE-rendering) – för granskning i CI.
-// Kör: <Shot> <fil.png> [not1 not2 ...]   (spelar noterna en stund så att displayen visar dem)
+// Kör: <Shot> --test (tester av pluginlagret) eller <Shot> <fil.png> [--page] [not1 not2 ...]   (spelar noterna en stund så att displayen visar dem)
 #include "../Source/plugin/PluginProcessor.h"
+#include "PluginTest.h"
 #include <iostream>
+#include "../Source/ui/ChordPage.h"
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
 
@@ -9,6 +11,7 @@ int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
     if (argc < 2) { std::cerr << "ange filnamn" << std::endl; return 1; }
+    if (juce::String (argv[1]) == "--test") return plugintest::run();
     const auto file = juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]);
 
     std::unique_ptr<juce::AudioProcessor> proc (createPluginFilter());
@@ -16,11 +19,25 @@ int main (int argc, char** argv)
     proc->prepareToPlay (48000.0, 512);
     juce::AudioBuffer<float> buf (proc->getTotalNumOutputChannels(), 512);
     juce::MidiBuffer midi;
-    for (int i = 2; i < argc; ++i) midi.addEvent (juce::MidiMessage::noteOn (1, juce::String (argv[i]).getIntValue(), (juce::uint8) 100), 0);
+    bool page = false;
+    for (int i = 2; i < argc; ++i) if (juce::String (argv[i]) == "--page") page = true;
+    for (int i = 2; i < argc; ++i) if (argv[i][0] != '-') midi.addEvent (juce::MidiMessage::noteOn (1, juce::String (argv[i]).getIntValue(), (juce::uint8) 100), 0);
     for (int b = 0; b < 200; ++b) { proc->processBlock (buf, midi); midi.clear(); }
 
     std::unique_ptr<juce::AudioProcessorEditor> ed (proc->createEditor());
     ed->setVisible (true);
+    if (page)
+    {
+        auto& p = dynamic_cast<Mdl4Processor&> (*proc);
+        auto* form = p.apvts.getParameter ("arrForm");
+        form->setValueNotifyingHost (form->convertTo0to1 (1.0f));
+        std::function<void (juce::Component*)> open = [&] (juce::Component* c)
+        {
+            if (dynamic_cast<mdl4::ui::ChordPage*> (c) != nullptr) c->setVisible (true);
+            for (auto* k : c->getChildren()) open (k);
+        };
+        open (ed.get());
+    }
     for (int i = 0; i < 20; ++i) { juce::MessageManager::getInstance()->runDispatchLoopUntil (20); proc->processBlock (buf, midi); }
     const auto image = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
     file.deleteFile();
