@@ -103,6 +103,17 @@ tags: polyrhythm polymeter hypnotic rhythm 4:3 polyrytm hypnotisk rytm
 
 Start from {Four Against Three}. Two lanes are often enough.
 
+# Let several SH-812 drift apart and meet again
+tags: polymeter trio meet instances different lengths drift phase trance hypnotic ambient polymeter mötas möts olika längd trans flera
+1. Load SH-812 three times and pick one trio, for example {Far North 16}, {Far North 7} and {Far North 9}.
+2. Hold the same key on all three, for example A3.
+3. Start your DAW from bar 1. They meet again at bar 64.
+4. Make your big changes there: open a filter, bring in a new bass.
+
+Your own trio: give each one its own **Steps**, and set **Meet every** to the same number in all. The display tells you if the pattern comes out even. If not, **USE** picks the nearest length that does. Leave it, and the pattern is cut short at the meet.
+
+Lengths that go well together: 16, 7 and 9 meet every 63 bars. 16, 5 and 7 every 35. 16, 9 and 15 every 45. The big one is {Glass Tide 63}.
+
 # Move the notes to my DAW
 tags: export midi drag clip reason exportera midi dra klipp
 1. Set the length with your DAW locators, or with From/To.

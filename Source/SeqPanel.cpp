@@ -33,6 +33,20 @@ int StepGrid::laneLength (int row) const
     return s.length;
 }
 
+bool StepGrid::needsPages() const
+{
+    const auto s = processor.currentSeqSettings();
+    return std::max ({ s.length, s.accentLength, s.gateLength }) > seq::baseSteps;
+}
+
+int StepGrid::playingPage() const
+{
+    const auto step = processor.getCurrentStep();
+    const auto s = processor.currentSeqSettings();
+    return step >= 0 ? (int) (seq::cycleStep (step, s) % s.length) / seq::baseSteps : -1;
+}
+
+// step = kolumnen på sidan (0-31).
 juce::Rectangle<float> StepGrid::cell (int row, int step) const
 {
     float total = 0.0f;
@@ -43,16 +57,16 @@ juce::Rectangle<float> StepGrid::cell (int row, int step) const
     for (int r = 0; r < row; ++r)
         y += h * rowWeights[r] / total;
 
-    const float colW = (float) (getWidth() - labelWidth) / (float) seq::maxSteps;
+    const float colW = (float) (getWidth() - labelWidth) / (float) seq::baseSteps;
     return { (float) labelWidth + (float) step * colW, y, colW, h * rowWeights[row] / total };
 }
 
 int StepGrid::stepAt (float x) const
 {
-    const float colW = (float) (getWidth() - labelWidth) / (float) seq::maxSteps;
+    const float colW = (float) (getWidth() - labelWidth) / (float) seq::baseSteps;
     if (x < (float) labelWidth)
         return -1;
-    return juce::jlimit (0, seq::maxSteps - 1, (int) ((x - (float) labelWidth) / colW));
+    return page * seq::baseSteps + juce::jlimit (0, seq::baseSteps - 1, (int) ((x - (float) labelWidth) / colW));
 }
 
 int StepGrid::rowAt (float y) const
@@ -66,7 +80,8 @@ int StepGrid::rowAt (float y) const
 void StepGrid::paint (juce::Graphics& g)
 {
     auto& pat = processor.getPattern();
-    const auto step = processor.getCurrentStep();
+    const auto rawStep = processor.getCurrentStep();
+    const auto step = rawStep >= 0 ? seq::cycleStep (rawStep, processor.currentSeqSettings()) : rawStep;
 
     g.setFont (panelFont (12.0f).withExtraKerningFactor (0.08f));
 
@@ -81,10 +96,11 @@ void StepGrid::paint (juce::Graphics& g)
         const int len = laneLength (row);
         const int playIdx = step >= 0 ? (int) (step % len) : -1;
 
-        for (int i = 0; i < seq::maxSteps; ++i)
+        for (int col = 0; col < seq::baseSteps; ++col)
         {
+            const int i = page * seq::baseSteps + col;
             const auto idx = (size_t) i;
-            const auto r = cell (row, i).reduced (1.5f);
+            const auto r = cell (row, col).reduced (1.5f);
             const bool inLane = i < len;
             const float alpha = inLane ? 1.0f : 0.28f;
 
@@ -233,6 +249,66 @@ void StepGrid::updatePlayhead()
 }
 
 //==============================================================================
+StepsControl::StepsControl (juce::AudioProcessorValueTreeState& apvts, const char* baseId, const char* extraId, const juce::String& text)
+    : base (*apvts.getParameter (baseId)), extra (*apvts.getParameter (extraId))
+{
+    label.setText (text.toUpperCase(), juce::dontSendNotification);
+    label.setJustificationType (juce::Justification::centred);
+    label.setFont (panelFont (11.0f).withExtraKerningFactor (0.06f));
+    label.setColour (juce::Label::textColourId, colours::dimText);
+    label.setInterceptsMouseClicks (false, false);
+    addAndMakeVisible (label);
+
+    slider.setName (baseId);
+    slider.setColour (juce::Slider::rotarySliderFillColourId, colours::accent2);
+    slider.setRange (1.0, (double) seq::maxSteps, 1.0);
+    slider.setDoubleClickReturnValue (true, 16.0);
+    slider.setPopupDisplayEnabled (true, true, nullptr, 1500);
+    slider.setMouseDragSensitivity (260);
+    slider.setTooltip (base.getName (64) + ", 1 to 64 (double-click = default)");
+    addAndMakeVisible (slider);
+
+    baseAttachment = std::make_unique<juce::ParameterAttachment> (base, [this] (float) { read(); });
+    extraAttachment = std::make_unique<juce::ParameterAttachment> (extra, [this] (float) { read(); });
+    slider.onDragStart = [this] { dragging = true; baseAttachment->beginGesture(); extraAttachment->beginGesture(); };
+    slider.onDragEnd = [this] { baseAttachment->endGesture(); extraAttachment->endGesture(); dragging = false; };
+    slider.onValueChange = [this] { write ((int) slider.getValue()); };
+    read();
+}
+
+void StepsControl::read()
+{
+    if (! writing)
+        slider.setValue (base.convertFrom0to1 (base.getValue()) + extra.convertFrom0to1 (extra.getValue()), juce::dontSendNotification);
+}
+
+void StepsControl::write (int steps)
+{
+    const juce::ScopedValueSetter<bool> guard (writing, true);
+    const auto b = (float) std::min (steps, seq::baseSteps), x = (float) std::max (0, steps - seq::baseSteps);
+    if (dragging)
+    {
+        baseAttachment->setValueAsPartOfGesture (b);
+        extraAttachment->setValueAsPartOfGesture (x);
+    }
+    else
+    {
+        baseAttachment->setValueAsCompleteGesture (b);
+        extraAttachment->setValueAsCompleteGesture (x);
+    }
+}
+
+void StepsControl::setSteps (int steps) { slider.setValue (steps, juce::sendNotificationSync); }
+
+void StepsControl::resized()
+{
+    auto r = getLocalBounds();
+    label.setBounds (r.removeFromBottom (17));
+    const int size = std::min (r.getWidth(), r.getHeight());
+    slider.setBounds (r.withSizeKeepingCentre (size, size));
+}
+
+//==============================================================================
 DragBox::DragBox (Sh812Processor& p) : processor (p)
 {
     setMouseCursor (juce::MouseCursor::DraggingHandCursor);
@@ -309,6 +385,13 @@ SeqPanel::SeqPanel (Sh812Processor& p) : processor (p), grid (p), poly (p), drag
     {
         controls.push_back (std::make_unique<Control> (processor.apvts, id, label, colours::accent2, isChoice));
         addAndMakeVisible (*controls.back());
+        controlOrder.push_back (controls.back().get());
+    };
+    auto addSteps = [this] (const char* id, const char* extraId, const char* label)
+    {
+        stepControls.push_back (std::make_unique<StepsControl> (processor.apvts, id, extraId, label));
+        addAndMakeVisible (*stepControls.back());
+        controlOrder.push_back (stepControls.back().get());
     };
 
     add (pid::seqMode, "Mode", true);
@@ -317,9 +400,9 @@ SeqPanel::SeqPanel (Sh812Processor& p) : processor (p), grid (p), poly (p), drag
     add (pid::seqGate, "Gate", false);
     add (pid::arpOrder, "Arp", true);
     add (pid::arpOctaves, "Octaves", false);
-    add (pid::seqLength, "Steps", false);
-    add (pid::seqAccLen, "Acc steps", false);
-    add (pid::seqGateLen, "Gate steps", false);
+    addSteps (pid::seqLength, pid::seqLengthX, "Steps");
+    addSteps (pid::seqAccLen, pid::seqAccLenX, "Acc steps");
+    addSteps (pid::seqGateLen, pid::seqGateLenX, "Gate steps");
     add (pid::seqLatch, "Latch", true);
     add (pid::seqMidiOut, "MIDI out", true);
     add (pid::polyOn, "Polyrhythm", true);
@@ -390,6 +473,43 @@ SeqPanel::SeqPanel (Sh812Processor& p) : processor (p), grid (p), poly (p), drag
     setupLabel (hitsLabel, "Hits");
     setupLabel (rotateLabel, "Rot");
 
+    setupLabel (meetLabel, "MEET EVERY");
+    meetLabel.setFont (panelFont (12.0f).withExtraKerningFactor (0.08f));
+    const juce::String meetTip ("The pattern starts over from step 1 this often, counted from bar 1. Set the same number in every SH-812, and different pattern lengths always meet again.");
+    meetLabel.setTooltip (meetTip);
+    meetBars.setTooltip (meetTip);
+    meetBars.setTextBoxStyle (juce::Slider::TextBoxLeft, false, 66, 22);
+    meetBars.setIncDecButtonsMode (juce::Slider::incDecButtonsDraggable_Vertical);
+    meetAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (processor.apvts, pid::meetBars, meetBars);
+    addAndMakeVisible (meetBars);
+    meetInfo.setFont (monoFont (11.5f));
+    meetInfo.setColour (juce::Label::backgroundColourId, colours::dispGlass);
+    meetInfo.setColour (juce::Label::textColourId, colours::dispOn);
+    meetInfo.setMinimumHorizontalScale (0.8f);
+    addAndMakeVisible (meetInfo);
+    meetFix.setTooltip ("Changes Steps to the nearest length that comes out even");
+    meetFix.onClick = [this]
+    {
+        if (meetSuggestion <= 0)
+            return;
+        // Accenter och gate följer med om de hade samma längd som mönstret.
+        const auto s = processor.currentSeqSettings();
+        const int target = meetSuggestion;
+        if (s.accentLength == s.length) stepControls[1]->setSteps (target);
+        if (s.gateLength == s.length)   stepControls[2]->setSteps (target);
+        stepControls[0]->setSteps (target);
+        refreshMeet();
+    };
+    addChildComponent (meetFix);
+    for (auto* b : { &pageA, &pageB })
+    {
+        b->setClickingTogglesState (true);
+        b->setRadioGroupId (812);
+        b->setTooltip ("Show steps 1-32 or 33-64. The dot shows where the pattern is playing.");
+        b->onClick = [this, b] { grid.setPage (b == &pageB ? 1 : 0); refreshMeet(); };
+        addChildComponent (*b);
+    }
+
     bypassLabel.setText ("Sequencer off - the clip is in your DAW", juce::dontSendNotification);
     bypassLabel.setFont (panelFont (14.0f));
     bypassLabel.setColour (juce::Label::textColourId, colours::lampRed);
@@ -397,9 +517,9 @@ SeqPanel::SeqPanel (Sh812Processor& p) : processor (p), grid (p), poly (p), drag
     reenableButton.onClick = [this] { processor.reenableSequencer(); };
     addChildComponent (reenableButton);
 
-    euclidHits.setRange (0.0, 32.0, 1.0);
+    euclidHits.setRange (0.0, (double) seq::maxSteps, 1.0);
     euclidHits.setValue (5.0, juce::dontSendNotification);
-    euclidRotate.setRange (0.0, 31.0, 1.0);
+    euclidRotate.setRange (0.0, (double) seq::maxSteps - 1.0, 1.0);
     for (auto* s : { &euclidHits, &euclidRotate })
     {
         s->setTextBoxStyle (juce::Slider::TextBoxLeft, false, 30, 22);
@@ -436,6 +556,7 @@ void SeqPanel::bindState()
     if (! st.hasProperty ("exportTo"))    st.setProperty ("exportTo", 17, nullptr);
 
     updatePolyVisibility();
+    refreshMeet();
     poly.repaint();
     rangeMode.getSelectedIdAsValue().referTo (st.getPropertyAsValue ("exportRange", nullptr));
     fromBar.getValueObject().referTo (st.getPropertyAsValue ("exportFrom", nullptr));
@@ -503,12 +624,23 @@ void SeqPanel::resized()
     r.removeFromRight (10);
 
     auto controlRow = r.removeFromTop (66);
-    const int w = controlRow.getWidth() / (int) controls.size();
-    for (auto& c : controls)
+    const int w = controlRow.getWidth() / (int) controlOrder.size();
+    for (auto* c : controlOrder)
         c->setBounds (controlRow.removeFromLeft (w));
     r.removeFromTop (4);
-    grid.setBounds (r);
     poly.setBounds (r);
+    auto meetRow = r.removeFromBottom (26).withTrimmedTop (3);
+    meetLabel.setBounds (meetRow.removeFromLeft (78));
+    meetBars.setBounds (meetRow.removeFromLeft (118).reduced (2, 0));
+    meetRow.removeFromLeft (4);
+    pageB.setBounds (meetRow.removeFromRight (56));
+    meetRow.removeFromRight (3);
+    pageA.setBounds (meetRow.removeFromRight (56));
+    meetRow.removeFromRight (4);
+    meetFix.setBounds (meetRow.removeFromRight (66));
+    meetRow.removeFromRight (4);
+    meetInfo.setBounds (meetRow);
+    grid.setBounds (r);
 
     // LÅT (Song) överst i högerkolumnen.
     songArea = right.removeFromTop (60);
@@ -575,16 +707,72 @@ void SeqPanel::updatePolyVisibility()
     grid.setVisible (! on);
     poly.setVisible (on);
     for (juce::Component* c : { (juce::Component*) &euclidHits, (juce::Component*) &euclidRotate, (juce::Component*) &hitsLabel,
-                                (juce::Component*) &rotateLabel, (juce::Component*) &euclidButton, (juce::Component*) &initButton })
+                                (juce::Component*) &rotateLabel, (juce::Component*) &euclidButton, (juce::Component*) &initButton,
+                                (juce::Component*) &meetLabel, (juce::Component*) &meetBars, (juce::Component*) &meetInfo })
         c->setVisible (! on);
     for (auto& b : ratioButtons)
         b->setVisible (on);
     repaint();
 }
 
+// Texten i Meet-raden: när mötet kommer, och om mönstret går jämnt upp.
+void SeqPanel::refreshMeet()
+{
+    const auto s = processor.currentSeqSettings();
+    const bool grids = ! polyVisible;
+    const bool pages = grids && grid.needsPages();
+    if (! pages)
+        grid.setPage (0);
+    const int playing = grid.playingPage();
+    const juce::String dot = juce::String::fromUTF8 (" \xe2\x80\xa2");
+    pageA.setButtonText (playing == 0 ? "1-32" + dot : juce::String ("1-32"));
+    pageB.setButtonText (playing == 1 ? "33-64" + dot : juce::String ("33-64"));
+    pageA.setToggleState (grid.getPage() == 0, juce::dontSendNotification);
+    pageB.setToggleState (grid.getPage() == 1, juce::dontSendNotification);
+    pageA.setVisible (pages);
+    pageB.setVisible (pages);
+
+    const auto fit = seq::meetFit (s);
+    juce::String text;
+    int suggestion = 0;
+    const juce::String steps (s.length);
+    if (s.mode != seq::Mode::seq && s.mode != seq::Mode::arp)
+        text = "Sequencer is off";
+    else if (s.meetPpq <= 0.0)
+    {
+        const int bars = seq::barsUntilDownbeat (s);
+        text = steps + " steps: back on the bar line " + (bars == 1 ? juce::String ("every bar")
+                                                          : bars > 1 ? "every " + juce::String (bars) + " bars" : juce::String ("very rarely"));
+    }
+    else
+    {
+        const int meet = juce::roundToInt (s.meetPpq / s.barPpq);
+        const double at = std::max (0.0, processor.getCurrentPpq());
+        text = "Next meet: bar " + juce::String ((juce::int64) (std::floor (at / s.meetPpq + 1.0e-9) + 1.0) * meet + 1) + ". ";
+        if (! fit.grid)
+            text << "This Rate misses the bar line";
+        else if (fit.length)
+            text << steps << " steps come out even";
+        else
+        {
+            text << steps << " steps are cut short there";
+            suggestion = fit.suggestion;
+        }
+    }
+    if (meetInfo.getText() != text)
+        meetInfo.setText (text, juce::dontSendNotification);
+    if (suggestion != meetSuggestion)
+    {
+        meetSuggestion = suggestion;
+        meetFix.setButtonText ("USE " + juce::String (suggestion));
+    }
+    meetFix.setVisible (grids && suggestion > 0);
+}
+
 void SeqPanel::refresh()
 {
     updatePolyVisibility();
+    refreshMeet();
     if (polyVisible)
         poly.refresh();
     else

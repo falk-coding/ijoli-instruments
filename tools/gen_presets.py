@@ -408,7 +408,79 @@ add("Endless Descent", "Ambient", PAD, osc2Semi=12, osc3Semi=-12, mixOsc3=0.6, l
 
 assert len(P) == 60, len(P)
 BANK2 = list(P)
-P = BANK1 + BANK2
+P.clear()
+
+# ================================================================ v2.2: trior (PresetBank3.inc)
+# Tre presets som spelas samtidigt i var sin instans, på samma tangent. Längderna möts var meetBars:e takt.
+# Namnet slutar med mönsterlängden. Alla toner ur a-moll pentatonisk (0 3 5 7 10 från grundtonen).
+
+
+def trio(steps, meet, **kw):
+    out = dict(seqMode=SEQ, seqRate=R16, meetBars=meet)
+    for k in ("seqLength", "seqAccLen", "seqGateLen"):      # accenter och gate följer mönstret, så att steg 1 alltid betonas
+        out[k] = min(steps, 32)
+        out[k + "X"] = max(0, steps - 32)
+    out.update(kw)
+    return out
+
+
+def sparse(length, notes):
+    return " ".join(notes.get(i, ".") for i in range(length))
+
+
+GLASS = dict(KEYS, osc1Wave=SIN, osc2Wave=SIN, osc2Semi=12, osc2Fine=4, mixOsc2=0.25, aDecay=2.6, aRelease=2.2, ampVel=0.6,
+             cutoff=3200, filterEnv=0.1, reverbMix=0.5, spread=0.4)
+LOW = dict(aAttack=0.004, aDecay=1.4, aSustain=0.0, aRelease=0.6, spread=0.0, osc1Wave=TRI, osc2Wave=SAW, osc2Semi=-12, osc2Fine=3,
+           mixOsc2=0.35, mixSub=0.25, cutoff=420, resonance=0.25, filterEnv=0.3, fDecay=0.5, fSustain=0.0, filterVel=0.5, ampVel=0.5,
+           warmth=0.3, reverbMix=0.18)
+
+add("Far North 16", "Trio", LOW, "-12! . . . . . -5 . . . -12 . . . . .", **trio(16, 63), lfo2Rate=0.03, **mods((LFO2, CUT, 0.2)))
+add("Far North 7", "Trio", PLUCK, "0! . 7 . . 3 .", **trio(7, 63), osc1Wave=TRI, osc2Wave=TRI, osc2Semi=12, mixOsc2=0.2, aDecay=0.9,
+    aRelease=0.8, cutoff=900, resonance=0.3, delaySync=D8D, delayMix=0.35, delayFb=0.5, reverbMix=0.35, lfo2Rate=0.021,
+    **mods((LFO2, CUT, 0.35), (LFO2, PAN, 0.3)))
+add("Far North 9", "Trio", GLASS, "12! . . . 10 . . 15?80 .", **trio(9, 63), delaySync=D4, delayMix=0.3, delayFb=0.55, lfo2Rate=0.037,
+    **mods((LFO2, PAN, -0.5)))
+
+add("Glass Tide 16", "Trio", LOW, "-12!_ . . . . . . . -12_ . . . -9 . . .", **trio(16, 63), aAttack=0.06, aDecay=2.4, osc2Wave=TRI,
+    cutoff=320, chorus=1, lfo2Rate=0.025, **mods((LFO2, CUT, 0.25)))
+add("Glass Tide 7", "Trio", PLUCK, "0! . . 7 . 10 .", **trio(7, 63), filterType=PBP, cutoff=700, resonance=0.45, aDecay=0.7, delaySync=D8D,
+    delayMix=0.4, delayFb=0.55, reverbMix=0.4, lfo2Rate=0.03, **mods((LFO2, CUT, 0.4)))
+add("Glass Tide 63", "Trio", GLASS, sparse(63, {0: "12!", 5: "15", 11: "19", 14: "17", 22: "12", 27: "10", 33: "15", 38: "22", 40: "19",
+                                              47: "17", 52: "12", 58: "10"}), **trio(63, 63), delaySync=D4D, delayMix=0.35, delayFb=0.6,
+    reverbMix=0.6, lfo2Rate=0.02, **mods((RAND, PAN, 0.7)))
+
+add("Signal Fires 16", "Trio", LOW, "-12! . . -12 . . -12 . . . -12 . . -5 . .", **trio(16, 35), aDecay=0.5, drive=0.45, cutoff=300,
+    resonance=0.45, filterEnv=0.5, fDecay=0.2, lfo2Rate=0.04, **mods((LFO2, CUT, 0.3)))
+add("Signal Fires 5", "Trio", PLUCK, "0! . 7 . .", **trio(5, 35), osc1Wave=SQ, osc1PW=0.3, mixOsc2=0.0, cutoff=600, resonance=0.5,
+    delaySync=D16D, delayMix=0.3, delayFb=0.5, reverbMix=0.25, lfo2Rate=0.033, **mods((LFO2, CUT, 0.4), (LFO1, PW, 0.3)), lfoRate=0.2)
+add("Signal Fires 7", "Trio", PLUCK, "12! . . 10 . . 3", **trio(7, 35), osc1Wave=TRI, osc2Wave=SQ, osc2Semi=12, mixOsc2=0.15, cutoff=1300,
+    delaySync=D8D, delayMix=0.35, delayFb=0.5, reverbMix=0.35, lfo2Rate=0.027, **mods((LFO2, PAN, 0.6), (LFO2, CUT, -0.25)))
+
+add("Deep Field 16", "Trio", LOW, "-12!_ . . . . . . . . . -5 . . . . .", **trio(16, 45), osc1Wave=SIN, aAttack=0.03, aDecay=2.8, mixSub=0.4,
+    cutoff=260, reverbMix=0.3, lfo2Rate=0.022, **mods((LFO2, CUT, 0.2)))
+add("Deep Field 9", "Trio", PLUCK, "0! . . 3 . 7 . . .", **trio(9, 45), filterType=PLP, cutoff=500, resonance=0.4, aDecay=1.1, mixNoise=0.05,
+    delaySync=D8D, delayMix=0.35, delayFb=0.6, reverbMix=0.45, lfo2Rate=0.031, **mods((LFO2, CUT, 0.4)))
+add("Deep Field 15", "Trio", GLASS, "12! . . . 19 . . 15 . . . 10 . . .", **trio(15, 45), osc2Semi=19, osc2Fine=0, delaySync=D4, delayMix=0.35,
+    delayFb=0.6, lfo2Rate=0.026, **mods((RAND, PAN, 0.6)))
+
+assert len(P) == 12, len(P)
+# Balansen inom triorna: basen bär, klockorna ligger bakom (dB, mätt på summan i testMeet).
+TRIO_LEVEL = {'Far North 16': -1.5,
+              'Far North 7': -7.0,
+              'Far North 9': -12.0,
+              'Glass Tide 16': -2.0,
+              'Glass Tide 7': 3.0,
+              'Glass Tide 63': -10.5,
+              'Signal Fires 16': -1.5,
+              'Signal Fires 5': -8.0,
+              'Signal Fires 7': -6.0,
+              'Deep Field 16': -2.5,
+              'Deep Field 9': -7.0,
+              'Deep Field 15': -12.0}
+for p in P:
+    p[3]['master'] = TRIO_LEVEL[p[0]]
+BANK3 = list(P)
+P = BANK1 + BANK2 + BANK3
 names = [p[0] for p in P]
 assert len(set(names)) == len(names), "dubbla namn"
 
@@ -433,7 +505,7 @@ def write(bank, filename):
         vals = dict(base)
         vals.update(kw)
         if name in LEVELS:
-            vals["master"] = round(max(-30.0, min(6.0 if bank is BANK2 else 3.0, vals.get("master", -6.0) + LEVELS[name])), 1)
+            vals["master"] = round(max(-30.0, min(3.0 if bank is BANK1 else 6.0, vals.get("master", -6.0) + LEVELS[name])), 1)
         body = ", ".join("{ %s, %s }" % (key(k), fmt(v)) for k, v in vals.items())
         pat = ', "%s"' % pattern if pattern else ""
         lines.append('        { "%s", "%s", { %s }%s },\n' % (name, cat, body, pat))
@@ -449,3 +521,4 @@ def key(k):
 
 write(BANK1, "PresetBank.inc")
 write(BANK2, "PresetBank2.inc")
+write(BANK3, "PresetBank3.inc")

@@ -72,11 +72,13 @@ sh812::seq::Settings Sh812Processor::currentSeqSettings() const
     s.gateScale = params.seqGate->load();
     s.arpOrder = (ArpOrder) juce::jlimit (0, 4, (int) params.arpOrder->load());
     s.arpOctaves = (int) params.arpOctaves->load();
-    s.length = (int) params.seqLength->load();
-    s.accentLength = (int) params.seqAccLen->load();
-    s.gateLength = (int) params.seqGateLen->load();
+    auto steps = [] (const std::atomic<float>* base, const std::atomic<float>* extra) { return juce::jlimit (1, maxSteps, (int) base->load() + (int) extra->load()); };
+    s.length = steps (params.seqLength, params.seqLengthX);
+    s.accentLength = steps (params.seqAccLen, params.seqAccLenX);
+    s.gateLength = steps (params.seqGateLen, params.seqGateLenX);
 
     s.barPpq = hostTsNum.load() * 4.0 / juce::jmax (1, hostTsDen.load());
+    s.meetPpq = params.meetBars->load() * s.barPpq;
     s.evolve = params.songEvolve->load();
     s.fills = params.songFills->load();
     s.phraseBars = sh812::songPhraseBars ((int) params.songPhrase->load());

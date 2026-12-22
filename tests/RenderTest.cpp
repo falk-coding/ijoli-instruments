@@ -868,6 +868,156 @@ void testArrangement()
               << juce::String (lastTwo, 1) << " toner/takt, " << markers.size() << " markörer, live = export" << std::endl;
 }
 
+// v2.2: 64 steg, Meet och triorna.
+void testMeet()
+{
+    std::cout << "Meet:" << std::endl;
+    namespace seq = sh812::seq;
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
+    auto setParam = [] (Sh812Processor& pr, const char* id, float value)
+    {
+        auto* p = pr.apvts.getParameter (id);
+        p->setValueNotifyingHost (p->convertTo0to1 (value));
+    };
+    TestPlayHead ph;
+    juce::String why;
+    int ons = 0, offs = 0;
+
+    // Gamla parametrar har samma område som förut (automation), tilläggen är noll.
+    for (auto* id : { sh812::pid::seqLength, sh812::pid::seqAccLen, sh812::pid::seqGateLen })
+        check (std::abs (proc->apvts.getParameter (id)->convertFrom0to1 (1.0f) - 32.0f) < 0.01f, juce::String (id) + " har fått ett nytt område");
+    check (proc->currentSeqSettings().length == 16 && proc->currentSeqSettings().meetPpq <= 0.0, "Meet eller extra steg är inte av som standard");
+
+    // Ett sparat mönster med 32 steg (före v2.2): steg 33-64 upprepar det.
+    {
+        auto t = proc->getPattern().toTree();
+        t.setProperty ("on", juce::String::repeatedString ("10010110", 4), nullptr);
+        t.setProperty ("pitch", juce::String::repeatedString ("0 1 2 3 4 5 6 7 ", 4).trim(), nullptr);
+        proc->getPattern().fromTree (t);
+        bool ok = true;
+        for (size_t i = 0; i < 64; ++i)
+            ok = ok && proc->getPattern().on[i].load() == (juce::String ("10010110")[(int) i % 8] == '1') && proc->getPattern().pitch[i].load() == (int) i % 8;
+        check (ok, "ett gammalt mönster med 32 steg fortsätter inte i steg 33-64");
+    }
+
+    // 61 steg med möte var fjärde takt: börjar om på takt 5, 9 ... och export = uppspelning.
+    setParam (*proc, sh812::pid::seqMode, 2.0f);
+    setParam (*proc, sh812::pid::seqMidiOut, 1.0f);
+    setParam (*proc, sh812::pid::seqLength, 32.0f);
+    setParam (*proc, sh812::pid::seqLengthX, 29.0f);
+    setParam (*proc, sh812::pid::meetBars, 4.0f);
+    juce::StringArray tokens;
+    for (int i = 0; i < 61; ++i) tokens.add (juce::String (i % 24));
+    proc->getPattern().fromString (tokens.joinIntoString (" "));
+    const auto live = runTransport (*proc, ph, 12.0, { 48 }, ons, offs);
+    check (ons == offs, "Meet: hängande toner");
+    check (sameNotes (live, readMidiFile (proc->writeMidiExport (0.0, 48.0, "test-meet.mid"), 0.0), why), "Meet: export skiljer sig: " + why);
+    check (live.size() == 192, "Meet: fel antal toner (" + juce::String ((int) live.size()) + ")");
+    for (size_t i = 0; i < live.size(); ++i)
+        if (live[i].note != 48 + (int) (i % 64 % 61) % 24)
+        {
+            check (false, "Meet: fel ton på steg " + juce::String ((int) i));
+            break;
+        }
+
+    // Displayens räkning.
+    setParam (*proc, sh812::pid::meetBars, 63.0f);
+    auto fit = seq::meetFit (proc->currentSeqSettings());
+    check (fit.grid && ! fit.length && fit.suggestion == 63, "61 steg och 63 takter ska ge förslaget 63, inte " + juce::String (fit.suggestion));
+    {
+        seq::Settings s;
+        s.length = 7;
+        check (seq::barsUntilDownbeat (s) == 7, "7 steg är tillbaka på taktslaget efter 7 takter");
+        s.length = 16;
+        check (seq::barsUntilDownbeat (s) == 1, "16 steg är tillbaka varje takt");
+        s.stepPpq = 0.75; s.meetPpq = 4.0;
+        check (! seq::meetFit (s).grid, "punkterade åttondelar träffar inte varje takt");
+        // Alla rater, längder och möten: steget är aldrig negativt, ökar med ett och nollas exakt en gång per möte.
+        bool ok = true;
+        for (int rate = 0; rate < 8; ++rate)
+            for (double bar : { 4.0, 3.0, 3.5 })
+                for (int bars : { 1, 5, 63 })
+                {
+                    s.stepPpq = seq::rateToPpq (rate); s.meetPpq = bars * bar;
+                    const auto total = (int64_t) std::ceil (3.0 * s.meetPpq / s.stepPpq - 1.0e-6);
+                    int zeros = 0;
+                    for (int64_t n = 0; n < total; ++n)
+                    {
+                        const auto c = seq::cycleStep (n, s);
+                        zeros += c == 0;
+                        ok = ok && c >= 0 && (n == 0 || c == 0 || c == seq::cycleStep (n - 1, s) + 1);
+                    }
+                    ok = ok && zeros == 3;
+                }
+        check (ok, "cycleStep räknar fel för någon kombination");
+    }
+
+    // Triorna: tre instanser på samma tangent. De möts på varje möte och aldrig däremellan, och summan klipper inte.
+    std::vector<int> trio;
+    for (int i = 0; i < proc->getNumPrograms(); ++i)
+        if (sh812::getFactoryPresets()[(size_t) i].category == "Trio") trio.push_back (i);
+    check (trio.size() == 12, "fel antal trio-presets");
+    for (size_t t = 0; t + 2 < trio.size(); t += 3)
+    {
+        std::vector<seq::Settings> s;
+        juce::AudioBuffer<float> sum;
+        juce::String line;
+        for (size_t k = 0; k < 3; ++k)
+        {
+            proc->setCurrentProgram (trio[t + k]);
+            const auto name = proc->getProgramName (trio[t + k]);
+            s.push_back (proc->currentSeqSettings());
+            check (name.endsWith (" " + juce::String (s.back().length)), name + ": namnet stämmer inte med längden " + juce::String (s.back().length));
+            check (seq::meetFit (s.back()).length, name + ": går inte jämnt upp i mötet");
+            setParam (*proc, sh812::pid::seqMidiOut, 1.0f);
+            const auto notes = runTransport (*proc, ph, 18.0, { 57 }, ons, offs);
+            check (ons == offs && ons > 10, name + ": hängande toner eller för få");
+            check (sameNotes (notes, readMidiFile (proc->writeMidiExport (0.0, 72.0, "test-trio.mid"), 0.0), why), name + ": export skiljer sig: " + why);
+
+            // 24 takter ljud i 100 BPM.
+            ph.bpm = 100.0;
+            proc->setPlayHead (&ph);
+            proc->prepareToPlay (44100.0, 512);
+            const int total = (int) (24.0 * 4.0 * 0.6 * 44100.0);
+            if (sum.getNumSamples() == 0) { sum.setSize (2, total); sum.clear(); }
+            juce::AudioBuffer<float> b (2, 512);
+            juce::MidiBuffer midi;
+            float peak = 0.0f;
+            double sq = 0.0;
+            for (int pos = 0; pos + 512 <= total; pos += 512)
+            {
+                ph.ppq = pos / 44100.0 / 0.6;
+                ph.playing = true;
+                midi.clear();
+                if (pos == 0) midi.addEvent (juce::MidiMessage::noteOn (1, 57, 0.9f), 0);
+                b.clear();
+                proc->processBlock (b, midi);
+                peak = std::max (peak, b.getMagnitude (0, 512));
+                sq += std::pow (b.getRMSLevel (0, 0, 512), 2.0) * 512.0;
+                for (int ch = 0; ch < 2; ++ch) sum.addFrom (ch, pos, b, ch, 0, 512);
+            }
+            ph.playing = false;
+            ph.bpm = 120.0;
+            line << "  " << name << " topp " << juce::String (peak, 2) << " rms " << juce::String (std::sqrt (sq / total), 3);
+        }
+        const auto steps = (int64_t) std::llround (s[0].meetPpq / s[0].stepPpq);
+        check (std::abs (s[1].meetPpq - s[0].meetPpq) + std::abs (s[2].meetPpq - s[0].meetPpq) < 1.0e-9, "trion har olika möten");
+        int meets = 0;
+        for (int64_t n = 0; n < 3 * steps; ++n)
+        {
+            bool all = true;
+            for (const auto& x : s) all = all && seq::cycleStep (n, x) % x.length == 0;
+            meets += all;
+        }
+        check (meets == 3, "trion möts " + juce::String (meets) + " gånger på tre möten");
+        const float peak = sum.getMagnitude (0, sum.getNumSamples());
+        check (peak < 1.0f && peak > 0.3f, "trions summa har toppen " + juce::String (peak));
+        std::cout << line << "  = " << juce::String (peak, 2) << std::endl;
+        if (const auto dir = juce::SystemStats::getEnvironmentVariable ("SH812_TRIO_DIR", {}); dir.isNotEmpty())
+            writeWav (juce::File (dir).getChildFile (proc->getProgramName (trio[t]).upToLastOccurrenceOf (" ", false, false) + ".wav"), sum, 44100.0);
+    }
+}
+
 // v2.1: ackordföljden i sekvensern.
 void testChords()
 {
@@ -1200,6 +1350,14 @@ void screenshot (const juce::File& file)
     check ((bool) proc->apvts.state.getProperty ("uiShowSeq", false), "utfällt läge sparas inte");
     snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-full.png"));
 
+    // Meet med 61 steg (förslaget USE 63) och sida 2.
+    proc->setCurrentProgram (findPreset (*proc, "Glass Tide 63"));
+    editor->refreshNow();
+    snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-meet.png"));
+    proc->apvts.getParameter (sh812::pid::seqLengthX)->setValueNotifyingHost (29.0f / 32.0f);
+    editor->refreshNow();
+    snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-meet61.png"));
+
     // Polyrytm-vyn.
     proc->setCurrentProgram (findPreset (*proc, "Triplet Cascade"));
     editor->refreshNow();
@@ -1227,6 +1385,23 @@ int main (int argc, char** argv)
     if (wavDir != juce::File())
         wavDir.createDirectory();
 
+    // --midi-dump fil: kontrollsumma av MIDI-exporten (128 takter) per preset. Jämför två versioner för att se att gamla mönster är orörda.
+    if (argc > 2 && juce::String (argv[1]) == "--midi-dump")
+    {
+        std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
+        juce::String out;
+        for (int i = 0; i < proc->getNumPrograms(); ++i)
+        {
+            proc->setCurrentProgram (i);
+            const auto file = proc->writeMidiExport (0.0, 512.0, "dump.mid");
+            juce::MemoryBlock data;
+            file.loadFileAsData (data);
+            out << i << " " << proc->getProgramName (i) << " " << juce::String::toHexString (data.toBase64Encoding().hashCode64()) << " " << (int) data.getSize() << "\n";
+        }
+        juce::File::getCurrentWorkingDirectory().getChildFile (argv[2]).replaceWithText (out);
+        return 0;
+    }
+
     const bool quick = juce::SystemStats::getEnvironmentVariable ("SH812_QUICK", {}).isNotEmpty();
     if (! quick) testPresets (wavDir);
     if (juce::SystemStats::getEnvironmentVariable ("SH812_PART", {}).isNotEmpty() && ! quick)
@@ -1238,6 +1413,7 @@ int main (int argc, char** argv)
     testSubharmonics();
     testSongMode();
     testArrangement();
+    testMeet();
     testChords();
     testModulation();
     testGuide();

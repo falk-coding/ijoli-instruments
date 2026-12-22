@@ -6,7 +6,7 @@
 
 namespace sh812::ui
 {
-// Stegrutnät: On, Accent, Tie, Pitch, Prob, Gate × 32 steg.
+// Stegrutnät: On, Accent, Tie, Pitch, Prob, Gate × upp till 64 steg, 32 i taget.
 class StepGrid : public juce::Component
 {
 public:
@@ -20,6 +20,12 @@ public:
     // Anropas av timern; ritar om bara när spelhuvudet flyttat sig.
     void updatePlayhead();
 
+    // Sidan som visas: 0 = steg 1-32, 1 = 33-64. Sida 2 finns bara när någon längd är över 32.
+    void setPage (int p) { if (p != page) { page = p; repaint(); } }
+    int getPage() const noexcept { return page; }
+    bool needsPages() const;
+    int playingPage() const;    // -1 = står still
+
     static constexpr int labelWidth = 58;
 
 private:
@@ -32,9 +38,30 @@ private:
     void applyAt (const juce::MouseEvent& e, bool isDown);
 
     Sh812Processor& processor;
+    int page = 0;
     int64_t lastStep = -2;
     int dragRow = -1, dragStep = -1, startPitch = 0;
     bool paintValue = true;
+};
+
+// En ratt 1-64 för två parametrar: grunden (1-32, gamla projekt) och tillägget (0-32).
+class StepsControl : public juce::Component
+{
+public:
+    StepsControl (juce::AudioProcessorValueTreeState& apvts, const char* baseId, const char* extraId, const juce::String& text);
+    void resized() override;
+    void setSteps (int steps);
+
+private:
+    void write (int steps);
+    void read();
+
+    juce::RangedAudioParameter& base;
+    juce::RangedAudioParameter& extra;
+    juce::Label label;
+    juce::Slider slider { juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::NoTextBox };
+    bool writing = false, dragging = false;
+    std::unique_ptr<juce::ParameterAttachment> baseAttachment, extraAttachment;
 };
 
 // Ytan man drar MIDI-klippet från.
@@ -74,7 +101,18 @@ private:
     void updatePolyVisibility();
 
     Sh812Processor& processor;
+    void refreshMeet();
+
     std::vector<std::unique_ptr<Control>> controls;
+    std::vector<std::unique_ptr<StepsControl>> stepControls;   // Steps, Acc steps, Gate steps
+    std::vector<juce::Component*> controlOrder;
+    // Meet: raden under rutnätet.
+    juce::Label meetLabel, meetInfo;
+    juce::Slider meetBars { juce::Slider::IncDecButtons, juce::Slider::TextBoxLeft };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> meetAttachment;
+    juce::TextButton meetFix;
+    juce::TextButton pageA { "1-32" }, pageB { "33-64" };
+    int meetSuggestion = 0;
     StepGrid grid;
     PolyPanel poly;
     std::vector<std::unique_ptr<juce::TextButton>> ratioButtons;

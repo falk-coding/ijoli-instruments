@@ -13,7 +13,9 @@
 // det som spelas. Samma kod används för realtid och export.
 namespace sh812::seq
 {
-inline constexpr int maxSteps = 32;
+inline constexpr int maxSteps = 64;
+inline constexpr int baseSteps = 32;       // parametrarna seqLength m.fl. går till 32, resten ligger i seqLengthX m.fl. (gammal automation behåller sin betydelse)
+inline constexpr int maxMeetBars = 256;
 inline constexpr int maxHeld = 16;
 inline constexpr int polyLanes = 4;        // Polyrytm: antal spår
 inline constexpr int polyMaxSteps = 8;     // tonhöjdssteg per spår
@@ -77,6 +79,9 @@ struct Settings
     ArpOrder arpOrder = ArpOrder::up;
     int arpOctaves = 1;
     int length = 16, accentLength = 16, gateLength = 16;
+    // Meet: mönstret börjar om från steg 1 var meetPpq:e kvartsnot, räknat från låtens början. 0 = av.
+    // Samma värde i flera instanser -> alla möts på samma taktslag, vilka längder de än har.
+    double meetPpq = 0.0;
 
     // Polyrytm (används när mode == poly)
     struct Lane
@@ -106,6 +111,20 @@ struct Settings
 
     double polyCyclePpq() const noexcept { return std::max (1, polyBars) * std::max (0.25, barPpq); }
 };
+
+// Steget räknat från senaste mötet (utan Meet: från låtens början). Mönster, accenter och gate läses med det.
+int64_t cycleStep (int64_t n, const Settings& s) noexcept;
+
+// Går mönsterlängden jämnt upp i mötet?
+struct MeetFit
+{
+    bool grid = false;       // mötet hamnar på ett steg (t.ex. inte alltid med punkterade steg)
+    bool length = false;     // mönstret hinner precis klart
+    int suggestion = 0;      // närmaste längd som går jämnt upp
+};
+MeetFit meetFit (const Settings& s) noexcept;
+// Så många takter det tar innan mönstret börjar på taktens första slag igen (0 = mer än maxMeetBars).
+int barsUntilDownbeat (const Settings& s) noexcept;
 
 // Polyrytm: tidpunkt (PPQ) för slag `n` på spår `lane`, och om slaget spelas (euklid).
 // Slagens numrering börjar vid låtens början. Används av motorn och av GUI:ts ringar.

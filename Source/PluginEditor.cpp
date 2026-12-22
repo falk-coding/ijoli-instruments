@@ -745,7 +745,7 @@ void Sh812Editor::buildGuide()
         // Stegsekvensen: halvtoner från den hållna tangenten, . = tyst.
         juce::String s ("STEP PATTERN (semitones from the held key, . = silent, ! = accent)\n");
         const auto& pat = processor.getPattern();
-        const int len = juce::jlimit (1, 32, (int) processor.apvts.getRawParameterValue (sh812::pid::seqLength)->load());
+        const int len = processor.currentSeqSettings().length;
         for (int i = 0; i < len; ++i)
             s << (pat.on[(size_t) i].load() ? juce::String (pat.pitch[(size_t) i].load()) + (pat.accent[(size_t) i].load() ? "!" : "") : juce::String (".")) << " ";
         return s + "\n";

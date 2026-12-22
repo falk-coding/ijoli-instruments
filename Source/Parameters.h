@@ -109,6 +109,12 @@ namespace pid
     inline constexpr const char* modDstIds[] { "mod1Dst", "mod2Dst", "mod3Dst", "mod4Dst" };
     inline constexpr const char* modAmtIds[] { "mod1Amt", "mod2Amt", "mod3Amt", "mod4Amt" };
 
+    // v2.2 Upp till 64 steg (läggs på seqLength m.fl.) och Meet. 0 = som förut.
+    inline constexpr const char* seqLengthX  = "seqLengthX";
+    inline constexpr const char* seqAccLenX  = "seqAccLenX";
+    inline constexpr const char* seqGateLenX = "seqGateLenX";
+    inline constexpr const char* meetBars    = "meetBars";
+
     inline constexpr const char* polyOn      = "polyOn";
     inline constexpr const char* polyBars    = "polyBars";
     // Per spår 1..4 (t.ex. "polyPulses1").
@@ -185,6 +191,7 @@ struct ParamPointers
     std::atomic<float>* seqMode {}; std::atomic<float>* seqRate {}; std::atomic<float>* seqSwing {};
     std::atomic<float>* seqGate {}; std::atomic<float>* arpOrder {}; std::atomic<float>* arpOctaves {};
     std::atomic<float>* seqLength {}; std::atomic<float>* seqAccLen {}; std::atomic<float>* seqGateLen {};
+    std::atomic<float>* seqLengthX {}; std::atomic<float>* seqAccLenX {}; std::atomic<float>* seqGateLenX {}; std::atomic<float>* meetBars {};
     std::atomic<float>* seqLatch {}; std::atomic<float>* seqMidiOut {};
     std::atomic<float>* osc3Wave {}; std::atomic<float>* osc3Semi {}; std::atomic<float>* osc3Fine {};
     std::atomic<float>* mixOsc3 {}; std::atomic<float>* filterType {}; std::atomic<float>* feedback {};

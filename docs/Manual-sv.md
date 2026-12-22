@@ -140,7 +140,8 @@ Fäll ut med **SEQ**. Följer DAW:ns tempo; utan transport kör den på egen klo
 | Rate | Stegens längd (1/4 … 1/32, trioler, punkterade) |
 | Swing | Fördröjer vartannat steg |
 | Gate | Längd på alla toner |
-| Steps / Acc steps / Gate steps | Egna längder (1–32) → polymetri, t.ex. 7 steg mot 4/4 |
+| Steps / Acc steps / Gate steps | Egna längder (1–64) → polymetri, t.ex. 7 steg mot 4/4. Över 32 har rutnätet två sidor, **1-32** och **33-64** |
+| Meet every | Mönstret börjar om från steg 1 så här ofta, räknat från takt 1. Välj samma tal i flera SH-812 med olika Steps, så möts de alltid på samma takt. Displayen visar nästa möte; **USE** väljer närmaste längd som går jämnt upp. Prova presets i kategorin Trio: en per instans, samma tangent på alla tre |
 | Latch | Fortsätter spela när du släpper tangenterna |
 | MIDI out | Skickar tonerna till DAW:n (inte Reason/Logic – dra MIDI i stället) |
 | Euclid | Sprider *Hits* jämnt över stegen. **Init** nollställer mönstret |

@@ -142,7 +142,8 @@ Fold out with **SEQ**. Follows your DAW's tempo; without transport it runs on it
 | Rate | Step length (1/4 … 1/32, triplets, dotted) |
 | Swing | Delays every other step |
 | Gate | Length of all notes |
-| Steps / Acc steps / Gate steps | Separate lengths (1–32) → polymeter, e.g. 7 steps against 4/4 |
+| Steps / Acc steps / Gate steps | Separate lengths (1–64) → polymeter, e.g. 7 steps against 4/4. Above 32 the grid has two pages, **1-32** and **33-64** |
+| Meet every | The pattern starts over from step 1 this often, counted from bar 1. Set the same number in several SH-812 with different Steps, and they always meet again on the same bar. The display shows the next meet; **USE** picks the nearest length that comes out even. Try the presets in the Trio category: one per instance, same key on all three |
 | Latch | Keeps playing after you release the keys |
 | MIDI out | Sends the notes to your DAW (not Reason/Logic – drag MIDI instead) |
 | Euclid | Spreads *Hits* evenly over the steps. **Init** resets the pattern |

@@ -37,7 +37,8 @@ namespace
         return (double) n * s.stepPpq + swingOffset (n, s);
     }
 
-    int pickNote (int64_t n, const Settings& s, const Chord& chord) noexcept
+    // n = steget i låten (slumpen), m = steget sedan senaste mötet (ordningen).
+    int pickNote (int64_t n, int64_t m, const Settings& s, const Chord& chord) noexcept
     {
         if (s.mode == Mode::seq)
             return chord.notes[(size_t) (chord.count - 1)];   // senast nedtryckta = grundton
@@ -56,20 +57,20 @@ namespace
         switch (s.arpOrder)
         {
             case ArpOrder::down:
-                return at (total - 1 - posMod (n, total));
+                return at (total - 1 - posMod (m, total));
             case ArpOrder::upDown:
             {
                 if (total == 1) return at (0);
                 const int period = 2 * total - 2;
-                const int m = posMod (n, period);
-                return at (m < total ? m : period - m);
+                const int k = posMod (m, period);
+                return at (k < total ? k : period - k);
             }
             case ArpOrder::random:
                 return at ((int) (hash01 (n, 0xA5A5A5A5ull) * total) % total);
             case ArpOrder::up:
             case ArpOrder::asPlayed:
             default:
-                return at (posMod (n, total));
+                return at (posMod (m, total));
         }
     }
 } // namespace
@@ -78,6 +79,45 @@ double rateToPpq (int rateIndex) noexcept
 {
     static constexpr double values[] { 1.0, 0.5, 1.0 / 3.0, 0.75, 0.25, 1.0 / 6.0, 0.375, 0.125 };
     return values[std::clamp (rateIndex, 0, (int) std::size (values) - 1)];
+}
+
+int64_t cycleStep (int64_t n, const Settings& s) noexcept
+{
+    if (s.meetPpq <= 0.0 || s.stepPpq <= 0.0)
+        return n;
+    const double perMeet = s.meetPpq / s.stepPpq;
+    const double block = std::floor ((double) n / perMeet + 1.0e-9);
+    return n - (int64_t) std::ceil (block * perMeet - 1.0e-6);
+}
+
+MeetFit meetFit (const Settings& s) noexcept
+{
+    MeetFit f;
+    if (s.meetPpq <= 0.0 || s.stepPpq <= 0.0)
+        return f;
+    const double steps = s.meetPpq / s.stepPpq;
+    const auto whole = (int64_t) std::llround (steps);
+    f.grid = whole > 0 && std::abs (steps - (double) whole) < 1.0e-6;
+    if (! f.grid)
+        return f;
+    const int len = std::clamp (s.length, 1, maxSteps);
+    f.length = whole % len == 0;
+    for (int d = 0; d < maxSteps && f.suggestion == 0; ++d)
+        for (const int c : { len + d, len - d })
+            if (c >= 1 && c <= maxSteps && whole % c == 0) { f.suggestion = c; break; }
+    return f;
+}
+
+int barsUntilDownbeat (const Settings& s) noexcept
+{
+    const double pattern = std::max (1, s.length) * s.stepPpq;
+    for (int b = 1; b <= maxMeetBars && pattern > 0.0; ++b)
+    {
+        const double x = b * s.barPpq / pattern;
+        if (std::abs (x - std::round (x)) < 1.0e-6)
+            return b;
+    }
+    return 0;
 }
 
 //==============================================================================
@@ -225,9 +265,12 @@ void Pattern::fromTree (const juce::ValueTree& t)
     const auto probs = juce::StringArray::fromTokens (t.getProperty ("prob").toString(), " ", "");
     const auto gates = juce::StringArray::fromTokens (t.getProperty ("gate").toString(), " ", "");
 
-    for (int i = 0; i < maxSteps; ++i)
+    // Sparat före v2.2 har 32 steg: steg 33-64 blir en upprepning, så att ett förlängt mönster fortsätter naturligt.
+    const int saved = juce::jlimit (1, maxSteps, sOn.length());
+    for (int n = 0; n < maxSteps; ++n)
     {
-        const auto idx = (size_t) i;
+        const auto idx = (size_t) n;
+        const int i = n % saved;
         if (i < sOn.length())  on[idx] = sOn[i] == '1';
         if (i < sAcc.length()) accent[idx] = sAcc[i] == '1';
         if (i < sTie.length()) tie[idx] = sTie[i] == '1';
@@ -415,7 +458,8 @@ static void generateBase (const Pattern& pattern, const Settings& s, const Chord
         if (on < fromPpq || on >= toPpq)
             continue;
 
-        const auto i = (size_t) posMod (n, len);
+        const auto m = cycleStep (n, s);
+        const auto i = (size_t) posMod (m, len);
         if (! pattern.on[i].load())
             continue;
 
@@ -426,8 +470,8 @@ static void generateBase (const Pattern& pattern, const Settings& s, const Chord
         NoteEvent e;
         e.step = n;
         e.ppqOn = on;
-        e.note = std::clamp (pickNote (n, s, chord) + pattern.pitch[i].load(), 0, 127);
-        e.velocity = pattern.accent[(size_t) posMod (n, accLen)].load() ? 1.0f : 0.78f;
+        e.note = std::clamp (pickNote (n, m, s, chord) + pattern.pitch[i].load(), 0, 127);
+        e.velocity = pattern.accent[(size_t) posMod (m, accLen)].load() ? 1.0f : 0.78f;
         e.tied = pattern.tie[i].load();
 
         if (e.tied)
@@ -437,7 +481,7 @@ static void generateBase (const Pattern& pattern, const Settings& s, const Chord
         }
         else
         {
-            const double g = (double) pattern.gate[(size_t) posMod (n, gateLen)].load() * (double) s.gateScale;
+            const double g = (double) pattern.gate[(size_t) posMod (m, gateLen)].load() * (double) s.gateScale;
             e.ppqOff = on + std::max (0.02, g * s.stepPpq);
         }
 

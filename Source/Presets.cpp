@@ -393,6 +393,12 @@ const std::vector<Preset>& getFactoryPresets()
         #include "PresetBank2.inc"
     };
     list.insert (list.end(), bank2.begin(), bank2.end());
+
+    // v2.2: fyra trior för tre instanser (tools/gen_presets.py). Alltid sist.
+    const std::vector<Preset> bank3 {
+        #include "PresetBank3.inc"
+    };
+    list.insert (list.end(), bank3.begin(), bank3.end());
     return list;
     }();
 

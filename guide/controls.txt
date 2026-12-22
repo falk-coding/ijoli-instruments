@@ -59,9 +59,13 @@ seqSwing|SWING|SEQUENCER|Delays every other step.
 seqGate|GATE|SEQUENCER|How long the notes are.
 arpOrder|ARP|SEQUENCER|The order the held notes are played in.
 arpOctaves|OCTAVES|SEQUENCER|How many octaves the arpeggio covers.
-seqLength|STEPS|SEQUENCER|Length of the pattern, 1 to 32.
+seqLength|STEPS|SEQUENCER|Length of the pattern, 1 to 64.
+seqLengthX|STEPS (33-64)|SEQUENCER|The part of Steps above 32. You turn it with the same knob.
 seqAccLen|ACC STEPS|SEQUENCER|Separate length for the accents. A different number than Steps = polymeter.
+seqAccLenX|ACC STEPS (33-64)|SEQUENCER|The part of Acc steps above 32. You turn it with the same knob.
 seqGateLen|GATE STEPS|SEQUENCER|Separate length for the note lengths.
+seqGateLenX|GATE STEPS (33-64)|SEQUENCER|The part of Gate steps above 32. You turn it with the same knob.
+meetBars|MEET EVERY|SEQUENCER|The pattern starts over this often, counted from bar 1. Same number in every SH-812 = they always meet.
 seqLatch|LATCH|SEQUENCER|Keeps playing after you let go.
 seqMidiOut|MIDI OUT|SEQUENCER|Sends the notes to the DAW. In Reason and Logic, drag the MIDI instead.
 polyOn|POLYRHYTHM|POLYRHYTHM|Four rhythms at once, instead of Arp and Seq.

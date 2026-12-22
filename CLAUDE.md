@@ -73,7 +73,7 @@ Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro – f�
 |---|---|
 | Parametrar | `Source/Parameters.*` |
 | Fabrikspresets 1–35, Polyrytm 136–145, Subharmonic 146–149, Song 150–153 | `Source/Presets.cpp` |
-| Presets 36–135 och 154–213 | `tools/gen_presets.py` → `Source/PresetBank.inc` och `PresetBank2.inc` (nivåer i `tools/levels.json`) |
+| Presets 36–135, 154–213 och triorna 214–225 | `tools/gen_presets.py` → `Source/PresetBank.inc`, `PresetBank2.inc` och `PresetBank3.inc` (nivåer i `tools/levels.json`) |
 | Oscillator, envelope, Ladder-/Steppe-filter, halvbandsdecimator | `Source/dsp/DspUtils.h` |
 | Röster (3 osc, unison, 2x oversampling, feedback, warmth), MIDI, LFO | `Source/dsp/SynthEngine.*` |
 | Chorus, delay, reverb | `Source/dsp/Effects.*` |
@@ -83,7 +83,14 @@ Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro – f�
 | Installation | `packaging/mac`, `packaging/windows` |
 | Manual en/sv | `docs/Manual-*.md` → `tools/make_manual.sh` → `docs/Manual-*.pdf` (följer med i release-zipparna). Uppdatera vid nya funktioner! |
 
-## Status (2026-12, v2.1.0)
+## 64 steg och Meet (v2.2)
+- `seqLength`, `seqAccLen` och `seqGateLen` går fortfarande till 32. Steg 33–64 ligger i `seqLengthX` m.fl. – höj aldrig gränsen på de gamla,
+  då byter automation i sparade projekt betydelse. Panelens ratt (`StepsControl`) styr båda. Läs alltid längden via `currentSeqSettings()`.
+- `meetBars`: mönstret börjar om var N:e takt från låtens början (`seq::cycleStep`). Instanserna pratar inte med varandra, samma tal räcker.
+- Kontroll att gamla mönster är orörda: `Sh812Tests --midi-dump fil` före och efter en ändring, jämför med diff.
+
+## Status (2026-12, v2.2.0)
+v2.2: upp till 64 steg, Meet, fyra trior (12 presets). MIDI från alla 213 äldre presets är identisk med v2.1. Nästa idé: låtformen "Drift" i alla fyra.
 v2.1: ackordföljd i sekvenseraren, LFO 2 + matris med fyra platser (enheten MOD), aftertouch, synkat delay, 60 nya presets.
 De gamla ljuden är bit-identiska med v2.0.1. Låtformen gäller bara när DAW:n rullar (provspelning utan transport är inte tyst i introt).
 v2.0: ny produkt i Falk Instruments-familjen. Nya plugin-id:n (installeras som en ny plugin), engelska texter, nytt utseende
