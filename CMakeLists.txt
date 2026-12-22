@@ -6,7 +6,7 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
-project(ls40 VERSION 0.1.2 LANGUAGES C CXX)
+project(ls40 VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -61,6 +61,8 @@ juce_add_plugin(ls40
 set(LS40_SOURCES
     Source/engine/Engine.cpp
     Source/engine/Sounds.cpp
+    Source/music/Theory.cpp
+    Source/plugin/MidiExport.cpp
     Source/plugin/Parameters.cpp
     Source/plugin/PluginProcessor.cpp
     Source/plugin/Presets.cpp
@@ -69,6 +71,8 @@ set(LS40_SOURCES
     Source/ui/LookAndFeel.cpp
     Source/ui/SampleSlot.cpp
     Source/ui/FieldMap.cpp
+    Source/ui/ChordPage.cpp
+    Source/ui/PresetBar.cpp
     Source/ui/Editor.cpp)
 target_sources(ls40 PRIVATE ${LS40_SOURCES})
 

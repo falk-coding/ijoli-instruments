@@ -1,0 +1,103 @@
+#pragma once
+// Tester av pluginlagret (körs med <Shot> --test): sparat läge, egna presets, MIDI-export av låten.
+#include "../Source/plugin/PluginProcessor.h"
+#include <iostream>
+
+namespace plugintest
+{
+inline int failures = 0;
+inline void check (bool ok, const juce::String& what)
+{
+    std::cout << (ok ? "  OK   " : "  FEL  ") << what << std::endl;
+    if (! ok) ++failures;
+}
+
+inline void check (bool ok, const char* what) { check (ok, juce::String::fromUTF8 (what)); }
+
+inline juce::StringArray values (Ls40Processor& p)
+{
+    juce::StringArray s;
+    for (auto* prm : p.getParameters()) s.add (prm->getCurrentValueAsText());
+    return s;
+}
+
+inline int run()
+{
+    using namespace falk;
+    Ls40Processor a, b;
+    a.setPlayConfigDetails (0, 2, 48000.0, 512); a.prepareToPlay (48000.0, 512);
+
+    // alla fabrikspresets: unika namn, varje värde inom parameterns område
+    {
+        juce::StringArray names;
+        for (int i = 0; i < a.getNumPrograms(); ++i) names.addIfNotAlreadyThere (a.getProgramName (i));
+        check (names.size() == a.getNumPrograms() && names.size() >= 56, "presets: " + juce::String (names.size()) + " unika namn");
+        juce::StringArray seen;
+        for (int i = 0; i < a.getNumPrograms(); ++i) { a.setCurrentProgram (i); seen.addIfNotAlreadyThere (values (a).joinIntoString ("|")); }
+        check (seen.size() == names.size(), "presets: alla ger olika inställningar");
+    }
+
+    // sparat läge
+    a.setCurrentProgram (20);
+    a.setSongBars (160);
+    a.apvts.state.setProperty ("chordProg", 3, nullptr);
+    a.apvts.state.setProperty ("userProg", "0,3,4", nullptr);
+    juce::Random rnd (7);
+    for (auto* prm : a.getParameters()) prm->setValueNotifyingHost (rnd.nextFloat());
+    juce::MemoryBlock mb; a.getStateInformation (mb);
+    b.setStateInformation (mb.getData(), (int) mb.getSize());
+    check (values (a) == values (b), "spara/ladda: alla parametrar");
+    check (b.getSongBars() == 160 && b.getCurrentProgram() == 20 && b.getPresetName() == a.getPresetName()
+           && b.apvts.state.getProperty ("userProg").toString() == "0,3,4" && (int) b.apvts.state.getProperty ("chordProg") == 3, "spara/ladda: preset, låtlängd och följd");
+
+    // egen preset (i en tillfällig mapp), inklusive inläst ljud
+    {
+        const auto dir = juce::File::createTempFile ("presets"); dir.createDirectory();
+        const auto wav = dir.getChildFile ("tone.wav");
+        {
+            juce::AudioBuffer<float> buf (1, 4800);
+            for (int i = 0; i < 4800; ++i) buf.setSample (0, i, 0.5f * std::sin ((float) i * 0.05f));
+            juce::WavAudioFormat fmt;
+            std::unique_ptr<juce::AudioFormatWriter> w (fmt.createWriterFor (new juce::FileOutputStream (wav), 48000.0, 1, 16, {}, 0));
+            w->writeFromAudioSampleBuffer (buf, 0, 4800);
+        }
+        juce::String err;
+        a.getSamples().load (0, wav, err);
+        const auto file = dir.getChildFile (juce::String ("My sound") + Ls40Processor::presetExtension);
+        check (a.saveUserPreset (file) && a.isUserPreset() && a.getPresetName() == "My sound", "egen preset: sparas");
+        const auto before = values (a);
+        Ls40Processor c;
+        const auto vol = c.apvts.getParameter ("vol")->getValue(); const auto form = c.apvts.getParameter ("arrForm")->getValue();
+        check (c.loadUserPreset (file) && c.getSamples().hasSample (0), "egen preset: laddas med ljudfil");
+        int diff = 0;
+        for (int i = 0; i < before.size(); ++i) diff += before[i] != values (c)[i];
+        check (diff <= 2 && c.apvts.getParameter ("vol")->getValue() == vol && c.apvts.getParameter ("arrForm")->getValue() == form, "egen preset: samma ljud, volym och låtform lämnas");
+        file.replaceWithText ("trasig fil");
+        check (! c.loadUserPreset (file), "egen preset: trasig fil ger fel utan krasch");
+        dir.deleteRecursively();
+    }
+
+    // låten som MIDI
+    for (int form : { 0, 1, 4 })
+    {
+        ls40::midi::Song s;
+        s.degrees = { 0, 5, 2, 6 }; s.form = form; s.start = 16.0; s.end = 16.0 + 128 * 4.0;
+        juce::MemoryOutputStream mo; ls40::midi::songFile (s).writeTo (mo);
+        juce::MemoryInputStream mi (mo.getData(), mo.getDataSize(), false);
+        juce::MidiFile mf; const bool ok = mf.readFrom (mi);
+        juce::StringArray names; int notes = 0; bool paired = true; double last = 0;
+        for (int t = 0; t < mf.getNumTracks(); ++t)
+            for (auto* ev : *mf.getTrack (t))
+            {
+                if (ev->message.isTrackNameEvent()) names.add (ev->message.getTextFromTextMetaEvent());
+                if (ev->message.isNoteOn()) { ++notes; paired = paired && ev->noteOffObject != nullptr; last = juce::jmax (last, ev->message.getTimeStamp()); }
+            }
+        juce::String want ("Chords,Bass");
+        if (form > 0) want << ",Sections";
+        check (ok && names.joinIntoString (",") == want && notes > 100 && paired && last < 128 * 4 * 960.0,
+               juce::String::fromUTF8 ("låt som MIDI (form ") + juce::String (form) + juce::String::fromUTF8 ("): spåren ") + names.joinIntoString (", ") + ", " + juce::String (notes) + " noter");
+    }
+    std::cout << (failures ? "MISSLYCKADES" : "Alla plugintester OK") << std::endl;
+    return failures ? 1 : 0;
+}
+} // namespace plugintest

@@ -11,6 +11,7 @@ Ls40Processor::Ls40Processor()
       apvts (*this, nullptr, "LS40", ls40::params::createLayout())
 {
     cache.init (apvts);
+    presetName = ls40::presets::name (0);
 }
 
 bool Ls40Processor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -57,8 +58,23 @@ void Ls40Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
             t.playing = pos->getIsPlaying();
             t.bpm = pos->getBpm().orFallback (90.0);
             t.ppq = pos->getPpqPosition().orFallback (0.0);
+            if (auto sig = pos->getTimeSignature())
+            {
+                hostSigNum = juce::jmax (1, sig->numerator);
+                hostSigDen = juce::jmax (1, sig->denominator);
+            }
+            const auto loop = pos->getLoopPoints();
+            const bool has = loop.hasValue() && loop->ppqEnd > loop->ppqStart;
+            hostHasLoop = has;
+            if (has) { hostLoopStart = loop->ppqStart; hostLoopEnd = loop->ppqEnd; }
+            hostBpm = t.bpm;
+            hostPpq = t.ppq;
+            hostPlaying = t.playing;
         }
     }
+    t.barPpq = hostSigNum.load() * 4.0 / hostSigDen.load();
+    if (const int bars = songBars.load(); bars > 0) t.arrEnd = bars * t.barPpq;
+    else if (hostHasLoop.load()) { t.arrStart = hostLoopStart.load(); t.arrEnd = hostLoopEnd.load(); }
     engine.setTransport (t);
 
     float* L = buffer.getWritePointer (0);
@@ -107,6 +123,7 @@ void Ls40Processor::setCurrentProgram (int index)
 {
     currentProgram = juce::jlimit (0, ls40::presets::count() - 1, index);
     ls40::presets::apply (apvts, currentProgram);
+    setPresetName (ls40::presets::name (currentProgram), false);
 }
 
 juce::AudioProcessorEditor* Ls40Processor::createEditor()
@@ -114,11 +131,82 @@ juce::AudioProcessorEditor* Ls40Processor::createEditor()
     return new ls40::ui::Editor (*this);
 }
 
-void Ls40Processor::getStateInformation (juce::MemoryBlock& destData)
+// ------------------------------------------------------------------ låten
+void Ls40Processor::setSongBars (int bars)
+{
+    songBars = juce::jlimit (0, 1024, bars);
+    apvts.state.setProperty ("songBars", songBars.load(), nullptr);
+}
+
+Ls40Processor::SongRange Ls40Processor::songRange() const
+{
+    SongRange r;
+    r.sigNum = hostSigNum.load(); r.sigDen = hostSigDen.load();
+    r.barPpq = r.sigNum * 4.0 / r.sigDen;
+    r.bpm = hostBpm.load();
+    if (songBars.load() > 0) r.end = songBars.load() * r.barPpq;
+    else if (hostHasLoop.load()) { r.start = hostLoopStart.load(); r.end = hostLoopEnd.load(); r.fromLocators = true; }
+    else r.end = 128 * r.barPpq;
+    return r;
+}
+
+// ------------------------------------------------------------------ sparat läge och egna presets
+juce::ValueTree Ls40Processor::captureState()
 {
     auto state = apvts.copyState();
     if (auto old = state.getChildWithName ("Samples"); old.isValid()) state.removeChild (old, nullptr);
     state.appendChild (samples.toState(), nullptr);     // inbäddade ljud
+    return state;
+}
+
+// Sätter varje parameter till exakt sparat värde (saknade i filen: standardvärde).
+void Ls40Processor::applyParameters (const juce::ValueTree& state, const juce::StringArray& keep)
+{
+    for (auto* prm : getParameters())
+        if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (prm); rp != nullptr && ! keep.contains (rp->getParameterID()))
+        {
+            const auto c = state.getChildWithProperty ("id", rp->getParameterID());
+            rp->setValueNotifyingHost (c.isValid() && c.hasProperty ("value") ? rp->convertTo0to1 ((float) c.getProperty ("value")) : rp->getDefaultValue());
+        }
+}
+
+juce::File Ls40Processor::presetFolder()
+{
+    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Falk Instruments").getChildFile ("LS-40").getChildFile ("Presets");
+}
+
+juce::Array<juce::File> Ls40Processor::userPresets() const
+{
+    auto files = presetFolder().findChildFiles (juce::File::findFiles, false, juce::String ("*") + presetExtension);
+    std::sort (files.begin(), files.end(), [] (const juce::File& a, const juce::File& b) { return a.getFileName().compareNatural (b.getFileName()) < 0; });
+    return files;
+}
+
+bool Ls40Processor::saveUserPreset (const juce::File& file)
+{
+    const auto xml = captureState().createXml();
+    if (xml == nullptr || ! file.getParentDirectory().createDirectory() || ! xml->writeTo (file)) return false;
+    setPresetName (file.getFileNameWithoutExtension(), true);
+    return true;
+}
+
+bool Ls40Processor::loadUserPreset (const juce::File& file)
+{
+    const auto xml = juce::parseXML (file);
+    if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return false;
+    const auto state = juce::ValueTree::fromXml (*xml);
+    samples.fromState (state.getChildWithName ("Samples"));
+    applyParameters (state, { "vol", "arrForm" });      // volymen och låtformen hör till projektet, inte till ljudet
+    setPresetName (file.getFileNameWithoutExtension(), true);
+    return true;
+}
+
+void Ls40Processor::getStateInformation (juce::MemoryBlock& destData)
+{
+    auto state = captureState();
+    state.setProperty ("program", currentProgram, nullptr);
+    state.setProperty ("presetName", getPresetName(), nullptr);
+    state.setProperty ("userPreset", isUserPreset(), nullptr);
     if (auto xml = state.createXml()) copyXmlToBinary (*xml, destData);
 }
 
@@ -132,14 +220,10 @@ void Ls40Processor::setStateInformation (const void* data, int sizeInBytes)
             samples.fromState (smp);
             if (smp.isValid()) state.removeChild (smp, nullptr);
             apvts.replaceState (state);
-            // tvinga in exakt sparat värde (av/på-parametrar kan annars ligga kvar på ett mellanvärde)
-            for (auto* prm : getParameters())
-                if (auto* rp = dynamic_cast<juce::RangedAudioParameter*> (prm))
-                {
-                    const auto c = state.getChildWithProperty ("id", rp->getParameterID());
-                    if (c.isValid() && c.hasProperty ("value"))
-                        rp->setValueNotifyingHost (rp->convertTo0to1 ((float) c.getProperty ("value")));
-                }
+            applyParameters (state, {});   // av/på-parametrar kan annars ligga kvar på ett mellanvärde
+            currentProgram = juce::jlimit (0, ls40::presets::count() - 1, (int) state.getProperty ("program", 0));
+            setPresetName (state.getProperty ("presetName", juce::String()).toString(), (bool) state.getProperty ("userPreset", false));
+            songBars = juce::jlimit (0, 1024, (int) state.getProperty ("songBars", 0));
         }
 }
 

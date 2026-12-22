@@ -120,3 +120,51 @@ inline constexpr Rect kMap { 36.0f, 368.0f, 176.0f, 176.0f };
 // Displayens fasta kolumner (x från displayens vänsterkant): SEED, lägsta ton, HOLD/FREE, (ledig). Höger: antal toner.
 inline constexpr std::array<float, 4> kDisplayCols {{ 12.0f, 92.0f, 168.0f, 210.0f }};
 } // namespace ls40::ui::layout
+
+// ============================================================================
+//  ACKORD-sidan (ligger över rattsektionerna när knappen ACKORD är intryckt).
+//  Samma referenskoordinater som panelen.
+// ============================================================================
+namespace ls40::ui::layout
+{
+struct ChordLayout
+{
+    Rect pageButton;          // knappen ACKORD i topplisten (fyrkant)
+    Rect page;                // hela sidan
+    Rect keySel, modeSel;     // väljare för tonart och läge
+    Rect hint;                // instruktionstext
+    float chordHeaderY;       // rubrik "ACKORD"
+    float chordX, chordY, chordW, chordH, chordGap;      // 7 ackordrutor
+    float progHeaderY;        // rubrik "PROGRESSIONER"
+    float progX, progY, progW, progH, progGap;           // progressionsrutor, 2 rader med 5 (sista = egen följd)
+    Rect saveButton;          // SPARA .MID
+    float songHeaderY;        // rubrik "SONG"
+    Rect formSel, lenSel, barsSel;   // låtform, längd, takter per ackord
+    Rect map;                 // karta över låten
+    Rect songTile;            // dragruta för hela låten
+};
+
+inline constexpr ChordLayout kChord {
+    { 688.0f, 14.0f, 34.0f, 34.0f },
+    { 20.0f, 66.0f, 960.0f, 503.0f },
+    { 40.0f, 98.0f, 150.0f, 28.0f }, { 206.0f, 98.0f, 190.0f, 28.0f },
+    { 420.0f, 98.0f, 540.0f, 28.0f },
+    146.0f,
+    40.0f, 158.0f, 124.0f, 112.0f, 8.0f,
+    288.0f,
+    40.0f, 300.0f, 176.0f, 50.0f, 10.0f,
+    { 816.0f, 512.0f, 144.0f, 32.0f },
+    428.0f,
+    { 40.0f, 456.0f, 176.0f, 26.0f }, { 232.0f, 456.0f, 176.0f, 26.0f }, { 424.0f, 456.0f, 120.0f, 26.0f },
+    { 40.0f, 500.0f, 504.0f, 44.0f },
+    { 560.0f, 442.0f, 240.0f, 102.0f },
+};
+} // namespace ls40::ui::layout
+
+// ============================================================================
+//  Presetraden i topplisten (pilar + display med ljudets namn).
+// ============================================================================
+namespace ls40::ui::layout
+{
+inline constexpr Rect kPresetBar { 736.0f, 17.0f, 176.0f, 36.0f };
+} // namespace ls40::ui::layout

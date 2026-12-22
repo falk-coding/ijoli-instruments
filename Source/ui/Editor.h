@@ -5,6 +5,8 @@
 #include "LookAndFeel.h"
 #include "SampleSlot.h"
 #include "FieldMap.h"
+#include "ChordPage.h"
+#include "PresetBar.h"
 #include <array>
 #include <memory>
 #include <vector>
@@ -36,6 +38,9 @@ private:
 
     std::vector<std::unique_ptr<LayerSlot>> slots;
     std::unique_ptr<FieldMap> fieldMap;
+    juce::ToggleButton pageBtn;                 // CHORDS-sidan av/på
+    std::unique_ptr<ChordPage> chordPage;
+    std::unique_ptr<PresetBar> presetBar;
     std::array<bool, 4> sigLed {};
     bool runLed = false;
 

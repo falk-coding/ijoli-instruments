@@ -2,6 +2,7 @@
 // att samma seed ger identiskt ljud, att HOLD är stabilt och skriver WAV-prov.
 //   EngineTest [--wav-dir DIR] [--part K/N]   (K/N: kör bara var N:e testblock, för parallell körning)
 #include "../Source/engine/Engine.h"
+#include "../Source/plugin/PresetBank.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -272,6 +273,49 @@ int main (int argc, char** argv)
         for (auto& l : mn.p.layer) { l.level = 1; l.dist = 0; l.pitch = -24; l.stretch = 0; l.pan = -1; }
         const auto b = render (mn);
         check (a.finite && a.peak <= 1.0f && b.finite && b.peak <= 1.0f, "ytterlägen: ändligt och inget klipp");
+    }
+
+    // låtform
+    if (part())
+    {
+        const double bpm = 240.0, end = 48.0 * 4.0;      // Short på 48 takter: intro 8, build 8, main 16, break 8 (4 + 4), outro 8
+        auto song = [&] (int form, double arrEnd, double seconds)
+        {
+            Run q; auto e = std::make_unique<Engine>(); e->p = q.p; e->p.arrForm = form; e->p.release = 0.5f; e->p.size = 3; e->prepare (48000);
+            Result r; const int total = (int) (seconds * 48000); r.l.resize ((size_t) total); r.r.resize ((size_t) total);
+            for (int pos = 0; pos < total; pos += kBlock)
+            {
+                Transport t; t.valid = t.playing = true; t.bpm = bpm; t.ppq = pos / 48000.0 * bpm / 60.0; t.arrEnd = arrEnd;
+                e->setTransport (t);
+                if (pos == 0) e->noteOn (57, 0.8f);
+                e->render (r.l.data() + pos, r.r.data() + pos, std::min (kBlock, total - pos));
+            }
+            for (float v : r.l) { r.peak = std::max (r.peak, std::fabs (v)); r.finite = r.finite && std::isfinite (v); }
+            return r;
+        };
+        const auto s = song (4, end, end * 60.0 / bpm);
+        const double intro = rms (s, 48000, 1, 4), body = rms (s, 48000, 18, 30), brk = rms (s, 48000, 35, 40), tail = rms (s, 48000, 47, 48);
+        std::printf ("    rms: intro %.4f  main %.4f  break %.4f  slut %.4f\n", intro, body, brk, tail);
+        check (s.finite && s.peak <= 1.0f, "låtform: ändligt och inget klipp");
+        check (intro < body && brk > body && tail < body * 0.5, "låtform: tunt intro, landskapet växer i breaket, slutet tonar ut");
+        check (song (0, end, 6.0).l == song (0, 0.0, 6.0).l, "låtform av: markörerna påverkar inte ljudet");
+        Run st; st.playing = false; st.seconds = 5.0; Run sf = st; sf.p.arrForm = 1;
+        check (render (st).l == render (sf).l, "låtform: gäller bara när DAW:en spelar");
+    }
+
+    // varje fabrikspreset: ändlig, inget klipp, rimlig nivå
+    for (int i = partK; i < bank::count; i += partN)
+    {
+        const auto& b = bank::rows[i];
+        Run q; q.seconds = 14.0; q.notes = { { 0.0, 57, true }, { 0.0, 60, true }, { 0.0, 64, true } };
+        auto& pp = q.p;
+        pp.size = b.size; pp.dark = b.dark; pp.mix = b.mix; pp.breath = b.breath; pp.coexist = b.coexist; pp.mystery = b.mystery;
+        pp.weather = b.weather; pp.drone = b.drone; pp.droneTone = b.droneTone;
+        for (int k = 0; k < 4; ++k) { auto& l = pp.layer[k]; const auto& x = b.l[k]; l.src = x.src; l.level = x.level; l.dist = x.dist; l.pitch = x.pitch; l.stretch = x.stretch; l.pan = x.pan; l.tone = x.tone; }
+        const auto r = render (q);
+        const double v = 20.0 * std::log10 (rms (r, q.sr, 4, 14) + 1.0e-9);
+        char t[160]; std::snprintf (t, sizeof t, "%-30s rms %5.1f topp %.2f cpu %.0f%%", b.name, v, r.peak, r.cpu * 100.0);
+        check (r.finite && r.peak <= 1.0f && v > -28.0 && v < -11.0 && b.size >= 3 && b.size <= 24, t);
     }
 
     std::printf (failures == 0 ? "Alla tester OK (0 fel)\n" : "%d test(er) misslyckades\n", failures);

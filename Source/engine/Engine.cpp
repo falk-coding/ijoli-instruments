@@ -164,6 +164,27 @@ void Engine::setTransport (const Transport& t)
     if (t.valid && t.playing && ! wasPlaying) resetGenerative();     // bounce = uppspelning
     wasPlaying = t.valid && t.playing;
     tr = t;
+    songPpq = t.ppq;
+}
+
+// Introt väcker ett lager i taget på avstånd, breaken växer och kommer närmare, dropet är rattarnas egna värden.
+Engine::SongMix Engine::songTarget (const falk::arr::Section& s)
+{
+    const auto x = (float) s.progress;
+    auto mix = [x] (float a, float b) { return a + (b - a) * x; };
+    SongMix m;
+    auto layers = [&m] (float t) { for (int i = 1; i < kLayers; ++i) m.layer[i] = clampf ((t - 0.2f * (float) i) / 0.3f, 0.0f, 1.0f); };
+    switch (s.part)
+    {
+        case falk::arr::Part::intro:     layers (x); m.far = mix (0.35f, 0.15f); m.drone = mix (0.2f, 0.8f); break;
+        case falk::arr::Part::build:     m.far = mix (0.15f, 0.0f); m.drone = mix (0.8f, 1.0f); break;
+        case falk::arr::Part::breakdown: m.far = mix (0.0f, -0.3f); m.drone = mix (1.0f, 1.4f); m.mystery = mix (1.2f, 1.8f); m.weather = mix (1.0f, 1.5f); break;
+        case falk::arr::Part::buildup:   m.far = mix (-0.3f, -0.45f); m.drone = mix (1.4f, 1.1f); m.mystery = 1.8f; m.weather = mix (1.5f, 2.0f); break;
+        case falk::arr::Part::outro:     layers (1.0f - x); m.far = mix (0.0f, 0.45f); m.drone = mix (1.0f, 0.5f);
+                                         m.vol = x < 0.5f ? 1.0f : std::cos ((x - 0.5f) * kPi); break;
+        default: break;
+    }
+    return m;
 }
 
 void Engine::resolveSource (int i)
@@ -268,6 +289,19 @@ void Engine::control()
     const float rate = 1.0f / ctlDt;
     const float c = tcCoef (0.08f, rate);
 
+    // låtform: drop och uppstart tar rattarnas värden direkt, övriga delar glider över på någon sekund
+    {
+        falk::arr::Section sec;
+        if (p.arrForm > falk::arr::off && tr.valid && tr.playing) sec = falk::arr::sectionAt (p.arrForm, songPpq, tr.arrStart, tr.arrEnd, tr.barPpq);
+        const auto t = songTarget (sec);
+        const bool on = sec.part != falk::arr::Part::none;
+        const float k = ! on || ! songOn || sec.part == falk::arr::Part::main ? 1.0f : tcCoef (0.8f, rate);
+        songOn = on;
+        auto to = [k] (float& v, float target) { v = k >= 1.0f ? target : v + (target - v) * k; };
+        for (int i = 0; i < kLayers; ++i) to (sm.layer[i], t.layer[i]);
+        to (sm.far, t.far); to (sm.drone, t.drone); to (sm.mystery, t.mystery); to (sm.weather, t.weather); to (sm.vol, t.vol);
+    }
+
     // toner: tona in/klinga av
     envA = 1.0f - std::exp (-1.0f / (clampf (p.attack, 0.005f, 10.0f) * sr));
     // RELEASE = tiden till −60 dB (6,9 tidskonstanter)
@@ -301,8 +335,8 @@ void Engine::control()
 
         auto& L = lay[i];
         const auto& lp = p.layer[i];
-        const float d = clampf (lp.dist + (p.far - 0.5f) * 1.2f, 0.0f, 1.0f);
-        const float lvl = (lp.on && L.buf != nullptr) ? lp.level * (1.0f - 0.7f * d) : 0.0f;
+        const float d = clampf (lp.dist + (p.far - 0.5f) * 1.2f + sm.far, 0.0f, 1.0f);
+        const float lvl = (lp.on && L.buf != nullptr) ? lp.level * (1.0f - 0.7f * d) * sm.layer[i] : 0.0f;
         L.sLevel += (lvl - L.sLevel) * c;
         L.sDry += ((1.0f - 0.55f * d) - L.sDry) * c;
         L.sSend += ((0.15f + 0.95f * d) - L.sSend) * c;
@@ -352,7 +386,7 @@ void Engine::control()
     dSine.inc = dRoot / sr;
     dLpL.set (70.0f * std::pow (18.0f, p.droneTone) * std::pow (2.0f, dLfo.tick (ctlDt) * 700.0f / 1200.0f), 0.9f, sr);
 
-    sVol += (p.vol - sVol) * c;
+    sVol += (p.vol * sm.vol - sVol) * c;
     sMix += (p.mix - sMix) * c;
 }
 
@@ -363,6 +397,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
     const int echoDelay = (int) (0.62f * sr);
     const float echoC = onePole (1800.0f, sr), hissA = std::exp (-kTwoPi * 3500.0f / sr);
     const float crkRate = 27.0f / sr;
+    const double ppqStep = tr.bpm / 60.0 / (double) sr;
     const float dcA = std::exp (-kTwoPi * 20.0f / sr);
 
     for (int s = 0; s < n; ++s)
@@ -370,6 +405,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         if (ctlCount == 0) control();
         if (++ctlCount >= kCtl) ctlCount = 0;
         ++sampleClock;
+        songPpq += ppqStep;
 
         // tonernas kurvor
         maxEnv = 0.0f; activeCount = 0;
@@ -431,7 +467,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         if (p.mystery > 0.01f && maxEnv > 0.05f)
         {
             nextEvent -= 1.0;
-            if (nextEvent <= 0.0) { spawnEvent(); nextEvent = 60.0 / (p.mystery * 8.0) * (0.4 + 1.2 * rng.uni()) * sr; }
+            if (nextEvent <= 0.0) { spawnEvent(); nextEvent = 60.0 / (p.mystery * sm.mystery * 8.0) * (0.4 + 1.2 * rng.uni()) * sr; }
         }
         float evL = 0, evR = 0;
         for (auto& e : ev)
@@ -478,7 +514,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         echoL.push (evL * 0.5f + echoLpL * 0.45f); echoR.push (evR * 0.5f + echoLpR * 0.45f);
 
         // drone
-        const float ds = dLpL.lp (dSaw1.saw() * 0.16f + dSaw2.saw() * 0.16f + dSine.sine() * 0.5f) * p.drone * 0.35f * maxEnv;
+        const float ds = dLpL.lp (dSaw1.saw() * 0.16f + dSaw2.saw() * 0.16f + dSine.sine() * 0.5f) * p.drone * sm.drone * 0.35f * maxEnv;
 
         // rum
         const float inL = sendL + evL * 0.9f + ds * 0.6f + echoLpL, inR = sendR + evR * 0.9f + ds * 0.6f + echoLpR;
@@ -492,7 +528,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         hissHp = hissA * (hissHp + nL - hissPrev); hissPrev = nL;
         if (noise.uni() < crkRate) crk = noise.bi() * std::pow (noise.uni(), 3.0f) * 0.9f;
         const float crackle = crk * nR; crk *= crkDec;
-        const float wx = (hissHp * p.weather * 0.018f + crackle * p.weather * 0.35f) * maxEnv;
+        const float wx = (hissHp * p.weather * 0.018f + crackle * p.weather * 0.35f) * sm.weather * maxEnv;
 
         // master
         const float dm = 1.0f - sMix * 0.45f, wm = sMix * 1.1f, vol = sVol * 1.9f;

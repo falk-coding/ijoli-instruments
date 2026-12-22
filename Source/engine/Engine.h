@@ -4,6 +4,7 @@
 // Ett instrument: tyst tills MIDI-toner spelas. Varje ton transponerar lagren (C4 = originalhöjd), ackord fungerar.
 #include "Dsp.h"
 #include "Sounds.h"
+#include "../music/Arrangement.h"
 #include <array>
 #include <atomic>
 
@@ -27,6 +28,7 @@ struct Params
     float drone = 0.35f, droneTone = 0.35f; int seed = 17;
     float attack = 0.8f, release = 4.0f;                                   // tonernas ton-/avklingning (sekunder)
     float far = 0.5f, time = 0.5f, vol = 0.8f;                             // makro
+    int arrForm = 0;                                                       // låtform (falk::arr), 0 = av. Gäller bara när DAW:en spelar.
     float bend = 0.0f;                                                     // pitch-hjul (halvtoner), ingen parameter
 };
 
@@ -34,6 +36,7 @@ struct Transport
 {
     bool valid = false, playing = false;
     double bpm = 90.0, ppq = 0.0;
+    double barPpq = 4.0, arrStart = 0.0, arrEnd = 0.0;   // låtformens gränser (arrEnd <= arrStart = inget slut)
 };
 
 class Engine
@@ -137,6 +140,13 @@ private:
     // master
     float dcL = 0, dcR = 0, dcPL = 0, dcPR = 0, limEnv = 0, limRel = 0.9999f;
     float sVol = 0, sMix = 0.65f;
+
+    // låtform: lagren kommer och går, breaken drar landskapet närmare. Allt exakt 1 (och 0) när formen är av.
+    struct SongMix { float layer[kLayers] { 1, 1, 1, 1 }; float far = 0, drone = 1, mystery = 1, weather = 1, vol = 1; };
+    SongMix sm;
+    bool songOn = false;
+    double songPpq = 0.0;
+    static SongMix songTarget (const falk::arr::Section&);
 
     void resetGenerative();
     void control();

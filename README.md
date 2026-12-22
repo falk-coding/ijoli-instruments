@@ -15,7 +15,10 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 - **ATMOSPHERE:** BREATH, COEXIST (layers make room for each other), MYSTERY (distant fragments), WEATHER (tape hiss, crackle, wow), DRONE (follows the lowest note), DRONE TONE, ATTACK and RELEASE.
 - **MACRO:** FAR pushes every layer further away, TIME stretches every layer, SEED, VOLUME.
 - **Separate outputs:** Main plus Layer 1–4.
-- **6 factory presets** in the DAW's program list. Same seed = same result when bouncing.
+- **CHORDS page:** pick key and mode, then drag chords or progressions to your sequencer as MIDI clips – every note written out. Nine progressions, or double-click chords to build your own.
+- **SONG:** pick a song form (Classic, Long break, Hypnotic, Short), a length (your DAW locators or a fixed number of bars) and drag the whole song as one MIDI file with separate tracks: Chords, Bass and Sections (Sections = one note per part, a map of the song). The same form in AD-6 and SH-812 puts breaks and drops on the same bars. With a form selected the sound follows the song while your DAW plays: a thin intro, atmosphere that grows in the breaks, and an outro that fades.
+- **59 factory presets** in ten categories, from the preset display or the DAW's program list. Same seed = same result when bouncing.
+- **Your own presets:** click the preset name to browse, save, load and delete. Files (.ls40) live in Documents/Falk Instruments/LS-40/Presets and include your loaded samples.
 
 All built-in sounds are synthesized in code – no borrowed recordings.
 
@@ -24,6 +27,7 @@ All built-in sounds are synthesized in code – no borrowed recordings.
 - `Source/engine/` – sound engine and built-in sounds, `Source/plugin/` – processor/parameters/presets/sample slots, `Source/ui/` – the panel
 
 ## MIDI controller
+- **Velocity** sets each note's level, and the **sustain pedal (CC64)** holds notes until you lift it.
 - **Mod wheel (CC1)** raises FAR from the knob position towards maximum (wheel down = knob value).
 - **Pitch wheel** bends all layers and the drone ±2 semitones.
 - Map any knob to your controller with your DAW (in Reason: right-click a parameter → Edit Remote Override Mapping).

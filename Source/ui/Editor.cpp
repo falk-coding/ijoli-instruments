@@ -50,6 +50,16 @@ Panel::Panel (Ls40Processor& p)
     fieldMap = std::make_unique<FieldMap> (proc);
     addAndMakeVisible (*fieldMap);
 
+    // ACKORD-sidan ligger överst och visas med knappen i topplisten
+    chordPage = std::make_unique<ChordPage> (proc, panelImg);
+    addChildComponent (*chordPage);
+    pageBtn.setTitle ("CHORDS");
+    pageBtn.setClickingTogglesState (true);
+    pageBtn.onClick = [this] { chordPage->setVisible (pageBtn.getToggleState()); };
+    addAndMakeVisible (pageBtn);
+    presetBar = std::make_unique<PresetBar> (proc);
+    addAndMakeVisible (*presetBar);
+
     setSize ((int) L.refW, (int) L.refH);
 }
 
@@ -60,6 +70,9 @@ void Panel::resized()
         const auto& r = kSlots.slots[i];
         slots[i]->setBounds (juce::Rectangle<float> (r.x, r.y, r.w, r.h).toNearestInt());
     }
+    pageBtn.setBounds (juce::Rectangle<float> (kChord.pageButton.x, kChord.pageButton.y, kChord.pageButton.w, kChord.pageButton.h).toNearestInt());
+    presetBar->setBounds (juce::Rectangle<float> (kPresetBar.x, kPresetBar.y, kPresetBar.w, kPresetBar.h).toNearestInt());
+    chordPage->setBounds (juce::Rectangle<float> (kChord.page.x, kChord.page.y, kChord.page.w, kChord.page.h).toNearestInt());
     fieldMap->setBounds (juce::Rectangle<float> (kMap.x, kMap.y, kMap.w, kMap.h).toNearestInt());
     for (size_t i = 0; i < L.knobs.size(); ++i)
     {
@@ -107,6 +120,8 @@ namespace
 
 void Panel::tick()
 {
+    presetBar->refresh();
+    chordPage->refresh();
     for (auto& sl : slots) sl->refresh();
     fieldMap->tick();
     const auto& eng = proc.getEngine();
@@ -285,6 +300,19 @@ void Panel::paintSilkscreen (juce::Graphics& g)
         g.setColour (theme::silkLabel);
         g.fillRect (box);
         g.setColour (theme::plate);
+        g.drawText (label, box, juce::Justification::centred, false);
+    }
+
+    // ACKORD-knappens etikett
+    {
+        const auto label = juce::String ("CHORDS");
+        const float tw = juce::GlyphArrangement::getStringWidth (theme::labelFont (10.0f), label) + 8.0f;
+        const auto& b = kChord.pageButton;
+        const auto box = juce::Rectangle<float> (b.x + b.w * 0.5f - tw * 0.5f, b.y + b.h + 2, tw, 12);
+        g.setColour (theme::silkLabel);
+        g.fillRect (box);
+        g.setColour (theme::plate);
+        g.setFont (theme::labelFont (10.0f));
         g.drawText (label, box, juce::Justification::centred, false);
     }
 
