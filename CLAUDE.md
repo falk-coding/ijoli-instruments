@@ -19,6 +19,16 @@ Kör Reason på Mac. Kostnadsmedveten. Säg emot om något är en dålig idé.
 6. **All text i produkten är på engelska** (panel, knappar, tooltips, dialoger, installationsfiler, release-texter).
    Manualen finns på engelska och svenska. Svar till Hans skrivs på svenska. Inga andras varumärken i UI/presets.
 
+## Kostnader (Hans krav, gäller alla repon)
+- **Var sparsam med GitHub Actions och annat som kostar pengar.** Publika repon kör gratis (så är det 2026-12), men
+  privata repon drar minuter, och macOS/Windows kostar flera
+  gånger mer än Linux.
+- Bygg och testa i molnmiljön först (JUCE går att bygga där: installera `libasound2-dev libxrandr-dev libxinerama-dev
+  libxcursor-dev libxext-dev libxcomposite-dev`, sätt `-DJUCE_DIR=`). Kör alla tester och gärna pluginval lokalt.
+- Starta CI **en gång per färdig leverans**, inte per commit. Samla ändringar, pusha sällan till main, kör aldrig om CI "för säkerhets skull".
+  Misslyckas ett jobb: läs loggen, rätta lokalt, kör sedan bara om det som behövs.
+- Fråga Hans innan något som kostar extra används (betaltjänster, större körningar, många parallella agenter).
+
 ## Utseende (Falk Instruments-familjen)
 - Samma rattar, knappar, LED:er och typsnitt som mdl4/LS-40: svarta visarrattar, svarta tryckknappar (uppe/nedtryckt),
   bärnstens-LED utan glow, svarta försänkta displayer med bärnstenstext (väljare och sifferrutor).
