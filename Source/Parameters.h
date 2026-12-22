@@ -97,6 +97,18 @@ namespace pid
     inline constexpr const char* songPhrase  = "songPhrase";
     inline constexpr const char* arrForm     = "arrForm";     // låtform (falk::arr), Off som standard
 
+    // v2.1 Ackordföljd (falk::harm), LFO 2, modulationsmatris och temposynkat delay: allt av som standard.
+    inline constexpr const char* chordProg   = "chordProg";
+    inline constexpr const char* chordMode   = "chordMode";
+    inline constexpr const char* chordBars   = "chordBars";
+    inline constexpr const char* lfo2Wave    = "lfo2Wave";
+    inline constexpr const char* lfo2Rate    = "lfo2Rate";
+    inline constexpr const char* lfo2Sync    = "lfo2Sync";
+    inline constexpr const char* delaySync   = "delaySync";
+    inline constexpr const char* modSrcIds[] { "mod1Src", "mod2Src", "mod3Src", "mod4Src" };
+    inline constexpr const char* modDstIds[] { "mod1Dst", "mod2Dst", "mod3Dst", "mod4Dst" };
+    inline constexpr const char* modAmtIds[] { "mod1Amt", "mod2Amt", "mod3Amt", "mod4Amt" };
+
     inline constexpr const char* polyOn      = "polyOn";
     inline constexpr const char* polyBars    = "polyBars";
     // Per spår 1..4 (t.ex. "polyPulses1").
@@ -118,6 +130,32 @@ namespace pid
 inline const juce::StringArray arrFormNames { "Off", "Classic", "Long break", "Hypnotic", "Short" };
 inline const juce::StringArray songPhraseNames { "4 bars", "8 bars", "16 bars", "32 bars" };
 inline int songPhraseBars (int index) { static constexpr int b[] { 4, 8, 16, 32 }; return b[juce::jlimit (0, 3, index)]; }
+
+// Ordningen = falk::harm::progressions (seq/Harmony.h) med Off först. Nya läggs sist.
+inline const juce::StringArray chordProgNames { "Off", "I VI III VII", "I IV VI V", "I VII VI VII", "VI IV I V", "I VI",
+                                                "I II", "I I IV VI", "I III VI IV", "I VI III VII V" };
+inline const juce::StringArray chordModeNames { "Minor", "Dorian", "Phrygian", "Lydian", "Mixolyd.", "Major" };
+inline const juce::StringArray chordBarsNames { "1 bar", "2 bars", "4 bars", "8 bars" };
+inline int chordBarsValue (int index) { static constexpr int b[] { 1, 2, 4, 8 }; return b[juce::jlimit (0, 3, index)]; }
+
+// Notvärden för synkat delay och synkad LFO 2 (längd i kvartsnoter, 0 = av). Nya läggs sist.
+inline const juce::StringArray delaySyncNames { "Off", "1/32", "1/16T", "1/16", "1/8T", "1/16D", "1/8", "1/4T", "1/8D", "1/4", "1/4D", "1/2" };
+inline double delaySyncPpq (int index)
+{
+    static constexpr double q[] { 0.0, 0.125, 1.0 / 6.0, 0.25, 1.0 / 3.0, 0.375, 0.5, 2.0 / 3.0, 0.75, 1.0, 1.5, 2.0 };
+    return q[juce::jlimit (0, 11, index)];
+}
+inline const juce::StringArray lfoSyncNames { "Off", "16 bars", "8 bars", "4 bars", "2 bars", "1 bar", "1/2", "1/4", "1/8D", "1/8", "1/8T", "1/16" };
+inline double lfoSyncPpq (int index)
+{
+    static constexpr double q[] { 0.0, 64.0, 32.0, 16.0, 8.0, 4.0, 2.0, 1.0, 0.75, 0.5, 1.0 / 3.0, 0.25 };
+    return q[juce::jlimit (0, 11, index)];
+}
+
+// Modulationsmatrisen. Ordningen sparas i projekt – nya läggs sist (samma ordning som dsp::ModSource/ModDest).
+inline constexpr int numModSlots = 4;
+inline const juce::StringArray modSourceNames { "Off", "LFO 1", "LFO 2", "Filter Env", "Velocity", "Mod Wheel", "Touch", "Key", "Random" };
+inline const juce::StringArray modDestNames { "Off", "Pitch", "Osc 2", "Osc 3", "PW", "Cutoff", "Reso", "Feedback", "Noise", "Volume", "Pan" };
 
 inline const juce::StringArray waveNames { "Saw", "Square", "Triangle", "Sine" };
 inline const juce::StringArray lfoWaveNames { "Sine", "Triangle", "Saw", "Square", "S&H" };
@@ -157,6 +195,11 @@ struct ParamPointers
     std::atomic<float>* osc3SubDiv {}; std::atomic<float>* mixSubh3 {}; std::atomic<float>* osc3PW {};
     std::atomic<float>* songEvolve {}; std::atomic<float>* songFills {}; std::atomic<float>* songPhrase {};
     std::atomic<float>* arrForm {};
+    std::atomic<float>* chordProg {}; std::atomic<float>* chordMode {}; std::atomic<float>* chordBars {};
+    std::atomic<float>* lfo2Wave {}; std::atomic<float>* lfo2Rate {}; std::atomic<float>* lfo2Sync {};
+    std::atomic<float>* delaySync {};
+    struct ModSlot { std::atomic<float>* src {}; std::atomic<float>* dst {}; std::atomic<float>* amt {}; };
+    std::array<ModSlot, 4> mod {};
     struct PolyLane
     {
         std::atomic<float>* on {}; std::atomic<float>* type {}; std::atomic<float>* pulses {};

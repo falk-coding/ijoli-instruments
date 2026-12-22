@@ -7,6 +7,26 @@ namespace
     // Panoreringsposition per röst (sprids över stereofältet med "Spread").
     constexpr float voicePans[SynthEngine::maxVoices] { -0.8f, 0.8f, -0.4f, 0.4f, -1.0f, 1.0f, -0.2f, 0.2f };
     constexpr int controlChunk = 64;
+
+    float lfoShape (int wave, float ph, float sampleHold) noexcept
+    {
+        switch (wave)
+        {
+            case 0:  return std::sin (twoPi * ph);
+            case 1:  return 1.0f - 4.0f * std::abs (ph - 0.5f);
+            case 2:  return 2.0f * ph - 1.0f;
+            case 3:  return ph < 0.5f ? 1.0f : -1.0f;
+            default: return sampleHold;
+        }
+    }
+
+    float cycleRandom (int64_t cycle) noexcept      // -1..1, samma varv ger alltid samma värde
+    {
+        auto x = (uint64_t) cycle * 0x9E3779B97F4A7C15ull + 0x5348ull;
+        x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
+        x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
+        return (float) ((double) ((x ^ (x >> 31)) >> 11) * 0x1.0p-52 - 1.0);
+    }
 }
 
 //==============================================================================
@@ -14,6 +34,7 @@ void Voice::prepare (float sr, uint32_t seed)
 {
     sampleRate = sr;
     rng.seed (seed);
+    modRng.seed (seed ^ 0xA5A5F00Du);
     reset();
 }
 
@@ -48,8 +69,11 @@ void Voice::start (int newNote, float newVelocity, float startPitch, bool retrig
         polivoks.reset();
         feedbackState = 0.0f;
         driftCutoff = rng.bipolar();
+        touchValue = touchTarget;
+        wheelValue = -1.0f;      // hoppar till hjulets läge vid första samplet
     }
 
+    randomValue = modRng.bipolar();
     note = newNote;
     velocity = newVelocity;
     targetPitch = (float) newNote;
@@ -84,7 +108,8 @@ void Voice::kill()
 }
 
 void Voice::render (float* left2x, float* right2x, int numSamples, const BlockParams& bp,
-                    const float* lfo, const float* cutoffHz, float pitchBendSemis, float modWheel)
+                    const float* lfo, const float* cutoffHz, float pitchBendSemis, float modWheel,
+                    const ModMatrix& matrix, const float* lfo2)
 {
     if (! isActive())
         return;
@@ -112,8 +137,26 @@ void Voice::render (float* left2x, float* right2x, int numSamples, const BlockPa
 
     const float p = std::clamp (pan * bp.spread, -1.0f, 1.0f);
     const float angle = (p + 1.0f) * juce::MathConstants<float>::pi * 0.25f;
-    const float gainL = std::cos (angle) * 1.41421356f;
-    const float gainR = std::sin (angle) * 1.41421356f;
+    float gainL = std::cos (angle) * 1.41421356f;
+    float gainR = std::sin (angle) * 1.41421356f;
+
+    // Matrisen: källor och mål som små tabeller. Med alla platser på Off körs exakt samma kod som före v2.1.
+    const bool useMatrix = matrix.count > 0;
+    float src[(size_t) ModSource::count] {};
+    float dst[(size_t) ModDest::count] {};
+    float resonance = bp.resonance, resonanceK = bp.resonanceK, fbNow = fbGain, noiseLevel = bp.mixNoise;
+    bool modulatesPan = false;
+    const float modSmooth = 1.0f - std::exp (-1.0f / (0.01f * sampleRate));
+    if (useMatrix)
+    {
+        if (wheelValue < 0.0f)
+            wheelValue = modWheel;
+        src[(size_t) ModSource::velocity] = velocity;
+        src[(size_t) ModSource::key] = std::clamp ((float) (note - 60) / 24.0f, -1.0f, 1.0f);
+        src[(size_t) ModSource::random] = randomValue;
+        for (int m = 0; m < matrix.count; ++m)
+            modulatesPan = modulatesPan || matrix.slots[(size_t) m].dst == (int) ModDest::pan;
+    }
 
     for (int i = 0; i < numSamples; ++i)
     {
@@ -133,33 +176,60 @@ void Voice::render (float* left2x, float* right2x, int numSamples, const BlockPa
         lfoFade = std::min (1.0f, lfoFade + fadeInc);
 
         const float l = lfo[i] * lfoFade;
-        const float base = pitch + pitchBendSemis + l * vibratoDepth;
+        const float fe = filterEnv.process();
+        const float ae = ampEnv.process();
+
+        if (useMatrix)
+        {
+            touchValue += (touchTarget - touchValue) * modSmooth;
+            wheelValue += (modWheel - wheelValue) * modSmooth;
+            src[(size_t) ModSource::lfo1] = l;
+            src[(size_t) ModSource::lfo2] = lfo2[i];
+            src[(size_t) ModSource::filterEnv] = fe;
+            src[(size_t) ModSource::wheel] = wheelValue;
+            src[(size_t) ModSource::touch] = touchValue;
+            std::fill (std::begin (dst), std::end (dst), 0.0f);
+            for (int m = 0; m < matrix.count; ++m)
+                dst[(size_t) matrix.slots[(size_t) m].dst] += src[(size_t) matrix.slots[(size_t) m].src] * matrix.slots[(size_t) m].amount;
+
+            resonance = std::clamp (bp.resonance + dst[(size_t) ModDest::reso], 0.0f, 1.0f);
+            resonanceK = 4.15f * resonance;
+            fbNow = 1.6f * std::clamp (bp.feedback + dst[(size_t) ModDest::feedback], 0.0f, 1.0f);
+            noiseLevel = std::clamp (bp.mixNoise + dst[(size_t) ModDest::noise], 0.0f, 1.0f);
+            if (modulatesPan)
+            {
+                const float a = (std::clamp (p + dst[(size_t) ModDest::pan], -1.0f, 1.0f) + 1.0f)
+                              * juce::MathConstants<float>::pi * 0.25f;
+                gainL = std::cos (a) * 1.41421356f;
+                gainR = std::sin (a) * 1.41421356f;
+            }
+        }
+
+        const float base = dst[(size_t) ModDest::pitch] + pitch + pitchBendSemis + l * vibratoDepth;
 
         const float n1 = base + bp.osc1Octave * 12.0f + driftValue1 * driftCents;
-        const float n2 = base + bp.osc2Semi + bp.osc2Fine * 0.01f + driftValue2 * driftCents;
-        const float n3 = base + bp.osc3Semi + bp.osc3Fine * 0.01f + driftValue3 * driftCents;
+        const float n2 = base + bp.osc2Semi + bp.osc2Fine * 0.01f + driftValue2 * driftCents + dst[(size_t) ModDest::osc2];
+        const float n3 = base + bp.osc3Semi + bp.osc3Fine * 0.01f + driftValue3 * driftCents + dst[(size_t) ModDest::osc3];
 
         const float dt1 = std::min (midiToHz (n1) / fs2, 0.45f);
         const float dt2 = std::min (midiToHz (n2) / fs2, 0.45f);
         const float dt3 = (bp.mix3 > 0.0f || bp.mixSubh3 > 0.0f) ? std::min (midiToHz (n3) / fs2, 0.45f) : 0.0f;
 
-        const float pwMod = l * bp.lfoPW * 0.45f;
+        const float pwMod = l * bp.lfoPW * 0.45f + dst[(size_t) ModDest::pw];
         const float pw1 = std::clamp (bp.osc1PW + pwMod, 0.05f, 0.95f);
         const float pw2 = std::clamp (bp.osc2PW + pwMod, 0.05f, 0.95f);
         const float pw3 = std::clamp (bp.osc3PW + pwMod, 0.05f, 0.95f);
-
-        const float fe = filterEnv.process();
-        const float ae = ampEnv.process();
 
         const float octaves = bp.envAmount * 7.0f * fe
                             + bp.keyTrack * (pitch - 60.0f) * (1.0f / 12.0f)
                             + bp.filterVel * (velocity - 1.0f) * 3.0f
                             + l * bp.lfoFilter * 3.0f
+                            + dst[(size_t) ModDest::cutoff]
                             + driftCutoff * bp.drift * 0.1f;
 
         const float fc = std::clamp (cutoffHz[i] * std::exp2 (octaves), 15.0f, cutoffLimit);
         const float g = std::tan (fc * piOverFs2);
-        const float gain = ae * ampScale;
+        const float gain = ae * ampScale * std::clamp (1.0f + dst[(size_t) ModDest::volume], 0.0f, 2.0f);
 
         // Två delsampel i 2x-takt: oscillatorer, filter, feedback och mättning.
         for (int sub2 = 0; sub2 < 2; ++sub2)
@@ -191,13 +261,13 @@ void Voice::render (float* left2x, float* right2x, int numSamples, const BlockPa
                 subh += subh3.process (bp.osc3Wave, dt3 / (float) bp.subDiv3, pw3) * bp.mixSubh3;
 
             const float mixed = (s1 * bp.mix1 + s2 * bp.mix2 + s3 * bp.mix3 + subOsc * bp.mixSub + subh
-                                 + noise * bp.mixNoise * 0.7f) * 0.5f;
+                                 + noise * noiseLevel * 0.7f) * 0.5f;
 
             // Moog-loopen: filterutgången tillbaka in i filtret.
-            const float x = mixed * preGain + feedbackState * fbGain;
+            const float x = mixed * preGain + feedbackState * fbNow;
 
-            float y = bp.filterType == 0 ? ladder.process (x, g, bp.resonanceK)
-                                         : polivoks.process (x, g, bp.resonance, bp.filterType == 2);
+            float y = bp.filterType == 0 ? ladder.process (x, g, resonanceK)
+                                         : polivoks.process (x, g, resonance, bp.filterType == 2);
             y *= postGain;
 
             if (useWarmth)
@@ -249,6 +319,11 @@ void SynthEngine::reset()
     pitchBend = 0.0f;
     modWheel = 0.0f;
     lfoPhase = 0.0f;
+    lfo2Phase = 0.0f;
+    lfo2Cycle = 0;
+    channelTouch = 0.0f;
+    polyTouch.fill (0.0f);
+    updateTouch();
     lastPitch = -1.0f;
 }
 
@@ -319,6 +394,33 @@ void SynthEngine::updateBlockParams (const ParamPointers& p)
 
     lfoWave = (int) p.lfoWave->load();
     lfoRate = p.lfoRate->load();
+    lfo2Wave = (int) p.lfo2Wave->load();
+    lfo2Rate = p.lfo2Rate->load();
+    lfo2Sync = (int) p.lfo2Sync->load();
+    if (lfo2Sync > 0)
+        lfo2Rate = (float) (hostBpm / 60.0 / lfoSyncPpq (lfo2Sync));
+
+    // Matrisen: bara platser som faktiskt gör något, med mängden omräknad till målets enhet.
+    matrix.count = 0;
+    for (const auto& m : p.mod)
+    {
+        const int source = juce::jlimit (0, (int) ModSource::count - 1, (int) m.src->load());
+        const int dest = juce::jlimit (0, (int) ModDest::count - 1, (int) m.dst->load());
+        const float amount = m.amt->load();
+        if (source == 0 || dest == 0 || std::abs (amount) < 0.001f)
+            continue;
+        float scaled = amount;
+        switch ((ModDest) dest)
+        {
+            case ModDest::pitch: case ModDest::osc2: case ModDest::osc3:
+                scaled = amount * std::abs (amount) * 24.0f; break;      // fint vibrato nära mitten, två oktaver längst ut
+            case ModDest::cutoff: scaled = amount * 5.0f; break;         // oktaver
+            case ModDest::pw:     scaled = amount * 0.45f; break;
+            default: break;
+        }
+        matrix.slots[(size_t) matrix.count++] = { source, dest, scaled };
+    }
+
     cutoffSmoothed.setTargetValue (p.cutoff->load());
 
     const auto newMode = (Mode) juce::jlimit (0, 2, (int) p.voiceMode->load());
@@ -339,6 +441,15 @@ void SynthEngine::process (float* left, float* right, int numSamples, const juce
                            int midiOffset, const ParamPointers& params)
 {
     updateBlockParams (params);
+
+    // Synkad LFO 2 låses till låtens position en gång per block när transporten rullar.
+    if (hostPpq >= 0.0 && lfo2Sync > 0)
+    {
+        const double turns = hostPpq / lfoSyncPpq (lfo2Sync);
+        lfo2Cycle = (int64_t) std::floor (turns);
+        lfo2Phase = juce::jlimit (0.0f, 0.999999f, (float) (turns - std::floor (turns)));
+    }
+    hostPpq = -1.0;
 
     int pos = 0;
     const int end = midiOffset + numSamples;
@@ -365,6 +476,7 @@ void SynthEngine::process (float* left, float* right, int numSamples, const juce
 void SynthEngine::renderSegment (float* left, float* right, int start, int numSamples)
 {
     float lfo[controlChunk];
+    float lfo2[controlChunk];
     float cutoff[controlChunk];
     const float bendSemis = pitchBend * bp.bendRange;
 
@@ -372,26 +484,25 @@ void SynthEngine::renderSegment (float* left, float* right, int start, int numSa
     {
         const int n = std::min (numSamples, controlChunk);
         const float inc = lfoRate / sampleRate;
+        const float inc2 = std::min (0.5f, lfo2Rate / sampleRate);
 
         for (int i = 0; i < n; ++i)
         {
-            const float ph = lfoPhase;
-            float v = 0.0f;
-            switch (lfoWave)
-            {
-                case 0: v = std::sin (twoPi * ph); break;
-                case 1: v = 1.0f - 4.0f * std::abs (ph - 0.5f); break;
-                case 2: v = 2.0f * ph - 1.0f; break;
-                case 3: v = ph < 0.5f ? 1.0f : -1.0f; break;
-                default: v = lfoSH; break;
-            }
-            lfo[i] = v;
+            lfo[i] = lfoShape (lfoWave, lfoPhase, lfoSH);
 
             lfoPhase += inc;
             if (lfoPhase >= 1.0f)
             {
                 lfoPhase -= 1.0f;
                 lfoSH = lfoRng.bipolar();
+            }
+
+            lfo2[i] = lfoShape (lfo2Wave, lfo2Phase, cycleRandom (lfo2Cycle));
+            lfo2Phase += inc2;
+            if (lfo2Phase >= 1.0f)
+            {
+                lfo2Phase -= 1.0f;
+                ++lfo2Cycle;
             }
 
             cutoff[i] = cutoffSmoothed.getNextValue();
@@ -402,7 +513,7 @@ void SynthEngine::renderSegment (float* left, float* right, int start, int numSa
         std::fill (l2, l2 + 2 * n, 0.0f);
         std::fill (r2, r2 + 2 * n, 0.0f);
         for (auto& v : voices)
-            v.render (l2, r2, n, bp, lfo, cutoff, bendSemis, modWheel);
+            v.render (l2, r2, n, bp, lfo, cutoff, bendSemis, modWheel, matrix, lfo2);
         decimatorL.process (l2, dl, n);
         decimatorR.process (r2, dr, n);
         for (int i = 0; i < n; ++i)
@@ -427,6 +538,16 @@ void SynthEngine::handleMidi (const juce::MidiMessage& m)
         pitchBend = juce::jlimit (-1.0f, 1.0f, (float) (m.getPitchWheelValue() - 8192) / 8192.0f);
     else if (m.isControllerOfType (1))
         modWheel = (float) m.getControllerValue() / 127.0f;
+    else if (m.isChannelPressure())
+    {
+        channelTouch = (float) m.getChannelPressureValue() / 127.0f;
+        updateTouch();
+    }
+    else if (m.isAftertouch())
+    {
+        polyTouch[(size_t) m.getNoteNumber()] = (float) m.getAfterTouchValue() / 127.0f;
+        updateTouch();
+    }
     else if (m.isSustainPedalOn())
         sustainPedal = true;
     else if (m.isSustainPedalOff())
@@ -450,7 +571,16 @@ void SynthEngine::handleMidi (const juce::MidiMessage& m)
     {
         pitchBend = 0.0f;
         modWheel = 0.0f;
+        channelTouch = 0.0f;
+        polyTouch.fill (0.0f);
+        updateTouch();
     }
+}
+
+void SynthEngine::updateTouch()
+{
+    for (auto& v : voices)
+        v.setTouch (std::max (channelTouch, polyTouch[(size_t) juce::jlimit (0, 127, v.getNote())]));
 }
 
 Voice* SynthEngine::findVoiceFor (int note)
@@ -486,6 +616,7 @@ void SynthEngine::noteOn (int note, float velocity)
 {
     keyDown[(size_t) note] = true;
     sustained[(size_t) note] = false;
+    polyTouch[(size_t) note] = 0.0f;
     const bool glideOn = bp.glideSeconds > 0.002f;
 
     if (mode == Mode::poly)
@@ -493,6 +624,7 @@ void SynthEngine::noteOn (int note, float velocity)
         auto* v = findVoiceFor (note);
         const auto index = (size_t) (v - voices.data());
         v->setPan (voicePans[index]);
+        v->setTouch (channelTouch);
         v->start (note, velocity, lastPitch, true, glideOn);
         v->setAge (++voiceCounter);
         lastPitch = (float) note;
@@ -510,6 +642,7 @@ void SynthEngine::noteOn (int note, float velocity)
 
     auto& v = voices[0];
     v.setPan (0.0f);
+    v.setTouch (channelTouch);
     const bool otherNotesHeld = stackSize > 1 || (v.isActive() && v.isHeld());
 
     if (mode == Mode::legato && otherNotesHeld && v.isActive())

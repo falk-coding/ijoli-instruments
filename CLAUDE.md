@@ -47,7 +47,7 @@ xvfb-run -a build/Sh812Tests_artefacts/Release/Sh812Tests --wav-dir wav --screen
 `SH812_QUICK=1` hoppar över preset-renderingen. Testerna: alla presets (44.1/96 kHz: NaN, klipp, tystnad, hängande röster, CPU),
 röstlägen/pedal, spara/ladda läge (även pluginval-liknande slumpvärden), sekvenser (export = uppspelning, polymetri, arp, bypass),
 stresstest, egna förinställningar, Polyrytm, undertoner, låtform, skärmdumpar (`shot.png`, `shot-full.png`, `shot-poly.png`).
-Molnmiljön saknar ljudbibliotek för att bygga JUCE – CI bygger och laddar upp skärmdumparna som artefakt.
+Delkörning: `SH812_PART=K/N` (var N:te preset, K från 0), `SH812_FIRST=153` (bara de nyaste). Molnmiljön kan bygga JUCE, se Kostnader.
 
 ## Release
 Push till main → `.github/workflows/build.yml` kör Linux (tester + pluginval), macOS (`macos-15-intel`, universal, ad hoc-signerat,
@@ -59,6 +59,7 @@ pluginval + auval) och Windows (pluginval). Release: en commit vars meddelande b
 `Source/seq/Arrangement.h` (`falk::arr`) är **identisk** i SH-812 och AD-6. Ändra alltid båda samtidigt – annars hamnar
 breaks/drops på olika takter. Parametern heter `arrForm` i båda (Off/Classic/Long break/Hypnotic/Short).
 Break 32 takter (Short: 16), sista 8 = buildup; första takten efter break = drop.
+`Source/seq/Harmony.h` (`falk::harm`, ackordföljder) är **identisk** i SH-812, mdl4 och LS-40 – ändra alla tre samtidigt, nya följder sist.
 Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro – för Reason, som troligen inte läser textmarkörer.
 
 ## Var saker finns
@@ -66,7 +67,7 @@ Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro – f�
 |---|---|
 | Parametrar | `Source/Parameters.*` |
 | Fabrikspresets 1–35, Polyrytm 136–145, Subharmonic 146–149, Song 150–153 | `Source/Presets.cpp` |
-| Presets 36–135 | `tools/gen_presets.py` → `Source/PresetBank.inc` (nivåer i `tools/levels.json`) |
+| Presets 36–135 och 154–213 | `tools/gen_presets.py` → `Source/PresetBank.inc` och `PresetBank2.inc` (nivåer i `tools/levels.json`) |
 | Oscillator, envelope, Ladder-/Steppe-filter, halvbandsdecimator | `Source/dsp/DspUtils.h` |
 | Röster (3 osc, unison, 2x oversampling, feedback, warmth), MIDI, LFO | `Source/dsp/SynthEngine.*` |
 | Chorus, delay, reverb | `Source/dsp/Effects.*` |
@@ -76,7 +77,9 @@ Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro – f�
 | Installation | `packaging/mac`, `packaging/windows` |
 | Manual en/sv | `docs/Manual-*.md` → `tools/make_manual.sh` → `docs/Manual-*.pdf` (följer med i release-zipparna). Uppdatera vid nya funktioner! |
 
-## Status (2026-12, v2.0.0)
+## Status (2026-12, v2.1.0)
+v2.1: ackordföljd i sekvenseraren, LFO 2 + matris med fyra platser (enheten MOD), aftertouch, synkat delay, 60 nya presets.
+De gamla ljuden är bit-identiska med v2.0.1. Låtformen gäller bara när DAW:n rullar (provspelning utan transport är inte tyst i introt).
 v2.0: ny produkt i Falk Instruments-familjen. Nya plugin-id:n (installeras som en ny plugin), engelska texter, nytt utseende
 som mdl4 (grånad plåt), produktnamn + monogram i huvudet, inga rackfästen. Ljudmotor, presets och sekvenser oförändrade.
 

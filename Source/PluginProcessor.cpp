@@ -84,6 +84,9 @@ sh812::seq::Settings Sh812Processor::currentSeqSettings() const
     s.arrForm = (int) params.arrForm->load();
     s.arrStart = hostHasLoop.load() ? hostLoopStart.load() : 0.0;
     s.arrEnd = hostHasLoop.load() ? hostLoopEnd.load() : 0.0;
+    s.chordProg = (int) params.chordProg->load();
+    s.chordMode = (int) params.chordMode->load();
+    s.chordBars = sh812::chordBarsValue ((int) params.chordBars->load());
     s.polyBars = (int) params.polyBars->load();
     for (size_t l = 0; l < (size_t) polyLanes; ++l)
     {
@@ -287,7 +290,10 @@ void Sh812Processor::runSequencer (int numSamples, juce::MidiBuffer& toEngine, j
     if (freeRunning)
         freePpq = end;
 
-    const auto settings = currentSeqSettings();
+    auto settings = currentSeqSettings();
+    // Provspelning utan transport: ingen låtform, annars är det tyst i flera takter (introt).
+    if (freeRunning)
+        settings.arrForm = falk::arr::off;
     const sh812::seq::Chord& chord = physical.count > 0 ? physical
                                    : ((latch && hostPlaying) ? latched : sh812::seq::Chord {});
 
@@ -394,7 +400,15 @@ void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
 
     masterGain.setTargetValue (juce::Decibels::decibelsToGain (params.master->load(), -60.0f));
     const int chorusMode = (int) params.chorus->load();
-    const float delayTime = params.delayTime->load();
+    // Synkat delay: notvärdet i låtens tempo. Ryms det inte (mycket långsamma tempon) halveras det tills det gör det.
+    float delayTime = params.delayTime->load();
+    if (const int sync = (int) params.delaySync->load(); sync > 0)
+    {
+        delayTime = (float) (sh812::delaySyncPpq (sync) * 60.0 / hostBpm);
+        while (delayTime > sh812::dsp::StereoDelay::maxSeconds)
+            delayTime *= 0.5f;
+    }
+    engine.setTransport (hostBpm, hostPlaying && hostPpq.hasValue() ? *hostPpq : -1.0);
     const float delayFb = params.delayFb->load();
     const float delayMix = params.delayMix->load();
     const float reverbMix = params.reverbMix->load();

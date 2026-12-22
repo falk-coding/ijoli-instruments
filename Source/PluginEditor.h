@@ -20,11 +20,11 @@ public:
     static constexpr int earW = 0;                          // inga rackfästen (Falk Instruments-panel)
     static constexpr int innerW = 1120;                     // panelens bredd mellan fästena
     static constexpr int baseWidth = innerW + 2 * earW;
-    static constexpr int synthH = 542, seqH = 336, keysH = 74, unitGap = 6;
-    static constexpr int baseHeight = synthH + unitGap + seqH + unitGap + keysH;   // allt utfällt
+    static constexpr int synthH = 542, modH = 118, seqH = 376, keysH = 74, unitGap = 6;
+    static constexpr int baseHeight = synthH + unitGap + modH + unitGap + seqH + unitGap + keysH;   // allt utfällt
 
     // Fäll ut/in sekvenser och klaviatur (sparas i projektet).
-    void setPanelsVisible (bool sequencer, bool keyboard);
+    void setPanelsVisible (bool sequencer, bool keyboard, bool modulation);
     int currentBaseHeight() const;
     // Uppdatera GUI:t direkt i stället för att vänta på timern (tester/skärmdumpar).
     void refreshNow() { timerCallback(); }
@@ -53,8 +53,8 @@ private:
     juce::TextButton prevButton { "<" }, nextButton { ">" };
     juce::TextButton saveButton { "SAVE" };
     juce::TextButton deleteButton { "DELETE" };
-    juce::TextButton seqToggle { "SEQ" }, keysToggle { "KEYS" };
-    bool showSeq = false, showKeys = false;
+    juce::TextButton modToggle { "MOD" }, seqToggle { "SEQ" }, keysToggle { "KEYS" };
+    bool showSeq = false, showKeys = false, showMod = false;
     juce::Array<juce::File> userFiles;
 
     sh812::ui::Section osc1 { "VCO 1", sh812::ui::colours::accent };
@@ -68,6 +68,14 @@ private:
     sh812::ui::Section voice { "VOICE", sh812::ui::colours::accent };
     sh812::ui::Section fx { "EFFECTS", sh812::ui::colours::accent2 };
     sh812::ui::Section output { "OUTPUT", sh812::ui::colours::accent };
+
+    // Utfällbar enhet: LFO 2 och modulationsmatrisen (v2.1).
+    sh812::ui::Section lfo2 { "LFO 2", sh812::ui::colours::accent2 };
+    sh812::ui::Section mod1 { "MOD 1", sh812::ui::colours::accent2 };
+    sh812::ui::Section mod2 { "MOD 2", sh812::ui::colours::accent2 };
+    sh812::ui::Section mod3 { "MOD 3", sh812::ui::colours::accent2 };
+    sh812::ui::Section mod4 { "MOD 4", sh812::ui::colours::accent2 };
+    std::array<sh812::ui::Section*, 5> modSections() { return { &lfo2, &mod1, &mod2, &mod3, &mod4 }; }
 
     juce::MidiKeyboardComponent keyboard;
     sh812::ui::SeqPanel seqPanel;

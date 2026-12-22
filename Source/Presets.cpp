@@ -387,6 +387,12 @@ const std::vector<Preset>& getFactoryPresets()
     derive ("Five Over Four Arp", "Song - Rising Arp",      0.6f, 0.4f, 1);
     derive ("Clockwork Acid",     "Song - Clockwork Drive", 0.65f, 0.55f, 2);
     derive ("Gearbox Sequence",   "Song - Undertone Rail",  0.75f, 0.45f, 1);
+
+    // v2.1: 60 till – ackordföljder, LFO 2/matris, uttryck, techno, ambient (tools/gen_presets.py). Alltid sist.
+    const std::vector<Preset> bank2 {
+        #include "PresetBank2.inc"
+    };
+    list.insert (list.end(), bank2.begin(), bank2.end());
     return list;
     }();
 

@@ -6,6 +6,7 @@
 #include <array>
 #include <atomic>
 #include <vector>
+#include "Harmony.h"
 
 // Sekvenser/arpeggiator. All tidsberäkning utgår från låtens position i PPQ (kvartsnoter från takt 1),
 // så att samma mönster alltid hamnar på samma ställe – och så att en MIDI-export blir identisk med
@@ -97,6 +98,10 @@ struct Settings
     int phraseBars = 8;        // frasens längd i takter
     // Låtform (falk::arr, samma som AD-6): intro, uppbyggnad, huvuddel, break 32 takter med buildup, drop, outro.
     int arrForm = 0;
+    // Ackordföljd (falk::harm, samma som mdl4 och LS-40): flyttar tonerna i tonarten för den lägsta hållna tangenten.
+    int chordProg = 0;                     // 0 = av, annars falk::harm::progressions[chordProg - 1]
+    int chordMode = 0;
+    int chordBars = 2;
     double arrStart = 0.0, arrEnd = 0.0;   // arrangemangets gränser (markörerna / exportområdet)
 
     double polyCyclePpq() const noexcept { return std::max (1, polyBars) * std::max (0.25, barPpq); }

@@ -223,6 +223,195 @@ assert len(P) == 100, len(P)
 names = [p[0] for p in P]
 assert len(set(names)) == len(names), "dubbla namn"
 
+# ================================================================ v2.1: 60 nya (PresetBank2.inc)
+# Läggs efter alla äldre presets (även Polyrhythm, Subharmonic och Song), så att programnumren aldrig flyttas.
+BANK1 = list(P)
+P.clear()
+
+# Modulationsmatrisen: källor och mål (samma ordning som i Parameters.h)
+LFO1, LFO2, FENV, VEL, WHEEL, TOUCH, KEY, RAND = range(1, 9)
+PITCH, OSC2, OSC3, PW, CUT, RES, FB, NOISE, VOL, PAN = range(1, 11)
+# LFO 2 / delay-synk
+B16, B8, B4, B2, B1, H2, Q4, E8D, E8, E8T, S16 = range(1, 12)
+D32, D16T, D16, D8T, D16D, D8, D4T, D8D, D4, D4D, D2 = range(1, 12)
+# Ackordföljder (1 = I VI III VII ...) och takter per ackord
+I_VI_III_VII, I_IV_VI_V, I_VII_VI_VII, VI_IV_I_V, I_VI, I_II, I_I_IV_VI, I_III_VI_IV, LONG8 = range(1, 10)
+MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXO, MAJOR = range(6)
+BARS1, BARS2, BARS4, BARS8 = range(4)
+
+
+def mods(*slots):
+    out = {}
+    for i, (src, dst, amt) in enumerate(slots, 1):
+        out.update({f"mod{i}Src": src, f"mod{i}Dst": dst, f"mod{i}Amt": float(amt)})
+    return out
+
+
+def chords(prog, mode=MINOR, bars=BARS2):
+    return dict(chordProg=prog, chordMode=mode, chordBars=bars)
+
+
+# ---------------------------------------------------------------- Progression (16): håll en tangent, spela en låt
+add("Midnight Changes", "Progression", MONO_BASS, "0! . 0 12 . 0 7~ 0 0! . 12 0 . 7 0 10",
+    seqMode=SEQ, seqRate=R16, **chords(I_VI_III_VII), voiceMode=LEG, glide=0.03, cutoff=360, resonance=0.45,
+    filterEnv=0.55, fDecay=0.18, fSustain=0.05, drive=0.45, mixSub=0.3, **mods((LFO2, CUT, 0.25)), lfo2Sync=B8)
+add("Neon Rain Arp", "Progression", PLUCK, "0! 7 12 15 19 15 12 7 0! 7 12 14 19 14 12 7",
+    seqMode=SEQ, seqRate=R16, **chords(I_IV_VI_V), cutoff=700, resonance=0.35, delaySync=D8D, delayMix=0.35,
+    delayFb=0.5, reverbMix=0.3, **mods((LFO2, CUT, 0.35), (RAND, PAN, 0.6)), lfo2Sync=B8, spread=0.2)
+add("Dorian Night Drive", "Progression", MONO_BASS, "0! 0 12 0 0 12 0! 12 0 0 12 0 0! 12 10 12",
+    seqMode=SEQ, seqRate=R16, **chords(I_I_IV_VI, DORIAN, BARS2), osc2Wave=SQ, osc2Semi=-12, osc2Fine=3, cutoff=420,
+    resonance=0.35, filterEnv=0.5, fDecay=0.16, fSustain=0.1, warmth=0.3, chorus=1)
+add("Phrygian Tension", "Progression", MONO_BASS, "0! . 0 . 0 1 . 0! . 0 . 3~ 1 . 0 .",
+    seqMode=SEQ, seqRate=R16, **chords(I_II, PHRYGIAN, BARS4), filterType=PLP, cutoff=300, resonance=0.6, drive=0.6,
+    filterEnv=0.5, fDecay=0.14, fSustain=0.05, **mods((LFO2, FB, 0.4), (VEL, RES, 0.2)), lfo2Sync=B4)
+add("Lydian Morning", "Progression", KEYS, "0! . 7 . 12 . 16 . 19! . 16 . 14 . 7 .",
+    seqMode=SEQ, seqRate=R16, **chords(I_II, LYDIAN, BARS2), osc1Wave=TRI, osc2Wave=SIN, osc2Semi=12, osc2Fine=0,
+    cutoff=2400, delaySync=D4, delayMix=0.3, reverbMix=0.4, chorus=1)
+add("Rolling Minor", "Progression", MONO_BASS, ". 0 0 0! . 0 0 12 . 0 0 0! . 0 12 0",
+    seqMode=SEQ, seqRate=R16, **chords(I_VI, MINOR, BARS4), osc1Wave=SIN, osc2Wave=SAW, osc2Semi=0, mixOsc2=0.35, mixSub=0.4,
+    cutoff=260, resonance=0.2, filterEnv=0.45, fDecay=0.12, fSustain=0.0, warmth=0.4)
+add("Slow Procession", "Progression", PAD, "0_~ 0_~ 0_~ 0_ 7_~ 7_~ 7_~ 7_",
+    seqMode=SEQ, seqRate=R4, seqLength=8, **chords(LONG8, MINOR, BARS2), osc2Semi=7, osc2Fine=4, mixOsc3=0.5, cutoff=600,
+    aAttack=0.5, lfo2Sync=B16, **mods((LFO2, CUT, 0.3), (LFO2, PW, 0.5)))
+add("Stadium Eighths", "Progression", LEAD, "0! 0 0 0 0! 0 0 0",
+    seqMode=SEQ, seqRate=R8, seqLength=8, **chords(VI_IV_I_V, MINOR, BARS1), voiceMode=POLY, unison=3, uniDetune=0.35, osc2Semi=12,
+    osc2Fine=5, cutoff=1500, filterEnv=0.35, fDecay=0.3, fSustain=0.3, aRelease=0.15, delaySync=D8D, delayMix=0.25)
+add("Glass Procession", "Progression", PLUCK, "0! . 12 19 . 24 . 19 12! . 7 . 19 . 12 .",
+    seqMode=SEQ, seqRate=R16, **chords(I_III_VI_IV, MINOR, BARS2), osc1Wave=SIN, osc2Wave=TRI, osc2Semi=24, osc2Fine=0,
+    mixOsc2=0.25, cutoff=3500, filterEnv=0.2, aDecay=0.9, aRelease=0.8, reverbMix=0.45, delaySync=D8D, delayMix=0.3)
+add("Mixolydian Engine", "Progression", MONO_BASS, "0! 12 . 10 0 12 7 . 0! . 12 10 . 7 5 7",
+    seqMode=SEQ, seqRate=R16, seqSwing=0.2, **chords(I_VII_VI_VII, MIXO, BARS2), osc1Wave=SQ, osc1PW=0.35, cutoff=500,
+    resonance=0.4, filterEnv=0.5, fDecay=0.15, fSustain=0.1, **mods((LFO2, PW, 0.6)), lfo2Rate=0.3)
+add("Chord Rider Arp", "Progression", PLUCK, "0! 0 0 0", seqMode=ARP, seqRate=R16, seqLength=4, arpOrder=UPDOWN, arpOctaves=2,
+    **chords(I_VI_III_VII, MINOR, BARS2), cutoff=900, resonance=0.4, delaySync=D8D, delayMix=0.3, reverbMix=0.2,
+    **mods((LFO2, CUT, 0.4)), lfo2Sync=B16)
+add("Major Lift", "Progression", PLUCK, "0! 4 7 12 7 4 0 7 0! 4 7 11 7 4 0 7",
+    seqMode=SEQ, seqRate=R16, **chords(I_IV_VI_V, MAJOR, BARS2), unison=2, uniDetune=0.3, chorus=1, cutoff=1100,
+    delaySync=D4T, delayMix=0.25, reverbMix=0.25)
+add("Song - Four Chord Night", "Progression", MONO_BASS, "0! . 0 12 0 . 7 0 0! 0 . 12 0 7 . 3",
+    seqMode=SEQ, seqRate=R16, **chords(I_VI_III_VII, MINOR, BARS4), songEvolve=0.6, songFills=0.5, songPhrase=1, arrForm=1,
+    voiceMode=LEG, glide=0.03, cutoff=380, resonance=0.5, filterEnv=0.6, fDecay=0.17, fSustain=0.05, filterVel=0.6, drive=0.5)
+add("Song - Hypnotic Two", "Progression", PLUCK, "0! 7 . 12 . 7 0 . 15! . 12 7 . 0 . 7",
+    seqMode=SEQ, seqRate=R16, **chords(I_VI, MINOR, BARS8), songEvolve=0.7, songFills=0.3, songPhrase=2, arrForm=3,
+    filterType=PBP, cutoff=700, resonance=0.55, filterVel=0.7, delaySync=D8D, delayMix=0.35, delayFb=0.55, reverbMix=0.25)
+add("Song - Long Break Arp", "Progression", PLUCK, "0! 12 7 19 12 24 19 12 0! 12 7 15 12 24 15 7",
+    seqMode=SEQ, seqRate=R16, **chords(LONG8, MINOR, BARS2), songEvolve=0.55, songFills=0.4, songPhrase=1, arrForm=2,
+    unison=2, uniDetune=0.25, cutoff=650, resonance=0.35, filterVel=0.7, delaySync=D8D, delayMix=0.3, reverbMix=0.35)
+add("Song - Dorian Haze", "Progression", KEYS, "0! . 3 7 . 10 . 14 12! . 10 . 7 3 . 7?60",
+    seqMode=SEQ, seqRate=R16, **chords(I_I_IV_VI, DORIAN, BARS2), songEvolve=0.6, songFills=0.3, songPhrase=1, arrForm=1,
+    osc1Wave=TRI, osc2Semi=12, mixOsc2=0.3, chorus=2, cutoff=1400, filterVel=0.7, delaySync=D4, delayMix=0.35, reverbMix=0.35)
+
+# ---------------------------------------------------------------- Motion (16): LFO 2 och matrisen gör att ljudet lever
+add("Two Moons Pad", "Motion", PAD, cutoff=700, unison=2, lfoRate=0.13, lfoFilter=0.2, lfo2Rate=0.07,
+    **mods((LFO2, CUT, 0.3), (LFO2, PW, 0.5), (RAND, PAN, 0.5)), osc1Wave=SQ, osc2Wave=SQ)
+add("Breathing Choir", "Motion", PAD, filterType=PBP, resonance=0.4, cutoff=900, lfo2Sync=B2, lfo2Wave=L_TRI,
+    **mods((LFO2, CUT, 0.25), (LFO2, VOL, 0.3), (KEY, CUT, 0.2)), chorus=2, mixNoise=0.08)
+add("Orbit Panner", "Motion", PAD, lfo2Sync=B1, spread=0.0, **mods((LFO2, PAN, 0.9), (LFO1, CUT, 0.2)), lfoRate=0.2,
+    cutoff=1200, aAttack=0.3)
+add("Gate Machine", "Motion", PAD, lfo2Sync=S16, lfo2Wave=L_SQ, **mods((LFO2, VOL, 1.0)), cutoff=1800, aAttack=0.05,
+    aRelease=0.6, unison=3, uniDetune=0.4, delaySync=D8D, delayMix=0.3)
+add("Eighth Pump", "Motion", PAD, lfo2Sync=Q4, lfo2Wave=L_SAW, **mods((LFO2, VOL, 0.8), (LFO2, CUT, 0.3)), cutoff=1100,
+    aAttack=0.1, aRelease=0.8, chorus=1)
+add("Sample Hold Garden", "Motion", PLUCK, lfo2Sync=E8, lfo2Wave=L_SH, **mods((LFO2, CUT, 0.4), (LFO2, PAN, 0.5)),
+    aDecay=1.5, aSustain=0.4, cutoff=900, resonance=0.55, delaySync=D8D, delayMix=0.35, reverbMix=0.3)
+add("Slow Tide Drone", "Motion", PAD, mixSub=0.4, osc2Semi=-12, cutoff=400, lfo2Sync=B16, lfoRate=0.08, lfoPW=0.3,
+    **mods((LFO2, CUT, 0.35), (LFO2, RES, 0.3), (LFO1, FB, 0.3)), aAttack=2.0, aRelease=3.0, warmth=0.3)
+add("Unstable Tape", "Motion", KEYS, lfo2Wave=L_SH, lfo2Rate=3.0, lfoRate=0.6, aSustain=0.4, aRelease=0.9,
+    **mods((LFO2, PITCH, 0.06), (LFO1, PITCH, 0.08), (RAND, CUT, 0.15)), cutoff=1600, warmth=0.5, chorus=1, drift=0.8)
+add("Metal Weather", "Motion", PAD, osc2Semi=11, osc2Wave=SQ, osc3Semi=18, mixOsc3=0.4, lfo2Rate=0.11, lfo2Wave=L_TRI,
+    **mods((LFO2, OSC2, 0.25), (LFO2, OSC3, -0.2), (LFO1, CUT, 0.2)), lfoRate=0.17, cutoff=1000, resonance=0.3,
+    reverbMix=0.5)
+add("Triplet Swirl", "Motion", PAD, lfo2Sync=E8T, lfo2Wave=L_TRI, **mods((LFO2, CUT, 0.35), (LFO2, PAN, 0.3)),
+    aAttack=0.1, cutoff=800, resonance=0.45, delaySync=D4T, delayMix=0.3)
+add("Pulse Width Ocean", "Motion", PAD, osc1Wave=SQ, osc2Wave=SQ, osc3Wave=SQ, mixOsc3=0.5, osc3Semi=0, osc3Fine=9,
+    lfoPW=0.5, lfoRate=0.31, lfo2Rate=0.19, **mods((LFO2, PW, 0.5), (LFO2, PAN, 0.4)), cutoff=2200)
+add("Dub Siren Chord", "Motion", KEYS, aDecay=0.35, aSustain=0.0, filterType=PLP, resonance=0.5, cutoff=600, filterEnv=0.5,
+    fDecay=0.25, unison=2, delaySync=D8D, delayFb=0.7, delayMix=0.5, reverbMix=0.35, lfo2Sync=B4,
+    **mods((LFO2, CUT, 0.3), (RAND, RES, 0.15)))
+add("Wobble Sixteen", "Motion", MONO_BASS, lfo2Sync=E8, lfo2Wave=L_TRI, **mods((LFO2, CUT, 0.45), (WHEEL, RES, 0.4)),
+    filterType=PLP, cutoff=350, resonance=0.45, drive=0.6, filterEnv=0.1, mixSub=0.4)
+add("Reverse Swell", "Motion", PAD, lfo2Sync=B1, lfo2Wave=L_SAW, **mods((LFO2, VOL, 0.9), (LFO2, CUT, 0.4)),
+    cutoff=900, aAttack=0.02, aRelease=1.2, reverbMix=0.5)
+add("Feedback Bloom", "Motion", PAD, feedback=0.3, lfo2Rate=0.09, **mods((LFO2, FB, 0.6), (FENV, RES, 0.3)),
+    fAttack=2.5, cutoff=600, drive=0.4, warmth=0.4, aAttack=1.2)
+add("Noise Breather", "Motion", PAD, mixNoise=0.25, lfo2Sync=B2, **mods((LFO2, NOISE, 0.35), (LFO2, CUT, 0.3)),
+    filterType=PBP, resonance=0.5, cutoff=1100, mixOsc1=0.5, mixOsc2=0.4)
+
+# ---------------------------------------------------------------- Expression (14): modhjul, tryck, anslag och slump
+add("Pressure Lead", "Expression", LEAD, **mods((TOUCH, CUT, 0.4), (TOUCH, FB, 0.5), (WHEEL, RES, 0.4)), cutoff=1100,
+    resonance=0.3, lfoPitch=0.1, lfoFade=0.6)
+add("Touch Vibrato Strings", "Expression", PAD, lfo2Rate=5.2, lfoRate=0.4, lfoFilter=0.08, aAttack=0.25,
+    **mods((TOUCH, CUT, 0.35), (WHEEL, VOL, 0.4), (LFO2, PITCH, 0.05)), cutoff=1300, unison=2)
+add("Wheel Opens Up", "Expression", MONO_BASS, **mods((WHEEL, CUT, 0.7), (WHEEL, RES, 0.35), (WHEEL, FB, 0.4)),
+    cutoff=250, filterEnv=0.3, fDecay=0.2, drive=0.5, mixOsc3=0.4)
+add("Velocity Pitch Zap", "Expression", MONO_BASS, **mods((FENV, PITCH, 0.6), (VEL, RES, 0.3)), osc1Wave=SIN, mixOsc2=0.0,
+    fDecay=0.06, fSustain=0.0, filterEnv=0.3, cutoff=1200, aDecay=0.5, aSustain=0.0)
+add("Round Robin Keys", "Expression", KEYS, **mods((RAND, CUT, 0.15), (RAND, PAN, 0.5), (RAND, PW, 0.3)), osc1Wave=SQ,
+    osc2Wave=TRI, osc2Semi=12, osc2Fine=2, cutoff=1500, reverbMix=0.2)
+add("Bright Up High", "Expression", KEYS, **mods((KEY, CUT, 0.4), (KEY, PAN, 0.6), (VEL, FB, 0.3)), cutoff=1300, chorus=1)
+add("Soft To Savage", "Expression", MONO_BASS, **mods((VEL, FB, 0.7), (VEL, RES, 0.4), (VEL, NOISE, 0.15)), cutoff=300,
+    filterEnv=0.5, fDecay=0.2, filterVel=0.8, drive=0.5)
+add("Sync-ish Sweep Lead", "Expression", LEAD, osc2Wave=SQ, osc2Semi=12, **mods((FENV, OSC2, 0.5), (WHEEL, OSC2, 0.6)),
+    fDecay=0.7, fSustain=0.0, cutoff=2600, resonance=0.2, drive=0.5)
+add("Aftertouch Growl", "Expression", MONO_BASS, lfo2Rate=13.0, lfo2Wave=L_SQ, filterType=PLP, resonance=0.5,
+    **mods((TOUCH, FB, 0.8), (TOUCH, CUT, 0.4), (LFO2, CUT, 0.08)), cutoff=320, drive=0.6)
+add("Percussive Organ", "Expression", KEYS, osc1Wave=SIN, osc2Wave=SIN, osc2Semi=12, osc3Wave=SIN, osc3Semi=19, osc3Fine=0,
+    osc2Fine=0, mixOsc3=0.5, aSustain=0.8, aDecay=0.3, aRelease=0.08, cutoff=6000, filterEnv=0.0, chorus=2, lfo2Rate=6.3,
+    **mods((LFO2, VOL, 0.15), (LFO2, PAN, 0.3)))
+add("Fall Away", "Expression", KEYS, **mods((FENV, PITCH, -0.35), (RAND, PITCH, 0.05)), fAttack=1.5, fDecay=2.0,
+    fSustain=1.0, filterEnv=-0.2, cutoff=2500, aDecay=2.5, reverbMix=0.4, delaySync=D4, delayMix=0.25)
+add("Random Harmonics", "Expression", PLUCK, osc2Semi=12, osc3Semi=19, mixOsc3=0.3, **mods((RAND, OSC3, 0.7), (RAND, CUT, 0.3)),
+    cutoff=900, resonance=0.4, delaySync=D16D, delayMix=0.3, reverbMix=0.3)
+add("Expressive Brass", "Expression", BRASS, **mods((TOUCH, CUT, 0.4), (VEL, CUT, 0.2), (TOUCH, VOL, 0.3)), cutoff=650,
+    unison=2, uniDetune=0.25)
+add("Detune Wheel", "Expression", LEAD, osc2Fine=2, mixOsc3=0.6, osc3Semi=0, osc3Fine=-2, voiceMode=POLY,
+    **mods((WHEEL, OSC2, 0.12), (WHEEL, OSC3, -0.12)), cutoff=2800, chorus=1)
+
+# ---------------------------------------------------------------- Mörk techno och ambient (14)
+add("Warehouse Stab", "Techno", KEYS, aDecay=0.28, osc2Semi=3, osc2Fine=0, osc3Semi=7, osc3Fine=0, mixOsc3=0.6, mixOsc2=0.7,
+    cutoff=500, resonance=0.35, filterEnv=0.6, fDecay=0.2, drive=0.5, delaySync=D8D, delayMix=0.35, delayFb=0.55,
+    reverbMix=0.3, **mods((RAND, CUT, 0.12)))
+add("Dub Chord Minor Nine", "Techno", KEYS, aDecay=0.45, osc2Semi=10, osc2Fine=0, osc3Semi=15, osc3Fine=0, mixOsc3=0.6,
+    filterType=PBP, cutoff=650, resonance=0.4, filterEnv=0.35, fDecay=0.3, delaySync=D8D, delayFb=0.75, delayMix=0.5,
+    reverbMix=0.45, lfo2Sync=B8, **mods((LFO2, CUT, 0.25)))
+add("Bunker Sub", "Techno", MONO_BASS, osc1Wave=SIN, osc2Wave=TRI, osc2Semi=0, mixOsc2=0.3, mixSub=0.3, cutoff=220, drive=0.7,
+    warmth=0.6, filterEnv=0.25, fDecay=0.1, aDecay=0.4, aSustain=0.7)
+add("Turbine Hall", "Techno", PAD, voiceMode=MONO, osc2Semi=-12, osc3Semi=1, mixOsc3=0.3, mixNoise=0.2, filterType=PLP,
+    cutoff=300, resonance=0.55, lfo2Sync=Q4, lfo2Wave=L_SAW, **mods((LFO2, CUT, -0.25), (LFO1, FB, 0.4)), lfoRate=0.05,
+    reverbMix=0.5)
+add("Corroded Lead", "Techno", LEAD, filterType=PLP, drive=0.8, warmth=0.5, resonance=0.5, cutoff=900, osc2Semi=1, osc2Fine=0,
+    mixOsc2=0.35, lfo2Sync=E8D, lfo2Wave=L_SH, **mods((LFO2, CUT, 0.3)), delaySync=D8D, delayMix=0.3)
+add("Peak Time Rave Stab", "Techno", BRASS, unison=4, uniDetune=0.5, osc2Semi=7, osc2Fine=0, osc3Semi=12, mixOsc3=0.5, cutoff=1200,
+    aDecay=0.4, aSustain=0.0, reverbMix=0.25, delaySync=D8D, delayMix=0.2)
+add("Rail Yard", "Techno", MONO_BASS, "0! . . 0 . . 0 . 0! . 1 . . 0 . -12",
+    seqMode=SEQ, seqRate=R16, filterType=PLP, cutoff=350, resonance=0.65, filterEnv=0.55, fDecay=0.12, fSustain=0.0,
+    drive=0.7, feedback=0.4, lfo2Sync=B4, **mods((LFO2, CUT, 0.3), (LFO2, RES, 0.15)))
+add("Hypnosis Five", "Techno", PLUCK, "0! 0 3 0 7?80", seqMode=SEQ, seqRate=R16, seqLength=5, seqAccLen=7, filterType=PBP,
+    cutoff=600, resonance=0.6, lfo2Sync=B16, **mods((LFO2, CUT, 0.45)), delaySync=D8D, delayMix=0.35, delayFb=0.5,
+    reverbMix=0.25)
+add("Acid Rain Check", "Techno", MONO_BASS, "0! 0 12~ 0 . 3 0! 10~ 0 . 0 12 7~ 5 0 .",
+    seqMode=SEQ, seqRate=R16, voiceMode=LEG, glide=0.05, mixOsc2=0.0, cutoff=280, resonance=0.82, filterEnv=0.7, fDecay=0.16,
+    fSustain=0.0, drive=0.65, filterVel=0.6, lfo2Sync=B8, **mods((LFO2, CUT, 0.3), (WHEEL, CUT, 0.4)), delaySync=D8D,
+    delayMix=0.2)
+add("Fog Machine", "Ambient", PAD, mixNoise=0.12, cutoff=450, aAttack=2.5, aRelease=3.2, lfo2Rate=0.05, unison=3, uniDetune=0.5,
+    **mods((LFO2, CUT, 0.25), (RAND, PAN, 0.7), (LFO1, PITCH, 0.03)), lfoRate=0.3, reverbMix=0.6)
+add("Northern Glass", "Ambient", KEYS, osc1Wave=SIN, osc2Wave=SIN, osc2Semi=24, osc2Fine=6, mixOsc2=0.2, osc3Wave=TRI, osc3Semi=12,
+    mixOsc3=0.2, aDecay=3.5, aRelease=3.0, cutoff=4500, filterEnv=0.1, delaySync=D4D, delayMix=0.4, delayFb=0.6, reverbMix=0.55,
+    **mods((RAND, PAN, 0.8)))
+add("Harbour Lights", "Ambient", PAD, osc1Wave=TRI, osc2Wave=TRI, osc2Semi=7, osc2Fine=3, mixSub=0.3, cutoff=900, lfo2Sync=B4,
+    **mods((LFO2, VOL, 0.35), (LFO2, PAN, -0.4)), aAttack=1.5, aRelease=3.5, chorus=2, reverbMix=0.5)
+add("Last Transmission", "Ambient", LEAD, osc1Wave=SIN, osc2Wave=TRI, osc2Semi=12, mixOsc2=0.2, mixNoise=0.06, glide=0.2,
+    cutoff=2200, lfo2Wave=L_SH, lfo2Rate=7.0, **mods((LFO2, PITCH, 0.07), (LFO2, VOL, 0.2)), delaySync=D4, delayFb=0.7,
+    delayMix=0.5, reverbMix=0.5)
+add("Endless Descent", "Ambient", PAD, osc2Semi=12, osc3Semi=-12, mixOsc3=0.6, lfo2Sync=B16, lfo2Wave=L_SAW,
+    **mods((LFO2, CUT, -0.4), (LFO2, OSC2, -0.1)), cutoff=1000, resonance=0.4, aAttack=1.0, reverbMix=0.55)
+
+assert len(P) == 60, len(P)
+BANK2 = list(P)
+P = BANK1 + BANK2
+names = [p[0] for p in P]
+assert len(set(names)) == len(names), "dubbla namn"
+
 
 def fmt(v):
     if isinstance(v, int):
@@ -236,16 +425,27 @@ import json
 LEVELS_FILE = Path(__file__).resolve().parent / "levels.json"
 LEVELS = json.loads(LEVELS_FILE.read_text(encoding="utf-8")) if LEVELS_FILE.exists() else {}
 
-lines = ["// GENERERAD AV tools/gen_presets.py – redigera skriptet, inte den här filen.\n"]
-for name, cat, base, kw, pattern in P:
-    vals = dict(base)
-    vals.update(kw)
-    if name in LEVELS:
-        vals["master"] = round(max(-30.0, min(3.0, vals.get("master", -6.0) + LEVELS[name])), 1)
-    body = ", ".join("{ %s, %s }" % (k, fmt(v)) for k, v in vals.items())
-    pat = ', "%s"' % pattern if pattern else ""
-    lines.append('        { "%s", "%s", { %s }%s },\n' % (name, cat, body, pat))
 
-out = Path(__file__).resolve().parent.parent / "Source" / "PresetBank.inc"
-out.write_text("".join(lines), encoding="utf-8")
-print(f"{len(P)} presets -> {out}")
+
+def write(bank, filename):
+    lines = ["// GENERERAD AV tools/gen_presets.py – redigera skriptet, inte den här filen.\n"]
+    for name, cat, base, kw, pattern in bank:
+        vals = dict(base)
+        vals.update(kw)
+        if name in LEVELS:
+            vals["master"] = round(max(-30.0, min(6.0 if bank is BANK2 else 3.0, vals.get("master", -6.0) + LEVELS[name])), 1)
+        body = ", ".join("{ %s, %s }" % (key(k), fmt(v)) for k, v in vals.items())
+        pat = ', "%s"' % pattern if pattern else ""
+        lines.append('        { "%s", "%s", { %s }%s },\n' % (name, cat, body, pat))
+    out = Path(__file__).resolve().parent.parent / "Source" / filename
+    out.write_text("".join(lines), encoding="utf-8")
+    print(f"{len(bank)} presets -> {out}")
+
+
+def key(k):
+    # mod1Src ligger i en tabell (modSrcIds[0]), övriga har egna konstanter.
+    return f"modSrcIds[{int(k[3]) - 1}]".replace("Src", k[4:]) if k.startswith("mod") else k
+
+
+write(BANK1, "PresetBank.inc")
+write(BANK2, "PresetBank2.inc")

@@ -334,6 +334,11 @@ SeqPanel::SeqPanel (Sh812Processor& p) : processor (p), grid (p), poly (p), drag
     songControls.push_back (std::make_unique<Control> (processor.apvts, pid::arrForm, "Form", colours::accent2, true));
     for (auto& c : songControls)
         addAndMakeVisible (*c);
+    chordControls.push_back (std::make_unique<Control> (processor.apvts, pid::chordProg, "Progression", colours::accent2, true));
+    chordControls.push_back (std::make_unique<Control> (processor.apvts, pid::chordMode, "Scale", colours::accent2, true));
+    chordControls.push_back (std::make_unique<Control> (processor.apvts, pid::chordBars, "Change", colours::accent2, true));
+    for (auto& c : chordControls)
+        addAndMakeVisible (*c);
 
     // Snabbval för Polyrytm (ersätter Euclid-raden när läget är på).
     struct Ratio { const char* text; juce::String tip; std::function<void()> apply; };
@@ -476,16 +481,16 @@ void SeqPanel::paint (juce::Graphics& g)
     drawSectionFrame (g, getLocalBounds().toFloat().reduced (3.0f),
                       polyVisible ? juce::String ("POLYRHYTHM") : juce::String ("STEP SEQUENCER / ARP"));
 
-    // LÅT (Song): ram och rubrik.
-    if (! songArea.isEmpty())
+    // LÅT (Song) och ackordföljd: ram och rubrik.
+    for (const auto& [area, title] : { std::pair { songArea, "SONG" }, std::pair { chordArea, "CHORDS" } })
     {
-        const auto a = songArea.toFloat();
+        const auto a = area.toFloat();
         g.setColour (colours::hairline.withAlpha (0.35f));
         g.drawRoundedRectangle (a.reduced (1.0f), 3.0f, 1.0f);
-        auto t = a.withWidth (58.0f).reduced (8.0f, 8.0f);
-        g.setFont (panelFont (15.0f, false).withExtraKerningFactor (0.2f));
+        auto t = a.withWidth (74.0f).reduced (8.0f, 8.0f);
+        g.setFont (panelFont (15.0f, false).withExtraKerningFactor (0.12f));
         g.setColour (colours::text);
-        g.drawText ("SONG", t.removeFromTop (t.getHeight() * 0.5f), juce::Justification::bottomLeft);
+        g.drawText (title, t.removeFromTop (t.getHeight() * 0.5f), juce::Justification::bottomLeft);
     }
 }
 
@@ -514,6 +519,15 @@ void SeqPanel::resized()
         songControls[1]->setBounds (sa.removeFromLeft (52));
         songControls[2]->setBounds (sa.removeFromLeft (82));
         songControls[3]->setBounds (sa);
+    }
+    right.removeFromTop (4);
+    chordArea = right.removeFromTop (54);
+    {
+        auto ca = chordArea.reduced (0, 2);
+        ca.removeFromLeft (72);
+        chordControls[0]->setBounds (ca.removeFromLeft (108));
+        chordControls[1]->setBounds (ca.removeFromLeft (84));
+        chordControls[2]->setBounds (ca);
     }
     right.removeFromTop (6);
     rangeMode.setBounds (right.removeFromTop (26));

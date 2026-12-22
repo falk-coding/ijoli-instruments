@@ -65,8 +65,8 @@ void Chorus::process (float* left, float* right, int numSamples, int mode)
 void StereoDelay::prepare (double sampleRate)
 {
     sr = (float) sampleRate;
-    dl.prepare ((int) (sr * 1.3f));
-    dr.prepare ((int) (sr * 1.3f));
+    dl.prepare ((int) (sr * maxSeconds * 1.03f) + 64);
+    dr.prepare ((int) (sr * maxSeconds * 1.03f) + 64);
     time.reset (sampleRate, 0.25);
     fb.reset (sampleRate, 0.05);
     wet.reset (sampleRate, 0.05);

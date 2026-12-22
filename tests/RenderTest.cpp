@@ -147,7 +147,11 @@ void testPresets (const juce::File& wavDir)
     const auto phrase = musicalPhrase();
     double worstCpu = 0.0;
 
-    for (int i = 0; i < proc->getNumPrograms(); ++i)
+    // SH812_PART=K/N kör var N:te preset (för att dela upp körningen på flera processer).
+    const auto part = juce::StringArray::fromTokens (juce::SystemStats::getEnvironmentVariable ("SH812_PART", "0/1"), "/", "");
+    const int stride = juce::jmax (1, part[1].getIntValue());
+    const int firstPreset = juce::SystemStats::getEnvironmentVariable ("SH812_FIRST", "0").getIntValue();   // t.ex. bara de nyaste
+    for (int i = firstPreset + part[0].getIntValue(); i < proc->getNumPrograms(); i += stride)
     {
         proc->setCurrentProgram (i);
         const auto name = proc->getProgramName (i);
@@ -721,8 +725,10 @@ void testSongMode()
     {
         if (! proc->getProgramName (i).startsWith ("Song"))
             continue;
-        ++songs;
         proc->setCurrentProgram (i);
+        if (proc->apvts.getRawParameterValue (sh812::pid::arrForm)->load() > 0.5f)
+            continue;       // presets med låtform följer markörerna – testas i testChords
+        ++songs;
         const auto name = proc->getProgramName (i);
         if (auto* p = proc->apvts.getParameter (sh812::pid::seqMidiOut)) p->setValueNotifyingHost (1.0f);
 
@@ -862,6 +868,195 @@ void testArrangement()
               << juce::String (lastTwo, 1) << " toner/takt, " << markers.size() << " markörer, live = export" << std::endl;
 }
 
+// v2.1: ackordföljden i sekvensern.
+void testChords()
+{
+    std::cout << "Ackordföljd:" << std::endl;
+    namespace harm = falk::harm;
+    check (sh812::chordProgNames.size() == harm::numProgressions + 1, "namnlistan över ackordföljder stämmer inte");
+    std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
+    auto setParam = [&] (const char* id, float value)
+    {
+        auto* p = proc->apvts.getParameter (id);
+        p->setValueNotifyingHost (p->convertTo0to1 (value));
+    };
+    TestPlayHead ph;
+    juce::String why;
+    int ons = 0, offs = 0;
+
+    // A-moll, I VI III VII med två takter per ackord: grundtonen ska gå A F C G.
+    setParam (sh812::pid::seqMode, 2.0f);
+    setParam (sh812::pid::seqMidiOut, 1.0f);
+    proc->getPattern().fromString ("0 3 7 12");
+    setParam (sh812::pid::seqLength, 4.0f);
+    setParam (sh812::pid::chordProg, 1.0f);
+    const auto notes = runTransport (*proc, ph, 8.0, { 45 }, ons, offs);
+    check (ons == offs, "ackordföljd: hängande toner");
+    const int want[4][4] { { 45, 48, 52, 57 }, { 41, 45, 48, 53 }, { 48, 52, 55, 60 }, { 43, 47, 50, 55 } };
+    for (int c = 0; c < 4; ++c)
+    {
+        juce::String got;
+        bool ok = true;
+        int k = 0;
+        for (const auto& n : notes)
+            if (n.ppq > c * 8.0 - 0.01 && n.ppq < c * 8.0 + 0.9 && k < 4)
+            {
+                ok = ok && n.note == want[c][k++];
+                got << n.note << " ";
+            }
+        check (ok && k == 4, "ackord " + juce::String (c + 1) + " har fel toner: " + got);
+    }
+    check (sameNotes (notes, readMidiFile (proc->writeMidiExport (0.0, 32.0, "test-chords.mid"), 0.0), why),
+           "ackordföljd: export skiljer sig från uppspelningen: " + why);
+
+    // Alla presets med ackordföljd, även de med låtform: live med markörer = export, och tonerna byts.
+    int found = 0;
+    for (int i = 0; i < proc->getNumPrograms(); ++i)
+    {
+        proc->setCurrentProgram (i);
+        if (proc->apvts.getRawParameterValue (sh812::pid::chordProg)->load() < 0.5f)
+            continue;
+        ++found;
+        setParam (sh812::pid::seqMidiOut, 1.0f);
+        const bool form = proc->apvts.getRawParameterValue (sh812::pid::arrForm)->load() > 0.5f;
+        ph.loopStart = 0.0;
+        ph.loopEnd = form ? 512.0 : 64.0;
+        const double bars = form ? 40.0 : 16.0;
+        const auto live = runTransport (*proc, ph, bars, { 45, 48, 52 }, ons, offs);
+        std::vector<SeqNote> exported;
+        for (const auto& n : readMidiFile (proc->writeMidiExport (ph.loopStart, ph.loopEnd, "test-chords2.mid"), 0.0))
+            if (n.ppq < bars * 4.0) exported.push_back (n);
+        const auto name = proc->getProgramName (i);
+        check (! live.empty() && sameNotes (live, exported, why), name + ": export skiljer sig: " + why);
+        // Långa pads får klinga ut längre än testets svans – då räcker det att varje note-on har en note-off.
+        const bool longRelease = proc->apvts.getRawParameterValue (sh812::pid::aRelease)->load() > 1.0f;
+        check (ons == offs && (longRelease || proc->getActiveVoiceCount() == 0), name + ": hängande toner");
+        const auto with = readMidiFile (proc->writeMidiExport (0.0, ph.loopEnd, "test-chords3.mid"), 0.0);
+        setParam (sh812::pid::chordProg, 0.0f);
+        const auto without = readMidiFile (proc->writeMidiExport (0.0, ph.loopEnd, "test-chords4.mid"), 0.0);
+        check (! sameNotes (with, without, why), name + ": ackordföljden hörs inte");
+    }
+    check (found >= 12, "för få presets med ackordföljd");
+    std::cout << "  " << found << " presets, live = export" << std::endl;
+}
+
+// v2.1: LFO 2, matrisen, aftertouch och synkat delay.
+void testModulation()
+{
+    std::cout << "Modulation:" << std::endl;
+    std::unique_ptr<Sh812Processor> proc;
+    // Startljudet har effekter – mät på rena standardvärden.
+    auto fresh = [&]
+    {
+        proc.reset (dynamic_cast<Sh812Processor*> (createPluginFilter()));
+        for (auto* p : proc->getParameters())
+            p->setValueNotifyingHost (p->getDefaultValue());
+    };
+    auto setParam = [&] (const char* id, float value)
+    {
+        auto* p = proc->apvts.getParameter (id);
+        p->setValueNotifyingHost (p->convertTo0to1 (value));
+    };
+    auto slot = [&] (int m, int src, int dst, float amount)
+    {
+        setParam (sh812::pid::modSrcIds[m], (float) src);
+        setParam (sh812::pid::modDstIds[m], (float) dst);
+        setParam (sh812::pid::modAmtIds[m], amount);
+    };
+    auto rmsBetween = [] (const juce::AudioBuffer<float>& b, int ch, double from, double to)
+    {
+        return b.getRMSLevel (ch, (int) (from * 48000.0), (int) ((to - from) * 48000.0));
+    };
+    check (sh812::modSourceNames.size() == (int) sh812::dsp::ModSource::count
+           && sh812::modDestNames.size() == (int) sh812::dsp::ModDest::count, "matrisens namnlistor stämmer inte");
+
+    using M = juce::MidiMessage;
+    juce::AudioBuffer<float> a, b;
+    const std::vector<Event> hold { { 0.0, M::noteOn (1, 48, 0.8f) }, { 1.9, M::noteOff (1, 48) } };
+
+    // Varje mål ska höras, och ingen kombination får ge NaN eller klipp.
+    for (int dst = 1; dst < sh812::modDestNames.size(); ++dst)
+    {
+        fresh();
+        setParam (sh812::pid::cutoff, 900.0f);
+        setParam (sh812::pid::osc1Wave, 1.0f);
+        setParam (sh812::pid::mixOsc3, 0.5f);
+        render (*proc, 48000.0, 256, 2.0, hold, &a);
+        slot (0, 2, dst, 0.7f);
+        setParam (sh812::pid::lfo2Rate, 2.0f);
+        const auto r = render (*proc, 48000.0, 256, 2.0, hold, &b);
+        double diff = 0.0;
+        for (int i = 0; i < a.getNumSamples(); ++i)
+            diff += std::abs (a.getSample (0, i) - b.getSample (0, i));
+        diff /= a.getNumSamples();
+        check (r.finite && r.peak <= 1.0f, "LFO 2 > " + sh812::modDestNames[dst] + ": klipper eller NaN");
+        check (diff > 0.002, "LFO 2 > " + sh812::modDestNames[dst] + " hörs inte (" + juce::String (diff, 5) + ")");
+    }
+
+    // Aftertouch: tryck på hela klaviaturen respektive bara den ton som spelas öppnar volymen.
+    for (int type = 0; type < 3; ++type)
+    {
+        fresh();
+        setParam (sh812::pid::aDecay, 0.01f);
+        slot (0, 6, 9, -1.0f);
+        std::vector<Event> e { { 0.0, M::noteOn (1, 48, 0.8f) } };
+        if (type == 0) e.push_back ({ 1.0, M::channelPressureChange (1, 127) });
+        if (type == 1) e.push_back ({ 1.0, M::aftertouchChange (1, 48, 127) });
+        if (type == 2) e.push_back ({ 1.0, M::aftertouchChange (1, 50, 127) });
+        e.push_back ({ 1.9, M::noteOff (1, 48) });
+        render (*proc, 48000.0, 256, 2.0, e, &a);
+        const float before = rmsBetween (a, 0, 0.5, 0.9), after = rmsBetween (a, 0, 1.3, 1.7);
+        if (type < 2) check (after < before * 0.05f, juce::String (type == 0 ? "kanal" : "poly") + "-aftertouch fungerar inte");
+        else          check (after > before * 0.7f, "poly-aftertouch påverkar fel ton");
+    }
+
+    // Panorering: tangentläget styr sidan.
+    fresh();
+    setParam (sh812::pid::spread, 0.0f);
+    slot (0, 7, 10, 1.0f);
+    render (*proc, 48000.0, 256, 1.0, { { 0.0, M::noteOn (1, 84, 0.8f) } }, &a);
+    check (rmsBetween (a, 1, 0.2, 0.8) > 10.0f * rmsBetween (a, 0, 0.2, 0.8), "Key > Pan fungerar inte");
+
+    // Synkad LFO 2: fyrkant på volymen i åttondelar = ljud på första halvan, tystnad på andra. Lika varje gång.
+    TestPlayHead ph;
+    auto playSynced = [&] (double startPpq, juce::AudioBuffer<float>& out)
+    {
+        proc->setPlayHead (&ph);
+        proc->setRateAndBufferSizeDetails (48000.0, 256);
+        proc->prepareToPlay (48000.0, 256);
+        out.setSize (2, 256 * 188);
+        juce::AudioBuffer<float> buf (2, 256);
+        juce::MidiBuffer midi;
+        for (int i = 0; i < 188; ++i)
+        {
+            ph.ppq = startPpq + i * 256 / 24000.0;
+            midi.clear();
+            if (i == 0) midi.addEvent (M::noteOn (1, 48, 0.8f), 0);
+            proc->processBlock (buf, midi);
+            for (int ch = 0; ch < 2; ++ch) out.copyFrom (ch, i * 256, buf, ch, 0, 256);
+        }
+        proc->setPlayHead (nullptr);
+    };
+    fresh();
+    setParam (sh812::pid::lfo2Wave, 3.0f);
+    setParam (sh812::pid::lfo2Sync, 9.0f);     // 1/8 = 0,25 s i 120 BPM
+    slot (0, 2, 9, 1.0f);
+    playSynced (0.0, a);
+    const float open = rmsBetween (a, 0, 0.51, 0.62), shut = rmsBetween (a, 0, 0.64, 0.74);
+    check (shut < open * 0.05f, "synkad LFO 2 följer inte tempot (" + juce::String (open, 3) + "/" + juce::String (shut, 3) + ")");
+    playSynced (0.25, a);                      // starta mitt i en åttondel: ska vara tyst direkt
+    check (rmsBetween (a, 0, 0.01, 0.11) < open * 0.05f, "synkad LFO 2 är inte låst till låtens position");
+
+    // Synkat delay: ett kort klick ska komma tillbaka efter exakt en punkterad åttondel (0,375 s i 120 BPM).
+    fresh();
+    setParam (sh812::pid::aDecay, 0.01f); setParam (sh812::pid::aSustain, 0.0f); setParam (sh812::pid::aRelease, 0.01f);
+    setParam (sh812::pid::delayMix, 1.0f); setParam (sh812::pid::delayFb, 0.0f); setParam (sh812::pid::delayTime, 0.1f);
+    setParam (sh812::pid::delaySync, 8.0f);
+    render (*proc, 48000.0, 256, 1.8, { { 1.0, M::noteOn (1, 60, 1.0f) }, { 1.02, M::noteOff (1, 60) } }, &a);
+    check (rmsBetween (a, 0, 1.37, 1.41) > 10.0f * rmsBetween (a, 0, 1.2, 1.36), "synkat delay kommer på fel tid");
+    std::cout << "  klart" << std::endl;
+}
+
 void testStress()
 {
     std::cout << "Stresstest (slumpade inställningar):" << std::endl;
@@ -972,7 +1167,7 @@ void screenshot (const juce::File& file)
     snapshot (*editor, file);
 
     // Allt utfällt: synth + sekvenser + klaviatur, och storleken följer med.
-    editor->setPanelsVisible (true, true);
+    editor->setPanelsVisible (true, true, true);
     check (editor->getHeight() == Sh812Editor::baseHeight, "editorn växer inte när delarna fälls ut");
     check ((bool) proc->apvts.state.getProperty ("uiShowSeq", false), "utfällt läge sparas inte");
     snapshot (*editor, file.getSiblingFile (file.getFileNameWithoutExtension() + "-full.png"));
@@ -984,7 +1179,7 @@ void screenshot (const juce::File& file)
 
     // Skalning bevaras när man fäller in igen.
     editor->setSize (editor->getWidth() * 3 / 2, editor->getHeight() * 3 / 2);
-    editor->setPanelsVisible (false, true);
+    editor->setPanelsVisible (false, true, false);
     const int expectedH = juce::roundToInt ((Sh812Editor::synthH + Sh812Editor::unitGap + Sh812Editor::keysH) * 1.5f);
     check (std::abs (editor->getHeight() - expectedH) <= 2, "skalningen följer inte med vid utfällning");
 }
@@ -1006,6 +1201,8 @@ int main (int argc, char** argv)
 
     const bool quick = juce::SystemStats::getEnvironmentVariable ("SH812_QUICK", {}).isNotEmpty();
     if (! quick) testPresets (wavDir);
+    if (juce::SystemStats::getEnvironmentVariable ("SH812_PART", {}).isNotEmpty() && ! quick)
+        return failures == 0 ? 0 : 1;    // delkörning: bara presets
     testVoiceModesAndPedal();
     testState();
     testSequencer();
@@ -1013,6 +1210,8 @@ int main (int argc, char** argv)
     testSubharmonics();
     testSongMode();
     testArrangement();
+    testChords();
+    testModulation();
     testStress();
     testUserPresets();
     if (shot != juce::File())

@@ -1,6 +1,6 @@
 # SH-812 – manual
 
-**Falk Instruments · version 2.0**
+**Falk Instruments · version 2.1**
 
 SH-812 is a polyphonic analog-style synthesizer with three oscillators, subharmonics, two filter types, a step sequencer, an arpeggiator and polyrhythms. This manual takes you from installation to your own sound in ten minutes.
 
@@ -103,8 +103,25 @@ A slow oscillator that moves the sound: **Wave**, **Rate**, **Fade In** (vibrato
 | Unison | 1–4 layers per voice |
 | Detune | How far the unison layers are detuned |
 
+### Modulation matrix (MOD)
+Fold out with **MOD**. The LED on MOD lights when a slot is in use while folded in.
+
+**LFO 2** has its own **Wave** and **Rate** (down to 0.02 Hz = 50 seconds per cycle). **Sync** locks it to the tempo, from 16 bars to 1/16, and to the song position, so a bounce sounds like playback.
+
+**MOD 1–4:** pick a **Source**, a **Destination** and an **Amount** (left of centre = reversed).
+
+| Sources | |
+|---|---|
+| LFO 1, LFO 2, Filter Env | movement |
+| Velocity, Mod Wheel, Touch, Key | playing. *Touch* = aftertouch, both channel and polyphonic |
+| Random | a new value for every note |
+
+Destinations: **Pitch, Osc 2, Osc 3, PW, Cutoff, Reso, Feedback, Noise, Volume, Pan**.
+
+**Try:** LFO 2 (Sync *8 bars*) → Cutoff 30 % for a slow sweep · Random → Pan 50 % for a wide arp · Touch → Cutoff 40 % · LFO 2 (Saw, *1/4*) → Volume 80 % for pumping.
+
 ### Effects and Output (EFFEKTER / UTGÅNG)
-**Chorus** (Off/I/II), **Delay** (Time, Feedback, amount), **Reverb** (amount). **Volume** is the master level. *Stämmor* (voices) at the top right shows how many voices are playing.
+**Chorus** (Off/I/II), **Delay** (Sync, Time, Feedback, amount). With **Sync** on a note value (1/8D = dotted eighth, T = triplet) the delay follows the tempo and *Time* is not used, **Reverb** (amount). **Volume** is the master level. *Stämmor* (voices) at the top right shows how many voices are playing.
 
 ---
 
@@ -143,7 +160,18 @@ The **SONG** box at the top right of the sequencer makes long MIDI drags come al
 | Phrase | Phrase length: 4/8/16/32 bars |
 | Form | **Song form** for the whole drag: *Classic*, *Long break*, *Hypnotic*, *Short* (Off = none). Intro → build → main → **32-bar break** (sparse and low, tension builds at the end with rolls and a short gap) → **drop** → … → outro. Markers (Intro, Break, Drop …) are included in the MIDI file, plus a **Sections** track with one note at the start of each part (C intro, D build, E main, F break, G buildup, A drop, B outro) – a map that shows up even in Reason. AD-6 follows exactly the same form – same locators give breaks and drops on the same bars |
 
-**Get started:** pick a sound in the **Song** category, set the locators across the whole track (e.g. 5 minutes) and drag the MIDI to your DAW. Then just mute where you want breaks. The same bar always comes out the same, so what you drag is exactly what you heard.
+**Get started:** pick a sound in the **Song** category (or one that starts with *Song* under **Progression**), set the locators across the whole track (e.g. 5 minutes) and drag the MIDI to your DAW. Then just mute where you want breaks. The same bar always comes out the same, so what you drag is exactly what you heard.
+
+### Chords – one key, a whole progression
+The **CHORDS** box moves the pattern (Seq, Arp or Polyrhythm) through a chord progression while you hold a single key. The lowest held key is the root of the scale.
+
+| Control | Does |
+|---|---|
+| Progression | *I VI III VII*, *I IV VI V* … (Off = as before). In A minor, *I VI III VII* is Am–F–C–G |
+| Scale | Minor, Dorian, Phrygian, Lydian, Mixolydian, Major |
+| Change | Bars per chord: 1, 2, 4 or 8 |
+
+With a song **Form**, each part starts from the first chord, intro and outro stay on it, and the buildup holds the last chord so the drop resolves. The chords are included when you drag MIDI. mdl4 and LS-40 follow the same rules: same key, progression, scale and bars = the same chord changes.
 
 ## 6. Polyrhythm (POLYRYTM)
 

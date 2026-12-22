@@ -19,8 +19,10 @@ The full manual (English and Swedish) is included as PDF in both zip files and i
 - **Feedback** (filter output back into the filter) and **Warmth** (tube-like saturation)
 - **Unison** 1–4 stacks per voice with detune, **2x oversampling**
 - Exponential ADSR for filter and amp, velocity to filter and amp, LFO (sine, triangle, saw, square, S&H) with fade-in
+- LFO 2 (free or tempo-synced), four-slot modulation matrix, channel and polyphonic aftertouch, tempo-synced delay
+- Chord progressions in the sequencer: hold one key, get a four-chord song (same rules as mdl4 and LS-40)
 - Chorus, stereo delay and reverb
-- **153 factory presets** in Bass, Lead, Keys, Pad, Brass, Pluck, FX, Sequence, Polyrhythm, Subharmonic and Song – level calibrated
+- **213 factory presets** in Bass, Lead, Keys, Pad, Brass, Pluck, FX, Sequence, Polyrhythm, Subharmonic, Song, Progression, Motion, Expression, Techno and Ambient – level calibrated
 - **User presets:** SAVE / DELETE, stored as `.sh812` files in `Documents/Falk Instruments/SH-812/Presets`
 
 ## Step sequencer and arpeggiator
@@ -49,7 +51,7 @@ The tests render every preset (44.1 and 96 kHz) and check NaN, clipping, silence
 | File | Contents |
 |---|---|
 | `Source/Parameters.*` | All parameters |
-| `Source/Presets.cpp`, `tools/gen_presets.py` → `Source/PresetBank.inc` | Factory presets (levels in `tools/levels.json`) |
+| `Source/Presets.cpp`, `tools/gen_presets.py` → `Source/PresetBank.inc`, `PresetBank2.inc` | Factory presets (levels in `tools/levels.json`) |
 | `Source/dsp/` | Oscillators, envelopes, filters, voices, effects |
 | `Source/seq/` | Sequencer, arpeggiator, polyrhythm, song form, MIDI export |
 | `Source/PluginEditor.*`, `Source/UiCommon.h`, `Source/SeqPanel.*`, `Source/PolyPanel.*` | The panel |

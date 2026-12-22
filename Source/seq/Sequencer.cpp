@@ -657,8 +657,35 @@ namespace
     }
 }
 
-void generate (const Pattern& pattern, const Settings& s, const Chord& chord,
-               double fromPpq, double toPpq, std::vector<NoteEvent>& out)
+namespace
+{
+    // Ackordföljd: varje ton flyttas till samma plats i det ackord som gäller just då.
+    // Körs sist, på färdiga toner -> fungerar likadant för Seq, Arp, Polyrytm och fills.
+    void applyChords (const Settings& s, const Chord& chord, std::vector<NoteEvent>& events, size_t first)
+    {
+        namespace harm = falk::harm;
+        const auto& prog = harm::progressions[(size_t) std::clamp (s.chordProg - 1, 0, harm::numProgressions - 1)];
+        const int key = *std::min_element (chord.notes.begin(), chord.notes.begin() + chord.count) % 12;
+        size_t w = first;
+        for (size_t i = first; i < events.size(); ++i)
+        {
+            auto e = events[i];
+            const int slot = harm::indexAt (prog.count, s.chordBars, s.arrForm, e.ppqOn + 1.0e-7, s.arrStart, s.arrEnd, s.barPpq);
+            const int note = harm::voiceLed (e.note, key, s.chordMode, prog.degree[(size_t) slot]);
+            e.note = note < 0 ? note + 12 : (note > 127 ? note - 12 : note);
+            // Två toner kan hamna på samma tangent – spela den en gång.
+            bool duplicate = false;
+            for (size_t k = w; k > first && ! duplicate && e.ppqOn - events[k - 1].ppqOn < 1.0e-6; --k)
+                duplicate = events[k - 1].note == e.note;
+            if (! duplicate)
+                events[w++] = e;
+        }
+        events.resize (w);
+    }
+}
+
+static void generateNotes (const Pattern& pattern, const Settings& s, const Chord& chord,
+                           double fromPpq, double toPpq, std::vector<NoteEvent>& out)
 {
     if (s.evolve <= 0.0f && s.fills <= 0.0f && s.arrForm <= falk::arr::off)
     {
@@ -676,6 +703,15 @@ void generate (const Pattern& pattern, const Settings& s, const Chord& chord,
     for (const auto& e : tmp)
         if (e.ppqOn >= fromPpq && e.ppqOn < toPpq)
             out.push_back (e);
+}
+
+void generate (const Pattern& pattern, const Settings& s, const Chord& chord,
+               double fromPpq, double toPpq, std::vector<NoteEvent>& out)
+{
+    const auto first = out.size();
+    generateNotes (pattern, s, chord, fromPpq, toPpq, out);
+    if (s.chordProg > 0 && chord.count > 0)
+        applyChords (s, chord, out, first);
 }
 
 juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings, const Chord& chord,

@@ -1,6 +1,6 @@
 # SH-812 – manual
 
-**Falk Instruments · version 2.0**
+**Falk Instruments · version 2.1**
 
 SH-812 är en polyfon analog-inspirerad synt med tre oscillatorer, undertoner, två filtertyper, stegsekvenserare, arpeggiator och polyrytm. Den här manualen tar dig från installation till eget ljud på tio minuter.
 
@@ -101,8 +101,25 @@ En långsam oscillator som rör ljudet: **Wave** (form), **Rate** (hastighet), *
 | Unison | 1–4 lager per stämma |
 | Detune | Hur mycket unison-lagren stämmer isär |
 
+### Modulationsmatris (MOD)
+Fäll ut med **MOD**. Lampan på MOD lyser när en plats används fast enheten är infälld.
+
+**LFO 2** har egen **Wave** och **Rate** (ner till 0,02 Hz = 50 sekunder per varv). **Sync** låser den till tempot, från 16 takter till 1/16, och till platsen i låten, så att en bounce låter som uppspelningen.
+
+**MOD 1–4:** välj källa (**Source**), mål (**Destination**) och mängd (**Amount**, vänster om mitten = omvänt).
+
+| Källor | |
+|---|---|
+| LFO 1, LFO 2, Filter Env | rörelse |
+| Velocity, Mod Wheel, Touch, Key | spelet. *Touch* = aftertouch, både kanal och per ton |
+| Random | nytt värde för varje ton |
+
+Mål: **Pitch, Osc 2, Osc 3, PW, Cutoff, Reso, Feedback, Noise, Volume, Pan**.
+
+**Prova:** LFO 2 (Sync *8 bars*) → Cutoff 30 % för ett långsamt svep · Random → Pan 50 % för ett brett arp · Touch → Cutoff 40 % · LFO 2 (Saw, *1/4*) → Volume 80 % för pumpande ljud.
+
 ### Effects och Output
-**Chorus** (Off/I/II), **Delay** (Time, Feedback, mängd), **Reverb** (mängd). **Volume** är huvudvolymen. *Stämmor* uppe till höger visar hur många röster som spelar.
+**Chorus** (Off/I/II), **Delay** (Sync, Time, Feedback, mängd). Med **Sync** på ett notvärde (1/8D = punkterad åttondel, T = triol) följer ekot tempot och *Time* används inte, **Reverb** (mängd). **Volume** är huvudvolymen. *Stämmor* uppe till höger visar hur många röster som spelar.
 
 ---
 
@@ -141,7 +158,18 @@ Rutan **SONG** uppe till höger i sekvenseraren gör långa MIDI-dragningar leva
 | Phrase | Frasens längd: 4/8/16/32 takter |
 | Form | **Låtform** för hela dragningen: *Classic*, *Long break*, *Hypnotic*, *Short* (Off = av). Intro → uppbyggnad → huvuddel → **break 32 takter** (glest och lågt, spänningen byggs i slutet med rullningar och en kort paus) → **drop** → … → outro. Markörer (Intro, Break, Drop …) följer med i MIDI-filen, plus ett spår **Sections** med en ton i början av varje del (C intro, D uppbyggnad, E huvuddel, F break, G buildup, A drop, H outro) – syns som karta även i Reason. AD-6 följer exakt samma form – samma markörer ger breaks och drops på samma takter |
 
-**Kom igång:** välj ett ljud i kategorin **Song**, lägg markörerna över hela låten (t.ex. 5 minuter) och dra MIDI till DAW:n. Sedan är det bara att muta där du vill ha brejk. Samma takt blir alltid likadan, så det du drar är exakt det du hörde.
+**Kom igång:** välj ett ljud i kategorin **Song** (eller ett som börjar med *Song* under **Progression**), lägg markörerna över hela låten (t.ex. 5 minuter) och dra MIDI till DAW:n. Sedan är det bara att muta där du vill ha brejk. Samma takt blir alltid likadan, så det du drar är exakt det du hörde.
+
+### Chords – en tangent, en hel ackordföljd
+Rutan **CHORDS** flyttar mönstret (Seq, Arp eller Polyrytm) genom en ackordföljd medan du håller en enda tangent. Den lägsta tangenten är skalans grundton.
+
+| Kontroll | Gör |
+|---|---|
+| Progression | *I VI III VII*, *I IV VI V* … (Off = som förut). I A-moll är *I VI III VII* Am–F–C–G |
+| Scale | Minor (moll), Dorian, Phrygian, Lydian, Mixolydian, Major (dur) |
+| Change | Takter per ackord: 1, 2, 4 eller 8 |
+
+Med en låtform (**Form**) börjar varje del på första ackordet, intro och outro ligger kvar på det, och buildup håller sista ackordet så att dropet löser upp det. Ackorden följer med när du drar MIDI. mdl4 och LS-40 följer samma regler: samma tonart, följd, skala och takter = samma ackordbyten.
 
 ## 6. Polyrytm
 

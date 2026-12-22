@@ -629,12 +629,29 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
     voice.add (s, pid::uniDetune, "Detune");
 
     fx.add (s, pid::chorus, "Chorus", true);
+    fx.add (s, pid::delaySync, "Sync", true);
     fx.add (s, pid::delayTime, "Time");
     fx.add (s, pid::delayFb, "Feedback");
     fx.add (s, pid::delayMix, "Delay");
     fx.add (s, pid::reverbMix, "Reverb");
 
     output.add (s, pid::master, "Volume");
+
+    lfo2.add (s, pid::lfo2Wave, "Wave", true);
+    lfo2.add (s, pid::lfo2Rate, "Rate");
+    lfo2.add (s, pid::lfo2Sync, "Sync", true);
+    {
+        auto sections = modSections();
+        for (int m = 0; m < numModSlots; ++m)
+        {
+            auto& section = *sections[(size_t) m + 1];
+            section.add (s, pid::modSrcIds[m], "Source", true);
+            section.add (s, pid::modDstIds[m], "Destination", true);
+            section.add (s, pid::modAmtIds[m], "Amount");
+        }
+        for (auto* c : sections)
+            content.addChildComponent (c);
+    }
 
     for (auto* c : std::initializer_list<juce::Component*> { &osc1, &osc2, &osc3, &mixer, &filter, &filterEnv, &ampEnv,
                                                              &lfo, &voice, &fx, &output })
@@ -691,17 +708,21 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
     // Utfällda delar sparas i projektet (inte som parametrar).
     showSeq = (bool) processor.apvts.state.getProperty ("uiShowSeq", false);
     showKeys = (bool) processor.apvts.state.getProperty ("uiShowKeys", false);
-    for (auto* t : { &seqToggle, &keysToggle })
+    showMod = (bool) processor.apvts.state.getProperty ("uiShowMod", false);
+    for (auto* t : { &modToggle, &seqToggle, &keysToggle })
     {
         t->setClickingTogglesState (true);
         content.addAndMakeVisible (*t);
     }
     seqToggle.setToggleState (showSeq, juce::dontSendNotification);
     keysToggle.setToggleState (showKeys, juce::dontSendNotification);
+    modToggle.setToggleState (showMod, juce::dontSendNotification);
+    modToggle.setTooltip ("Show/hide LFO 2 and the modulation matrix. The LED lights when a slot is in use.");
     seqToggle.setTooltip ("Show/hide the step sequencer. The LED lights while it plays.");
     keysToggle.setTooltip ("Show/hide the keyboard");
-    seqToggle.onClick = [this] { setPanelsVisible (seqToggle.getToggleState(), showKeys); };
-    keysToggle.onClick = [this] { setPanelsVisible (showSeq, keysToggle.getToggleState()); };
+    seqToggle.onClick = [this] { setPanelsVisible (seqToggle.getToggleState(), showKeys, showMod); };
+    keysToggle.onClick = [this] { setPanelsVisible (showSeq, keysToggle.getToggleState(), showMod); };
+    modToggle.onClick = [this] { setPanelsVisible (showSeq, showKeys, modToggle.getToggleState()); };
 
     setResizable (true, true);
     applyPanelSize (1.0f);
@@ -717,11 +738,14 @@ Sh812Editor::~Sh812Editor()
 
 int Sh812Editor::currentBaseHeight() const
 {
-    return synthH + (showSeq ? unitGap + seqH : 0) + (showKeys ? unitGap + keysH : 0);
+    return synthH + (showMod ? unitGap + modH : 0) + (showSeq ? unitGap + seqH : 0) + (showKeys ? unitGap + keysH : 0);
 }
 
-void Sh812Editor::setPanelsVisible (bool sequencer, bool keys)
+void Sh812Editor::setPanelsVisible (bool sequencer, bool keys, bool modulation)
 {
+    showMod = modulation;
+    processor.apvts.state.setProperty ("uiShowMod", showMod, nullptr);
+    modToggle.setToggleState (showMod, juce::dontSendNotification);
     showSeq = sequencer;
     showKeys = keys;
     processor.apvts.state.setProperty ("uiShowSeq", showSeq, nullptr);
@@ -734,6 +758,8 @@ void Sh812Editor::setPanelsVisible (bool sequencer, bool keys)
 void Sh812Editor::applyPanelSize (float scale)
 {
     const int h = currentBaseHeight();
+    for (auto* c : modSections())
+        c->setVisible (showMod);
     seqPanel.setVisible (showSeq);
     keyboard.setVisible (showKeys);
     content.setSize (baseWidth, h);
@@ -785,6 +811,7 @@ void Sh812Editor::paint (juce::Graphics& g)
     int y = 0;
     drawUnit (y, synthH);
     y += synthH;
+    if (showMod)  { y += unitGap; drawUnit (y, modH);  y += modH; }
     if (showSeq)  { y += unitGap; drawUnit (y, seqH);  y += seqH; }
     if (showKeys) { y += unitGap; drawUnit (y, keysH); y += keysH; }
 
@@ -807,7 +834,7 @@ void Sh812Editor::resized()
 
     brandHotspot.setBounds (earW + 24, 12, 260, 44);
     auto header = r.removeFromTop (50);
-    header.removeFromLeft (300);
+    header.removeFromLeft (190);
     header.removeFromRight (58);   // plats för Falk-monogrammet
     nextButton.setBounds (header.removeFromRight (34).reduced (0, 8));
     header.removeFromRight (4);
@@ -822,6 +849,8 @@ void Sh812Editor::resized()
     keysToggle.setBounds (header.removeFromRight (94).reduced (0, 8));
     header.removeFromRight (4);
     seqToggle.setBounds (header.removeFromRight (94).reduced (0, 8));
+    header.removeFromRight (4);
+    modToggle.setBounds (header.removeFromRight (94).reduced (0, 8));
 
     const int rowH = r.getHeight() / 4;
     const int unit = r.getWidth() / 16;   // 16 kolumner totalt per rad
@@ -845,12 +874,21 @@ void Sh812Editor::resized()
     lfo.setBounds (row3);
 
     auto row4 = r;
-    voice.setBounds (row4.removeFromLeft (unit * 8));
-    fx.setBounds (row4.removeFromLeft (unit * 6));
+    voice.setBounds (row4.removeFromLeft (unit * 15 / 2));
+    fx.setBounds (row4.removeFromLeft (unit * 13 / 2));
     output.setBounds (row4);
 
     // --- Sekvenser- och klaviaturenheterna under
     int y = synthH;
+    if (showMod)
+    {
+        y += unitGap;
+        auto m = juce::Rectangle<int> (earW, y, innerW, modH).reduced (12, 5);
+        const int w = m.getWidth() / 5;
+        for (auto* c : modSections())
+            c->setBounds (m.removeFromLeft (w));
+        y += modH;
+    }
     if (showSeq)
     {
         y += unitGap;
@@ -883,6 +921,18 @@ void Sh812Editor::timerCallback()
     {
         seqToggle.getProperties().set ("active", seqActive);
         seqToggle.repaint();
+    }
+
+    // Samma sak för MOD: lyser när matrisen gör något fast enheten är infälld.
+    bool modActive = false;
+    for (int m = 0; m < sh812::numModSlots && ! showMod; ++m)
+        modActive = modActive || (processor.apvts.getRawParameterValue (sh812::pid::modSrcIds[m])->load() > 0.5f
+                                  && processor.apvts.getRawParameterValue (sh812::pid::modDstIds[m])->load() > 0.5f
+                                  && std::abs (processor.apvts.getRawParameterValue (sh812::pid::modAmtIds[m])->load()) > 0.001f);
+    if ((bool) modToggle.getProperties().getWithDefault ("active", false) != modActive)
+    {
+        modToggle.getProperties().set ("active", modActive);
+        modToggle.repaint();
     }
 
     const int v = processor.getActiveVoiceCount();

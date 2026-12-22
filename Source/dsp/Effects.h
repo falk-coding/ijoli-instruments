@@ -63,6 +63,7 @@ public:
     void prepare (double sampleRate);
     void reset();
     void process (float* left, float* right, int numSamples, float timeSeconds, float feedback, float mix);
+    static constexpr float maxSeconds = 3.0f;    // räcker till en halvnot i 40 BPM (synkat delay)
 
 private:
     float sr = 44100.0f;

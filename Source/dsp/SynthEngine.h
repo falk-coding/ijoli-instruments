@@ -35,6 +35,17 @@ struct BlockParams
     float mixSubh3 = 0;
 };
 
+// Modulationsmatrisen (v2.1). Samma ordning som modSourceNames/modDestNames i Parameters.h.
+enum class ModSource { off = 0, lfo1, lfo2, filterEnv, velocity, wheel, touch, key, random, count };
+enum class ModDest { off = 0, pitch, osc2, osc3, pw, cutoff, reso, feedback, noise, volume, pan, count };
+
+struct ModMatrix
+{
+    struct Slot { int src = 0, dst = 0; float amount = 0; };
+    std::array<Slot, 4> slots {};
+    int count = 0;             // aktiva platser, packade först. 0 = koden körs inte alls.
+};
+
 class Voice
 {
 public:
@@ -61,7 +72,10 @@ public:
     // Renderar i 2x-takt och lägger till i left2x/right2x (2 * numSamples sampel).
     // lfo/cutoffHz har ett värde per utsampel (1x).
     void render (float* left2x, float* right2x, int numSamples, const BlockParams& bp,
-                 const float* lfo, const float* cutoffHz, float pitchBendSemis, float modWheel);
+                 const float* lfo, const float* cutoffHz, float pitchBendSemis, float modWheel,
+                 const ModMatrix& matrix, const float* lfo2);
+    void setTouch (float t) noexcept { touchTarget = t; }
+    float random() const noexcept { return randomValue; }
 
 private:
     float sampleRate = 44100.0f;
@@ -72,6 +86,10 @@ private:
     uint64_t age = 0;
     float pan = 0.0f;
     float lfoFade = 1.0f;
+
+    // Matrisens källor per röst. Eget slumptal så att befintliga ljuds drift/brus inte ändras.
+    float touchTarget = 0.0f, touchValue = 0.0f, wheelValue = 0.0f, randomValue = 0.0f;
+    FastRandom modRng;
 
     std::array<Oscillator, 4> osc1, osc2, osc3;   // en per unison-stack
     Oscillator sub, subh1, subh2, subh3;
@@ -101,11 +119,15 @@ public:
 
     int getActiveVoiceCount() const noexcept;
 
+    // Tempo och position för synkad LFO 2 (ppq < 0 = transporten står still, då löper den fritt i tempot).
+    void setTransport (double bpm, double ppq) noexcept { hostBpm = bpm; hostPpq = ppq; }
+
 private:
     enum class Mode { poly = 0, mono, legato };
 
     void handleMidi (const juce::MidiMessage& m);
     void noteOn (int note, float velocity);
+    void updateTouch();
     void noteOff (int note);
     void releaseNote (int note);
     void removeFromStack (int note);
@@ -138,6 +160,15 @@ private:
     float lfoPhase = 0.0f, lfoRate = 5.0f, lfoSH = 0.0f;
     int lfoWave = 0;
     FastRandom lfoRng;
+
+    // LFO 2 + matris (v2.1)
+    float lfo2Phase = 0.0f, lfo2Rate = 0.5f;
+    int64_t lfo2Cycle = 0;       // S&H-värdet räknas ur varvets nummer -> synkat blir bounce = uppspelning
+    int lfo2Wave = 0, lfo2Sync = 0;
+    double hostBpm = 120.0, hostPpq = -1.0;
+    ModMatrix matrix;
+    float channelTouch = 0.0f;
+    std::array<float, 128> polyTouch {};
 
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> cutoffSmoothed;
     HalfbandDecimator decimatorL, decimatorR;

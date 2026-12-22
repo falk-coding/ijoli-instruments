@@ -215,9 +215,30 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     subh->addChild (std::make_unique<APC> (id2 (pid::songPhrase), "Song Phrase", songPhraseNames, 1));
     subh->addChild (std::make_unique<APC> (id2 (pid::arrForm), "Song Form", arrFormNames, 0));
 
+    // v2.1 Ackordföljd, LFO 2, matris, synkat delay. Standardvärdena ändrar inget i äldre projekt/presets.
+    auto mod = std::make_unique<juce::AudioProcessorParameterGroup> ("mod", "Modulation", "|");
+    mod->addChild (std::make_unique<APC> (id2 (pid::chordProg), "Chord Progression", chordProgNames, 0));
+    mod->addChild (std::make_unique<APC> (id2 (pid::chordMode), "Chord Scale", chordModeNames, 0));
+    mod->addChild (std::make_unique<APC> (id2 (pid::chordBars), "Bars per Chord", chordBarsNames, 1));
+    mod->addChild (std::make_unique<APC> (id2 (pid::lfo2Wave), "LFO 2 Wave", lfoWaveNames, 0));
+    {
+        Range rateRange (0.02f, 20.0f);
+        rateRange.setSkewForCentre (1.5f);
+        mod->addChild (std::make_unique<APF> (id2 (pid::lfo2Rate), "LFO 2 Rate", rateRange, 0.5f, withLabel ("Hz")));
+    }
+    mod->addChild (std::make_unique<APC> (id2 (pid::lfo2Sync), "LFO 2 Sync", lfoSyncNames, 0));
+    for (int m = 0; m < numModSlots; ++m)
+    {
+        const auto n = "Mod " + juce::String (m + 1);
+        mod->addChild (std::make_unique<APC> (id2 (pid::modSrcIds[m]), n + " Source", modSourceNames, 0));
+        mod->addChild (std::make_unique<APC> (id2 (pid::modDstIds[m]), n + " Destination", modDestNames, 0));
+        mod->addChild (std::make_unique<APF> (id2 (pid::modAmtIds[m]), n + " Amount", Range (-1.0f, 1.0f), 0.0f, bipolarPercentAttr()));
+    }
+    mod->addChild (std::make_unique<APC> (id2 (pid::delaySync), "Delay Sync", delaySyncNames, 0));
+
     layout.add (std::move (osc1), std::move (osc2), std::move (mix), std::move (filter), std::move (fenv),
                 std::move (aenv), std::move (lfo), std::move (voice), std::move (fx), std::move (seqGroup), std::move (fat),
-                std::move (poly), std::move (subh));
+                std::move (poly), std::move (subh), std::move (mod));
     return layout;
 }
 
@@ -257,6 +278,11 @@ void ParamPointers::bind (juce::AudioProcessorValueTreeState& s)
     osc3SubDiv = p (pid::osc3SubDiv); mixSubh3 = p (pid::mixSubh3); osc3PW = p (pid::osc3PW);
     songEvolve = p (pid::songEvolve); songFills = p (pid::songFills); songPhrase = p (pid::songPhrase);
     arrForm = p (pid::arrForm);
+    chordProg = p (pid::chordProg); chordMode = p (pid::chordMode); chordBars = p (pid::chordBars);
+    lfo2Wave = p (pid::lfo2Wave); lfo2Rate = p (pid::lfo2Rate); lfo2Sync = p (pid::lfo2Sync);
+    delaySync = p (pid::delaySync);
+    for (size_t m = 0; m < mod.size(); ++m)
+        mod[m] = { p (pid::modSrcIds[m]), p (pid::modDstIds[m]), p (pid::modAmtIds[m]) };
     for (int l = 0; l < 4; ++l)
     {
         auto& L = polyLane[(size_t) l];
