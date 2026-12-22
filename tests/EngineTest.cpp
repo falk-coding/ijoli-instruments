@@ -136,6 +136,20 @@ int main (int argc, char** argv)
     if (! wavDir.empty()) writeWav (wavDir + "/ls40-default.wav", r0, 48000);
     }
 
+    // CUTOFF och RESONANCE
+    if (part())
+    {
+        auto hf = [] (const Result& r) { double a = 0; for (size_t i = 1; i < r.l.size(); ++i) { const double d = r.l[i] - r.l[i - 1]; a += d * d; } return a; };
+        Run open; open.seconds = 8.0;
+        Run res = open; res.p.reso = 1.0f;
+        Run low = open; low.p.cutoff = 300.0f; low.p.reso = 0.2f;
+        Run peak = open; peak.p.cutoff = 800.0f; peak.p.reso = 1.0f;
+        const auto a = render (open), b = render (res), c = render (low), d = render (peak);
+        check (a.l == b.l && a.r == b.r, "filter: helt öppet = exakt originalljudet, även med resonans");
+        check (hf (c) < hf (a) * 0.5, "filter: låg cutoff dämpar diskanten (" + std::to_string (hf (c) / hf (a)) + ")");
+        check (c.finite && d.finite && d.peak <= 1.0f, "filter: max resonans är stabil");
+    }
+
     // determinism
     if (part())
     {

@@ -11,16 +11,18 @@ namespace ls40::ui
 class ChordPage : public juce::Component
 {
 public:
-    ChordPage (Ls40Processor&, juce::Image panelImage);
+    explicit ChordPage (Ls40Processor&);
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
-    void refresh();              // anropas av panelens timer: markörer, tempo och låtform kan ändras utifrån
+    bool refresh();              // anropas av panelens klocka: markörer, tempo och låtform kan ändras utifrån. true = något ändrades
+    void windowResized() { background.windowResized(); }
+    bool settled() { return background.settled(); }
 
 private:
     Ls40Processor& proc;
-    juce::Image panelImg;
+    falk::look::BackgroundCache background;      // plåt, fickor och rubriker
     // det som sparas/dras: 0..6 = ackord, 7..15 = fabriksföljder, 16 = egen följd, 17 = hela låten
     static constexpr int kProg = 7, kOwn = kProg + falk::harm::numProgressions, kSong = kOwn + 1, kProgTiles = falk::harm::numProgressions + 1;
     int selected = 0;
@@ -53,7 +55,7 @@ private:
     juce::Rectangle<float> clearArea() const;
     void paintSong (juce::Graphics&);
 
-    void paintInset (juce::Graphics&, juce::Rectangle<float>) const;
+    void paintBackground (juce::Graphics&, float pixelScale) const;
     void paintSelector (juce::Graphics&, juce::Rectangle<float>, const juce::String& label, const juce::String& value) const;
     void paintMiniKeys (juce::Graphics&, juce::Rectangle<float>, const std::vector<int>& notes) const;
 };

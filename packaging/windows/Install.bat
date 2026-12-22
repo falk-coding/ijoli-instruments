@@ -26,6 +26,6 @@ echo.
 echo Done! LS-40 is installed in:
 echo   %DST%
 echo.
-echo Restart your DAW (e.g. Reason). LS-40 is under Instruments - Falk Instruments.
+echo Restart your DAW (Ableton Live, Reason ...). LS-40 is under Falk Instruments among the VST3 instruments.
 echo.
 pause

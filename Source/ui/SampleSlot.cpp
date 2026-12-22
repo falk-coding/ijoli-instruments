@@ -20,10 +20,13 @@ LayerSlot::LayerSlot (Ls40Processor& p, int l, float lh, float lw, float aw)
 
 LayerSlot::~LayerSlot() = default;
 
-void LayerSlot::refresh()
+bool LayerSlot::refresh()
 {
     const auto n = proc.getSamples().name (layer);
-    if (n != userName) { userName = n; repaint(); }
+    if (n == userName) return false;
+    userName = n;
+    repaint();
+    return true;
 }
 
 juce::String LayerSlot::shownName() const
@@ -82,69 +85,31 @@ void LayerSlot::mouseUp (const juce::MouseEvent& e)
     }
 }
 
-void LayerSlot::paintKey (juce::Graphics& g, juce::Rectangle<float> r, bool down)
-{
-    g.setColour (juce::Colours::black.withAlpha (0.7f));
-    g.fillRoundedRectangle (r, 2.0f);
-    const auto face = down ? r.reduced (2.5f).withTrimmedTop (1.0f) : r.reduced (1.5f);
-    g.setColour (down ? theme::knobBody : theme::knobBody.brighter (0.14f));
-    g.fillRoundedRectangle (face, 1.5f);
-    g.setColour (down ? juce::Colours::black.withAlpha (0.5f) : juce::Colours::white.withAlpha (0.1f));
-    g.fillRect (face.withHeight (1.5f).reduced (2.0f, 0.0f));
-}
-
 void LayerSlot::paint (juce::Graphics& g)
 {
-    // pilar
-    for (int k = 0; k < 2; ++k)
+    for (bool right : { false, true })
     {
-        const auto a = k == 0 ? prevArea() : nextArea();
-        paintKey (g, a, false);
-        juce::Path tri;
-        const auto c = a.getCentre();
-        if (k == 0) tri.addTriangle (c.x + 3.0f, c.y - 4.5f, c.x + 3.0f, c.y + 4.5f, c.x - 4.0f, c.y);
-        else        tri.addTriangle (c.x - 3.0f, c.y - 4.5f, c.x - 3.0f, c.y + 4.5f, c.x + 4.0f, c.y);
-        g.setColour (theme::plate);
-        g.fillPath (tri);
+        const auto a = (right ? nextArea() : prevArea()).withTrimmedTop (1.0f);
+        falk::look::drawKey (g, a, theme::key, false);
+        LookAndFeel::drawArrow (g, a.getCentre().translated (0.0f, -0.8f), right, theme::keyInk, 4.0f);
     }
 
-    // display
-    const auto d = lcdArea();
-    g.setColour (juce::Colours::black.withAlpha (0.6f));
-    g.fillRoundedRectangle (d.expanded (2.5f), 3.0f);
-    g.setColour (theme::dispGlass);
-    g.fillRect (d);
-    g.setColour (juce::Colours::black.withAlpha (0.45f));
-    g.fillRect (d.withHeight (2.0f));
+    const auto d = glass();
+    falk::look::drawGlass (g, d, true);
     if (dragOver) { g.setColour (theme::dispOn.withAlpha (0.8f)); g.drawRect (d, 1.0f); }
-    g.setFont (theme::monoFont (10.5f));
-    const auto txt = d.reduced (6.0f, 0.0f);
-    if (message.isNotEmpty()) { g.setColour (theme::dispOn); g.drawText (message, txt, juce::Justification::centredLeft, true); }
-    else if (dragOver) { g.setColour (theme::dispOn.withAlpha (0.6f)); g.drawText ("DROP TO LOAD", txt, juce::Justification::centredLeft, true); }
+    g.setFont (theme::em (theme::monoFont (10.5f), 10.5f));
+    const auto txt = d.reduced (7.0f, 0.0f);
+    if (message.isNotEmpty()) falk::look::drawAmberText (g, message, txt, juce::Justification::centredLeft);
+    else if (dragOver)        falk::look::drawAmberText (g, "DROP TO LOAD", txt, juce::Justification::centredLeft, 0.7f);
     else
     {
         const bool userLoaded = src == Engine::kUserSrc && userName.isNotEmpty();
-        g.setColour (src == Engine::kUserSrc && ! userLoaded ? theme::dispOn.withAlpha (0.45f) : theme::dispOn);
-        g.drawText (shownName(), txt.withTrimmedRight (userLoaded ? 12.0f : 0.0f), juce::Justification::centredLeft, true);
-        if (userLoaded) g.drawText (juce::String::fromUTF8 ("\xc3\x97"), clearArea(), juce::Justification::centred, false);
+        falk::look::drawAmberText (g, shownName(), txt.withTrimmedRight (userLoaded ? 12.0f : 0.0f), juce::Justification::centredLeft,
+                                   src == Engine::kUserSrc && ! userLoaded ? 0.55f : 1.0f);
+        if (userLoaded) falk::look::drawAmberText (g, juce::String::fromUTF8 ("\xc3\x97"), clearArea(), juce::Justification::centred);
     }
 
-    // LOAD
-    const auto lb = loadArea();
-    paintKey (g, lb, false);
-    const auto lab = lb.reduced (6.0f, 7.0f);
-    g.setColour (theme::plate);
-    g.fillRect (lab);
-    g.setColour (theme::silk);
-    g.setFont (theme::labelFont (9.5f));
-    g.drawText ("LOAD", lab, juce::Justification::centred, false);
-
-    // ON: låsande knapp – nedtryckt + tänd LED när lagret spelar
-    const auto ob = onArea();
-    paintKey (g, ob, on);
-    LookAndFeel::drawLed (g, juce::Rectangle<float> (ob.getX() + 9.0f, ob.getCentreY() - 3.5f, 7.0f, 7.0f).translated (0.0f, on ? 0.5f : 0.0f), on);
-    g.setColour (on ? theme::plate : theme::plate.withAlpha (0.6f));
-    g.setFont (theme::labelFont (9.5f));
-    g.drawText ("ON", ob.withTrimmedLeft (18.0f).translated (0.0f, on ? 0.5f : 0.0f), juce::Justification::centred, false);
+    LookAndFeel::drawTextKey (g, loadArea(), "LOAD", false);
+    LookAndFeel::drawLampKey (g, onArea(), "ON", on);          // nedtryckt och tänd när lagret är på
 }
 } // namespace ls40::ui

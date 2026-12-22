@@ -19,8 +19,10 @@ drone|DRONE|ATMOSPHERE|A deep tone that follows the lowest note.
 droneTone|DRONE TONE|ATMOSPHERE|Dark or bright drone.
 attack|ATTACK|ATMOSPHERE|How slowly each note fades in.
 release|RELEASE|ATMOSPHERE|How long each note rings after you let go.
-far|FAR|MACRO|Moves all layers away from you. The mod wheel raises it.
-time|TIME|MACRO|Stretches all layers at once.
-seed|SEED|MACRO|The dice. Each number gives its own variation, and the same number always gives the same result.
-vol|VOLUME|MACRO|The main level.
+far|FAR|MASTER|Moves all layers away from you. The mod wheel raises it.
+time|TIME|MASTER|Stretches all layers at once.
+seed|SEED|MASTER|The dice. Each number gives its own variation, and the same number always gives the same result.
+cutoff|CUTOFF|MASTER|Low-pass filter on the whole sound. Fully open it does nothing at all.
+reso|RESONANCE|MASTER|Emphasises the sound right at the cutoff. Heard when CUTOFF is turned down.
+vol|VOLUME|MASTER|The main level.
 arrForm|SONG FORM|CHORDS PAGE|Shapes the sound as a song while the DAW plays: intro, build, main, break, drop, outro. Same bars in all four machines.

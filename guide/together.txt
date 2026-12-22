@@ -75,6 +75,15 @@ With a song form on, all four follow the break by themselves.
 To make the drop bigger, take something away in the last bar before it. Do not add more.
 Classic and Hypnotic have 32-bar breaks. Short has 16. The last 8 bars are always the build-up.
 
+# Use the machines in Ableton Live
+tags: ableton live daw setup install rescan find outputs automation configure drag installera hittar inte spår utgångar
+Find them: Browser, **Plug-Ins**, VST3, Falk Instruments. Missing? Open Settings, Plug-Ins, turn on the VST3 system folders, hold Alt/Option and click **Rescan**.
+- **Drag a whole song:** drop it on an empty spot in the Arrangement. Every part gets its own MIDI track.
+- **Separate outputs:** make an audio track, choose the machine's track in **Audio From**, choose the output in the menu below, and set Monitor to In.
+- **Automate a knob:** open the device in Live, click **Configure** and move the knob on the panel. It then shows up in Live.
+- **Song length:** if a machine does not find your loop, set the number of bars on its panel instead.
+- **SH-812 playing another synth:** turn on MIDI OUT in SH-812. On the other track, choose the SH-812 track in **MIDI From**, then SH-812 in the menu below, and set Monitor to In.
+
 # Use the MIDI map of the song
 tags: sections markers reason track map midi sektioner karta markörer
 When you drag a song with a form, you also get a track called **Sections**. It makes no music. It has one note where each part starts:

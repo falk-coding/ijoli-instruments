@@ -17,7 +17,8 @@ public:
     void fileDragEnter (const juce::StringArray&, int, int) override { dragOver = true; repaint(); }
     void fileDragExit (const juce::StringArray&) override { dragOver = false; repaint(); }
     void filesDropped (const juce::StringArray& files, int, int) override;
-    void refresh();                          // anropas av panelens timer
+    bool refresh();                          // anropas av panelens klocka, true = något ändrades
+    juce::Rectangle<float> glass() const { return lcdArea().withTrimmedTop (2.0f).withHeight (lcdH - 3.0f); }   // displayens glas
 
 private:
     Ls40Processor& proc;
@@ -41,6 +42,5 @@ private:
     juce::Rectangle<float> rowArea() const   { return getLocalBounds().toFloat().withTrimmedTop (lcdH + 8.0f); }
     juce::Rectangle<float> loadArea() const  { return rowArea().withWidth (loadW); }
     juce::Rectangle<float> onArea() const    { return rowArea().withTrimmedLeft (loadW + 6.0f); }
-    static void paintKey (juce::Graphics&, juce::Rectangle<float>, bool down);
 };
 } // namespace ls40::ui

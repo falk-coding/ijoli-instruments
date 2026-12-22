@@ -14,7 +14,7 @@ tags: layers overview structure lager översikt hur fungerar uppbyggnad
 - **LAYER 1-4** each play one sound, slowly stretched. Choose it with the arrows on the small display.
 - **SPACE** is one shared room. Distant layers have more of it.
 - **ATMOSPHERE** adds life: breathing, distant fragments, tape noise and a drone.
-- **MACRO** moves everything at once.
+- **MASTER** shapes everything at once: distance, time, filter and volume.
 
 All layers follow the note you play. Chords work, up to 8 notes.
 
@@ -38,8 +38,9 @@ Leave one layer closer than the others. The contrast is what gives the feeling o
 tags: dark warm soft calm harsh sharp mörk mörkare varm mjuk vass skarp
 1. Turn **TONE** down on the brightest layer.
 2. Turn **DARKNESS** up in SPACE.
-3. Lower **WEATHER**, because hiss and crackle are bright.
-4. Raise **DRONE** a little and keep **DRONE TONE** low.
+3. Turn **CUTOFF** down in MASTER to darken everything together, room included.
+4. Lower **WEATHER**, because hiss and crackle are bright.
+5. Raise **DRONE** a little and keep **DRONE TONE** low.
 
 Start from {Deep - Substrata}.
 
@@ -98,7 +99,7 @@ You get separate tracks for chords, bass and sections. While the DAW plays, LS-4
 
 # Mix the layers separately
 tags: outputs routing stems mix utgångar mixa separat
-Each layer has its own stereo output next to Main. Turn them on in your DAW. In Reason they are on the back of the device. The layer outputs are dry, without the shared room.
+Each layer has its own stereo output next to Main. Turn them on in your DAW. In Ableton Live, make an audio track and choose the machine in Audio From. In Reason they are on the back of the device. The layer outputs are dry, without the shared room.
 
 = WHEN SOMETHING IS WRONG
 # I hear nothing

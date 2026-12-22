@@ -10,31 +10,32 @@ juce::Rectangle<float> PresetBar::arrow (bool right) const
 
 void PresetBar::say (const juce::String& s) { message = s; messageUntil = juce::Time::getMillisecondCounter() + 2500; repaint(); }
 
-void PresetBar::refresh()
+bool PresetBar::refresh()
 {
-    if (message.isNotEmpty() && juce::Time::getMillisecondCounter() > messageUntil) { message = {}; repaint(); }
+    bool changed = false;
+    if (message.isNotEmpty() && juce::Time::getMillisecondCounter() > messageUntil) { message = {}; changed = true; }
     const auto n = proc.getPresetName();
-    if (n != shown) { shown = n; repaint(); }
+    if (n != shown) { shown = n; changed = true; }
+    if (changed) repaint();
+    return changed;
 }
 
 void PresetBar::paint (juce::Graphics& g)
 {
     const auto r = getLocalBounds().toFloat().reduced (3.0f);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.fillRoundedRectangle (r.expanded (3.0f), 3.0f);
-    g.setColour (theme::dispGlass);
-    g.fillRect (r);
-    g.setColour (juce::Colours::black.withAlpha (0.45f));
-    g.fillRect (r.withHeight (3.0f));
-    g.setColour (theme::dispOn);
-    g.setFont (theme::monoFont (13.0f));
-    g.drawText (juce::String::fromUTF8 ("\xe2\x97\x82"), arrow (false), juce::Justification::centred, false);
-    g.drawText (juce::String::fromUTF8 ("\xe2\x96\xb8"), arrow (true), juce::Justification::centred, false);
+    falk::look::drawGlass (g, r, true);
+    LookAndFeel::drawArrow (g, { r.getX() + 8.0f, r.getCentreY() }, false, theme::dispOn);
+    LookAndFeel::drawArrow (g, { r.getRight() - 8.0f, r.getCentreY() }, true, theme::dispOn);
     // kategorin syns i listan – displayen visar bara namnet
     auto text = message.isNotEmpty() ? message : (shown.contains (" - ") ? shown.fromFirstOccurrenceOf (" - ", false, false) : shown);
     if (text.isEmpty()) text = "PRESETS";
-    g.setFont (theme::monoFont (11.0f));
-    g.drawFittedText (text.toUpperCase(), getLocalBounds().reduced (21, 0), juce::Justification::centred, 1, 0.75f);
+    text = text.toUpperCase();
+    const auto area = r.reduced (17.0f, 0.0f);
+    auto f = theme::em (theme::monoFont (11.0f), 11.0f);
+    const float w = juce::GlyphArrangement::getStringWidth (f, text);
+    if (w > area.getWidth()) f = f.withHorizontalScale (juce::jmax (0.7f, area.getWidth() / w));
+    g.setFont (f);
+    falk::look::drawAmberText (g, text, area, juce::Justification::centred);
 }
 
 void PresetBar::mouseDown (const juce::MouseEvent& e)

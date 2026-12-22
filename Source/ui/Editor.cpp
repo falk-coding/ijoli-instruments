@@ -1,23 +1,26 @@
 #include "Editor.h"
+#include "PlateWork.h"
 #include <BinaryData.h>
 
 namespace ls40::ui
 {
 using namespace layout;
+namespace look = falk::look;
 constexpr const PanelLayout& L = kLayout;
 
 namespace
 {
-    float diameter (Kind k) { return k == Kind::Large ? L.knobLarge : (k == Kind::Stepped ? L.knobStepped : (k == Kind::Mini ? L.knobMini : L.knobSmall)); }
-    const char* kindName (Kind k) { return k == Kind::Large ? "large" : (k == Kind::Stepped ? "stepped" : (k == Kind::Mini ? "mini" : "small")); }
+    float diameter (Kind k) { return k == Kind::Large ? L.knobLarge : (k == Kind::Mini ? L.knobMini : L.knobSmall); }
+    const char* kindName (Kind k) { return k == Kind::Large ? "macro" : (k == Kind::Silver ? "silver" : "wing"); }
+    juce::Rectangle<float> rect (const Rect& r) { return { r.x, r.y, r.w, r.h }; }
+    bool onMacro (float x, float y) { const auto& m = L.sections[4]; return x > m.x && y > m.y; }
 }
 
 Panel::Panel (Ls40Processor& p)
     : proc (p)
 {
-    panelImg = assets::image ("panel_bg.png");
+    setOpaque (true);
     logoImg = assets::image ("logo_mark.png");
-    wearImg = assets::image ("wear_overlay.png");
 
     for (const auto& k : L.knobs)
     {
@@ -52,11 +55,11 @@ Panel::Panel (Ls40Processor& p)
     addAndMakeVisible (*fieldMap);
 
     // ACKORD-sidan ligger överst och visas med knappen i topplisten
-    chordPage = std::make_unique<ChordPage> (proc, panelImg);
+    chordPage = std::make_unique<ChordPage> (proc);
     addChildComponent (*chordPage);
     pageBtn.setTitle ("CHORDS");
     pageBtn.setClickingTogglesState (true);
-    pageBtn.onClick = [this] { guide->close(); chordPage->setVisible (pageBtn.getToggleState()); };
+    pageBtn.onClick = [this] { guide->close(); showChords (pageBtn.getToggleState()); };
     addAndMakeVisible (pageBtn);
     presetBar = std::make_unique<PresetBar> (proc);
     addAndMakeVisible (*presetBar);
@@ -69,15 +72,15 @@ Panel::Panel (Ls40Processor& p)
         falk::guide::Style style { theme::plate, theme::silk, theme::silkDim, theme::silkDim, theme::dispGlass, theme::dispOn, theme::knobBody, theme::knobMark,
                                    [] (float h) { return theme::labelFont (h, false); }, [] (float h) { return theme::labelFont (h, true); }, theme::headFont, theme::monoFont };
         guide = std::make_unique<falk::guide::Panel> (proc, std::move (setup), std::move (style));
-        logoBtn = std::make_unique<falk::guide::LogoButton> (theme::silk, [] (float h) { return theme::labelFont (h, true); });
-        guide->onClose = [this] { logoBtn->setOpen (false); };
+        logoBtn = std::make_unique<falk::guide::LogoButton> (theme::silk);
+        guide->onClose = [this] { logoBtn->setOpen (false); pageChanged(); };
         logoBtn->onClick = [this]
         {
             if (guide->isVisible()) { guide->close(); return; }
-            pageBtn.setToggleState (false, juce::dontSendNotification);
-            chordPage->setVisible (false);
+            showChords (false);
             logoBtn->setOpen (true);
             guide->open();
+            pageChanged();
         };
         addChildComponent (*guide);
         addAndMakeVisible (*logoBtn);
@@ -86,19 +89,27 @@ Panel::Panel (Ls40Processor& p)
     setSize ((int) L.refW, (int) L.refH);
 }
 
+Panel::~Panel() = default;
+
+bool Panel::pageOpen() const { return chordPage->isVisible() || guide->isVisible(); }
+void Panel::pageChanged() { background.invalidate(); repaint(); }
+void Panel::showChords (bool on)
+{
+    pageBtn.setToggleState (on, juce::dontSendNotification);
+    chordPage->setVisible (on);
+    chordPage->refresh();
+    pageChanged();
+}
+
 void Panel::resized()
 {
-    for (size_t i = 0; i < slots.size(); ++i)
-    {
-        const auto& r = kSlots.slots[i];
-        slots[i]->setBounds (juce::Rectangle<float> (r.x, r.y, r.w, r.h).toNearestInt());
-    }
-    pageBtn.setBounds (juce::Rectangle<float> (kChord.pageButton.x, kChord.pageButton.y, kChord.pageButton.w, kChord.pageButton.h).toNearestInt());
-    logoBtn->setBounds (juce::Rectangle<float> (kHelpButton.x, kHelpButton.y, kHelpButton.w, kHelpButton.h).toNearestInt());
-    guide->setBounds (juce::Rectangle<float> (kChord.page.x, kChord.page.y, kChord.page.w, kChord.page.h).toNearestInt());
-    presetBar->setBounds (juce::Rectangle<float> (kPresetBar.x, kPresetBar.y, kPresetBar.w, kPresetBar.h).toNearestInt());
-    chordPage->setBounds (juce::Rectangle<float> (kChord.page.x, kChord.page.y, kChord.page.w, kChord.page.h).toNearestInt());
-    fieldMap->setBounds (juce::Rectangle<float> (kMap.x, kMap.y, kMap.w, kMap.h).toNearestInt());
+    for (size_t i = 0; i < slots.size(); ++i) slots[i]->setBounds (rect (kSlots.slots[i]).toNearestInt());
+    fieldMap->setBounds (rect (kMap).toNearestInt());
+    pageBtn.setBounds (rect (kChord.pageButton).withTop (kChord.pageButton.y - kLampTop).toNearestInt());
+    logoBtn->setBounds (rect (kHelpButton).toNearestInt());
+    guide->setBounds (rect (kChord.page).toNearestInt());
+    presetBar->setBounds (rect (kPresetBar).toNearestInt());
+    chordPage->setBounds (rect (kChord.page).toNearestInt());
     for (size_t i = 0; i < L.knobs.size(); ++i)
     {
         const auto& k = L.knobs[i];
@@ -106,7 +117,7 @@ void Panel::resized()
         sliders[i]->setBounds (juce::Rectangle<float> (k.cx - d * 0.5f, k.cy - d * 0.5f, d, d).toNearestInt());
     }
     for (size_t i = 0; i < L.toggles.size(); ++i)
-        toggles[i]->setBounds (juce::Rectangle<float> (L.toggles[i].x, L.toggles[i].y, L.toggleSize, L.toggleSize).toNearestInt());
+        toggles[i]->setBounds (juce::Rectangle<float> (L.toggles[i].x, L.toggles[i].y - kLampTop, L.toggleSize, L.toggleSize + kLampTop).toNearestInt());
 }
 
 // Ändras en parameter (ratt, knapp, automation eller MIDI-ratt) visar displayen namn och värde i 1,5 s.
@@ -122,7 +133,8 @@ bool Panel::paramReadout (juce::String& left, juce::String& right)
         if (! first && std::abs (v - lastParamVals[(size_t) i]) > 1.0e-5f) { shownParam = i; shownAt = now; }
         lastParamVals[(size_t) i] = v;
     }
-    if (shownParam < 0 || now - shownAt > 1500) return false;
+    if (shownParam >= 0 && now - shownAt > 1500) shownParam = -1;
+    if (shownParam < 0) return false;
     auto* prm = ps[shownParam];
     left = prm->getName (24).toUpperCase();
     auto txt = prm->getCurrentValueAsText();
@@ -143,24 +155,25 @@ namespace
     }
 }
 
-void Panel::tick()
+bool Panel::tick (bool visible)
 {
-    presetBar->refresh();
-    chordPage->refresh();
-    for (auto& sl : slots) sl->refresh();
-    fieldMap->tick();
+    if (! visible) return false;
+    if (background.settled() || chordPage->settled()) repaint();
+    bool changed = presetBar->refresh();
+    changed = chordPage->refresh() || changed;
+    for (auto& sl : slots) changed = sl->refresh() || changed;
+    changed = fieldMap->tick() || changed;
     const auto& eng = proc.getEngine();
 
-    // signal-LED per lager och MIDI-LED (tänds när motorn spelar)
-    bool ledsChanged = false;
-    for (int i = 0; i < Engine::kLayers; ++i)
+    // signal-LED per lager och PLAY-LED (tänds när motorn spelar)
+    auto lampArea = [] (float x, float y, float R) { return juce::Rectangle<float> (R * 8.0f, R * 8.0f).withCentre ({ x, y }).toNearestInt(); };
+    for (size_t i = 0; i < sigLed.size(); ++i)
     {
-        const bool lit = eng.meter[(size_t) i].load (std::memory_order_relaxed) > 0.02f;
-        if (lit != sigLed[(size_t) i]) { sigLed[(size_t) i] = lit; ledsChanged = true; }
+        const bool lit = eng.meter[i].load (std::memory_order_relaxed) > 0.02f;
+        if (lit != sigLed[i]) { sigLed[i] = lit; changed = true; repaint (lampArea (kSignalLeds[i].x, kSignalLeds[i].y, kSignalLeds[i].w * 0.5f)); }
     }
     const bool run = eng.running.load (std::memory_order_relaxed);
-    if (run != runLed) { runLed = run; ledsChanged = true; }
-    if (ledsChanged) repaint();
+    if (run != runLed) { runLed = run; changed = true; repaint (lampArea (L.midiLedX, L.midiLedY, 4.4f)); }
 
     // displaytext: parametern du vrider på – annars tonerna som hålls (och HOLD)
     juce::String left, right;
@@ -176,86 +189,72 @@ void Panel::tick()
     if (left != dispLeft || right != dispRight)
     {
         dispLeft = left; dispRight = right;
-        repaint (juce::Rectangle<float> (L.display.x, L.display.y, L.display.w, L.display.h).toNearestInt());
+        changed = true;
+        repaint (rect (L.display).toNearestInt());
     }
+    return changed || shownParam >= 0;
 }
 
-void Panel::paintPlate (juce::Graphics& g)
+// Allt som står still. Ritas en gång per storlek; pixelScale = bildpunkter per panelenhet.
+void Panel::paintBackground (juce::Graphics& g, float pixelScale)
 {
-    const auto r = getLocalBounds().toFloat();
-    if (panelImg.isValid()) { g.drawImage (panelImg, r, juce::RectanglePlacement::stretchToFit); paintInsets (g); paintWear (g); return; }
-
-    g.fillAll (theme::plate);
-    // fasad kant och skruvar
-    g.setColour (theme::plateEdge);
-    g.drawRect (r.reduced (1.0f), 2.0f);
-    g.setColour (theme::plateDark);
-    g.drawRect (r, 1.0f);
-    for (auto p : { juce::Point<float> (10, 10), { r.getRight() - 10, 10 }, { 10, r.getBottom() - 10 }, { r.getRight() - 10, r.getBottom() - 10 } })
+    plate::panel (g, L.refW, L.refH, pixelScale);
+    for (auto [x, y, a] : { std::array { 11.0f, 11.0f, 0.4f }, { 989.0f, 11.0f, 2.4f }, { 11.0f, 569.0f, 1.2f }, { 989.0f, 569.0f, 2.9f } })
+        look::drawScrew (g, { x, y }, 5.2f, a, theme::darkScrews);
+    paintModules (g, pixelScale);
+    for (const auto& k : L.knobs)
     {
-        g.setColour (juce::Colours::black.withAlpha (0.5f));
-        g.fillEllipse (p.x - 5.5f, p.y - 4.5f, 11, 11);
-        g.setGradientFill (juce::ColourGradient (theme::screw.brighter (0.3f), p.x - 4, p.y - 4, theme::screw.darker (0.4f), p.x + 4, p.y + 4, false));
-        g.fillEllipse (p.x - 5, p.y - 5, 10, 10);
-        g.setColour (theme::plateDark);
-        g.drawLine (p.x - 3.5f, p.y, p.x + 3.5f, p.y, 1.3f);
-        g.drawLine (p.x, p.y - 3.5f, p.x, p.y + 3.5f, 1.3f);
+        const float d = diameter (k.kind);
+        const float body = k.kind == Kind::Large ? look::macroRadius : (k.kind == Kind::Silver ? look::collarRadius : look::wingRadius);
+        if (! onMacro (k.cx, k.cy)) plate::wearAround (g, { k.cx, k.cy }, d * 0.62f);
+        look::drawKnobBed (g, juce::Rectangle<float> (d, d).withCentre ({ k.cx, k.cy }), onMacro (k.cx, k.cy) ? theme::macroPlate : theme::lacquer,
+                           kRotStart, kRotEnd, body, k.kind == Kind::Large ? 21 : 11);
     }
-    paintInsets (g);
-    paintWear (g);
+    look::drawGlassSpill (g, rect (L.display));
+    look::drawGlassSpill (g, rect (kPresetBar).reduced (3.0f));
+    for (auto& s : slots) look::drawGlassSpill (g, s->glass() + s->getPosition().toFloat());
+    {
+        juce::Graphics::ScopedSaveState save (g);
+        g.addTransform (juce::AffineTransform::translation (fieldMap->getPosition().toFloat()));
+        fieldMap->paintStatic (g);
+    }
+    paintPrint (g);      // sist: rattarnas skuggor får inte ligga över texten
 }
 
-void Panel::paintInsets (juce::Graphics& g)
+// Modulernas fickor i emaljen, och Master som en egen, påskruvad svart plåt.
+void Panel::paintModules (juce::Graphics& g, float pixelScale)
 {
+    const auto head = theme::em (theme::headFont (11.5f), 11.5f).withExtraKerningFactor (0.11f);
     for (const auto& s : L.sections)
     {
-        if (s.frame < 2) continue;
-        const auto r = juce::Rectangle<float> (s.x + 4, s.y, s.w - 8, s.h);
-        g.setColour (juce::Colours::black.withAlpha (0.10f));
-        g.fillRoundedRectangle (r, 5.0f);
-        g.setColour (juce::Colours::black.withAlpha (0.25f));       // infälld: mörk överkant ...
-        g.drawLine (r.getX() + 5, r.getY() + 1, r.getRight() - 5, r.getY() + 1, 1.0f);
-        g.setColour (juce::Colours::white.withAlpha (0.05f));       // ... ljus underkant
-        g.drawLine (r.getX() + 5, r.getBottom() - 1, r.getRight() - 5, r.getBottom() - 1, 1.0f);
+        const auto label = juce::String::fromUTF8 (s.label);
+        const float x = s.x + 4.0f, w = s.w - 8.0f;
+        if (s.frame == 3 && pageOpen()) continue;      // plattans skugga skulle sticka fram bakom sidan
+        if (s.frame < 3)
+        {
+            plate::recess (g, { x, s.y - 7.0f, w, s.h + 6.0f }, s.frame > 1);
+            look::drawEngraved (g, label, { x + 11.0f, s.y + 5.0f }, head, theme::plate, theme::silk);
+            continue;
+        }
+        const juce::Rectangle<float> r (x, s.y - 6.0f, w, s.h + 4.0f);
+        plate::bolted (g, r, pixelScale);
+        look::drawScrew (g, r.getTopLeft().translated (9.0f, 10.0f), 3.6f, 1.0f, theme::darkScrews);
+        look::drawScrew (g, r.getTopRight().translated (-9.0f, 10.0f), 3.6f, 2.7f, theme::darkScrews);
+        look::drawScrew (g, r.getBottomLeft().translated (9.0f, -10.0f), 3.6f, 0.3f, theme::darkScrews);
+        look::drawScrew (g, r.getBottomRight().translated (-9.0f, -10.0f), 3.6f, 1.9f, theme::darkScrews);
+        look::drawEngraved (g, label, { x + 20.0f, s.y + 5.0f }, head, theme::macroPlate.plate, theme::macroPlate.ink);
     }
 }
 
-void Panel::paintWear (juce::Graphics& g)
+// Tryckt text: produktnamn och etiketter.
+void Panel::paintPrint (juce::Graphics& g)
 {
-    g.setOpacity (1.0f);
-    if (wearImg.isValid()) g.drawImage (wearImg, getLocalBounds().toFloat(), juce::RectanglePlacement::stretchToFit);
-}
-
-void Panel::paintSilkscreen (juce::Graphics& g)
-{
-    // logomärke: falk-monogrammet (assets/logo_mark.png), annars en enkel sol som reserv
     if (logoImg.isValid())
     {
         const float h = 36.0f, w = h * (float) logoImg.getWidth() / (float) logoImg.getHeight();
         g.setOpacity (1.0f);
-        g.drawImage (logoImg, juce::Rectangle<float> (L.markX, L.markY, w, h), juce::RectanglePlacement::centred);
-    }
-    else
-    {
-        const float s = 36.0f, x = L.markX, y = L.markY, cx = x + s * 0.5f, base = y + s * 0.62f;
-        juce::Path sun;
-        sun.addPieSegment (x, y + s * 0.12f, s, s, -juce::MathConstants<float>::halfPi, juce::MathConstants<float>::halfPi, 0.0f);
-        float bandTop = y;
-        g.setColour (theme::silk);
-        for (int i = 2; i >= -1; --i)
-        {
-            const float gapTop = i >= 0 ? base - (float) i * s * 0.12f - s * 0.05f : base;
-            juce::Path band;
-            band.addRectangle (x - 1, bandTop, s + 2, gapTop - bandTop);
-            g.saveState();
-            g.reduceClipRegion (band);
-            g.fillPath (sun);
-            g.restoreState();
-            if (i >= 0) bandTop = gapTop + s * 0.045f + (float) i * 0.4f;
-        }
-        g.fillRect (x, base + 2.0f, s, 2.0f);                                    // horisont
-        g.fillRect (cx - s * 0.3f, base + 6.0f, s * 0.6f, 1.5f);                // spegling
-        g.fillRect (cx - s * 0.15f, base + 9.5f, s * 0.3f, 1.5f);
+        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+        g.drawImage (logoImg, juce::Rectangle<float> (L.markX, L.markY - 2.0f, w, h), juce::RectanglePlacement::centred);
     }
     // produktnamn (Eurostile-stil) och undertitel – båda spärras till samma bredd, vänsterkanterna i liv
     {
@@ -270,160 +269,43 @@ void Panel::paintSilkscreen (juce::Graphics& g)
         g.setColour (theme::silk);
         g.setFont (nameFont);
         g.drawText (name, juce::Rectangle<float> (L.logoX, L.logoY - 1, target + 40, 28), juce::Justification::centredLeft, false);
-        g.setColour (theme::silkDim);
         g.setFont (subFont);
         g.drawText (sub, juce::Rectangle<float> (L.logoX, L.logoY + 27, target + 20, 12), juce::Justification::centredLeft, false);
     }
+    const auto label = theme::em (theme::labelFont (10.5f), 10.5f), big = theme::em (theme::headFont (11.0f), 11.0f).withExtraKerningFactor (0.1f);
+    g.setColour (theme::silk);
+    g.setFont (theme::em (theme::labelFont (10.0f), 10.0f));
+    g.drawText ("PLAY", juce::Rectangle<float> (L.midiLedX + 10, L.midiLedY - 7, 40, 14), juce::Justification::centredLeft, false);
 
-    g.setColour (theme::silkDim);
-    g.setFont (theme::labelFont (10.0f));
-    g.drawText ("PLAY", juce::Rectangle<float> (L.midiLedX + 9, L.midiLedY - 7, 40, 14), juce::Justification::centredLeft, false);
-
-    // sektioner: sliten tryckt ram med rubriken centrerad i överkanten (— DRONE —)
-    for (const auto& s : L.sections)
-    {
-        const auto label = juce::String::fromUTF8 (s.label);
-        const auto f = theme::headFont (12.0f);
-        const float tw = juce::GlyphArrangement::getStringWidth (f, label) + 16.0f;
-        const float cx = s.x + s.w * 0.5f, x0 = s.x + 4, x1 = s.x + s.w - 4, y0 = s.y, y1 = s.y + s.h, r = 5.0f;
-        juce::Path frame;
-        frame.startNewSubPath (cx + tw * 0.5f, y0);
-        frame.lineTo (x1 - r, y0); frame.quadraticTo (x1, y0, x1, y0 + r);
-        frame.lineTo (x1, y1 - r); frame.quadraticTo (x1, y1, x1 - r, y1);
-        frame.lineTo (x0 + r, y1); frame.quadraticTo (x0, y1, x0, y1 - r);
-        frame.lineTo (x0, y0 + r); frame.quadraticTo (x0, y0, x0 + r, y0);
-        frame.lineTo (cx - tw * 0.5f, y0);
-        g.setColour (theme::silkDim.withAlpha (s.frame >= 2 ? 0.9f : 0.6f));
-        g.strokePath (frame, juce::PathStrokeType (s.frame >= 2 ? 1.4f : 1.0f));
-        if (s.frame >= 2)
-        {
-            // andra, inre linje som på gamla frontplattor
-            g.setColour (theme::silkDim.withAlpha (0.35f));
-            g.drawRoundedRectangle (juce::Rectangle<float> (x0 + 4, y0 + 4, (x1 - x0) - 8, (y1 - y0) - 8), 3.0f, 0.8f);
-        }
-        g.setFont (f);
-        g.setColour (theme::silk);
-        g.drawText (label, juce::Rectangle<float> (cx - tw * 0.5f, y0 - 9, tw, 18), juce::Justification::centred, false);
-    }
-
-    // rattetiketter (mindre och dovare än rubrikerna)
-    g.setFont (theme::labelFont (10.5f));
     for (const auto& k : L.knobs)
     {
-        const float d = diameter (k.kind);
-        g.setColour (k.kind == Kind::Large ? theme::silk : theme::silkLabel);
-        if (k.kind == Kind::Large) g.setFont (theme::headFont (11.0f)); else g.setFont (theme::labelFont (k.kind == Kind::Mini ? 9.5f : 10.5f));
-        g.drawText (juce::String::fromUTF8 (k.label), juce::Rectangle<float> (k.cx - 50, k.cy + d * 0.5f + L.labelGap - 6, 100, 13), juce::Justification::centred, false);
+        g.setColour (onMacro (k.cx, k.cy) ? theme::macroPlate.ink : theme::silk);
+        g.setFont (k.kind == Kind::Large ? big : label);
+        g.drawText (juce::String::fromUTF8 (k.label), juce::Rectangle<float> (120.0f, 14.0f).withCentre ({ k.cx, k.cy + diameter (k.kind) * 0.5f + 10.0f }), juce::Justification::centred, false);
     }
-    // knappetiketter som inverterat tryck (ljus ruta, mörk text)
-    g.setFont (theme::labelFont (10.0f));
     for (const auto& t : L.toggles)
-    {
-        const auto label = juce::String::fromUTF8 (t.label);
-        const float tw = juce::GlyphArrangement::getStringWidth (theme::labelFont (10.0f), label) + 8.0f;
-        const auto box = juce::Rectangle<float> (t.x + L.toggleSize * 0.5f - tw * 0.5f, t.y + L.toggleSize + 3, tw, 12);
-        g.setColour (theme::silkLabel);
-        g.fillRect (box);
-        g.setColour (theme::plate);
-        g.drawText (label, box, juce::Justification::centred, false);
-    }
-
-    // ACKORD-knappens etikett
-    {
-        const auto label = juce::String ("CHORDS");
-        const float tw = juce::GlyphArrangement::getStringWidth (theme::labelFont (10.0f), label) + 8.0f;
-        const auto& b = kChord.pageButton;
-        const auto box = juce::Rectangle<float> (b.x + b.w * 0.5f - tw * 0.5f, b.y + b.h + 2, tw, 12);
-        g.setColour (theme::silkLabel);
-        g.fillRect (box);
-        g.setColour (theme::plate);
-        g.setFont (theme::labelFont (10.0f));
-        g.drawText (label, box, juce::Justification::centred, false);
-    }
-
-}
-
-namespace
-{
-    // Deterministiskt brus för ojämnt tryck.
-    float hash (int x, int y)
-    {
-        uint32_t h = (uint32_t) x * 374761393u + (uint32_t) y * 668265263u;
-        h = (h ^ (h >> 13)) * 1274126177u;
-        return (float) ((h ^ (h >> 16)) & 0xffff) / 65535.0f;
-    }
-    float valueNoise (float x, float y)
-    {
-        const int xi = (int) std::floor (x), yi = (int) std::floor (y);
-        const float fx = x - (float) xi, fy = y - (float) yi;
-        const float sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-        const float a = hash (xi, yi), b = hash (xi + 1, yi), c = hash (xi, yi + 1), d = hash (xi + 1, yi + 1);
-        return juce::jmap (sy, juce::jmap (sx, a, b), juce::jmap (sx, c, d));
-    }
-}
-
-void Panel::buildSilk()
-{
-    constexpr int k = 2; // ritas i dubbel upplösning
-    silkCache = juce::Image (juce::Image::ARGB, (int) L.refW * k, (int) L.refH * k, true);
-    {
-        juce::Graphics sg (silkCache);
-        sg.addTransform (juce::AffineTransform::scale ((float) k));
-        paintSilkscreen (sg);
-    }
-    // ojämnt tryck: fint korn + några slitna fläckar
-    juce::Image::BitmapData bd (silkCache, juce::Image::BitmapData::readWrite);
-    for (int y = 0; y < bd.height; ++y)
-        for (int x = 0; x < bd.width; ++x)
-        {
-            const auto c = bd.getPixelColour (x, y);
-            if (c.getAlpha() == 0) continue;
-            float f = 0.78f + 0.22f * hash (x, y);
-            const float wear = valueNoise ((float) x / 60.0f, (float) y / 60.0f);
-            if (wear > 0.72f) f *= juce::jmap (wear, 0.72f, 1.0f, 1.0f, 0.55f);
-            bd.setPixelColour (x, y, c.withMultipliedAlpha (f));
-        }
+        LookAndFeel::drawTag (g, juce::String::fromUTF8 (t.label), { t.x + L.toggleSize * 0.5f, t.y + 57.0f });
+    LookAndFeel::drawTag (g, "CHORDS", { kChord.pageButton.x + kChord.pageButton.w * 0.5f, kChord.pageButton.y + 42.0f });
 }
 
 void Panel::paint (juce::Graphics& g)
 {
-    paintPlate (g);
-    if (! silkCache.isValid()) buildSilk();
-    g.setOpacity (1.0f);   // drawImage ritar med senaste färgens alfa – trycket ska alltid vara fullt
-    g.drawImage (silkCache, getLocalBounds().toFloat());
-    LookAndFeel::drawLed (g, { L.midiLedX - 4.5f, L.midiLedY - 4.5f, 9, 9 }, runLed);
+    background.draw (g, getWidth(), getHeight(), [this] (juce::Graphics& bg, float pixelScale) { paintBackground (bg, pixelScale); });
+    look::drawLamp (g, { L.midiLedX, L.midiLedY }, 4.4f, runLed ? 1.0f : 0.0f);
     for (size_t i = 0; i < kSignalLeds.size(); ++i)
-    {
-        const auto& r = kSignalLeds[i];
-        LookAndFeel::drawLed (g, { r.x - r.w * 0.5f, r.y - r.h * 0.5f, r.w, r.h }, sigLed[i]);
-    }
+        look::drawLamp (g, { kSignalLeds[i].x, kSignalLeds[i].y }, kSignalLeds[i].w * 0.5f, sigLed[i] ? 1.0f : 0.0f);
     paintDisplay (g);
 }
 
 void Panel::paintDisplay (juce::Graphics& g)
 {
-    // försänkt fönster: mörk ram, ljus underkant, mörkt glas med svag bärnstenston
-    const auto r = juce::Rectangle<float> (L.display.x, L.display.y, L.display.w, L.display.h);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.fillRoundedRectangle (r.expanded (3.0f), 3.0f);
-    g.setColour (juce::Colours::white.withAlpha (0.06f));
-    g.drawLine (r.getX() - 2, r.getBottom() + 3, r.getRight() + 2, r.getBottom() + 3, 1.0f);
-    g.setColour (theme::dispGlass);
-    g.fillRect (r);
-    g.setColour (juce::Colours::black.withAlpha (0.45f));                    // inre skugga uppe
-    g.fillRect (r.withHeight (3.0f));
-    // ren, jämn glasyta – inga släckta segment bakom texten. Fälten i fasta kolumner.
-    g.setFont (theme::monoFont (14.0f));
-    g.setColour (theme::dispOn);
-    const auto fields = juce::StringArray::fromTokens (dispLeft, "|", "");
-    for (int i = 0; i < juce::jmin (fields.size(), (int) kDisplayCols.size()); ++i)
-    {
-        const float x0 = r.getX() + kDisplayCols[(size_t) i];
-        const float x1 = fields.size() == 1 ? r.getRight() - 110.0f
-                       : (size_t) i + 1 < kDisplayCols.size() ? r.getX() + kDisplayCols[(size_t) i + 1] - 6.0f : r.getRight() - 70.0f;
-        g.drawText (fields[i], juce::Rectangle<float> (x0, r.getY(), x1 - x0, r.getHeight()), juce::Justification::centredLeft, true);
-    }
-    g.drawText (dispRight, r.reduced (10.0f, 0.0f), juce::Justification::centredRight, false);
+    const auto r = rect (L.display);
+    look::drawGlass (g, r, true);
+    g.setFont (theme::em (theme::monoFont (14.0f), 13.0f));
+    const auto text = r.reduced (12.0f, 0.0f);
+    const float rightW = dispRight.isEmpty() ? 0.0f : juce::jmin (text.getWidth() * 0.5f, juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), dispRight) + 14.0f);
+    look::drawAmberText (g, dispLeft, text.withTrimmedRight (rightW), juce::Justification::centredLeft);
+    if (rightW > 0.0f) look::drawAmberText (g, dispRight, text.withLeft (text.getRight() - rightW), juce::Justification::centredRight);
 }
 
 Editor::Editor (Ls40Processor& p) : juce::AudioProcessorEditor (p), panel (p)
@@ -435,12 +317,13 @@ Editor::Editor (Ls40Processor& p) : juce::AudioProcessorEditor (p), panel (p)
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) L.refW / (double) L.refH);
     setResizeLimits ((int) (L.refW * 0.7f), (int) (L.refH * 0.7f), (int) (L.refW * 1.8f), (int) (L.refH * 1.8f));
     setSize ((int) L.refW, (int) L.refH);
-    startTimerHz (25);
+    refreshNow();
+    clock = std::make_unique<look::Clock> (*this, [this] (bool visible) { return panel.tick (visible); });
 }
 
 Editor::~Editor()
 {
-    stopTimer();
+    clock.reset();
     panel.setLookAndFeel (nullptr);
     setLookAndFeel (nullptr);
 }
@@ -452,5 +335,6 @@ void Editor::resized()
     const float s = (float) getWidth() / L.refW;
     panel.setTransform (juce::AffineTransform::scale (s));
     panel.setBounds (0, 0, (int) L.refW, (int) L.refH);
+    panel.windowResized();
 }
 } // namespace ls40::ui

@@ -1,15 +1,16 @@
 #pragma once
-// Egen LookAndFeel – ingen standard-JUCE-design. Använder bilder från assets/ när de finns,
-// annars en vektorversion i samma stil (med skugga, räfflor och kantreflektion).
+// Egen LookAndFeel – ingen standard-JUCE-design. Allt ritas i kod med look/Hardware.h.
+// Det som står still (skala, skugga, text) ritas i panelens bakgrund, bara själva rattkroppen och knapparna här.
 #include "Assets.h"
 #include "Theme.h"
 
 namespace ls40::ui
 {
-// Rattens typ sätts som egenskap på slidern: slider.getProperties().set (kKindProp, "small"|"large"|"stepped")
+// Rattens typ sätts som egenskap på slidern: slider.getProperties().set (kKindProp, "wing"|"macro"|"silver")
 inline constexpr const char* kKindProp = "ls40Kind";
 inline constexpr float kRotStart = juce::MathConstants<float>::pi * 1.25f;   // -135°
 inline constexpr float kRotEnd   = juce::MathConstants<float>::pi * 2.75f;   // +135°
+inline constexpr float kLampTop  = 8.0f;    // så mycket högre är knapparnas yta än måttet i Layout.h (plats för lampans ljusgård)
 
 class LookAndFeel : public juce::LookAndFeel_V4
 {
@@ -23,11 +24,13 @@ public:
     juce::Font getPopupMenuFont() override { return theme::labelFont (15.0f, false); }
     int getSliderPopupPlacement (juce::Slider&) override { return juce::BubbleComponent::above; }
 
-    // Vektorreserv (används när en PNG saknas).
-    static void drawVectorKnob (juce::Graphics&, juce::Rectangle<float> r, float pos, bool stepped, int steps, bool large);
-    static void drawLed (juce::Graphics&, juce::Rectangle<float> r, bool on);
+    // Delar som panelen, sidorna och luckorna också använder.
+    static void drawTag (juce::Graphics&, const juce::String&, juce::Point<float> centre);               // inverterad etikett under en knapp
+    static void drawTextKey (juce::Graphics&, juce::Rectangle<float>, const juce::String&, bool down);   // knapp med tryckt text
+    static void drawLampKey (juce::Graphics&, juce::Rectangle<float>, const juce::String&, bool on);     // låsande knapp med lampa
+    static void drawArrow (juce::Graphics&, juce::Point<float> tip, bool right, juce::Colour, float size = 3.0f);
 
 private:
-    assets::Filmstrip knobSmall, knobLarge, toggleStrip;
+    falk::look::BrushedDiscs metal;
 };
 } // namespace ls40::ui

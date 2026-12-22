@@ -27,19 +27,31 @@ Annars hittar DAW:arna inte sparade projekt och automation.
   `Sounds.cpp` bygger de inbyggda ljuden (syntetiska, inga lånade inspelningar).
 - `Source/plugin/` – processor, parameterkoppling, presets och ljudluckor. Enda bryggan mellan motor och UI.
 - `Source/ui/` – allt visuellt. UI:t pratar bara med parametrar via id och läser motorns atomiska visningsvärden; det anropar aldrig DSP-kod.
-- `assets/` – PNG-filer, `fonts/` – typsnitt. Byggs in via BinaryData (`Ls40Assets`).
+- `assets/` – loggan, `fonts/` – typsnitt. Byggs in via BinaryData (`Ls40Assets`).
 
 ## UI-regler
 1. **Separat UI-lager** i `Source/ui/`. Blanda aldrig ritkod, färger eller typsnitt med DSP.
 2. **Egen LookAndFeel** (`Source/ui/LookAndFeel.*`) – ingen standard-JUCE-design någonstans.
-3. **All layout på ett ställe:** `Source/ui/Layout.h`. `tools/preview.py` läser samma fil – behåll radformatet.
+3. **All layout på ett ställe:** `Source/ui/Layout.h`.
 4. **Färger och typsnitt** bara i `Source/ui/Theme.h`.
-5. **PNG-assets med reserv (exakta namn, bas 1000×580):** `panel_bg.png` (1000×580), `wear_overlay.png` (1000×580, valfri), `knob_large_strip.png` (112×112/ruta, 128 vertikalt), `knob_small_strip.png` (64×64/ruta, 128 vertikalt), `switch_toggle_strip.png` (48×48/ruta, 2 vertikalt: av/på), `logo_mark.png` (falk-monogrammet, mörkt på transparent, valfri). Placeholders genereras av `tools/make_assets.py`. Saknas en fil ritar komponenten en vektorversion – pluginet får aldrig gå sönder av en saknad bild.
-6. **Estetik:** genuin 1970/80-talshårdvara, men **gulnad elfenbensplåt** (bärnstenston, som åldrad vit plast/lack), mörkt brunsvart silkscreen, samma rattar som mdl4 (svarta visarrattar, räfflade makrorattar med aluminiumtopp), svart försänkt display med bärnsten. Etiketter i TeX Gyre Heros Cn (versaler), rubriker Heros Bold spärrat, produktnamnet i Michroma, monospace bara i displayen. **Inga neonfärger, ingen glow, inga glansiga gradienter, inga moderna "kort".**
+5. **Allt ritas i kod** (inga bildremsor längre). Bara `assets/logo_mark.png` är en bild. Synterns egen plåt: `Source/ui/PlateWork.h`.
+6. **Estetik:** se Utseende nedan. Etiketter i TeX Gyre Heros Cn (versaler), rubriker Heros Bold spärrat, produktnamnet i Michroma, monospace bara i displayer.
 7. **All text i produkten är på engelska.** Svar till Hans skrivs på svenska.
 8. **Rapportera UI-ändringar:** beskriv kort i klartext vad som ändrades, utan att dumpa kod.
 
+## Utseende (Falk Instruments-familjen, nytt 2026-12-22, godkänt av Hans)
+- **Krackelerad, gulnad emalj**: solblekt mitt, smuts i fickornas hörn, nött ljusare runt rattarna. Bruna vingvred. Kartan är välvt glas i mässingsring.
+- **MASTER** (hette MACRO) är en egen, påskruvad, **skitig svart plåt**: damm, fett, rinningar, kanter nötta till metall. Inga rostfläckar längs panelens kant.
+- Rubriker graverade inuti modulerna uppe till vänster.
+- Gemensam grund: `Source/look/Hardware.h` (`falk::look`: material, rattar, lampor, displayer, `BackgroundCache`, `Clock`).
+  **Identisk i alla fyra – ändra alltid alla kopior samtidigt.**
+- Ett enda ljus uppifrån vänster som står still. **Svag glöd bara på det som lyser på riktigt:** displayer, lampor och tända steg.
+  Inga neonfärger, inga glansiga gradienter, inga moderna "kort". Inga fläktar, VU-mätare eller rör (Hans: "ser billigt ut").
+- Rattar ska ha luft till modulens kant åt båda håll (Hans: "trillar ur").
+- Allt som står still ritas en gång i bakgrunden. Under spelning målas bara det som ändras; testet vaktar det.
+
 ## Ljudmotorns regler
+- Cutoff/Resonance (v0.3) ligger på mastern före limitern. Helt öppet = bit-identiskt med v0.2. De separata lagerutgångarna påverkas inte.
 - All slump via `Rng` seedad från parametern Seed; nollställs vid transportstart → bounce = uppspelning.
 - Händelser schemaläggs sampelnoggrant i `render()`, inga timers eller trådar.
 - Kör `EngineTest` efter varje motorändring (NaN, klipp, nivå, CPU, determinism, HOLD-stabilitet).
@@ -48,20 +60,19 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - `Source/music/Arrangement.h` (`falk::arr`, låtform) är identisk i AD-6, SH-812, mdl4 och LS-40.
 - `Source/music/Harmony.h` (`falk::harm`, ackordföljder) är identisk i SH-812, mdl4 och LS-40. Nya följder sist.
 - mdl4 är mall för LS-40: `Source/music/Theory.*`, `Source/plugin/MidiExport.*`, `Source/ui/ChordPage.*`, `Source/ui/PresetBar.*`
-  och `tests/PluginTest.h` är samma kod med annat namn. Block mellan `// <pulse>` och `// </pulse>` finns bara i mdl4.
+  och `tests/PluginTest.h` är samma kod med annat namn. `Source/ui/LookAndFeel.*`, `Assets.*` likaså. Block mellan `// <pulse>` och `// </pulse>` finns bara i mdl4.
 - Låtformen (`arrForm`) gäller bara när DAW:en spelar, och är exakt neutral när den är Off.
 - Fabrikspresets ligger i `Source/plugin/PresetBank.h` – nya läggs **alltid sist** (programnumren sparas i projekt).
 
 ## Hjälpsidan (gemensam, identisk i alla fyra – ändra alltid alla kopior samtidigt)
-- Falk-loggan uppe till höger ÄR hjälpknappen (Hans idé: lätt att minnas), med texten HELP under. Kod: `Source/guide/GuidePanel.h`.
+- Falk-loggan uppe till höger ÄR hjälpknappen (Hans idé: lätt att minnas), utan text (Hans tog bort HELP 2026-12-22). Tooltip och tunn ram vid pekning. Kod: `Source/guide/GuidePanel.h`.
 - `guide/together.txt` (alla fyra ihop) är också identisk. `guide/guide.txt` och `guide/controls.txt` är maskinens egna.
 - Ny parameter = ny rad i `controls.txt`, annars faller testet. Ljudnamn inom {} testas mot presetlistan. Svenska sökord i `tags:`.
 - Helt offline. COPY FOR AI kopierar fråga + inställningar + guide till urklipp. Bygg aldrig in en API-nyckel.
 
 ## Bygga
-- Plugintester: `xvfb-run -a Ls40Shot --test`. Riktig skärmdump: `Ls40Shot ut.png [--page] 57 60 64` (`--page` = CHORDS-sidan).
+- Plugintester: `xvfb-run -a Ls40Shot --test`. Riktig skärmdump: `Ls40Shot ut.png [--page] 57 60 64` (`--page` = CHORDS-sidan, `--help` = hjälpen, `--2x` = dubbel storlek).
   Motortester i delar: `EngineTest --part K/N`.
 - Lokalt (Linux, utan JUCE): `g++ -std=c++20 -O2 tests/EngineTest.cpp Source/engine/Engine.cpp Source/engine/Sounds.cpp -o EngineTest && ./EngineTest --wav-dir .`
 - Plugin: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build`
 - CI (GitHub Actions) bygger Linux (tester, pluginval), macOS (VST3+AU, universal) och Windows (VST3). Release: en commit vars meddelande börjar med `Release vX.Y.Z`.
-- UI-förhandsvisning utan JUCE: `python3 tools/preview.py` → `preview.png`.

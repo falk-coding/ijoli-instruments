@@ -28,6 +28,7 @@ struct Params
     float drone = 0.35f, droneTone = 0.35f; int seed = 17;
     float attack = 0.8f, release = 4.0f;                                   // tonernas ton-/avklingning (sekunder)
     float far = 0.5f, time = 0.5f, vol = 0.8f;                             // makro
+    float cutoff = 20000.0f, reso = 0.0f;                                  // makro: lågpass på hela ljudet. 20 kHz = filtret är helt bortkopplat
     int arrForm = 0;                                                       // låtform (falk::arr), 0 = av. Gäller bara när DAW:en spelar.
     float bend = 0.0f;                                                     // pitch-hjul (halvtoner), ingen parameter
 };
@@ -140,6 +141,7 @@ private:
     // master
     float dcL = 0, dcR = 0, dcPL = 0, dcPR = 0, limEnv = 0, limRel = 0.9999f;
     float sVol = 0, sMix = 0.65f;
+    Svf filtL, filtR; float sCutLog = std::log (20000.0f), sRes = 0.0f, filtMix = 0.0f;   // filtMix 0 = originalljudet, bit för bit
 
     // låtform: lagren kommer och går, breaken drar landskapet närmare. Allt exakt 1 (och 0) när formen är av.
     struct SongMix { float layer[kLayers] { 1, 1, 1, 1 }; float far = 0, drone = 1, mystery = 1, weather = 1, vol = 1; };
@@ -150,6 +152,7 @@ private:
 
     void resetGenerative();
     void control();
+    void updateFilter (float c);
     int lowestActive() const;
 };
 } // namespace ls40

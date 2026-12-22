@@ -19,7 +19,7 @@ namespace
 
     const char* const kLayerParts[] = { "src", "lvl", "dist", "pitch", "str", "pan", "tone", "fine", "on" };
     const char* const kGlobal[] = { id::size, id::dark, id::mix, id::hold, id::breath, id::coexist, id::mystery, id::weather,
-                                    id::drone, id::droneTone, id::attack, id::release, id::seed, id::far, id::time, id::vol, id::arrForm };
+                                    id::drone, id::droneTone, id::attack, id::release, id::seed, id::far, id::time, id::vol, id::arrForm, id::cutoff, id::reso };
 }
 
 juce::String layerId (int layer, const char* what) { return "l" + juce::String (layer + 1) + what; }
@@ -73,6 +73,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     l.add (std::make_unique<API> (juce::ParameterID { id::seed, 1 }, "Seed", 1, 999, d.seed));
     l.add (knob (id::far, "Far", d.far), knob (id::time, "Time", d.time), knob (id::vol, "Volume", d.vol));
     l.add (std::make_unique<APC> (juce::ParameterID { id::arrForm, 2 }, "Song form", juce::StringArray { "Off", "Classic", "Long break", "Hypnotic", "Short" }, 0));
+    l.add (std::make_unique<APF> (juce::ParameterID { id::cutoff, 3 }, "Cutoff", juce::NormalisableRange<float> (20.0f, 20000.0f, 0.0f, 0.25f), d.cutoff,
+                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) {
+                                      return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz"; })));
+    l.add (std::make_unique<APF> (juce::ParameterID { id::reso, 3 }, "Resonance", juce::NormalisableRange<float> (0.0f, 1.0f), d.reso,
+                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction (pct)));
     return l;
 }
 
@@ -82,7 +87,7 @@ void Cache::init (juce::AudioProcessorValueTreeState& s)
     for (int i = 0; i < Engine::kLayers; ++i)
         for (auto* part : kLayerParts) v[n++] = s.getRawParameterValue (layerId (i, part));
     for (auto* pid : kGlobal) v[n++] = s.getRawParameterValue (pid);
-    jassert (n == 4 * 9 + 17);
+    jassert (n == 4 * 9 + 19);
 }
 
 void Cache::read (Params& p) const
@@ -99,5 +104,6 @@ void Cache::read (Params& p) const
     p.drone = f(); p.droneTone = f(); p.attack = f(); p.release = f(); p.seed = k();
     p.far = f(); p.time = f(); p.vol = f();
     p.arrForm = k();
+    p.cutoff = f(); p.reso = f();
 }
 } // namespace ls40::params

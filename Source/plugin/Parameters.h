@@ -16,6 +16,8 @@ namespace id
     inline constexpr const char* far = "far", *time = "time", *vol = "vol";
     // tillagd i v0.2: låtform, av som standard
     inline constexpr const char* arrForm = "arrForm";
+    // tillagda i v0.3: filter i MASTER, helt öppet som standard
+    inline constexpr const char* cutoff = "cutoff", *reso = "reso";
 }
 juce::String layerId (int layer, const char* what);   // layerId (0, "dist") -> "l1dist"
 

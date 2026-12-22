@@ -547,7 +547,7 @@ private:
 class LogoButton : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    LogoButton (juce::Colour c, std::function<juce::Font (float)> f) : colour (c), font (std::move (f))
+    explicit LogoButton (juce::Colour c) : colour (c)
     {
         setMouseCursor (juce::MouseCursor::PointingHandCursor);
         setTooltip ("Help: tips, every knob explained, and how the four machines work together");
@@ -556,13 +556,10 @@ public:
     void setOpen (bool o) { open = o; repaint(); }
     void paint (juce::Graphics& g) override
     {
-        auto r = getLocalBounds().toFloat();
-        const auto label = r.removeFromBottom (12.0f);
-        const bool over = isMouseOver();
-        g.setColour (colour.withAlpha (over || open ? 1.0f : 0.8f));
-        g.setFont (font (10.5f));
-        g.drawText ("HELP", label, juce::Justification::centred, false);
-        if (over || open) g.drawRoundedRectangle (r.reduced (1.0f), 3.0f, 1.2f);
+        // Loggan själv ritas av panelen. Här syns bara en tunn ram när man pekar på den eller när hjälpen är öppen.
+        if (! isMouseOver() && ! open) return;
+        g.setColour (colour);
+        g.drawRoundedRectangle (getLocalBounds().toFloat().reduced (1.0f), 3.0f, 1.2f);
     }
     void mouseEnter (const juce::MouseEvent&) override { repaint(); }
     void mouseExit (const juce::MouseEvent&) override { repaint(); }
@@ -570,7 +567,6 @@ public:
 
 private:
     juce::Colour colour;
-    std::function<juce::Font (float)> font;
     bool open = false;
 };
 

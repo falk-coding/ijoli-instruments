@@ -84,6 +84,7 @@ void Engine::prepare (double sampleRate)
     for (auto& v : vo) v = Voice();
     maxEnv = 0.0f; activeCount = 0;
     for (int i = 0; i < kLayers; ++i) { user[i] = userNext[(size_t) i].load (std::memory_order_acquire); resolveSource (i); }
+    sCutLog = std::log (clampf (p.cutoff, 20.0f, 20000.0f)); sRes = p.reso;
     resetGenerative();
     ctlCount = 0;
     control();
@@ -388,6 +389,20 @@ void Engine::control()
 
     sVol += (p.vol * sm.vol - sVol) * c;
     sMix += (p.mix - sMix) * c;
+    updateFilter (c);
+}
+
+// CUTOFF/RESONANCE i MASTER. Mellan 16 och 20 kHz tonas filtret ut, så att helt öppet är exakt det ofiltrerade ljudet.
+void Engine::updateFilter (float c)
+{
+    static const float top = std::log (20000.0f), fade = std::log (16000.0f);
+    sCutLog += (std::log (clampf (p.cutoff, 20.0f, 20000.0f)) - sCutLog) * c;
+    sRes += (p.reso - sRes) * c;
+    const float mix = clampf ((top - sCutLog) / (top - fade), 0.0f, 1.0f);
+    if (mix < 1.0e-3f) { filtMix = 0.0f; filtL.clear(); filtR.clear(); return; }
+    filtMix = mix;
+    const float fc = std::exp (sCutLog), q = 0.707f + sRes * 8.0f;
+    filtL.set (fc, q, sr); filtR.set (fc, q, sr);
 }
 
 // ------------------------------------------------------------------ ljud
@@ -534,6 +549,11 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         const float dm = 1.0f - sMix * 0.45f, wm = sMix * 1.1f, vol = sVol * 1.9f;
         float outL = (dryL * dm + ds + spL * wm + frL * freezeOut + echoLpL * 0.25f + evL * 0.12f + wx) * vol;
         float outR = (dryR * dm + ds + spR * wm + frR * freezeOut + echoLpR * 0.25f + evR * 0.12f + wx) * vol;
+        if (filtMix > 0.0f)
+        {
+            outL += (filtL.lp (outL) - outL) * filtMix;
+            outR += (filtR.lp (outR) - outR) * filtMix;
+        }
         const float hl = dcA * (dcL + outL - dcPL), hr = dcA * (dcR + outR - dcPR);
         dcPL = outL; dcPR = outR; dcL = hl; dcR = hr;
         const float pk = std::max (std::fabs (hl), std::fabs (hr));
