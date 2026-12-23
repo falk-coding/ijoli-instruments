@@ -57,5 +57,7 @@ for m in M:
 OPEN=False   # True = nedladdningsknappar och installationshjälp visas
 if not OPEN:
     for m in M: m.pop('mac'); m.pop('win'); m.pop('v')
-D=dict(open=OPEN,m=M,all=dict(f='seven',t='All seven in one track',s=P['all'][0],p=P['all'][1]))
+# låtar där alla sju spelar: fil, känsla, tempo
+ALL=[dict(f=f,t=t,b=b,s=P[f][0],p=P[f][1]) for f,t,b in [('seven','Desolate and slow',75),('seven-1','Restless and melancholic',85),('seven-7','Dark and hypnotic',90),('seven-8','Mournful and drifting',80)]]
+D=dict(open=OPEN,m=M,all=ALL)
 open('public/index.html','w').write(open('tpl.html').read().replace('/*DATA*/',json.dumps(D)))

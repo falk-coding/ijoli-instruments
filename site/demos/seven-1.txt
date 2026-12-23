@@ -1,0 +1,262 @@
+bpm 85
+beats 56
+tail 6
+track build/VST3/mdl4.vst3
+preset "Cathedral - Evensong"
+lufs -22
+set "Transition" "Direct"
+set "Echo time" "1/4"
+set "Feedback" = 0.2500
+set "Echo" = 0.0800
+set "Wind" = 0.0000
+set "Rain" = 0.0000
+set "Sea" = 0.0000
+set "Crickets" = 0.0000
+set "Pulse level" = 0.0000
+set "Reverb" = 0.6200
+set "Size" = 0.6600
+set "Darkness" = 0.6800
+set "Drone level" = 0.3000
+set "Drone sub" = 0.1500
+set "Cutoff" "1300"
+chord 0 19.96 0.75 38 53 57 62 64
+chord 20 15.96 0.75 38 53 57 58 62
+chord 36 19.96 0.75 38 53 57 62
+track build/VST3/KL-27.vst3
+preset "Strings - Night Harp"
+lufs -21
+set "Hands" "Off"
+set "Echo" = 0.0000
+set "Beating" = 0.0800
+set "Noise" = 0.0200
+set "Hardness" = 0.4200
+set "Reverb" = 0.4200
+set "Size" = 0.7500
+set "Damping" = 0.0600
+set "Cutoff" "2000"
+set "Decay" "9"
+note 4.00000 3.73000 0.240 62
+note 5.50000 3.73000 0.337 57
+note 6.25000 3.73000 0.303 65
+note 7.75000 3.73000 0.315 62
+note 9.25000 3.73000 0.431 57
+note 10.00000 3.73000 0.383 65
+note 11.50000 3.73000 0.390 62
+note 13.00000 3.73000 0.525 57
+note 13.75000 3.73000 0.462 65
+note 15.25000 3.73000 0.465 62
+note 16.75000 3.73000 0.600 57
+note 17.50000 3.73000 0.510 65
+note 19.00000 5.98000 0.480 62
+note 20.50000 3.73000 0.600 57
+note 21.25000 3.73000 0.510 65
+note 22.75000 3.73000 0.480 58
+note 24.25000 3.73000 0.600 57
+note 25.00000 3.73000 0.510 65
+note 26.50000 3.73000 0.480 58
+note 28.00000 3.73000 0.600 57
+note 28.75000 3.73000 0.510 65
+note 30.25000 3.73000 0.480 58
+note 31.75000 3.73000 0.600 57
+note 32.50000 3.73000 0.510 65
+note 34.00000 1.98000 0.480 58
+note 35.50000 2.23000 0.600 57
+note 36.25000 3.73000 0.510 65
+note 37.75000 1.48000 0.480 57
+note 39.25000 2.23000 0.600 57
+note 40.00000 3.73000 0.510 65
+note 41.50000 1.48000 0.480 57
+note 43.00000 2.23000 0.600 57
+note 43.75000 3.73000 0.510 65
+note 45.25000 1.48000 0.480 57
+note 46.75000 2.23000 0.600 57
+note 47.50000 3.73000 0.510 65
+note 49.00000 1.48000 0.480 57
+note 50.50000 2.23000 0.600 57
+note 51.25000 3.73000 0.510 65
+note 52.75000 1.48000 0.480 57
+note 54.25000 5.98000 0.600 57
+note 55.00000 5.98000 0.510 65
+track build/VST3/SH-812.vst3
+preset "Muted Keys"
+lufs -23
+set "Analog Drift" "8 %"
+set "LFO > Pitch" "0"
+set "Glide" "0 ms"
+set "Delay Mix" "0 %"
+set "Cutoff" "650 Hz"
+set "Resonance" "5 %"
+set "Amp Decay" "6 s"
+set "Amp Release" "3 s"
+set "Filter Decay" "3 s"
+set "Reverb Mix" "28 %"
+note 12.00000 3.73000 0.240 53
+note 14.50000 3.73000 0.362 52
+note 15.75000 3.73000 0.335 53
+note 18.25000 1.73000 0.365 52
+note 19.50000 3.73000 0.439 53
+note 22.00000 3.73000 0.468 50
+note 23.25000 3.73000 0.552 53
+note 25.75000 3.73000 0.540 50
+note 27.00000 3.73000 0.600 53
+note 29.50000 3.73000 0.570 50
+note 30.75000 3.73000 0.480 53
+note 33.25000 3.73000 0.600 50
+note 34.50000 3.73000 0.510 53
+note 37.00000 3.73000 0.480 50
+note 38.25000 3.73000 0.540 53
+note 40.75000 3.73000 0.510 50
+note 42.00000 3.73000 0.570 53
+note 44.50000 3.73000 0.540 50
+note 45.75000 3.73000 0.600 53
+note 48.25000 3.73000 0.570 50
+note 49.50000 3.73000 0.480 53
+note 52.00000 3.73000 0.600 50
+note 53.25000 5.98000 0.510 53
+note 55.75000 5.98000 0.480 50
+track build/VST3/KL-27.vst3
+preset "Strings - Hammered Wire"
+lufs -25
+set "Hands" "Off"
+set "Echo" = 0.0000
+set "Beating" = 0.0800
+set "Noise" = 0.0200
+set "Hardness" = 0.3800
+set "Reverb" = 0.4200
+set "Size" = 0.7500
+set "Damping" = 0.0600
+set "Cutoff" "1700"
+set "Decay" "9"
+note 20.00000 3.48000 0.240 45
+note 21.75000 3.48000 0.309 46
+note 23.50000 3.48000 0.388 45
+note 25.25000 3.48000 0.367 46
+note 27.00000 3.48000 0.451 45
+note 28.75000 3.48000 0.415 46
+note 30.50000 3.48000 0.506 45
+note 32.25000 3.48000 0.600 46
+note 34.00000 3.48000 0.510 45
+note 35.75000 0.23000 0.570 46
+note 37.50000 1.73000 0.480 45
+note 39.25000 1.73000 0.540 45
+note 41.00000 1.73000 0.600 45
+note 42.75000 1.73000 0.510 45
+note 44.50000 1.73000 0.570 45
+note 46.25000 1.73000 0.480 45
+note 48.00000 1.73000 0.540 45
+note 49.75000 1.73000 0.600 45
+note 51.50000 1.73000 0.510 45
+note 53.25000 1.73000 0.570 45
+note 55.00000 5.98000 0.480 45
+track build/VST3/SH-812.vst3
+preset "Deep Saw Bass"
+lufs -26
+set "Analog Drift" "8 %"
+set "LFO > Pitch" "0"
+set "Glide" "0 ms"
+set "Delay Mix" "0 %"
+set "Cutoff" "210 Hz"
+set "Resonance" "0 %"
+set "Filter Env" "0 %"
+set "Osc2 Fine" "9"
+set "Unison Detune" "15 %"
+set "Amp Attack" "900 ms"
+set "Amp Release" "1.5 s"
+set "Amp Sustain" "100 %"
+set "LFO > Filter" "7 %"
+set "LFO Rate" "0.15"
+set "Drive" "65 %"
+note 4.00000 51.90000 0.800 38
+track build/VST3/LS-40.vst3
+preset "Choir - Far Congregation"
+lufs -30
+set "Weather" = 0.0000
+set "Coexist" = 0.0000
+set "Mystery" = 0.0000
+set "Drone" = 0.0000
+set "Cutoff" "1800"
+set "Layer 1 source" "CHOIR"
+set "Layer 1 pitch" "0 st"
+set "Layer 2 source" "CHOIR"
+set "Layer 2 pitch" "12 st"
+set "Layer 3 on" "Off"
+set "Layer 4 on" "Off"
+note 0.00000 55.90000 0.800 62
+track build/VST3/AD-6.vst3
+preset "Fog Signal"
+lufs -17.5
+set "Kick Sequencer" "Off"
+set "Snare Sequencer" "Off"
+set "Clap Sequencer" "Off"
+set "Rim Sequencer" "Off"
+set "Closed hat Sequencer" "Off"
+set "Open hat Sequencer" "Off"
+set "Cymbal Sequencer" "Off"
+set "Tom low Sequencer" "Off"
+set "Tom mid Sequencer" "Off"
+set "Tom high Sequencer" "Off"
+set "Rumble Amount" "0 %"
+set "Kick Cutoff" "3000 Hz"
+set "Kick Decay" "55 %"
+set "Kick Click" "12 %"
+set "Closed hat Cutoff" "7000 Hz"
+set "Rim Cutoff" "5000 Hz"
+set "Tom low Cutoff" "2500 Hz"
+set "Tom mid Cutoff" "3000 Hz"
+set "Tom low Decay" "65 %"
+set "Tom mid Decay" "55 %"
+set "Snare Cutoff" "4000 Hz"
+set "Clap Cutoff" "4000 Hz"
+set "Cymbal Cutoff" "6000 Hz"
+note 16.00000 0.10000 0.850 36
+note 24.00000 0.10000 0.697 36
+note 32.00000 0.10000 0.697 36
+note 40.00000 0.10000 0.850 36
+note 48.00000 0.10000 0.697 36
+note 21.00000 0.10000 0.600 41
+note 28.00000 0.10000 0.492 41
+note 35.00000 0.10000 0.492 41
+note 42.00000 0.10000 0.600 41
+note 49.00000 0.10000 0.492 41
+note 24.50000 0.10000 0.400 37
+note 29.50000 0.10000 0.328 37
+note 34.50000 0.10000 0.328 37
+note 39.50000 0.10000 0.400 37
+note 44.50000 0.10000 0.328 37
+note 49.50000 0.10000 0.328 37
+note 54.50000 0.10000 0.400 37
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Reverb On" "On"
+set "Reverb Size" "70 %"
+set "Reverb Dark" "55 %"
+set "Reverb Mix" "16 %"
+track build/VST3/VO-84.vst3
+preset "Wire - TV In The Next Room"
+lufs -29
+set "Reverb" = 0.8000
+set "Size" = 0.9000
+set "Double" = 0.0000
+note 4.00000 8.00000 0.850 36
+note 24.00000 8.00000 0.850 39
+note 40.00000 8.00000 0.850 43
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "1500"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "88 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "72 %"
+master build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Drive On" "On"
+set "Drive" "10 %"
+set "Filter On" "On"
+set "Cutoff" "5500"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "65 %"
+set "Reverb Dark" "75 %"
+set "Reverb Mix" "10 %"
