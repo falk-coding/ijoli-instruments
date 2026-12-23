@@ -7,3 +7,4 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 - `demos/*.txt` are the scores for the sound examples, `recorder/` plays them through our own VST3 files: `demo site/demos/ad1.txt ad1.wav` (run from the repo root). MP3, -15 LUFS.
 - The downloads are GitHub releases, so the repo has to stay public for the buttons to work.
 - The synth is written **MDL4** on the site (Hans, 2026-12-23). File names and links keep `mdl4`.
+- `OPEN` in `gen.py` turns the download buttons and the install help on. Off until the free beta (with end date and licence) is ready.

@@ -54,5 +54,8 @@ dict(id='fx-1',n='FX-1',v='0.1.1',bg='#3b4651',ink='#ebe6d8',kind='Six effects i
 for m in M:
     m['clips']=[dict(f=c,t=t,s=P[c][0],p=P[c][1]) for c,t in m['clips']]
     m['mac']=f"{R}{m['id']}-v{m['v']}/{m['id']}-mac.zip"; m['win']=f"{R}{m['id']}-v{m['v']}/{m['id']}-windows.zip"
-D=dict(m=M,all=dict(f='all',t='All seven in one track',s=P['all'][0],p=P['all'][1]))
+OPEN=False   # True = nedladdningsknappar och installationshjälp visas
+if not OPEN:
+    for m in M: m.pop('mac'); m.pop('win'); m.pop('v')
+D=dict(open=OPEN,m=M,all=dict(f='all',t='All seven in one track',s=P['all'][0],p=P['all'][1]))
 open('public/index.html','w').write(open('tpl.html').read().replace('/*DATA*/',json.dumps(D)))
