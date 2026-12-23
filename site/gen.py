@@ -30,7 +30,7 @@ dict(id='ls-40',n='LS-40',v='0.4.0',bg='#c9bd98',ink='#1e1a12',kind='Distant sam
  ('Five built-in places','Ice Field, Night Radio, Choir, Harbour and Substrate. Or load your own files.'),
  ('Hold freezes the room','Press Hold and the space stands still while you play something new over it.'),
  ('Layers that make room','Coexist lets the layers step aside for each other. Mystery sends fragments from the horizon.')]),
-dict(id='kl-27',n='KL-27',v='0.2.0',bg='#3a4a43',ink='#e9eadb',kind='Struck metal synthesizer',line='It hits things. You choose what it hits, how hard, and which two hands play your chord.',test=1,
+dict(id='kl-27',n='KL-27',v='0.2.0',bg='#3a4a43',ink='#e9eadb',kind='Struck metal synthesizer',line='It hits things. You choose what it hits, how hard, and two hands play your chord.',test=1,
  clips=[('k-10', 'Tower clock, far'), ('k-3', 'Seven slow hammers'), ('k-15', 'Two harps'), ('k-21', 'Wire duet one'), ('k-23', 'Wire duet two'), ('k-29', 'Start - Struck Plate'), ('k-34', 'Bars - Warehouse Marimba'), ('k-40', 'Bowed - Singing Steel')],
  facts=[('26','presets'),('6','materials'),('30','resonances per note'),('2','hands')],
  pts=[('One knob from string to tube','Material glides from string to bar, plate, bell, skin and tube without a step in between.'),
@@ -65,4 +65,6 @@ if not OPEN:
 ALL=[dict(f=f,t=t,b=b,s=P[f][0],p=P[f][1]) for f,t,b in [('seven','Desolate and slow',75),('seven-1','Restless and melancholic',85),('seven-7','Dark and hypnotic',90),('seven-8','Mournful and drifting',80),
  ('pulse-1','Cold and vast',100),('pulse-3','Weightless and pulsing',108),('pulse-5','Deep and brooding',110),('pulse-9','Fragile and uneasy',108)]]
 D=dict(open=OPEN,m=M,all=ALL)
+import manuals
+for i,h in manuals.build(M).items(): next(m for m in M if m['id']==i)['how']=h
 open('public/index.html','w').write(open('tpl.html').read().replace('/*DATA*/',json.dumps(D)))

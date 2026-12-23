@@ -8,3 +8,7 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 - The downloads are GitHub releases, so the repo has to stay public for the buttons to work.
 - The synth is written **MDL4** on the site (Hans, 2026-12-23). File names and links keep `mdl4`.
 - `OPEN` in `gen.py` turns the download buttons and the install help on. Off until the free beta (with end date and licence) is ready.
+
+## Manuals
+- `manuals.py` (run by `gen.py`) builds `public/manuals/` from the same text as the built-in help: `machines/*/guide/*.txt` and `shared/guide/together.txt`. Change the text there, never in `public/manuals/`.
+- After a text change: `python3 gen.py && node pdf.js`, then push without [skip ci].
