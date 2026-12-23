@@ -56,13 +56,39 @@ jobs:
             libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev xvfb
       - run: bash ci/linux.sh ${{ matrix.m }}
 
-  macos:
-    name: macOS – ${{ matrix.m }}
+  # GitHub har flera grupper av Mac-servrar, och en av dem kan stå stilla i timmar. Fråga alla samtidigt medan Linux bygger
+  # och använd dem som svarar (ci/pick-mac.sh). Kostar högst fyra Mac-minuter i ett privat repo.
+  mac-probe:
+    name: Svarar ${{ matrix.os }}?
+    needs: plan
+    if: needs.plan.outputs.full != '[]'
+    strategy: { matrix: { os: [macos-15, macos-26, macos-15-intel, macos-26-intel] }, fail-fast: false }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    timeout-minutes: 3
+    steps:
+      - run: sw_vers; uname -m; xcodebuild -version
+
+  mac-pick:
+    name: Välj Mac-servrar
     needs: [plan, linux]
     if: needs.plan.outputs.full != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs: { map: "${{ steps.p.outputs.map }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - id: p
+        run: bash ci/pick-mac.sh '${{ needs.plan.outputs.full }}'
+        env: { GH_TOKEN: "${{ github.token }}" }
+
+  macos:
+    name: macOS – ${{ matrix.m }}
+    needs: [plan, linux, mac-pick]
+    if: needs.plan.outputs.full != '[]'
     strategy: { matrix: { m: "${{ fromJSON(needs.plan.outputs.full) }}" }, fail-fast: false }
-    # Intel-Mac: GitHub har kapacitetsbrist på arm64-Macar (nov 2026). Xcode bygger ändå universal-binär. Finns till 2027, byt då till macos-15/26.
-    runs-on: macos-15-intel
+    # Alla servrar bygger universal-binär (Apple silicon + Intel), ci/mac.sh kontrollerar det. Intel-servrarna försvinner hösten 2027.
+    runs-on: ${{ fromJSON(needs.mac-pick.outputs.map)[matrix.m] }}
     steps:
       - uses: actions/checkout@v7
       - run: bash ci/mac.sh ${{ matrix.m }}

@@ -35,6 +35,7 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 
 ## CI och release (`.github/workflows/build.yml`)
 - Push till main: bara Linux, bara de maskiner som ändrats (`shared/` eller `ci/` ändrat = alla). Bara text: `[skip ci]`.
+- **Mac-servrar:** fyra grupper frågas samtidigt (`mac-probe`), maskinerna fördelas på dem som svarade inom tre minuter efter den snabbaste (`ci/pick-mac.sh`). Går ett Mac-jobb ändå i stå: starta om hela körningen, inte bara jobbet, så väljs servrar på nytt.
 - **Release:** höj `VERSION` i maskinens CMakeLists.txt, commit som börjar med `Release ad-6: ...` eller `Release ad-6, mdl4: ...`. Taggen blir `ad-6-v1.2.1`. En version som redan är släppt stoppas.
 - Run workflow: valda maskiner på alla system, och release av dem som anges i rutan `release`.
 - Varje sådan körning gör också `falk-instruments-all-mac` och `-windows` (Install All) av senaste bygget av varje maskin. Byggena sparas i 90 dagar; har något gått ut, kör Run workflow för den maskinen.
@@ -61,7 +62,7 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
   första takten efter break = drop. Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro. **Av som standard** (SECTION MAP, sparas som `sectionMap`): i Ableton hamnar extra spår på maskinerna under.
 - `shared/music/Harmony.h` (`falk::harm`, ackordföljder): SH-812, mdl4 och LS-40. Nya följder sist.
 
-## Buggjakten 2026-12-23 (släppt 2026-12-23: ad-6 1.3.1, sh-812 2.3.3, mdl4 0.5.2, ls-40 0.3.2, kl-27/vo-84/fx-1 0.1.1)
+## Buggjakten 2026-12-23 (släppt med betan 2026-12-23: ad-6 1.4.0, sh-812 2.4.0, mdl4 0.6.0, ls-40 0.4.0, kl-27/vo-84/fx-1 0.2.0)
 - Alla sju granskade. Varje rättning har ett test. Fabriksljud och SH-812:s MIDI är oförändrade.
 - Hörs i gamla projekt: AD-6 med Humanize (ettan flyttas aldrig före takten, kickar som saknades är tillbaka),
   mdl4/LS-40 (tyst efter outrot i stället för att hoppa upp), FX-1 (chorus med feedback över 80 % självsvänger inte).

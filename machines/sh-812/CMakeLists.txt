@@ -6,7 +6,7 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
-project(SH812 VERSION 2.3.3 LANGUAGES C CXX)
+project(SH812 VERSION 2.4.0 LANGUAGES C CXX)
 
 # Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
 get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)

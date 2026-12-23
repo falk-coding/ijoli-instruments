@@ -51,4 +51,4 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - Plugin: `cmake -S machines/ls-40 -B build/ls-40 -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build/ls-40`
 
 ## Senaste release
-v0.3.2, 2026-12-23: rättningar: tyst efter outrot, HOLD första gången. Tidigare: v0.3.1, 2026-12-23: Section map av som standard, tydligare dragruta.
+v0.4.0, 2026-12-23: gratis beta till 28 feb 2027, licens via hjälpen. Inskrivna värden ("30 %") tolkas rätt. v0.3.2 (aldrig släppt separat): rättningar: tyst efter outrot, HOLD första gången. Tidigare: v0.3.1, 2026-12-23: Section map av som standard, tydligare dragruta.
