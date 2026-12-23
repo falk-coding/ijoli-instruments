@@ -1,5 +1,6 @@
 #!/bin/bash
 # Skapar en GitHub-release per maskin med Mac- och Windows-filen: ci/release.sh '["ad-6","mdl4"]'
+set -euo pipefail
 list="$(jq -r '.[]' <<< "$1")"
 for x in $list; do
     ( source "$(dirname "$0")/lib.sh" "$x"; bash ci/fetch.sh "$m"; v="$(version "$m")"
