@@ -1,4 +1,5 @@
 #include "Parameters.h"
+#include "kit/TypedValue.h"
 
 namespace ls40::params
 {
@@ -14,7 +15,7 @@ namespace
     std::unique_ptr<APF> knob (const juce::String& pid, const juce::String& name, float def)
     {
         return std::make_unique<APF> (juce::ParameterID { pid, 1 }, name, juce::NormalisableRange<float> (0.0f, 1.0f), def,
-                                      juce::AudioParameterFloatAttributes().withStringFromValueFunction (pct));
+                                      juce::AudioParameterFloatAttributes().withStringFromValueFunction (pct).withValueFromStringFunction (falk::typed::percent));
     }
 
     const char* const kLayerParts[] = { "src", "lvl", "dist", "pitch", "str", "pan", "tone", "fine", "on" };
@@ -50,11 +51,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
         l.add (std::make_unique<APF> (juce::ParameterID { layerId (i, "pan"), 1 }, pre + "pan", juce::NormalisableRange<float> (-1.0f, 1.0f), ld.pan,
                                       juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) {
                                           const int p = juce::roundToInt (v * 100.0f);
-                                          return p == 0 ? juce::String ("C") : (p < 0 ? "L" + juce::String (-p) : "R" + juce::String (p)); })));
+                                          return p == 0 ? juce::String ("C") : (p < 0 ? "L" + juce::String (-p) : "R" + juce::String (p)); }).withValueFromStringFunction (falk::typed::pan)));
         l.add (std::make_unique<APF> (juce::ParameterID { layerId (i, "tone"), 1 }, pre + "tone", juce::NormalisableRange<float> (0.0f, 1.0f), ld.tone,
                                       juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) {
                                           const int t = juce::roundToInt ((v - 0.5f) * 200.0f);
-                                          return t == 0 ? juce::String ("neutral") : (t < 0 ? "dark " + juce::String (-t) : "bright " + juce::String (t)); })));
+                                          return t == 0 ? juce::String ("neutral") : (t < 0 ? "dark " + juce::String (-t) : "bright " + juce::String (t)); }).withValueFromStringFunction (falk::typed::tone)));
         l.add (std::make_unique<API> (juce::ParameterID { layerId (i, "fine"), 1 }, pre + "fine", -100, 100, 0,
                                       juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return (v > 0 ? "+" : "") + juce::String (v) + " ct"; })));
         l.add (std::make_unique<APB> (juce::ParameterID { layerId (i, "on"), 1 }, pre + "on", true));
@@ -67,17 +68,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     l.add (knob (id::drone, "Drone", d.drone), knob (id::droneTone, "Drone tone", d.droneTone));
     auto secs = [] (float v, int) { return v < 1.0f ? juce::String (juce::roundToInt (v * 1000.0f)) + " ms" : juce::String (v, 1) + " s"; };
     l.add (std::make_unique<APF> (juce::ParameterID { id::attack, 1 }, "Attack", juce::NormalisableRange<float> (0.005f, 10.0f, 0.0f, 0.3f), d.attack,
-                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction (secs)));
+                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction (secs).withValueFromStringFunction ([] (const juce::String& s) { return falk::typed::seconds (s, 10.0f); })));
     l.add (std::make_unique<APF> (juce::ParameterID { id::release, 1 }, "Release", juce::NormalisableRange<float> (0.02f, 30.0f, 0.0f, 0.3f), d.release,
-                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction (secs)));
+                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction (secs).withValueFromStringFunction ([] (const juce::String& s) { return falk::typed::seconds (s, 30.0f); })));
     l.add (std::make_unique<API> (juce::ParameterID { id::seed, 1 }, "Seed", 1, 999, d.seed));
     l.add (knob (id::far, "Far", d.far), knob (id::time, "Time", d.time), knob (id::vol, "Volume", d.vol));
     l.add (std::make_unique<APC> (juce::ParameterID { id::arrForm, 2 }, "Song form", juce::StringArray { "Off", "Classic", "Long break", "Hypnotic", "Short" }, 0));
     l.add (std::make_unique<APF> (juce::ParameterID { id::cutoff, 3 }, "Cutoff", juce::NormalisableRange<float> (20.0f, 20000.0f, 0.0f, 0.25f), d.cutoff,
                                   juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) {
-                                      return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz"; })));
+                                      return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz"; }).withValueFromStringFunction (falk::typed::hertz)));
     l.add (std::make_unique<APF> (juce::ParameterID { id::reso, 3 }, "Resonance", juce::NormalisableRange<float> (0.0f, 1.0f), d.reso,
-                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction (pct)));
+                                  juce::AudioParameterFloatAttributes().withStringFromValueFunction (pct).withValueFromStringFunction (falk::typed::percent)));
     return l;
 }
 

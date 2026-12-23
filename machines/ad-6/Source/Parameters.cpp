@@ -1,4 +1,5 @@
 #include "Parameters.h"
+#include "kit/TypedValue.h"
 
 namespace ad6
 {
@@ -16,12 +17,14 @@ namespace
     juce::AudioParameterFloatAttributes percent()
     {
         return juce::AudioParameterFloatAttributes().withStringFromValueFunction (
-            [] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)) + " %"; });
+            [] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)) + " %"; })
+            .withValueFromStringFunction (falk::typed::percent);
     }
     juce::AudioParameterFloatAttributes unit (const juce::String& u, int decimals = 0)
     {
         return juce::AudioParameterFloatAttributes().withStringFromValueFunction (
-            [u, decimals] (float v, int) { return juce::String (v, decimals) + " " + u; });
+            [u, decimals] (float v, int) { return juce::String (v, decimals) + " " + u; })
+            .withValueFromStringFunction ([u] (const juce::String& s) { return u == "Hz" ? falk::typed::hertz (s) : falk::typed::number (s); });
     }
     // Av/på som val: AudioParameterBool återställs inte exakt från sparat läge (pluginval).
     const juce::StringArray offOn { "Off", "On" };

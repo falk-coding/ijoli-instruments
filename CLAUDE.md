@@ -75,6 +75,10 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 - `verifyBeta` i `shared/license/Tests.h` körs i alla sju testprogram. `FALK_TEST_DAY=ended` ger skärmdump av hur det ser ut efteråt.
 - Sidan ligger i `site/` (se `site/README.md`). Bara ändringar där startar inga pluginbyggen; Cloudflare lägger ut dem själv.
 
+## Inskrivna värden (`shared/kit/TypedValue.h`)
+- Varje parameter som visar en enhet (%, Hz, kHz, ms, L/R) måste också kunna läsa den: `withStringFromValueFunction` och `withValueFromStringFunction` hör alltid ihop. Annars blir "30 %" till 100 % när man skriver i DAW:en.
+- `falk::typed::verify` i `shared/kit/tests/TypedTests.h` vaktar det i AD-6, SH-812, mdl4 och LS-40. KL-27, VO-84 och FX-1 har samma test i `Shot.cpp`.
+
 ## Kvar innan försäljning
 1. Hans lyssnar och testar i Ableton.
 2. Hans byter repot till privat.

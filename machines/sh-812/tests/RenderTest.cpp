@@ -4,6 +4,7 @@
 // - Fel om: NaN/Inf, klipp över 1.0, tyst preset, röster som aldrig släpps, för hög CPU
 // - Testar mono/legato, sustainpedal, all-notes-off och att sparat läge laddas tillbaka exakt
 #include "license/Tests.h"
+#include "kit/tests/TypedTests.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginEditor.h"
@@ -1679,6 +1680,11 @@ int main (int argc, char** argv)
     testChords();
     testModulation();
     testGuide();
+    {
+        Sh812Processor typed;
+        const auto bad = falk::typed::verify (typed.apvts, { { "cutoff", "1.5 kHz", "1.5 kHz" }, { "cutoff", "800", "800 Hz" } });
+        check (bad.isEmpty(), "inskrivet i DAW:en: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
+    }
     for (const auto& b : falk::license::verifyBeta<Sh812Processor> ("sh-812")) check (false, "beta och licens: " + b);
     testLook();
     testStress();

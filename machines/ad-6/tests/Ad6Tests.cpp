@@ -3,6 +3,7 @@
 //   AD6_LOOK=1 kör bara utseendet (och skärmdumparna).
 //   AD6_PART=K/N kör var N:te kit från K (0..N-1); övriga tester körs bara i del 0.
 #include "license/Tests.h"
+#include "kit/tests/TypedTests.h"
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginEditor.h"
 #include "music/Arrangement.h"
@@ -1663,6 +1664,12 @@ int main (int argc, char** argv)
         testState();
         testSamples();
         testGuide();
+    {
+        Ad6Processor typed;
+        const auto bad = falk::typed::verify (typed.apvts, { { "kickDecay", "30 %", "30 %" }, { "kickDecay", "30", "30 %" }, { "kickDecay", "12,4 %", "12 %" }, { "rumbleAmt", "1 %", "1 %" },
+            { "kickPan", "-30 %", "-30 %" }, { "kickCutoff", "1.5 kHz", "1500 Hz" }, { "kickCutoff", "800", "800 Hz" }, { "rumbleTone", "120 Hz", "120 Hz" }, { "kickTune", "-2.5 st", "-2.5 st" }, { "master", "-6 dB", "-6.0 dB" } });
+        check (bad.isEmpty(), "inskrivet i DAW:en: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
+    }
     for (const auto& b : falk::license::verifyBeta<Ad6Processor> ("ad-6")) check (false, "beta och licens: " + b);
         testLook();
     }

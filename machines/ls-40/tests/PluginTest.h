@@ -1,6 +1,7 @@
 #pragma once
 // Tester av pluginlagret (körs med <Shot> --test): sparat läge, egna presets, MIDI-export av låten.
 #include "license/Tests.h"
+#include "kit/tests/TypedTests.h"
 #include "../Source/plugin/PluginProcessor.h"
 #include "guide/GuidePanel.h"
 #include "../Source/ui/Editor.h"
@@ -129,6 +130,12 @@ inline int run()
             const auto bad = falk::guide::verify (*panel, b);
             check (bad.isEmpty(), "hjälpsidan: " + (bad.isEmpty() ? juce::String ((int) panel->getBook().topics.size()) + " sidor" : bad.joinIntoString ("; ")));
         }
+    }
+
+    {
+        const auto bad = falk::typed::verify (b.apvts, { { "l1lvl", "40", "40" }, { "l1lvl", "40 %", "40" }, { "l1pan", "L30", "L30" }, { "l1pan", "-30", "L30" }, { "l1pan", "R55", "R55" }, { "l1pan", "C", "C" }, { "l1tone", "dark 40", "dark 40" }, { "l1tone", "bright 20", "bright 20" }, { "l1tone", "neutral", "neutral" }, { "l1pitch", "+12 st", "+12 st" }, { "l1fine", "-7", "-7 ct" }, { "attack", "500 ms", "500 ms" }, { "attack", "0.5", "500 ms" }, { "attack", "250", "250 ms" }, { "release", "2 s", "2.0 s" }, { "size", "14", "14.0 s" },
+            { "cutoff", "1.5 kHz", "1.5 kHz" }, { "cutoff", "1.5k", "1.5 kHz" }, { "cutoff", "800", "800 Hz" } });
+        check (bad.isEmpty(), "inskrivet i DAW:en: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
 
     {

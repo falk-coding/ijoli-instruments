@@ -1,6 +1,7 @@
 #pragma once
 // Tester av pluginlagret (körs med <Shot> --test): sparat läge, egna presets, MIDI-export av låten.
 #include "license/Tests.h"
+#include "kit/tests/TypedTests.h"
 #include "../Source/plugin/PluginProcessor.h"
 #include "guide/GuidePanel.h"
 #include "../Source/ui/Editor.h"
@@ -129,6 +130,12 @@ inline int run()
             const auto bad = falk::guide::verify (*panel, b);
             check (bad.isEmpty(), "hjälpsidan: " + (bad.isEmpty() ? juce::String ((int) panel->getBook().topics.size()) + " sidor" : bad.joinIntoString ("; ")));
         }
+    }
+
+    {
+        const auto bad = falk::typed::verify (b.apvts, { { "padLvl", "40", "40" }, { "padLvl", "40 %", "40" }, { "fb", "50", "50" }, { "pulseTune", "+7 st", "+7 st" }, { "pulseTune", "-5", "-5 st" }, { "change", "20 s", "20 s" },
+            { "cutoff", "1.5 kHz", "1.5 kHz" }, { "cutoff", "1.5k", "1.5 kHz" }, { "cutoff", "800", "800 Hz" } });
+        check (bad.isEmpty(), "inskrivet i DAW:en: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
 
     {
