@@ -1,0 +1,248 @@
+name: Build
+
+# Sparläge: vanlig push till main och pull request = bara Linux (tester + pluginval).
+# macOS och Windows (dyra i privata repon) byggs bara vid release eller "Run workflow", och först när Linux är grönt.
+# Release: en commit vars meddelande börjar med "Release vX.Y.Z", en tagg v* eller "Run workflow" med release_tag.
+# Bara text ändrad? Skriv [skip ci] i commit-meddelandet, så körs ingenting.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Skapa en release med denna tagg (t.ex. v1.0.1). Lämna tomt för bara nedladdningsbar artefakt."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  # En release har en egen grupp, så att nästa push inte avbryter den.
+  group: build-${{ github.ref }}-${{ github.event_name }}-${{ startsWith(github.event.head_commit.message, 'Release v') && github.sha || 'ci' }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux – tester och pluginval
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build libasound2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev xvfb
+
+      - name: Cache för JUCE
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: mdl4-r2-juce-linux-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Bygg
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+
+      - name: Motortester (NaN, klipp, nivå, CPU, determinism, tonmaterial)
+        run: |
+          mkdir -p out
+          ./build/EngineTest --wav-dir out
+
+      - name: Plugintester (sparat läge, egna presets, låten som MIDI)
+        run: xvfb-run -a ./build/Mdl4Shot_artefacts/Release/Mdl4Shot --test
+
+      - name: Skärmdump (linux, riktig JUCE-rendering, skrivs i loggen)
+        continue-on-error: true
+        run: |
+          xvfb-run -a ./build/Mdl4Shot_artefacts/Release/Mdl4Shot shot-linux.png 57 60 64 67
+          echo "SHOT-BEGIN shot-linux"; base64 < shot-linux.png | fold -w 900; echo "SHOT-END shot-linux"
+
+      - name: pluginval (VST3, strikthet 10)
+        run: |
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
+          unzip -q pluginval.zip
+          kor() {
+            xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 \
+              --validate build/mdl4_artefacts/Release/VST3/mdl4.vst3 2>&1 | tee pluginval.log
+            return "${PIPESTATUS[0]}"
+          }
+          kod=0; kor || kod=$?
+          # pluginvals egen Linux-kod (JUCE RunLoop) kraschar ibland när pluginet stängs, ca 1 gång av 12 (utrett 2026-12-22).
+          # Bara just den kraschen (139) utan underkända tester får ett nytt försök. Testfel stoppar bygget direkt.
+          if [ "$kod" -eq 139 ] && ! grep -qE '^!!!|FAILED' pluginval.log; then
+            echo "::warning::pluginval kraschade (139) utan testfel, kör en gång till"
+            kod=0; kor || kod=$?
+          fi
+          exit "$kod"
+
+      - name: Ladda upp ljudprov (bara när något gått fel)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdl4-ljudprov
+          path: out/
+          retention-days: 3
+
+  macos:
+    name: macOS – VST3 och AU
+    needs: linux
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release v'))
+    # Intel-Mac: GitHub har kapacitetsbrist på arm64-Macar (nov 2026). Xcode bygger ändå universal-binär
+    # (Apple Silicon + Intel). Intel-runners finns till 2027 – byt då till macos-15/26 (och cache-nyckeln).
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release-tagg (tagg, Run workflow eller commit "Release vX.Y.Z")
+        id: rel
+        shell: bash
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          IN_TAG: ${{ inputs.release_tag }}
+        run: |
+          T="$IN_TAG"
+          if [[ -z "$T" && "$GITHUB_REF" == refs/tags/v* ]]; then T="$GITHUB_REF_NAME"; fi
+          if [[ -z "$T" && "$MSG" =~ ^Release\ (v[0-9]+\.[0-9]+\.[0-9]+) ]]; then T="${BASH_REMATCH[1]}"; fi
+          echo "tag=$T" >> "$GITHUB_OUTPUT"
+          echo "Release-tagg: ${T:-(ingen)}"
+
+      - name: Cache för JUCE
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: mdl4-r2-juce-macos15intel-${{ hashFiles('CMakeLists.txt') }}   # byt nyckel när runner-avbilden byts (sökvägar till Xcode sparas i cachen)
+
+      - name: "Bygg (universal: Apple Silicon + Intel)"
+        run: |
+          cmake -S . -B build -G Xcode -DMDL4_BUILD_TESTS=OFF
+          cmake --build build --config Release --parallel -- -quiet
+
+      - name: Skärmdump (mac, riktig JUCE-rendering, skrivs i loggen)
+        continue-on-error: true
+        run: |
+          ./build/Mdl4Shot_artefacts/Release/Mdl4Shot shot-mac.png 57 60 64 67
+          echo "SHOT-BEGIN shot-mac"; base64 < shot-mac.png | fold -w 900; echo "SHOT-END shot-mac"
+
+      - name: Signera ad hoc
+        run: |
+          A=build/mdl4_artefacts/Release
+          for b in "$A/VST3/mdl4.vst3" "$A/AU/mdl4.component"; do
+            codesign --force --deep --sign - "$b"
+            codesign --verify --verbose "$b"
+          done
+          lipo -info "$A/VST3/mdl4.vst3/Contents/MacOS/mdl4"
+
+      - name: pluginval (VST3) och auval (AU)
+        run: |
+          A=build/mdl4_artefacts/Release
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 \
+            --validate "$A/VST3/mdl4.vst3"
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "$A/AU/mdl4.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -v aumu Mdl4 Falk
+
+      - name: Paketera
+        run: |
+          A=build/mdl4_artefacts/Release
+          P=mdl4-mac
+          mkdir -p "$P"
+          cp -R "$A/VST3/mdl4.vst3" "$A/AU/mdl4.component" "$P/"
+          cp packaging/mac/Install.command packaging/mac/INSTALL.txt "$P/"
+          chmod +x "$P/Install.command"
+          ditto -c -k --sequesterRsrc --keepParent "$P" mdl4-mac.zip
+
+      - name: Ladda upp
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdl4-mac
+          path: mdl4-mac.zip
+          retention-days: 7
+
+      - name: Release
+        if: steps.rel.outputs.tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: mdl4 ${{ steps.rel.outputs.tag }}
+          files: mdl4-mac.zip
+          body: |
+            **Mac:** download **mdl4-mac.zip**, unzip and double-click **Install.command**
+            (first time: right-click → Open). Restart your DAW.
+
+            **Windows:** download **mdl4-windows.zip**, unzip and double-click **Install.bat**
+            (accept the administrator prompt). Restart your DAW.
+
+  windows:
+    name: Windows – VST3
+    needs: linux
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Release v'))
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release-tagg (tagg, Run workflow eller commit "Release vX.Y.Z")
+        id: rel
+        shell: bash
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+          IN_TAG: ${{ inputs.release_tag }}
+        run: |
+          T="$IN_TAG"
+          if [[ -z "$T" && "$GITHUB_REF" == refs/tags/v* ]]; then T="$GITHUB_REF_NAME"; fi
+          if [[ -z "$T" && "$MSG" =~ ^Release\ (v[0-9]+\.[0-9]+\.[0-9]+) ]]; then T="${BASH_REMATCH[1]}"; fi
+          echo "tag=$T" >> "$GITHUB_OUTPUT"
+          echo "Release-tagg: ${T:-(ingen)}"
+
+      - name: Cache för JUCE
+        uses: actions/cache@v4
+        with:
+          path: build/_deps
+          key: mdl4-r2-juce-win-${{ hashFiles('CMakeLists.txt') }}
+
+      - name: Bygg (x64, statisk runtime – kräver inget extra installerat)
+        shell: bash
+        run: |
+          cmake -S . -B build -DMDL4_BUILD_SHOT=OFF -DLS40_BUILD_SHOT=OFF -G "Visual Studio 17 2022" -A x64 -DMDL4_BUILD_TESTS=OFF
+          cmake --build build --config Release --parallel
+
+      - name: pluginval (VST3, strikthet 10)
+        shell: bash
+        run: |
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          7z x -y pluginval.zip > /dev/null   # unzip finns inte på Windows-runnern
+          ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 600000 \
+            --validate build/mdl4_artefacts/Release/VST3/mdl4.vst3
+
+      - name: Paketera
+        shell: pwsh
+        run: |
+          $A = "build/mdl4_artefacts/Release"
+          $P = "mdl4-windows"
+          New-Item -ItemType Directory -Force -Path $P | Out-Null
+          Copy-Item -Recurse "$A/VST3/mdl4.vst3" "$P/"
+          Copy-Item packaging/windows/INSTALL.txt, packaging/windows/Install.bat "$P/"
+          Compress-Archive -Path $P -DestinationPath mdl4-windows.zip
+
+      - name: Ladda upp
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdl4-windows
+          path: mdl4-windows.zip
+          retention-days: 7
+
+      - name: Release
+        if: steps.rel.outputs.tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: mdl4 ${{ steps.rel.outputs.tag }}
+          files: mdl4-windows.zip

@@ -1,0 +1,105 @@
+= START HERE
+# Up and running in two minutes
+tags: start begin first quick intro kom igång börja komma igång första
+mdl4 turns the notes you hold into a slow, living soundscape. It plays nothing by itself: no notes, no sound.
+1. Hold a chord on your keyboard. Wait a few seconds, because the sound fades in.
+2. Change preset with the arrows at the top right. Try {Mist - Grey Light}, {Night - Empty Road} and {Pulse - Bell Tower}.
+3. Turn the two big knobs, **BRIGHT** and **MOTION**. They change the whole sound at once.
+4. Press **CHORDS**, choose a key and drag a tile to your DAW track. Press play.
+
+That is the whole idea: long chords in, landscape out.
+
+# The four layers
+tags: layers overview drone pad pulse field structure lager översikt hur fungerar
+Every sound is built from four layers. Turn each LEVEL down to hear what the others do.
+- **DRONE** follows the lowest note you hold. This is the floor.
+- **PAD** has four voices that glide between the notes you hold.
+- **PULSE** plays soft bells on a rhythm, picked from your notes.
+- **FIELD** is rain, wind, crickets and sea.
+
+After that everything goes through **FILTER** and **SPACE** (reverb and echo).
+
+# Good habits
+tags: tips tricks default reset save habits tips knep
+- Double-click a knob to reset it. The display at the top shows the name and value while you turn.
+- Click the preset name to browse, save and delete your own sounds.
+- Play fewer notes. Two or three notes far apart often sound bigger than five close together.
+- Turn a knob, then click the Falk logo at the top right, and this guide explains that knob.
+
+= HOW DO I ...
+# Make it darker or calmer
+tags: dark calm soft warm mellow mörk mörkare lugn lugnare mjuk varm
+1. Turn **BRIGHT** down.
+2. Turn **DARKNESS** up in SPACE, so the reverb loses its top.
+3. Lower **CUTOFF** in FILTER to around 1 kHz if it is still too bright.
+4. Turn **MOTION** down and **EVOLVE** up for slower change.
+
+Start from {Deep - Seabed} or {Still - One Tone}.
+
+# Make it move more
+tags: movement alive boring static evolve motion rörelse levande tråkig statisk
+1. Turn **MOTION** up. The mod wheel does the same thing while you play.
+2. Turn **EVOLVE** in PAD down, so the voices change notes more often.
+3. Raise LEVEL in PULSE, and then **DENSITY**.
+4. Try odd **STEPS**, such as 7 or 11, against a straight beat.
+
+# Program the pulse
+tags: rhythm euclidean steps hits sequence arp bells puls rytm klockor
+The pulse spreads **HITS** evenly over **STEPS**. 16 steps and 5 hits gives a rolling rhythm. 8 and 3 is a classic.
+- **ROTATE** moves the start of the pattern.
+- **DENSITY** is the chance that each hit plays.
+- **TIMBRE** goes from soft and short to bright and long.
+- **SEED** gives a new variation of all the random choices. Same seed = same result every time.
+
+Load your own sound in PULSE SAMPLE and switch on **SAMPLE** to replace the bells.
+
+# Use my own recordings
+tags: sample load audio file wav field recording own ljudfil egen inspelning sampling ladda
+1. Drag an audio file to **FIELD SAMPLE** or **PULSE SAMPLE**, or press LOAD.
+2. FIELD SAMPLE loops your recording under the music. Raise its **LEVEL**.
+3. PULSE SAMPLE plays it as notes that follow your chords. Set **TUNE** if the recording is not a C.
+
+Files up to 60 seconds. The audio is saved inside your project and in your own presets.
+
+# Get chords without knowing theory
+tags: chords theory progression key mode midi export drag ackord teori tonart dra exportera
+1. Press **CHORDS**.
+2. Choose a key and a mode. Minor is the safe choice. Dorian is a little lighter, Phrygian is dark.
+3. Drag one of the ready progressions to your track. Every note is written out in the clip.
+4. To build your own, double-click chords in the order you want, then drag the tile called YOUR OWN.
+
+If dragging does not work in your DAW, select a tile, press **SAVE .MID** and import the file.
+
+# Export a whole song
+tags: song export midi arrangement form structure drag låt exportera midi arrangemang inspiration
+1. Press **CHORDS** and choose key, mode and a progression.
+2. Under SONG, pick a form. Classic is a good start.
+3. Set the length to DAW LOCATORS or a fixed number of bars, and choose bars per chord.
+4. Drag **DRAG THE WHOLE SONG** to your DAW.
+
+You get separate tracks for chords, bass, pulse and sections. Put the bass on another synth. While the DAW plays, mdl4 also follows the form: thin intro, more atmosphere in breaks and a fading outro.
+
+# Mix the layers separately
+tags: outputs routing stems mix utgångar mixa separat
+mdl4 has five stereo outputs: Main, Drone, Pad, Pulse and Field. Turn them on in your DAW. In Ableton Live, make an audio track and choose the machine in Audio From. In Reason they are on the back of the device.
+The separate outputs are dry, without reverb and echo. **FX ON** turns the built-in reverb and echo on or off.
+
+= WHEN SOMETHING IS WRONG
+# I hear nothing
+tags: silent silence no sound quiet mute tyst inget ljud hörs inte
+- mdl4 needs held notes. Play and hold a chord, or check that the clip has long notes.
+- The sound fades in slowly. Hold for a few seconds.
+- Is a song form on? Intros are thin on purpose. Set the form to OFF on the CHORDS page.
+- Check **VOLUME**, the layer levels and that **CUTOFF** is not at the bottom.
+
+# The sound never stops
+tags: hanging stuck notes latch endless hold hänger sig slutar inte fastnar ligger kvar
+- Turn off **LATCH**. It keeps the last chord sounding on purpose.
+- Lift the sustain pedal.
+- A long **REVERB** and high **FEEDBACK** ring for a long time after you let go.
+
+# Wrong notes or messy chords
+tags: strict octave transition glide sour dissonant messy fel toner falskt rörigt
+- Turn on **STRICT**, so only the exact notes in your clip are used. Off = the same note names in any octave.
+- Set **TRANSITION** to Bar to change chord on the next bar, or Direct for an instant change. Glide slides over.
+- Lower **WIDTH** in DRONE and **GLIDE** in PAD if it feels out of tune.
