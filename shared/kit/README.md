@@ -9,6 +9,6 @@ Panel, presets, sparat läge, ljudbyggstenar och mönster ligger här. Själva m
 | **VO-84** | Movie voice machine: åtta repliker, egen text, slumpade 80-talsrepliker | `Vo84` | com.falkinstruments.vo84 |
 | **FX-1** | Sex effekter: drive, filter, chorus, echo, reverb, comp | `Fx01` | com.falkinstruments.fx1 |
 
-- Status: v0.1, inte släppta. Efter första riktiga release: ändra aldrig koder, BUNDLE_ID, `treeType` eller parameter-id. Nya presets sist.
+- Status: v0.1, testversioner (prerelease på GitHub). Från och med 0.2 / första riktiga release: ändra aldrig koder, BUNDLE_ID, `treeType` eller parameter-id. Nya presets sist.
 - Rösten i VO-84 är Flite 2.2 (CMU), fri även i kommersiella produkter. `machines/vo-84/licenses/LICENSE-Flite.txt` måste följa med i paketen (gör den automatiskt). `-DFLITE_DIR=` = lokal kopia.
 - Test: `kl27Shot --test`. Skärmdump: `kl27Shot ut.png --2x --preset 1 45 57 60 64`. Nivåer: `--levels`.

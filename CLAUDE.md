@@ -6,7 +6,7 @@
 | `machines/sh-812` | SH-812, polyfon synt med sekvenserare |
 | `machines/mdl4` | mdl4 (alltid gemener), generativ ambient |
 | `machines/ls-40` | LS-40, sample-landskap |
-| `machines/kl-27`, `vo-84`, `fx-1` | Slagen metall, filmröst, effektlåda (v0.1, inte släppta), bygger på `shared/kit` |
+| `machines/kl-27`, `vo-84`, `fx-1` | Slagen metall, filmröst, effektlåda (v0.1, testversioner), bygger på `shared/kit` |
 | `shared/` | Allt som delas: `look`, `guide`, `music`, `fonts`, `assets`, `kit` |
 | `ci/`, `packaging/` | Byggskript, Install All |
 
