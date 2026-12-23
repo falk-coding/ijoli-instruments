@@ -376,8 +376,8 @@ void applyKit (juce::AudioProcessorValueTreeState& apvts, const Kit& kit, seq::P
     for (auto* p : apvts.processor.getParameters())
     {
         auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p);
-        if (rp == nullptr || rp->getParameterID().endsWith (pid::sOut))
-            continue;   // utgångsvalet hör till användarens mixer, inte till kitet
+        if (rp == nullptr || rp->getParameterID().endsWith (pid::sOut) || rp->getParameterID() == pid::midiFirst)
+            continue;   // utgångsvalet och MIDI First hör till användarens mixer, inte till kitet
         rp->setValueNotifyingHost (rp->getDefaultValue());
     }
     for (const auto& [id, value] : kit.values)

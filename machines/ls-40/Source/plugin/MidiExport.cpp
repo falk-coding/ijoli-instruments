@@ -77,7 +77,7 @@ juce::MidiFile songFile (const Song& s)
     auto add = [&mf] (juce::MidiMessageSequence& t) { t.sort(); t.updateMatchedPairs(); mf.addTrack (t); };
     add (chords);
     add (bass);
-    if (! marks.empty()) add (sections);
+    if (s.sectionMap && ! marks.empty()) add (sections);
     return mf;
 }
 

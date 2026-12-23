@@ -78,7 +78,8 @@ public:
     uint32_t getHitCounter (int voice) const noexcept { return hitCounter[(size_t) voice].load(); }
 
     // MIDI-fil för [fromPpq, toPpq) med ljuden i voiceMask (ett spår per ljud). Returnerar en temporär fil.
-    juce::File writeMidiExport (double fromPpq, double toPpq, uint32_t voiceMask, const juce::String& fileName) const;
+    juce::File writeMidiExport (double fromPpq, double toPpq, uint32_t voiceMask, const juce::String& fileName, bool oneTrack = false) const;
+    std::atomic<bool> sectionMap { false };   // spåret Sections när låten dras som flera spår, av som standard
     // Efter dragning: sekvensern slutar spela de ljuden (annars låter det dubbelt när klippet spelar).
     void voicesExported (uint32_t voiceMask);
 
@@ -91,7 +92,12 @@ public:
     // Frigör utbytta sample när ljudtråden garanterat släppt dem (anropas från GUI-timern och vid byte).
     void collectGarbage();
 
+    // MIDI First: sekvensern vilar för att spåret har ett klipp som spelar samma ljud.
+    bool isResting() const noexcept { return resting.load() && params.midiFirst->load() > 0.5f; }
+
 private:
+    std::atomic<bool> resting { false };
+    bool clipHeard = false;   // klippet har hörts sedan uppspelningen startade
     static BusesProperties makeBuses();
     void triggerVoice (int voice, float velocity, const ad6::seq::LockSet& locks);
     ad6::seq::LockSet locksForMidi (int voice, double ppq);

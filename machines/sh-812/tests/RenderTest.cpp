@@ -801,6 +801,17 @@ void testArrangement()
     if (auto* p = proc->apvts.getParameter (sh812::pid::seqMidiOut))   p->setValueNotifyingHost (1.0f);
 
     // Klassisk form över 160 takter: intro 0–15, uppbyggnad 16–31, huvuddel 32–63, break 64–87, buildup 88–95, drop 96.
+    {   // Sections-spåret är av som standard: ett enda spår, så att inget hamnar på andra syntar
+        juce::FileInputStream in (proc->writeMidiExport (0.0, 640.0, "test-arr0.mid"));
+        juce::MidiFile mf;
+        check (in.openedOk() && mf.readFrom (in) && mf.getNumTracks() == 1, "exporten har extra spår fast Section map är av");
+        proc->sectionMap = true;
+        juce::MemoryBlock mb;
+        proc->getStateInformation (mb);
+        proc->sectionMap = false;
+        proc->setStateInformation (mb.getData(), (int) mb.getSize());
+        check (proc->sectionMap.load(), "Section map sparas inte");
+    }
     const auto file = proc->writeMidiExport (0.0, 640.0, "test-arr.mid");
     const auto notes = readMidiFile (file, 0.0);
     auto count = [&] (int fromBar, int toBar)

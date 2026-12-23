@@ -54,6 +54,8 @@ public:
     // Låten på CHORDS-sidan. songBars 0 = DAW:ens markörer (utan markörer: 128 takter vid export).
     int getSongBars() const noexcept { return songBars.load(); }
     void setSongBars (int bars);
+    bool getSectionMap() const noexcept { return sectionMap.load(); }     // spåret Sections i den dragna låten, av som standard
+    void setSectionMap (bool on);
     struct SongRange { double start = 0, end = 0, barPpq = 4, bpm = 120; int sigNum = 4, sigDen = 4; bool fromLocators = false; };
     SongRange songRange() const;
     double playPosition() const noexcept { return hostPlaying.load() ? hostPpq.load() : -1.0; }    // -1 = står still
@@ -74,6 +76,7 @@ private:
     void setPresetName (const juce::String& n, bool user) { const juce::ScopedLock sl (nameLock); presetName = n; userPreset = user; }
 
     std::atomic<int> songBars { 0 }, hostSigNum { 4 }, hostSigDen { 4 };
+    std::atomic<bool> sectionMap { false };
     std::atomic<bool> hostHasLoop { false }, hostPlaying { false };
     std::atomic<double> hostLoopStart { 0 }, hostLoopEnd { 0 }, hostBpm { 120 }, hostPpq { 0 };
 

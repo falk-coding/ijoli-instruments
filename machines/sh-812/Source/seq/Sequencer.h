@@ -178,5 +178,6 @@ private:
 
 // Bygger en MIDI-fil (960 tick/kvartsnot) med mönstret från fromPpq till toPpq. Tid 0 i filen = fromPpq.
 juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings, const Chord& chord,
-                               double fromPpq, double toPpq, double bpm, int timeSigNum, int timeSigDen);
+                               double fromPpq, double toPpq, double bpm, int timeSigNum, int timeSigDen,
+                               bool sectionMap = false);   // extra spår "Sections": en ton där varje del i låtformen börjar
 } // namespace sh812::seq

@@ -58,7 +58,7 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 
 ## Gemensam musik
 - `shared/music/Arrangement.h` (`falk::arr`, låtform): parametern heter `arrForm` överallt (Off/Classic/Long break/Hypnotic/Short). Break 32 takter (Short: 16), sista 8 = buildup;
-  första takten efter break = drop. Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro.
+  första takten efter break = drop. Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro. **Av som standard** (SECTION MAP, sparas som `sectionMap`): i Ableton hamnar extra spår på maskinerna under.
 - `shared/music/Harmony.h` (`falk::harm`, ackordföljder): SH-812, mdl4 och LS-40. Nya följder sist.
 
 ## Kvar innan försäljning

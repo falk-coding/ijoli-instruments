@@ -551,7 +551,8 @@ void generate (const Pattern& base, const Settings& s, double fromPpq, double to
 }
 
 juce::MidiFile renderMidiFile (const Pattern& p, const Settings& s, double fromPpq, double toPpq, uint32_t voiceMask,
-                               double bpm, int timeSigNum, int timeSigDen)
+                               double bpm, int timeSigNum, int timeSigDen,
+                               bool oneTrack, bool sectionMap)
 {
     constexpr int tpq = 960;
     auto ticks = [fromPpq] (double ppq) { return std::round ((ppq - fromPpq) * tpq); };
@@ -586,6 +587,7 @@ juce::MidiFile renderMidiFile (const Pattern& p, const Settings& s, double fromP
     auto exportSettings = s;
     exportSettings.enabled.fill (true);
     const double maxLen = 0.125;   // 1/32
+    juce::MidiMessageSequence together;   // oneTrack: alla ljud i samma spår
 
     for (int v = 0; v < dsp::numVoices; ++v)
     {
@@ -616,11 +618,30 @@ juce::MidiFile renderMidiFile (const Pattern& p, const Settings& s, double fromP
             track.addEvent (on);
             track.addEvent (off);
         }
+        if (oneTrack)
+        {
+            for (const auto* e : track)
+                if (! e->message.isMetaEvent())
+                    together.addEvent (e->message);
+            continue;
+        }
         auto endT = juce::MidiMessage::endOfTrack();
         endT.setTimeStamp (ticks (toPpq));
         track.addEvent (endT);
         track.updateMatchedPairs();
         file.addTrack (track);
+    }
+    if (oneTrack)
+    {
+        auto name = juce::MidiMessage::textMetaEvent (3, "AD-6");
+        name.setTimeStamp (0);
+        together.addEvent (name);
+        auto endT = juce::MidiMessage::endOfTrack();
+        endT.setTimeStamp (ticks (toPpq));
+        together.addEvent (endT);
+        together.updateMatchedPairs();
+        file.addTrack (together);
+        return file;
     }
 
     // "Dra alla" med låtform: två extra spår att lägga egna ljud på – Riser (en lång ton genom varje buildup)
@@ -670,7 +691,8 @@ juce::MidiFile renderMidiFile (const Pattern& p, const Settings& s, double fromP
         // Sektioner: en ton i början av varje del (karta över låten, se falk::arr::sectionNote).
         juce::MidiMessageSequence sections;
         nameTrack (sections, "Sections");
-        for (const auto& [ppq, name] : falk::arr::markers (s.arrForm, s.arrStart, s.arrEnd, bp))
+        if (sectionMap)
+            for (const auto& [ppq, name] : falk::arr::markers (s.arrForm, s.arrStart, s.arrEnd, bp))
         {
             if (ppq < fromPpq || ppq >= toPpq)
                 continue;

@@ -340,16 +340,17 @@ bool VoiceStrip::refresh()
 }
 
 //==============================================================================
-MidiDragSource::MidiDragSource (Ad6Processor& p, uint32_t m, bool b) : processor (p), mask (m), big (b)
+MidiDragSource::MidiDragSource (Ad6Processor& p, uint32_t m, Kind k) : processor (p), mask (m), kind (k)
 {
     setMouseCursor (juce::MouseCursor::DraggingHandCursor);
-    setTooltip (big ? juce::String ("Drag all sounds to your DAW - one track per sound. The sequencer then stops playing them.")
-                    : juce::String ("Drag this sound to its own MIDI track. The sequencer then stops playing it."));
+    setTooltip (kind == Kind::clip   ? "Drag all sounds as one clip. Drop it on the AD-6 track. The sequencer then stops playing."
+              : kind == Kind::tracks ? "Drag all sounds as one track each. Drop them on an empty area, below your tracks. The sequencer then stops playing."
+                                     : "Drag this sound to its own MIDI track. The sequencer then stops playing it.");
 }
 
 void MidiDragSource::paint (juce::Graphics& g)
 {
-    if (! big)
+    if (kind == Kind::voice)
     {
         // Knapp med pil: dra ljudet till ett eget spår.
         const auto k = getLocalBounds().toFloat().reduced (1.0f);
@@ -379,14 +380,16 @@ void MidiDragSource::paint (juce::Graphics& g)
     g.fillPath (dashed);
 
     const auto range = getRange ? getRange() : ExportRange {};
-    auto t = r.reduced (10.0f);
+    const bool clip = kind == Kind::clip;
+    auto t = r.reduced (8.0f, 6.0f);
     g.setColour (colours::text);
-    g.setFont (panelFont (16.0f).withExtraKerningFactor (0.1f));
-    g.drawText (juce::String::fromUTF8 ("\xe2\x87\xa2  DRAG ALL TO DAW"), t.removeFromTop (t.getHeight() * 0.4f), juce::Justification::centredBottom);
-    g.setColour (colours::dimText);
-    t.removeFromTop (4.0f);
-    g.setFont (panelFont (12.5f, false));
-    g.drawFittedText (range.label, t.toNearestInt().withTrimmedTop (2), juce::Justification::centredTop, 3);
+    g.setFont (panelFont (clip ? 15.0f : 12.0f).withExtraKerningFactor (clip ? 0.1f : 0.06f));
+    g.drawText (juce::String::fromUTF8 ("\xe2\x87\xa2  ") + (clip ? "DRAG MIDI TO DAW" : "DRAG ONE TRACK PER SOUND"), t.removeFromTop (t.getHeight() * 0.52f), juce::Justification::centred);
+    const bool resting = clip && processor.isResting();
+    g.setColour (resting ? colours::lampAmber : colours::dimText);
+    g.setFont (panelFont (11.5f, false));
+    g.drawFittedText (resting ? juce::String ("MIDI on this track - the sequencer rests") : clip ? range.label : juce::String ("Drop on the empty area below your tracks"),
+                      t.toNearestInt(), juce::Justification::centred, 1);
 }
 
 void MidiDragSource::mouseDrag (const juce::MouseEvent& e)
@@ -401,11 +404,11 @@ void MidiDragSource::mouseDrag (const juce::MouseEvent& e)
     for (int v = 0; v < dsp::numVoices && mask != 0xFFFFFFFFu; ++v)
         if (mask == (1u << v))
             name << " " << voiceInfo[(size_t) v].shortName;
-    if (mask == 0xFFFFFFFFu)
-        name << " (all)";
+    if (kind == Kind::tracks)
+        name << " (tracks)";
     name << " " << range.barsText << ".mid";
 
-    const auto file = processor.writeMidiExport (range.from, range.to, mask, name);
+    const auto file = processor.writeMidiExport (range.from, range.to, mask, name, kind == Kind::clip);
     if (! file.existsAsFile())
     {
         dragging = false;
@@ -819,7 +822,7 @@ bool StepGrid::refresh()
 
 //==============================================================================
 SeqPanel::SeqPanel (Ad6Processor& p)
-    : processor (p), grid (p), dragAll (p, 0xFFFFFFFFu, true)
+    : processor (p), grid (p), dragAll (p, 0xFFFFFFFFu, MidiDragSource::Kind::clip), dragTracks (p, 0xFFFFFFFFu, MidiDragSource::Kind::tracks)
 {
     for (int v = 0; v < dsp::numVoices; ++v)
     {
@@ -841,7 +844,7 @@ SeqPanel::SeqPanel (Ad6Processor& p)
         addAndMakeVisible (r.len);
         r.lenA = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (processor.apvts, pid::id (v, pid::sLen), r.len);
 
-        r.drag = std::make_unique<MidiDragSource> (processor, 1u << v, false);
+        r.drag = std::make_unique<MidiDragSource> (processor, 1u << v, MidiDragSource::Kind::voice);
         r.drag->getRange = [this] { return computeRange(); };
         addAndMakeVisible (*r.drag);
     }
@@ -849,6 +852,17 @@ SeqPanel::SeqPanel (Ad6Processor& p)
     addAndMakeVisible (grid);
     dragAll.getRange = [this] { return computeRange(); };
     addAndMakeVisible (dragAll);
+    dragTracks.getRange = [this] { return computeRange(); };
+    addAndMakeVisible (dragTracks);
+
+    midiFirst.setClickingTogglesState (true);
+    midiFirst.setTooltip ("On: when a clip on this track plays the drums, the sequencer rests, so nothing sounds twice. Off: both play. Turn it off to finger drum on top of the pattern.");
+    addAndMakeVisible (midiFirst);
+    midiFirstA = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (processor.apvts, pid::midiFirst, midiFirst);
+    mapButton.setClickingTogglesState (true);
+    mapButton.setTooltip ("For one track per sound with a song form: adds a track with one note where each part starts. It is a map, not music.");
+    mapButton.onClick = [this] { processor.sectionMap = mapButton.getToggleState(); markDirty (processor); };
+    addAndMakeVisible (mapButton);
 
     rangeMode.addItem ("Length: DAW locators", 1);
     rangeMode.addItem ("Length: from/to bar", 2);
@@ -1362,7 +1376,18 @@ void SeqPanel::resized()
     rerollButton.setBounds (buttons.removeFromLeft (bw).reduced (1, 0));
     clearButton.setBounds (buttons.reduced (1, 0));
     right.removeFromBottom (5);
-    right.removeFromTop (5);
+    right.removeFromTop (3);
+    // I läget Lock tar rattvalet den här radens plats.
+    midiFirst.setVisible (! lockBox.isVisible());
+    mapButton.setVisible (! lockBox.isVisible());
+    if (midiFirst.isVisible())
+    {
+        auto row = right.removeFromBottom (24);
+        midiFirst.setBounds (row.removeFromLeft (row.getWidth() / 2).reduced (1, 0));
+        mapButton.setBounds (row.reduced (1, 0));
+        right.removeFromBottom (3);
+    }
+    dragTracks.setBounds (right.removeFromBottom (right.getHeight() * 9 / 20));
     dragAll.setBounds (right);
 }
 
@@ -1376,8 +1401,10 @@ bool SeqPanel::refresh()
         showCurrentKit();
     }
     const auto range = computeRange();
-    if (range.label != lastLabel)
+    mapButton.setToggleState (processor.sectionMap.load(), juce::dontSendNotification);
+    if (const bool resting = processor.isResting(); range.label != lastLabel || resting != lastResting)
     {
+        lastResting = resting;
         lastLabel = range.label;
         dragAll.repaint();
     }

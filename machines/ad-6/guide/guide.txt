@@ -6,7 +6,7 @@ AD-6 is a drum machine with ten analog sounds and a step sequencer. It follows y
 2. Change kit with the arrows at the right of the sequencer. Try {Bunker Straight}, {Night Shift} and {Boiler Room Below}.
 3. Click in the grid to add or remove hits. Drag a hit up or down to change its velocity.
 4. Turn **Tune** and **Decay** on the kick. Those two knobs change the character the most.
-5. Like it? Drag **DRAG ALL TO DAW** to your sequencer.
+5. Like it? Drag **DRAG MIDI TO DAW** to the AD-6 track.
 
 You can also play the sounds from pads or a keyboard, starting at C1.
 
@@ -92,18 +92,21 @@ Exporting to your DAW follows the chain. Without a chain, the selected pattern p
 # Move the drums to my DAW
 tags: export midi drag tracks separate reason exportera midi dra spår separata
 1. Set the length: DAW locators, or from/to bar.
-2. Drag **DRAG ALL TO DAW** to the sequencer. You get one track per sound.
-3. Or drag the small box at the end of a row to get only that sound.
+2. Drag **DRAG MIDI TO DAW** to the AD-6 track. You get one clip with all sounds.
+3. Want to edit each sound on its own? Drag **DRAG ONE TRACK PER SOUND** and drop it on the empty area below your tracks.
+4. Or drag the small box at the end of a row to get only that sound.
 
-Sounds you have dragged are switched off in the AD-6 sequencer, so that they do not play twice. **All on** switches them back on.
+Sounds you have dragged are switched off in the AD-6 sequencer, so that they do not play twice. **Seq on** switches them back on.
+
+**MIDI FIRST** does the same for any clip on the track, also copied ones: when the clip plays the drums, the whole sequencer rests. Remove the clip, play once, and the sequencer comes back. Turn MIDI FIRST off to finger drum on top of the pattern. In projects made before version 1.3 it is off, so they sound as they did.
 
 # Turn a loop into a whole track
 tags: song arrangement form intro break drop evolve låt arrangemang hel låt inspiration
 1. Set the DAW locators around the whole track, for example 128 bars.
 2. In SONG, set **Form** to Classic, and **Evolve** and **Fills** to about 30 %.
-3. Drag **DRAG ALL TO DAW**.
+3. Drag **DRAG MIDI TO DAW** to the AD-6 track.
 
-The intro has only kick and hat, sounds arrive one by one, breaks are empty, and a snare roll leads into each drop. With a form you also get two extra tracks: **Riser** (one long note through each build-up) and **Impact** (one hit on each drop). Put SH-812 or any other synth on them.
+The intro has only kick and hat, sounds arrive one by one, breaks are empty, and a snare roll leads into each drop. Drag **DRAG ONE TRACK PER SOUND** instead and you also get two extra tracks: **Riser** (one long note through each build-up) and **Impact** (one hit on each drop). Put SH-812 or any other synth on them.
 Kits in the Song category are ready for this. Try {Song - Night Train}.
 
 # Use my own samples
@@ -122,7 +125,8 @@ Set **Out** to Own on a strip. That sound gets its own output next to Main. Turn
 # I hear nothing
 tags: silent silence no sound quiet mute tyst inget ljud hörs inte
 - The sequencer only runs when your DAW is playing. Press play.
-- Did you drag MIDI? The sequencer is then switched off for those sounds. Click the **SEQ** lamp on the row, or **All on**.
+- Did you drag MIDI? The sequencer is then switched off for those sounds. Click the **SEQ** lamp on the row, or **Seq on**.
+- Is there a clip on the track? Then the sequencer rests. Remove the clip, or turn **MIDI FIRST** off.
 - Is **Form** on? Breaks have no drums on purpose. Set Form to Off.
 - Is the sound muted (**M**), or set to **Out** Own without its output being connected?
 

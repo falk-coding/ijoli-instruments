@@ -68,6 +68,7 @@ public:
     double getCurrentPpq() const noexcept { return currentPpq.load(); }
 
     // Skapar en MIDI-fil för exportområdet [fromPpq, toPpq). Returnerar en temporär fil.
+    std::atomic<bool> sectionMap { false };   // spåret Sections i exporten, av som standard (sparas i projektet)
     juce::File writeMidiExport (double fromPpq, double toPpq, const juce::String& fileName) const;
     // Ackordet/grundtonen som exporten använder (senast spelade).
     sh812::seq::Chord getExportChord() const;

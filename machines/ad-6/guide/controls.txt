@@ -33,5 +33,6 @@ patSel|PATTERN A-D|SEQUENCER|The pattern you see and edit. Without a chain it is
 evolve|EVOLVE|SONG|Every sound slowly gets busier and sparser over the track.
 fills|FILLS|SONG|The chance of a fill at the end of a phrase.
 phrase|PHRASE|SONG|How many bars a phrase has.
+midiFirst|MIDI FIRST|SEQUENCER|When a clip on this track plays the drums, the sequencer rests, so nothing sounds twice. Turn it off to finger drum on top of the pattern.
 arrForm|FORM|SONG|Intro, build, main, break, build-up, drop and outro. Same bars in all four machines.
 master|VOLUME|OUTPUT|The main level.

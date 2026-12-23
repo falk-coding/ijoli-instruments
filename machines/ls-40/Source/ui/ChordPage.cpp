@@ -126,7 +126,7 @@ juce::MidiFile ChordPage::makeFile (int tile, juce::String& name) const
     s.key = key(); s.mode = mode();
     s.degrees = degrees (prog());
     if (s.degrees.empty()) s.degrees = { 0 };
-    s.barsPerChord = barsPerChord(); s.form = form();
+    s.barsPerChord = barsPerChord(); s.form = form(); s.sectionMap = proc.getSectionMap();
     s.start = r.start; s.end = r.end; s.barPpq = r.barPpq; s.bpm = r.bpm; s.sigNum = r.sigNum; s.sigDen = r.sigDen;
     name = "song " + keyName + (s.form > 0 ? " " + juce::String (proc.apvts.getParameter (params::id::arrForm)->getCurrentValueAsText()).toLowerCase() : juce::String());
     return midi::songFile (s);
@@ -149,6 +149,7 @@ void ChordPage::mouseDown (const juce::MouseEvent& e)
     if (inSel (C.formSel)) { stepForm (dir (C.formSel)); return; }
     if (inSel (C.lenSel))  { stepLength (dir (C.lenSel)); return; }
     if (inSel (C.barsSel)) { stepBars (dir (C.barsSel)); return; }
+    if (inSel (C.mapButton)) { proc.setSectionMap (! proc.getSectionMap()); repaint(); return; }
     if (inSel (C.saveButton)) { save(); return; }
     if (! own().empty() && clearArea().contains (p)) { setOwn ({}); return; }
     const int t = hitTile (p);
@@ -335,6 +336,9 @@ void ChordPage::paint (juce::Graphics& g)
     }
     paintSong (g);
 
+    // SECTION MAP: extra spår med en ton där varje del börjar
+    LookAndFeel::drawLampKey (g, local (C.mapButton.x, C.mapButton.y, C.mapButton.w, C.mapButton.h), "SECTION MAP", proc.getSectionMap());
+
     // SPARA .MID
     LookAndFeel::drawTextKey (g, local (C.saveButton.x, C.saveButton.y, C.saveButton.w, C.saveButton.h), "SAVE .MID", false);
 }
@@ -408,18 +412,22 @@ void ChordPage::paintSong (juce::Graphics& g)
     if (selected == kSong) { g.setColour (theme::ledOn); g.drawRoundedRectangle (t.reduced (0.7f), 3.0f, 1.4f); }
     g.setColour (theme::silk);
     g.setFont (theme::headFont (15.0f));
-    g.drawText ("DRAG THE WHOLE SONG", t.withHeight (22).translated (0, 10), juce::Justification::centred, false);
+    g.drawText ("DRAG THE WHOLE SONG", t.withHeight (20).translated (0, 6), juce::Justification::centred, false);
     g.setColour (theme::silkLabel);
     g.setFont (theme::labelFont (12.5f));
     const double secs = len * 60.0 / juce::jmax (1.0, r.bpm);
     g.drawText (juce::String (bars) + " BARS  =  " + juce::String ((int) secs / 60) + ":" + juce::String ((int) secs % 60).paddedLeft ('0', 2) + "  AT " + juce::String (r.bpm, r.bpm == std::floor (r.bpm) ? 0 : 1) + " BPM",
-                t.withHeight (16).translated (0, 36), juce::Justification::centred, false);
+                t.withHeight (15).translated (0, 28), juce::Justification::centred, false);
     g.setColour (theme::silkDim);
     g.setFont (theme::labelFont (11.5f, false));
     juce::String tracks ("CHORDS, BASS");
-    if (f > arr::off) tracks << ", SECTIONS";
-    g.drawText ("TRACKS: " + tracks, t.withHeight (14).translated (0, 58), juce::Justification::centred, false);
+    if (f > arr::off && proc.getSectionMap()) tracks << ", SECTIONS";
+    g.drawText ("TRACKS: " + tracks, t.withHeight (14).translated (0, 46), juce::Justification::centred, false);
     g.drawText (proc.getSongBars() > 0 ? juce::String ("STARTS AT BAR 1") : (r.fromLocators ? juce::String ("BETWEEN YOUR DAW LOCATORS") : juce::String ("NO LOCATORS FOUND - USING 128 BARS")),
-                t.withHeight (14).translated (0, 76), juce::Justification::centred, false);
+                t.withHeight (14).translated (0, 61), juce::Justification::centred, false);
+    // ett spår per del: släpps det på ett befintligt spår hamnar resten på spåren under
+    g.setColour (theme::silk);
+    g.setFont (theme::labelFont (11.5f));
+    g.drawText ("DROP ON THE EMPTY AREA BELOW YOUR TRACKS", t.withHeight (14).translated (0, 81), juce::Justification::centred, false);
 }
 } // namespace ls40::ui

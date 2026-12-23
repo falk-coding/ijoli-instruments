@@ -578,6 +578,11 @@ SeqPanel::SeqPanel (Sh812Processor& p) : processor (p), grid (p), poly (p), drag
     reenableButton.onClick = [this] { processor.reenableSequencer(); };
     addChildComponent (reenableButton);
 
+    mapButton.setClickingTogglesState (true);
+    mapButton.setTooltip ("Adds a second track to a dragged song: one note where each part starts. It is a map, not music - drop the song on an empty area.");
+    mapButton.onClick = [this] { processor.sectionMap = mapButton.getToggleState(); markDirty (processor); };
+    addAndMakeVisible (mapButton);
+
     euclidHits.setRange (0.0, (double) seq::maxSteps, 1.0);
     euclidHits.setValue (5.0, juce::dontSendNotification);
     euclidRotate.setRange (0.0, (double) seq::maxSteps - 1.0, 1.0);
@@ -753,6 +758,7 @@ void SeqPanel::resized()
     right.removeFromBottom (4);
 
     auto bypassRow = right.removeFromBottom (26);
+    mapButton.setBounds (bypassRow.withWidth (130));   // samma rad: byts mot meddelandet när klippet ligger i DAW:en
     reenableButton.setBounds (bypassRow.removeFromRight (130));
     bypassLabel.setBounds (bypassRow);
     right.removeFromBottom (4);
@@ -852,6 +858,7 @@ bool SeqPanel::refresh()
         dragBox.repaint();
     }
 
+    mapButton.setToggleState (processor.sectionMap.load(), juce::dontSendNotification);
     const bool showBypass = processor.isBypassedByExport()
                             && processor.currentSeqSettings().mode == seq::Mode::off;
     if (showBypass != lastBypassVisible)
@@ -859,6 +866,7 @@ bool SeqPanel::refresh()
         lastBypassVisible = showBypass;
         bypassLabel.setVisible (showBypass);
         reenableButton.setVisible (showBypass);
+        mapButton.setVisible (! showBypass);
     }
     return moving;
 }

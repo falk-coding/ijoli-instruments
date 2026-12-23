@@ -174,9 +174,10 @@ inline int run()
 
     // låten som MIDI
     for (int form : { 0, 1, 4 })
+    for (bool map : { false, true })
     {
         ls40::midi::Song s;
-        s.degrees = { 0, 5, 2, 6 }; s.form = form; s.start = 16.0; s.end = 16.0 + 128 * 4.0;
+        s.degrees = { 0, 5, 2, 6 }; s.form = form; s.sectionMap = map; s.start = 16.0; s.end = 16.0 + 128 * 4.0;
         juce::MemoryOutputStream mo; ls40::midi::songFile (s).writeTo (mo);
         juce::MemoryInputStream mi (mo.getData(), mo.getDataSize(), false);
         juce::MidiFile mf; const bool ok = mf.readFrom (mi);
@@ -188,7 +189,7 @@ inline int run()
                 if (ev->message.isNoteOn()) { ++notes; paired = paired && ev->noteOffObject != nullptr; last = juce::jmax (last, ev->message.getTimeStamp()); }
             }
         juce::String want ("Chords,Bass");
-        if (form > 0) want << ",Sections";
+        if (form > 0 && map) want << ",Sections";
         check (ok && names.joinIntoString (",") == want && notes > 100 && paired && last < 128 * 4 * 960.0,
                juce::String::fromUTF8 ("låt som MIDI (form ") + juce::String (form) + juce::String::fromUTF8 ("): spåren ") + names.joinIntoString (", ") + ", " + juce::String (notes) + " noter");
     }

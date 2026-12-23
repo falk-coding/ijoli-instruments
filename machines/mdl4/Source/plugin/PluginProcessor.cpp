@@ -138,6 +138,12 @@ void Mdl4Processor::setSongBars (int bars)
     apvts.state.setProperty ("songBars", songBars.load(), nullptr);
 }
 
+void Mdl4Processor::setSectionMap (bool on)
+{
+    sectionMap = on;
+    apvts.state.setProperty ("sectionMap", on, nullptr);
+}
+
 Mdl4Processor::SongRange Mdl4Processor::songRange() const
 {
     SongRange r;
@@ -224,6 +230,7 @@ void Mdl4Processor::setStateInformation (const void* data, int sizeInBytes)
             currentProgram = juce::jlimit (0, mdl4::presets::count() - 1, (int) state.getProperty ("program", 0));
             setPresetName (state.getProperty ("presetName", juce::String()).toString(), (bool) state.getProperty ("userPreset", false));
             songBars = juce::jlimit (0, 1024, (int) state.getProperty ("songBars", 0));
+            sectionMap = (bool) state.getProperty ("sectionMap", false);
         }
 }
 

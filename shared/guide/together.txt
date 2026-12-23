@@ -13,8 +13,8 @@ Start with AD-6 and SH-812 for a club track. Start with mdl4 and LS-40 for ambie
 tags: song arrangement track start recipe form locators intro break drop låt arrangemang bygga hel låt snabbt workflow
 All four know the same song form, so their intros, breaks and drops land on the same bars.
 1. Set the DAW tempo, and put the locators (loop start and end) around the whole track. 128 bars is a good start.
-2. **AD-6:** pick a kit in the Song category. Set **Form** to Classic in the song box, then drag **DRAG ALL TO DAW** to the sequencer.
-3. **mdl4:** open **CHORDS**. Choose key, mode, song form Classic and length DAW LOCATORS. Drag the whole song in. You get chords, bass, pulse and a map of the sections.
+2. **AD-6:** pick a kit in the Song category. Set **Form** to Classic in the song box, then drag **DRAG MIDI TO DAW** to the AD-6 track.
+3. **mdl4:** open **CHORDS**. Choose key, mode, song form Classic and length DAW LOCATORS. Drop the whole song on the empty area below your tracks. You get chords, bass and pulse. Move the chord clip to mdl4.
 4. **LS-40:** copy the chord clip from mdl4 to its track and set the song form to Classic on its CHORDS page. Keep it low in the mix.
 5. **SH-812:** copy the bass clip from mdl4 to its track, or hold one key and use its own sequencer with **Form** Classic.
 6. Play from the start. Mute what you do not miss.
@@ -78,7 +78,7 @@ Classic and Hypnotic have 32-bar breaks. Short has 16. The last 8 bars are alway
 # Use the machines in Ableton Live
 tags: ableton live daw setup install rescan find outputs automation configure drag installera hittar inte spår utgångar
 Find them: Browser, **Plug-Ins**, VST3, Falk Instruments. Missing? Open Settings, Plug-Ins, turn on the VST3 system folders, hold Alt/Option and click **Rescan**.
-- **Drag a whole song:** drop it on an empty spot in the Arrangement. Every part gets its own MIDI track.
+- **Drag a whole song:** drop it on the empty area below your tracks in the Arrangement. Every part gets its own MIDI track. If you drop it on an existing track, the other parts land on the tracks below, on the wrong machines.
 - **Separate outputs:** make an audio track, choose the machine's track in **Audio From**, choose the output in the menu below, and set Monitor to In.
 - **Automate a knob:** open the device in Live, click **Configure** and move the knob on the panel. It then shows up in Live.
 - **Song length:** if a machine does not find your loop, set the number of bars on its panel instead.
@@ -86,7 +86,7 @@ Find them: Browser, **Plug-Ins**, VST3, Falk Instruments. Missing? Open Settings
 
 # Use the MIDI map of the song
 tags: sections markers reason track map midi sektioner karta markörer
-When you drag a song with a form, you also get a track called **Sections**. It makes no music. It has one note where each part starts:
+Turn on **SECTION MAP** before you drag a song with a form, and you also get a track called **Sections**. In AD-6 it comes with one track per sound. It makes no music. It has one note where each part starts:
 - C intro, D build, E main, F break, G build-up, A drop, B outro.
 
 Use it as a map when you arrange. Leave it muted or without an instrument.

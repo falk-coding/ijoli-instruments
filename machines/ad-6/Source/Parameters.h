@@ -57,6 +57,9 @@ namespace pid
     // v1.1 Valt mönster A–D (A som standard = som förut).
     inline constexpr const char* patSel      = "patSel";
 
+    // v1.3 MIDI från DAW:en går före: sekvensern vilar när spåret har ett klipp. På i nya projekt, av i projekt från före v1.3.
+    inline constexpr const char* midiFirst   = "midiFirst";
+
     // Per ljud (suffix)
     inline constexpr const char* sTune   = "Tune";
     inline constexpr const char* sDecay  = "Decay";
@@ -114,6 +117,7 @@ struct ParamPointers
     std::atomic<float>* evolve {}; std::atomic<float>* fills {}; std::atomic<float>* phrase {};
     std::atomic<float>* arrForm {};
     std::atomic<float>* patSel {};
+    std::atomic<float>* midiFirst {};
 
     void bind (juce::AudioProcessorValueTreeState& apvts);
     dsp::VoiceParams voiceParams (int v) const;

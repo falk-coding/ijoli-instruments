@@ -132,5 +132,7 @@ void generate (const Pattern& p, const Settings& s, double fromPpq, double toPpq
 // MIDI-fil (960 tick/kvartsnot), tid 0 = fromPpq. Ett spår per ljud (typ 1-fil med tempospår först).
 // Bara ljud i voiceMask som har slag tas med. Tonlängd: 1/32 (kortare vid ratchet).
 juce::MidiFile renderMidiFile (const Pattern& p, const Settings& s, double fromPpq, double toPpq, uint32_t voiceMask,
-                               double bpm, int timeSigNum, int timeSigDen);
+                               double bpm, int timeSigNum, int timeSigDen,
+                               bool oneTrack = false,      // alla ljud i ett enda klipp (GM-noterna)
+                               bool sectionMap = false);   // extra spår "Sections": en ton där varje del i låtformen börjar
 } // namespace ad6::seq

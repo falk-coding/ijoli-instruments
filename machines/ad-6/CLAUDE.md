@@ -15,7 +15,8 @@ sekvenserarprinciper delas med SH-812). Allmänna regler: `CLAUDE.md` i repots r
 6. **All text i produkten är på engelska** (panel, knappar, tooltips, dialoger, installationsfiler, release-texter).
    Svar till Hans skrivs på svenska. Inga andras varumärken (ingen 808/909/TR i namn, kit eller texter).
 7. Hans krav: MIDI-dragning ska ge **separata spår per ljud** (ett spår per ljud i filen, en dragruta per ljud),
-   och varje ljud ska kunna gå till **egen utgång**.
+   och varje ljud ska kunna gå till **egen utgång**. Sedan v1.3 även ett enda klipp med alla ljud (stora rutan), att släppa på AD-6-spåret.
+8. MIDI First (`midiFirst`, v1.3): sekvensern vilar när spåret har ett klipp. På i nya projekt, av i projekt utan parametern. Följer inte med kit.
 
 ## Utseende (Falk Instruments-familjen, godkänt av Hans)
 - Askgrå hammarlack med svart tryck.
@@ -56,7 +57,8 @@ skärmdumpar (`ad-6.png`, `-kit`, `-cond`, `-lock`, `-sample`). Delkörning para
 - Lås kan inte skrivas i MIDI-filer. `locksForMidi` hämtar dem ur mönstret när sekvensern är av för ljudet och DAW:en spelar noten.
 - Egna kit: `.ad6kit` i Dokument/Falk Instruments/AD-6/Kits. Out och Seq följer inte med.
 
-## Status (2026-12, v1.2.0)
+## Status (2026-12, v1.3.0)
+v1.3: ett klipp med alla ljud, MIDI First, Section map av som standard. Ljudet orört.
 v1.2: nytt utseende, hjälpsida om Ableton. Ljudet orört.
 v1.1: parameterlås, villkor, mönster A–D med kedja, egna kit, 56 nya kit. Gamla projekt och kit spelar som i v1.0, utom Rumble
 som är omgjord från grunden (Hans: den gamla lät dåligt – den var ostämd och Amount styrde inte nivån).

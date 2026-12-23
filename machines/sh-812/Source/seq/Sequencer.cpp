@@ -759,7 +759,7 @@ void generate (const Pattern& pattern, const Settings& s, const Chord& chord,
 }
 
 juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings, const Chord& chord,
-                               double fromPpq, double toPpq, double bpm, int timeSigNum, int timeSigDen)
+                               double fromPpq, double toPpq, double bpm, int timeSigNum, int timeSigDen, bool sectionMap)
 {
     constexpr int ticksPerQuarter = 960;
 
@@ -811,8 +811,8 @@ juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings,
     file.setTicksPerQuarterNote (ticksPerQuarter);
     file.addTrack (track);
 
-    // Med låtform: ett andra spår "Sektioner" – en ton i början av varje del (karta över låten, syns även i Reason).
-    if (settings.arrForm > falk::arr::off)
+    // Med låtform och SECTION MAP på: ett andra spår – en ton i början av varje del (karta över låten, syns även i Reason).
+    if (sectionMap && settings.arrForm > falk::arr::off)
     {
         juce::MidiMessageSequence sections;
         auto name = juce::MidiMessage::textMetaEvent (3, "Sections");

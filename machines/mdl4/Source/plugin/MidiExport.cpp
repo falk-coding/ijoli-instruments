@@ -97,7 +97,7 @@ juce::MidiFile songFile (const Song& s)
 // <pulse>
     add (pulses);
 // </pulse>
-    if (! marks.empty()) add (sections);
+    if (s.sectionMap && ! marks.empty()) add (sections);
     return mf;
 }
 

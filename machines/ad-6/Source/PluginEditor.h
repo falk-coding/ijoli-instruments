@@ -50,11 +50,12 @@ private:
     float flash = 0.0f;
 };
 
-// Dragruta: drar en MIDI-fil (ett ljud eller alla) till DAW:n.
+// Dragruta: drar en MIDI-fil till DAW:n. voice = ett ljud, clip = alla ljud i ett klipp, tracks = ett spår per ljud.
 class MidiDragSource : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    MidiDragSource (Ad6Processor& p, uint32_t voiceMask, bool big);
+    enum class Kind { voice, clip, tracks };
+    MidiDragSource (Ad6Processor& p, uint32_t voiceMask, Kind);
     void paint (juce::Graphics&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
@@ -63,7 +64,7 @@ public:
 private:
     Ad6Processor& processor;
     const uint32_t mask;
-    const bool big;
+    const Kind kind;
     bool dragging = false;
 };
 
@@ -126,12 +127,15 @@ private:
     Ad6Processor& processor;
     std::array<Row, ad6::dsp::numVoices> rows;
     StepGrid grid;
-    MidiDragSource dragAll;
+    MidiDragSource dragAll, dragTracks;
     juce::ComboBox rangeMode;
     juce::Slider fromBar { juce::Slider::IncDecButtons, juce::Slider::TextBoxLeft };
     juce::Slider toBar { juce::Slider::IncDecButtons, juce::Slider::TextBoxLeft };
     juce::Label fromLabel, toLabel;
     juce::TextButton allOn { "Seq on" }, clearButton { "Clear" }, rerollButton { "Reroll" };
+    juce::TextButton midiFirst { "MIDI first" }, mapButton { "Section map" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> midiFirstA;
+    bool lastResting = false;
     juce::ComboBox kitBox;
     juce::TextButton prevKit { "<" }, nextKit { ">" };
     std::array<juce::TextButton, 6> modeButtons;

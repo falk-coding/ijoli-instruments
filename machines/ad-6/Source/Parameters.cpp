@@ -58,6 +58,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     song->addChild (std::make_unique<APC> (id2 (pid::phrase), "Phrase", phraseNames, 1));
     song->addChild (std::make_unique<APC> (id2 (pid::arrForm), "Song Form", arrFormNames, 0));
     song->addChild (std::make_unique<APC> (id2 (pid::patSel), "Pattern", patternNames, 0));
+    song->addChild (std::make_unique<APC> (juce::ParameterID { pid::midiFirst, 3 }, "MIDI First", offOn, 1));
     layout.add (std::move (song));
 
     for (int v = 0; v < dsp::numVoices; ++v)
@@ -106,6 +107,7 @@ void ParamPointers::bind (juce::AudioProcessorValueTreeState& s)
     evolve = p (pid::evolve); fills = p (pid::fills); phrase = p (pid::phrase);
     arrForm = p (pid::arrForm);
     patSel = p (pid::patSel);
+    midiFirst = p (pid::midiFirst);
     for (int v = 0; v < dsp::numVoices; ++v)
     {
         auto& x = voice[(size_t) v];

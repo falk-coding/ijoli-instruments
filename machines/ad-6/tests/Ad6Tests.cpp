@@ -740,6 +740,15 @@ void testArrangement()
     auto p = makeProc();
     p->setCurrentProgram (13);   // Song - Bunker Night
     setParam (*p, pid::arrForm, (float) falk::arr::classic);
+    {   // Sections är av som standard
+        juce::FileInputStream in (p->writeMidiExport (0.0, 640.0, 0xFFFFFFFFu, "test-arr0.mid"));
+        juce::MidiFile mf;
+        check (in.openedOk() && mf.readFrom (in), "exporten kan inte läsas");
+        for (int t = 0; t < mf.getNumTracks(); ++t)
+            for (const auto* e : *mf.getTrack (t))
+                check (! e->message.isTrackNameEvent() || e->message.getTextFromTextMetaEvent() != "Sections", "Sections följer med fast Section map är av");
+    }
+    p->sectionMap = true;
     const auto file = p->writeMidiExport (0.0, 640.0, 0xFFFFFFFFu, "test-arr.mid");
     juce::FileInputStream in (file);
     juce::MidiFile mf;
@@ -814,6 +823,116 @@ void testArrangement()
     check (r.finite && r.peak <= 0.98f, "låtformen ger klipp/NaN");
     std::cout << "  break utan trummor, rullning " << rollStart << " -> " << rollEnd << " slag/takt, cymbal på drop, Riser/Impact, "
               << markerNames.size() << " markörer, live = export" << std::endl;
+}
+
+// MIDI First: ett klipp på spåret gör att sekvensern vilar, och klippet låter som sekvensern gjorde.
+void testMidiFirst()
+{
+    std::cout << "MIDI First:" << std::endl;
+    auto make = []
+    {
+        auto p = makeProc();
+        p->setCurrentProgram (13);
+        setParam (*p, pid::arrForm, (float) falk::arr::classic);
+        return p;
+    };
+    const double sr = 48000.0, bpm = 120.0, pps = bpm / 60.0 / sr;
+    const int block = 480, blocks = (int) (64.0 / pps / block);
+    auto src = make();
+    const auto file = src->writeMidiExport (0.0, 64.0, 0xFFFFFFFFu, "test-clip.mid", true);
+    juce::FileInputStream in (file);
+    juce::MidiFile mf;
+    check (in.openedOk() && mf.readFrom (in) && mf.getNumTracks() == 2, "ett klipp ska vara ett spår (+ tempo)");
+    if (mf.getNumTracks() != 2) return;
+    juce::MidiMessageSequence clip;
+    std::array<uint32_t, dsp::numVoices> want {};
+    bool paired = true;
+    for (const auto* e : *mf.getTrack (1))
+        if (e->message.isNoteOn())
+        {
+            clip.addEvent (e->message.withTimeStamp (e->message.getTimeStamp() / mf.getTimeFormat()));
+            paired = paired && e->noteOffObject != nullptr;
+            for (int v = 0; v < dsp::numVoices; ++v) want[(size_t) v] += voiceInfo[(size_t) v].midiNote == e->message.getNoteNumber() ? 1u : 0u;
+        }
+    // Klippet har exakt samma slag som flerspårsfilen.
+    juce::FileInputStream in2 (src->writeMidiExport (0.0, 64.0, 0xFFFFFFFFu, "test-tracks.mid"));
+    juce::MidiFile multi;
+    int sum = 0;
+    if (in2.openedOk() && multi.readFrom (in2))
+        for (int t = 1; t < multi.getNumTracks(); ++t)
+            for (const auto* e : *multi.getTrack (t)) sum += e->message.isNoteOn() && e->message.getChannel() == 10 ? 1 : 0;
+    check (paired && clip.getNumEvents() == sum && sum > 50, "klippet har " + juce::String (clip.getNumEvents()) + " slag, flerspårsfilen " + juce::String (sum));
+
+    PlayHead ph;
+    ph.bpm = bpm; ph.loopStart = 0.0; ph.loopEnd = 640.0;
+    juce::MidiBuffer midi;
+    auto play = [&] (Ad6Processor& p, const juce::MidiMessageSequence* notes)
+    {
+        p.setPlayHead (&ph);
+        juce::AudioBuffer<float> buf (p.getTotalNumOutputChannels(), block);
+        std::array<uint32_t, dsp::numVoices> n {};
+        for (int v = 0; v < dsp::numVoices; ++v) n[(size_t) v] = p.getHitCounter (v);
+        ph.playing = true;
+        int next = 0;
+        for (int b = 0; b < blocks; ++b)
+        {
+            ph.ppq = b * block * pps;
+            midi.clear();
+            for (; notes != nullptr && next < notes->getNumEvents() && notes->getEventTime (next) < ph.ppq + block * pps - 1.0e-9; ++next)
+                midi.addEvent (notes->getEventPointer (next)->message, juce::jlimit (0, block - 1, (int) ((notes->getEventTime (next) - ph.ppq) / pps)));
+            p.processBlock (buf, midi);
+        }
+        ph.playing = false;
+        midi.clear();
+        p.processBlock (buf, midi);
+        for (int v = 0; v < dsp::numVoices; ++v) n[(size_t) v] = p.getHitCounter (v) - n[(size_t) v];
+        p.setPlayHead (nullptr);
+        return n;
+    };
+    auto p = make();
+    p->setRateAndBufferSizeDetails (sr, block);
+    p->prepareToPlay (sr, block);
+    check (play (*p, nullptr) == want && ! p->isResting(), "utan klipp ska sekvensern spela som vanligt");
+    check (play (*p, &clip) == want && p->isResting(), "med klipp spelar sekvensern dubbelt");
+    p->setCurrentProgram (13);   // kitbyte slår på Seq igen – får inte ge dubbla slag
+    setParam (*p, pid::arrForm, (float) falk::arr::classic);
+    check (play (*p, &clip) == want, "dubbla slag efter kitbyte");
+    // Sparas i projektet.
+    juce::MemoryBlock mb;
+    p->getStateInformation (mb);
+    {
+        auto q = makeProc();
+        q->setStateInformation (mb.getData(), (int) mb.getSize());
+        check (q->isResting(), "vilan sparas inte");
+    }
+    // Klippet borttaget: ett tyst varv, sedan spelar sekvensern igen.
+    play (*p, nullptr);
+    check (! p->isResting() && play (*p, nullptr) == want, "sekvensern kommer inte tillbaka när klippet är borta");
+    // Ett enskilt draget ljud: resten av sekvensern fortsätter.
+    p->voicesExported (1u << dsp::kick);
+    juce::MidiMessageSequence kicks;
+    for (const auto* e : clip) if (e->message.getNoteNumber() == voiceInfo[(size_t) dsp::kick].midiNote) kicks.addEvent (e->message);
+    check (play (*p, &kicks) == want && ! p->isResting(), "ett enskilt draget ljud tystar resten");
+    // Av: båda spelar, som förut.
+    setParam (*p, pid::id (dsp::kick, pid::sSeq), 1.0f);
+    setParam (*p, pid::midiFirst, 0.0f);
+    check (play (*p, &kicks)[(size_t) dsp::kick] == 2 * want[(size_t) dsp::kick], "MIDI First av ska spela båda");
+    // Projekt från före v1.3: av.
+    if (auto xml = juce::AudioProcessor::getXmlFromBinary (mb.getData(), (int) mb.getSize()))
+    {
+        for (auto* c = xml->getFirstChildElement(); c != nullptr;)
+        {
+            auto* nextC = c->getNextElement();
+            if (c->getStringAttribute ("id") == pid::midiFirst) xml->removeChildElement (c, true);
+            c = nextC;
+        }
+        juce::AudioProcessor::copyXmlToBinary (*xml, mb);
+        auto q = makeProc();
+        check (q->apvts.getRawParameterValue (pid::midiFirst)->load() > 0.5f, "MIDI First ska vara på i nya projekt");
+        q->setStateInformation (mb.getData(), (int) mb.getSize());
+        check (q->apvts.getRawParameterValue (pid::midiFirst)->load() < 0.5f, "gammalt projekt fick MIDI First på");
+    }
+    std::cout << "  ett klipp = samma slag, inga dubbla, kitbyte, borttaget klipp, enskilt ljud, gamla projekt ok" << std::endl;
 }
 
 void testRumble()
@@ -1483,6 +1602,7 @@ int main (int argc, char** argv)
         testGroove();
         testPatterns();
         testArrangement();
+        testMidiFirst();
         testRumble();
         testState();
         testSamples();

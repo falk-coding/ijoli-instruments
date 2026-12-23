@@ -22,6 +22,6 @@ How to play:
 - MIDI in: play the sounds from a keyboard or a MIDI clip (General MIDI drum notes).
 - Every sound has its own strip: TUNE, DECAY, TONE, SNAP, DRIVE, CUTOFF, RESO, LEVEL, PAN and OUT (its own output).
 - Drop a WAV/AIFF/FLAC on a strip to layer a sample (Blend mixes analog and sample).
-- Drag a sound's box to a MIDI track to get its pattern as a clip, or DRAG ALL TO DAW for one track per sound.
+- Drag DRAG MIDI TO DAW to the AD-6 track to get the pattern as a clip, or DRAG ONE TRACK PER SOUND to an empty area.
 - SONG: Evolve, Fills, Phrase and Form turn long drags into a whole track. SH-812 uses exactly the same song form.
 - KIT: factory kits with sounds and patterns.

@@ -125,7 +125,7 @@ private:
     juce::Slider fromBar { juce::Slider::IncDecButtons, juce::Slider::TextBoxLeft };
     juce::Slider toBar { juce::Slider::IncDecButtons, juce::Slider::TextBoxLeft };
     juce::Label fromLabel, toLabel, rangeInfo, bypassLabel;
-    juce::TextButton reenableButton { "Re-enable" };
+    juce::TextButton reenableButton { "Re-enable" }, mapButton { "Section map" };
 
     // Låt (song): Evolve, Fills, Phrase – gör långa exporter levande.
     std::vector<std::unique_ptr<Control>> songControls;

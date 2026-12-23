@@ -93,9 +93,9 @@ If dragging does not work in your DAW, select a tile, press **SAVE .MID** and im
 tags: song export midi arrangement form structure drag låt exportera midi arrangemang inspiration
 1. Press **CHORDS** and choose key, mode and a progression.
 2. Under SONG, pick a form, a length and bars per chord.
-3. Drag **DRAG THE WHOLE SONG** to your DAW.
+3. Drag **DRAG THE WHOLE SONG** and drop it on the empty area below your tracks.
 
-You get separate tracks for chords, bass and sections. While the DAW plays, LS-40 follows the form: layers arrive one by one in the intro, come closer in breaks and leave in the outro.
+You get separate tracks for chords and bass. Dropped on an existing track, the rest lands on the track below it. Turn on **SECTION MAP** for a track that shows where each part starts. While the DAW plays, LS-40 follows the form: layers arrive one by one in the intro, come closer in breaks and leave in the outro.
 
 # Mix the layers separately
 tags: outputs routing stems mix utgångar mixa separat

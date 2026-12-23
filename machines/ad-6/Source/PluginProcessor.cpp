@@ -118,7 +118,7 @@ void Ad6Processor::audition (int voice, float velocity)
 seq::LockSet Ad6Processor::locksForMidi (int v, double ppq)
 {
     auto s = currentSettings();
-    if (s.enabled[(size_t) v])
+    if (s.enabled[(size_t) v] && ! isResting())
         return {};
     s.enabled.fill (true);
     s.arrForm = 0;
@@ -147,14 +147,14 @@ void Ad6Processor::triggerVoice (int v, float velocity, const seq::LockSet& lock
     hitCounter[(size_t) v].fetch_add (1);
 }
 
-juce::File Ad6Processor::writeMidiExport (double fromPpq, double toPpq, uint32_t voiceMask, const juce::String& fileName) const
+juce::File Ad6Processor::writeMidiExport (double fromPpq, double toPpq, uint32_t voiceMask, const juce::String& fileName, bool oneTrack) const
 {
     const auto host = getHostInfo();
     auto settings = currentSettings();
     settings.arrStart = fromPpq;   // dragningen: låtformen sträcks över just det dragna området
     settings.arrEnd = toPpq;
     const auto midi = seq::renderMidiFile (bank.slot[(size_t) getSelectedSlot()], settings, fromPpq, toPpq, voiceMask,
-                                           host.bpm, host.timeSigNum, host.timeSigDen);
+                                           host.bpm, host.timeSigNum, host.timeSigDen, oneTrack, sectionMap.load());
     auto dir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("AD-6");
     dir.createDirectory();
     auto file = dir.getChildFile (juce::File::createLegalFileName (fileName));
@@ -257,7 +257,7 @@ void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
     events.clear();
 
     // Transport från DAW:en.
-    bool playing = false;
+    bool playing = false, recording = false;
     juce::Optional<double> ppq;
     double bpm = hostBpm.load();
     if (auto* ph = getPlayHead())
@@ -265,6 +265,7 @@ void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
         if (auto pos = ph->getPosition())
         {
             playing = pos->getIsPlaying();
+            recording = pos->getIsRecording();
             ppq = pos->getPpqPosition();
             bpm = pos->getBpm().orFallback (bpm);
             if (auto loop = pos->getLoopPoints(); loop.hasValue() && loop->ppqEnd > loop->ppqStart)
@@ -283,6 +284,18 @@ void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
     bpm = juce::jlimit (20.0, 999.0, bpm);
     hostBpm = bpm;
 
+    // MIDI First: spelar klippet ett ljud som sekvensern också spelar vilar hela sekvensern, så att det inte låter dubbelt.
+    // Ljud som är avstängda i sekvensern (enskilt dragna) krockar inte. Medan man spelar in räknas det inte: då är det tangenter.
+    // Vilan ligger kvar till nästa uppspelning och släpper om ett helt varv spelats utan klipp.
+    if (! playing && hostWasPlaying && ! clipHeard) resting = false;
+    if (playing && ! hostWasPlaying) clipHeard = false;
+    if (playing && ! recording && params.midiFirst->load() > 0.5f)
+        for (const auto meta : midi)
+            if (const auto m = meta.getMessage(); m.isNoteOn())
+                for (int v = 0; v < dsp::numVoices; ++v)
+                    if (voiceInfo[(size_t) v].midiNote == m.getNoteNumber() && params.voice[(size_t) v].seq->load() > 0.5f)
+                        resting = clipHeard = true;
+
     // Sekvensern.
     if (playing && ppq.hasValue())
     {
@@ -295,7 +308,8 @@ void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
         expectedNextPpq = end;
 
         hits.clear();
-        seq::generate (getPattern(), currentSettings(), genStart, end, 0xFFFFFFFFu, hits);
+        if (! isResting())
+            seq::generate (getPattern(), currentSettings(), genStart, end, 0xFFFFFFFFu, hits);
         for (const auto& h : hits)
             events.push_back ({ juce::jlimit (0, numSamples - 1, (int) std::floor ((h.ppq - start) / ppqPerSample)),
                                 h.voice, h.velocity, h.locks });
@@ -459,7 +473,7 @@ namespace
     }
 
     // Hör till användarens mixer och pågående arbete, inte till kitet.
-    bool keptOutsideKit (const juce::String& id) { return id.endsWith (pid::sOut) || id.endsWith (pid::sSeq); }
+    bool keptOutsideKit (const juce::String& id) { return id.endsWith (pid::sOut) || id.endsWith (pid::sSeq) || id == pid::midiFirst; }
 }
 
 juce::File Ad6Processor::getUserKitFolder()
@@ -521,7 +535,7 @@ bool Ad6Processor::loadUserKit (const juce::File& file)
     for (auto* p : getParameters())
     {
         auto* rp = dynamic_cast<juce::RangedAudioParameter*> (p);
-        if (rp == nullptr || rp->getParameterID().endsWith (pid::sOut))
+        if (rp == nullptr || rp->getParameterID().endsWith (pid::sOut) || rp->getParameterID() == pid::midiFirst)
             continue;
         const auto t = kit.getChildWithProperty ("id", rp->getParameterID());   // saknas (äldre kit) = standardvärde
         rp->setValueNotifyingHost (t.isValid() ? rp->convertTo0to1 ((float) t.getProperty ("value")) : rp->getDefaultValue());
@@ -545,6 +559,8 @@ void Ad6Processor::getStateInformation (juce::MemoryBlock& destData)
     state.removeChild (state.getChildWithName ("Bank"), nullptr);
     state.appendChild (bank.toTree(), nullptr);
     state.setProperty ("userKit", userKitName, nullptr);
+    state.setProperty ("sectionMap", sectionMap.load(), nullptr);
+    state.setProperty ("resting", resting.load(), nullptr);
     // Sample-lagren: sökväg + inbäddad ljuddata (projektet fungerar på en annan dator).
     state.removeChild (state.getChildWithName ("Samples"), nullptr);
     state.appendChild (samplesToTree(), nullptr);
@@ -567,6 +583,16 @@ void Ad6Processor::setStateInformation (const void* data, int sizeInBytes)
             bank.fromTree (bt);
             tree.removeChild (bt, nullptr);
             userKitName = tree.getProperty ("userKit", "").toString();
+            sectionMap = (bool) tree.getProperty ("sectionMap", false);
+            resting = (bool) tree.getProperty ("resting", false);
+            // Projekt från före v1.3: MIDI First av, så att de låter precis som när de sparades.
+            if (! tree.getChildWithProperty ("id", pid::midiFirst).isValid())
+            {
+                juce::ValueTree t ("PARAM");
+                t.setProperty ("id", pid::midiFirst, nullptr);
+                t.setProperty ("value", 0.0f, nullptr);
+                tree.appendChild (t, nullptr);
+            }
             // Samples: saknas noden (äldre projekt) = inga samples.
             const auto st = tree.getChildWithName ("Samples");
             samplesFromTree (st);

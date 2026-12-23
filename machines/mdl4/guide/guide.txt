@@ -75,9 +75,9 @@ tags: song export midi arrangement form structure drag låt exportera midi arran
 1. Press **CHORDS** and choose key, mode and a progression.
 2. Under SONG, pick a form. Classic is a good start.
 3. Set the length to DAW LOCATORS or a fixed number of bars, and choose bars per chord.
-4. Drag **DRAG THE WHOLE SONG** to your DAW.
+4. Drag **DRAG THE WHOLE SONG** and drop it on the empty area below your tracks.
 
-You get separate tracks for chords, bass, pulse and sections. Put the bass on another synth. While the DAW plays, mdl4 also follows the form: thin intro, more atmosphere in breaks and a fading outro.
+You get separate tracks for chords, bass and pulse. Dropped on an existing track, the rest lands on the tracks below it. Turn on **SECTION MAP** for a track that shows where each part starts. Put the bass on another synth. While the DAW plays, mdl4 also follows the form: thin intro, more atmosphere in breaks and a fading outro.
 
 # Mix the layers separately
 tags: outputs routing stems mix utgångar mixa separat

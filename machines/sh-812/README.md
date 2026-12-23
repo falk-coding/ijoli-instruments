@@ -38,7 +38,7 @@ The full manual (English and Swedish) is included as PDF in both zip files and i
 - Quick setups: 4:3, 3:2, 5:4, 7:4, Div, Init.
 
 ## Song
-**Evolve**, **Fills**, **Phrase** and **Form** make long MIDI drags come alive: density breathes per phrase, fills at phrase ends, and a full song form (intro, build, main, 32-bar break with buildup, drop, outro) with markers and a *Sections* track in the MIDI file. AD-6 uses exactly the same form.
+**Evolve**, **Fills**, **Phrase** and **Form** make long MIDI drags come alive: density breathes per phrase, fills at phrase ends, and a full song form (intro, build, main, 32-bar break with buildup, drop, outro) with markers in the MIDI file. **Section map** adds a track with one note per part. AD-6 uses exactly the same form.
 
 **Formats:** VST3 (Mac and Windows) and AU (Mac). Works in Reason, Ableton, Cubase, FL Studio, Bitwig, Studio One, Reaper, Logic and GarageBand.
 

@@ -143,7 +143,7 @@ juce::File Sh812Processor::writeMidiExport (double fromPpq, double toPpq, const 
     settings.arrEnd = toPpq;
     const auto host = getHostInfo();
     const auto midiFile = sh812::seq::renderMidiFile (pattern, settings, getExportChord(), fromPpq, toPpq,
-                                                      host.bpm, host.timeSigNum, host.timeSigDen);
+                                                      host.bpm, host.timeSigNum, host.timeSigDen, sectionMap.load());
 
     auto dir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("SH-812");
     dir.createDirectory();
@@ -493,6 +493,7 @@ void Sh812Processor::getStateInformation (juce::MemoryBlock& destData)
     state.setProperty ("program", currentProgram, nullptr);
     state.setProperty ("version", SH812_VERSION, nullptr);
     state.setProperty ("userPreset", userPresetName, nullptr);
+    state.setProperty ("sectionMap", sectionMap.load(), nullptr);
     state.removeChild (state.getChildWithName ("Pattern"), nullptr);
     state.appendChild (pattern.toTree(), nullptr);
     if (auto xml = state.createXml())
@@ -508,6 +509,7 @@ void Sh812Processor::setStateInformation (const void* data, int sizeInBytes)
             auto tree = juce::ValueTree::fromXml (*xml);
             currentProgram = juce::jlimit (0, getNumPrograms() - 1, (int) tree.getProperty ("program", 0));
             userPresetName = tree.getProperty ("userPreset", juce::String()).toString();
+            sectionMap = (bool) tree.getProperty ("sectionMap", false);
             const auto patternTree = tree.getChildWithName ("Pattern");
             if (patternTree.isValid())
                 pattern.fromTree (patternTree);

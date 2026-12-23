@@ -140,6 +140,7 @@ struct ChordLayout
     Rect formSel, lenSel, barsSel;   // låtform, längd, takter per ackord
     Rect map;                 // karta över låten
     Rect songTile;            // dragruta för hela låten
+    Rect mapButton;           // SECTION MAP av/på
 };
 
 inline constexpr ChordLayout kChord {
@@ -156,6 +157,7 @@ inline constexpr ChordLayout kChord {
     { 40.0f, 456.0f, 176.0f, 26.0f }, { 232.0f, 456.0f, 176.0f, 26.0f }, { 424.0f, 456.0f, 120.0f, 26.0f },
     { 40.0f, 500.0f, 504.0f, 44.0f },
     { 560.0f, 442.0f, 240.0f, 102.0f },
+    { 816.0f, 470.0f, 144.0f, 32.0f },
 };
 } // namespace ls40::ui::layout
 
