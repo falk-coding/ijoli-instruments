@@ -3,3 +3,5 @@
 `clips7.py` writes 50 short scripts per machine to `k/`, `run7.sh <machine>` records them, `one7.sh` sets the level. The numbers in the MP3 files match `clips.txt`. `comp3.py`, `comp4.py` and `comp5.py` are the full demo tracks (rounds 2, 3 and the techno round).
 
 Note: before 2026-12-23, AD-6, mdl4 and LS-40 read a typed "30 %" as 100 %. `main.cpp` works around it for older builds. Tracks from rounds 2 and 3 were recorded before that.
+
+AD-6 was redone dry: `ad8.py` + `kit8.py` + `one8.sh`, numbers in `clips-ad6-v2.txt`. No reverb, echo, filter or Rumble; only the compressor in FX-1.

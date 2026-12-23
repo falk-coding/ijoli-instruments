@@ -1,0 +1,50 @@
+1 | Black Floor | 126 BPM | compressor: suck
+2 | Pressure | 124 BPM | compressor: suck
+3 | Concrete | 128 BPM | compressor: hard
+4 | Under the Floor | 122 BPM | compressor: suck
+5 | Steel Door | 130 BPM | compressor: hard
+6 | Long Tunnel | 125 BPM | compressor: glue
+7 | Hollow | 123 BPM | compressor: suck
+8 | Machine Hall | 127 BPM | compressor: suck
+9 | Low Pressure | 121 BPM | compressor: glue
+10 | Night Work | 129 BPM | compressor: hard
+11 | Bare Kick | 120 BPM | compressor: None
+12 | Iron Lung | 126 BPM | compressor: hard
+13 | Broken Lift | 118 BPM | compressor: suck
+14 | Electro Grey | 122 BPM | compressor: suck
+15 | Half Machine | 116 BPM | compressor: hard
+16 | Wrong Foot | 124 BPM | compressor: suck
+17 | Two Left Hands | 120 BPM | compressor: glue
+18 | Loose Bolt | 126 BPM | compressor: suck
+19 | Robot Funeral | 108 BPM | compressor: suck
+20 | Drag | 112 BPM | compressor: hard
+21 | Stumble | 128 BPM | compressor: hard
+22 | Night Bus | 114 BPM | compressor: glue
+23 | Dead Signal | 125 BPM | compressor: suck
+24 | Rust | 119 BPM | compressor: hard
+25 | Slow Descent | 84 BPM | compressor: suck
+26 | Basement Clock | 90 BPM | compressor: suck
+27 | Heavy Water | 80 BPM | compressor: hard
+28 | Cold Room | 96 BPM | compressor: suck
+29 | Last Heartbeat | 72 BPM | compressor: suck
+30 | Sinking | 88 BPM | compressor: glue
+31 | Grey Procession | 78 BPM | compressor: hard
+32 | Undertaker | 92 BPM | compressor: suck
+33 | No Exit | 100 BPM | compressor: hard
+34 | Deep Breath | 86 BPM | compressor: suck
+35 | Black Snow | 94 BPM | compressor: None
+36 | Standing Still | 76 BPM | compressor: suck
+37 | Three Against Four | 122 BPM | compressor: suck
+38 | Five Steps | 120 BPM | compressor: suck
+39 | Seven Below | 118 BPM | compressor: suck
+40 | Eleven | 116 BPM | compressor: glue
+41 | Two Clocks | 110 BPM | compressor: suck
+42 | Phase | 126 BPM | compressor: suck
+43 | Five Four | 112 BPM | compressor: suck
+44 | Seven Eight | 120 BPM | compressor: hard
+45 | Limp | 104 BPM | compressor: suck
+46 | Triplet Machine | 120 BPM | compressor: suck
+47 | Slow Triplets | 84 BPM | compressor: suck
+48 | Falling Down Stairs | 106 BPM | compressor: hard
+49 | Pinhole | 98 BPM | compressor: None
+50 | Empty Station | 82 BPM | compressor: suck
