@@ -57,7 +57,8 @@ for m in M:
 OPEN=False   # True = nedladdningsknappar och installationshjälp visas
 if not OPEN:
     for m in M: m.pop('mac'); m.pop('win'); m.pop('v')
-# låtar där alla sju spelar: fil, känsla, tempo
-ALL=[dict(f=f,t=t,b=b,s=P[f][0],p=P[f][1]) for f,t,b in [('seven','Desolate and slow',75),('seven-1','Restless and melancholic',85),('seven-7','Dark and hypnotic',90),('seven-8','Mournful and drifting',80)]]
+# låtar där maskinerna spelar ihop (pulse-5 saknar KL-27): fil, känsla, tempo
+ALL=[dict(f=f,t=t,b=b,s=P[f][0],p=P[f][1]) for f,t,b in [('seven','Desolate and slow',75),('seven-1','Restless and melancholic',85),('seven-7','Dark and hypnotic',90),('seven-8','Mournful and drifting',80),
+ ('pulse-1','Cold and vast',100),('pulse-3','Weightless and pulsing',108),('pulse-5','Deep and brooding',110)]]
 D=dict(open=OPEN,m=M,all=ALL)
 open('public/index.html','w').write(open('tpl.html').read().replace('/*DATA*/',json.dumps(D)))
