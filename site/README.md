@@ -15,3 +15,4 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 - `node share.js` (after `gen.py`) makes the picture shown when someone shares the link. Run it when the headline or the machines change. No machine count in the texts (Hans, 2026-12-23).
 - Header, phone menu and lacquer: `menu.css` + `menu.js`, shared by the front page and the manuals (`gen.py` copies them and adds a version so browsers fetch the new one). Inline menu from 1001 px, drop-down below. The logo lights up only while the menu is open.
 - `tex.py` draws the seamless lacquer tiles in `public/i/t/`. An element gets a machine's lacquer with `data-m="ad-6"`. Hans chose this look (number 8, "machines first") 2026-12-23.
+- Manual pages: `.it` = screwed-on plate in the lacquer of the machine (overview), `.sheet` = the paper the manual text sits on. The PDFs stay white.
