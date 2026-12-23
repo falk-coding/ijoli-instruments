@@ -1,0 +1,27 @@
+SH-812 (Falk Instruments) – installing on Mac
+===========================================
+
+1. Double-click "Install.command".
+   The first time, macOS says it can't be opened → right-click the file → Open → Open.
+   (Or: System Settings → Privacy & Security → "Open Anyway".)
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → SH-812.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
+
+Manual install:
+1. Copy SH-812.vst3 to ~/Library/Audio/Plug-Ins/VST3/
+   and SH-812.component to ~/Library/Audio/Plug-Ins/Components/
+2. In Terminal:
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/SH-812.vst3 ~/Library/Audio/Plug-Ins/Components/SH-812.component
+3. Restart your DAW.
+
+The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
+
+How to play:
+- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
+- Double-click a knob = back to its default value.
+- The mod wheel adds vibrato; pitch bend follows "Bend" in VOICE.
+- Mode: Poly (8 voices), Mono (retriggers every note), Legato (glides without retrigger - best for leads).
+- Step sequencer: fold out with SEQ, choose Mode Seq or Arp, hold a key and press play in your DAW.
+  Drag the "DRAG MIDI TO DAW" box to a MIDI track to get the pattern as a clip - the sequencer then switches off.
+- User presets: press SAVE. The files are stored in Documents/Falk Instruments/SH-812/Presets.
+- The full manual (English and Swedish) is included as PDF files.
