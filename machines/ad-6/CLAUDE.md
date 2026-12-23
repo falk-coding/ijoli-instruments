@@ -66,4 +66,4 @@ som är omgjord från grunden (Hans: den gamla lät dåligt – den var ostämd 
 **Kvar:** manual en/sv. Hans testar i Ableton: dragning med flera spår, egna utgångar, lås via dragna klipp.
 
 ## Senaste release
-v1.2.0 släppt 2026-12-23 (nytt utseende i hela familjen).
+v1.3.0, 2026-12-23: ett klipp med alla ljud, MIDI First, Section map av som standard.

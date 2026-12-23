@@ -50,4 +50,4 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - Plugin: `cmake -S machines/mdl4 -B build/mdl4 -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build/mdl4`
 
 ## Senaste release
-v0.5.0 släppt 2026-12-23 (nytt utseende i hela familjen).
+v0.5.1, 2026-12-23: Section map av som standard, tydligare dragruta.
