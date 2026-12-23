@@ -1,0 +1,7 @@
+AD-6    drum machine for dark techno
+SH-812  polyphonic synthesizer with sequencer
+mdl4    generative ambient synth (hold a chord)
+LS-40   distant sample landscapes (hold a chord)
+KL-27   struck metal synthesizer: two hands play the chord you hold
+VO-84   movie voice machine: play C1 to G1, or write your own lines
+FX-1    six effects in one box (find it among the effects, not the instruments)

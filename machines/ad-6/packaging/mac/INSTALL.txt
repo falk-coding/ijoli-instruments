@@ -1,0 +1,27 @@
+AD-6 (Falk Instruments) – installing on Mac
+===========================================
+
+1. Double-click "Install.command".
+   The first time, macOS says it can't be opened → right-click the file → Open → Open.
+   (Or: System Settings → Privacy & Security → "Open Anyway".)
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → AD-6.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
+
+Manual install:
+1. Copy AD-6.vst3 to ~/Library/Audio/Plug-Ins/VST3/
+   and AD-6.component to ~/Library/Audio/Plug-Ins/Components/
+2. In Terminal:
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/AD-6.vst3 ~/Library/Audio/Plug-Ins/Components/AD-6.component
+3. Restart your DAW.
+
+The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
+
+How to play:
+- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
+- Press play in your DAW - AD-6 follows the tempo and plays the pattern in the grid.
+- MIDI in: play the sounds from a keyboard or a MIDI clip (General MIDI drum notes).
+- Every sound has its own strip: TUNE, DECAY, TONE, SNAP, DRIVE, CUTOFF, RESO, LEVEL, PAN and OUT (its own output).
+- Drop a WAV/AIFF/FLAC on a strip to layer a sample (Blend mixes analog and sample).
+- Drag a sound's box to a MIDI track to get its pattern as a clip, or DRAG ALL TO DAW for one track per sound.
+- SONG: Evolve, Fills, Phrase and Form turn long drags into a whole track. SH-812 uses exactly the same song form.
+- KIT: factory kits with sounds and patterns.

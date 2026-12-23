@@ -1,0 +1,138 @@
+= START HERE
+# Up and running in two minutes
+tags: start begin first quick intro kom igång börja komma igång första
+AD-6 is a drum machine with ten analog sounds and a step sequencer. It follows your DAW.
+1. Press play in your DAW. AD-6 plays the pattern in the grid.
+2. Change kit with the arrows at the right of the sequencer. Try {Bunker Straight}, {Night Shift} and {Boiler Room Below}.
+3. Click in the grid to add or remove hits. Drag a hit up or down to change its velocity.
+4. Turn **Tune** and **Decay** on the kick. Those two knobs change the character the most.
+5. Like it? Drag **DRAG ALL TO DAW** to your sequencer.
+
+You can also play the sounds from pads or a keyboard, starting at C1.
+
+# How it is built
+tags: overview structure layout översikt hur fungerar uppbyggnad
+- **Top half:** one strip per sound. The knobs shape that sound.
+- **RUMBLE:** the rolling bass between the kicks, made from the kick.
+- **Bottom half:** the sequencer. One row per sound, up to 32 steps.
+- **SONG:** makes a loop breathe and turns it into a whole track.
+
+A kit is everything at once: all sounds, patterns A-D and the settings.
+
+# Good habits
+tags: tips tricks save default tooltips habits tips knep spara
+- Hover over a control for a short explanation.
+- Start with only kick and hat. Add one sound at a time, and stop earlier than you think.
+- Save your own kit with **Save kit...** at the bottom of the kit list.
+- Turn a knob, then click the Falk logo at the top right, and this guide explains that knob.
+
+= HOW DO I ...
+# Make a heavy, dark kick
+tags: kick bass drum dark heavy deep punch techno kick mörk tung baskagge bastrumma
+1. Lower **Tune** on the kick by 1 to 3 semitones.
+2. Set **Decay** so that the kick stops just before the next hit.
+3. **Sweep** gives the punch. **Click** makes it heard on small speakers.
+4. Add a little **Drive**, then lower **Cutoff** if it gets too sharp.
+5. Want more floor? Turn up **Amount** in RUMBLE.
+
+# Make the whole kit darker or softer
+tags: dark darker bright hats sharp harsh soft calm mörk mörkare mörkt ljus vass skarp mjuk
+1. Lower **Cutoff** on the hats and the cymbal to 6-8 kHz. That is where most of the sharpness is.
+2. Lower **Tone** on hats, clap and snare.
+3. Make the hats quieter before you make anything else louder.
+4. Shorten **Decay** on the open hat and the clap.
+
+Dub and Minimal kits are good dark starting points. Try {Fog Signal} or {Single Bulb}.
+
+# Use the rumble
+tags: rumble bass sub rolling low techno muller mullret bas rullande
+Rumble is a low tone that rolls in the gaps between the kicks. It is always in tune with the kick.
+1. Start from a kick with short **Decay**. A long kick leaves no gap to fill.
+2. Raise **Amount** to about 40 %.
+3. **Decay:** low = separate pulses, high = one long bed.
+4. **Tone:** low = only sub, high = more grit and room.
+5. **Drive** adds overtones, so that it is heard on small speakers.
+6. **Duck** up = the kick punches through more clearly.
+
+The mod wheel raises Amount. That works well for building up before a drop. Listen from {Boiler Room Below} or {Concrete Rumble}.
+
+# Make the groove less stiff
+tags: groove swing human stiff robotic shuffle humanize nudge sväng stelt robot levande
+1. Raise **Swing** to between 15 and 40 %.
+2. Add a little **Humanize**.
+3. Choose **Velocity** and make every other hat softer.
+4. Choose **Nudge** and drag a clap or hat slightly late.
+5. Give one sound a different number of steps, for example 7. It then drifts against the others.
+
+# Get variation without programming everything
+tags: variation boring loop repeat probability condition random fills variation tråkig loop upprepning slump
+- **Prob:** the chance that a hit plays. Try 50 % on a few extra hats.
+- **Cond:** when a hit plays. 1:2 = the first of every two rounds. FILL = the last bar of a phrase.
+- **Ratchet:** 2 to 4 quick hits inside one step.
+- **Reroll** gives a new random version. What you hear is exactly what you export.
+- **Evolve** and **Fills** in SONG do much of this for you.
+
+# Give one step its own sound
+tags: parameter lock locks step p-lock lås steg eget ljud
+1. Choose **Lock** and then the knob you want to lock, for example Tune.
+2. Drag up or down on a step. Only that step gets its own value.
+3. Double-click the step to follow the knob again.
+
+Try locking Decay on every fourth hat, or Tune on the toms. MIDI files cannot carry locks, but AD-6 adds them back when the dragged clip plays in the pattern's grid.
+
+# Use patterns A to D
+tags: pattern chain copy slot variation mönster kedja kopiera
+1. Make a beat in **A**.
+2. Open the chain menu and copy the pattern to B.
+3. Change one or two things in B.
+4. Choose a chain, for example A A A B, and the number of bars per pattern.
+
+Exporting to your DAW follows the chain. Without a chain, the selected pattern plays.
+
+# Move the drums to my DAW
+tags: export midi drag tracks separate reason exportera midi dra spår separata
+1. Set the length: DAW locators, or from/to bar.
+2. Drag **DRAG ALL TO DAW** to the sequencer. You get one track per sound.
+3. Or drag the small box at the end of a row to get only that sound.
+
+Sounds you have dragged are switched off in the AD-6 sequencer, so that they do not play twice. **All on** switches them back on.
+
+# Turn a loop into a whole track
+tags: song arrangement form intro break drop evolve låt arrangemang hel låt inspiration
+1. Set the DAW locators around the whole track, for example 128 bars.
+2. In SONG, set **Form** to Classic, and **Evolve** and **Fills** to about 30 %.
+3. Drag **DRAG ALL TO DAW**.
+
+The intro has only kick and hat, sounds arrive one by one, breaks are empty, and a snare roll leads into each drop. With a form you also get two extra tracks: **Riser** (one long note through each build-up) and **Impact** (one hit on each drop). Put SH-812 or any other synth on them.
+Kits in the Song category are ready for this. Try {Song - Night Train}.
+
+# Use my own samples
+tags: sample load audio wav layer own drop ljudfil egen sampling ladda
+1. Drop a WAV, AIFF or FLAC file on a strip.
+2. **Blend** mixes: 0 = only analog, 100 % = only your sample.
+3. **S.Tune**, **S.Start** and **S.Decay** fit the sample to the analog sound.
+
+A short click or room sample on top of the analog kick is often enough. Samples are saved in your project and in your own kits.
+
+# Mix each sound separately
+tags: outputs routing separate stems mix utgångar mixa separat egna
+Set **Out** to Own on a strip. That sound gets its own output next to Main. Turn on the outputs in your DAW. In Ableton Live, make an audio track and choose the machine in Audio From. In Reason they are on the back of the device. Kick, clap and hats are the best ones to start with.
+
+= WHEN SOMETHING IS WRONG
+# I hear nothing
+tags: silent silence no sound quiet mute tyst inget ljud hörs inte
+- The sequencer only runs when your DAW is playing. Press play.
+- Did you drag MIDI? The sequencer is then switched off for those sounds. Click the **SEQ** lamp on the row, or **All on**.
+- Is **Form** on? Breaks have no drums on purpose. Set Form to Off.
+- Is the sound muted (**M**), or set to **Out** Own without its output being connected?
+
+# Hits play twice
+tags: double doubled flam twice dubbelt dubbla slag
+The sequencer and a MIDI clip are playing the same sound. Switch off the **SEQ** lamp on that row, or mute the clip.
+
+# The low end is a mess
+tags: mud muddy boomy bass low mudrig grötig bas mullrig dov
+- Shorten **Decay** on the kick.
+- Raise **Duck** in RUMBLE, or lower **Amount**.
+- Lower the low tom while the rumble is on.
+- Is another instrument playing bass? See "Low end: one boss at a time".

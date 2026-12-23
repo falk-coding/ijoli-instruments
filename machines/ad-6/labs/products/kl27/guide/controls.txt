@@ -1,0 +1,39 @@
+hard|HARDNESS|STRIKE|Soft felt mallet to steel hammer. Playing harder also makes it harder.
+noise|NOISE|STRIKE|A burst of noise in the strike, like a brush or a scrape.
+bow|BOW|STRIKE|Keeps the metal singing for as long as you hold the key.
+pos|POSITION|STRIKE|Where you hit. Near the edge is thin and bright, the middle is round.
+stretch|STRETCH|RESONATOR|Pulls the overtones apart or pushes them together. In the middle = natural.
+damp|DAMPING|RESONATOR|How much faster the bright part dies.
+beat|BEATING|RESONATOR|Detunes left against right, so that long notes move slowly.
+ring|RING|RESONATOR|How much it keeps ringing after you let go of the key.
+cutoff|CUTOFF|FILTER|Low pass filter. All the way up = not in use.
+reso|RESONANCE|FILTER|Emphasis at the cutoff.
+drive|DRIVE|FILTER|Warm distortion of the whole sound.
+width|WIDTH|FILTER|Spreads the vibrations between left and right.
+play|HANDS|PLAY|On: two hands play the chord you hold. Off: you play it yourself.
+latch|LATCH|PLAY|Keeps the chord after you let go.
+seed|SEED|PLAY|Another number gives another random result. The same number always gives the same.
+lSteps|STEPS (LEFT)|LEFT HAND|The length of the left hand's pattern.
+lHits|HITS (LEFT)|LEFT HAND|How many hits, spread as evenly as possible.
+lRot|ROTATE (LEFT)|LEFT HAND|Moves the pattern sideways.
+lRate|RATE (LEFT)|LEFT HAND|How long one step is.
+lLevel|LEVEL (LEFT)|LEFT HAND|How hard the left hand hits. 0 = resting.
+rSteps|STEPS (RIGHT)|RIGHT HAND|The length of the right hand's pattern.
+rHits|HITS (RIGHT)|RIGHT HAND|How many hits, spread as evenly as possible.
+rRot|ROTATE (RIGHT)|RIGHT HAND|Moves the pattern sideways.
+rRate|RATE (RIGHT)|RIGHT HAND|How long one step is.
+rLevel|LEVEL (RIGHT)|RIGHT HAND|How hard the right hand hits. 0 = resting.
+rOct|OCTAVE|RIGHT HAND|Lifts the right hand by 0, 1 or 2 octaves.
+swing|SWING|GROOVE|Delays every second step.
+chance|CHANCE|GROOVE|How likely each hit is to be played.
+accent|ACCENT|GROOVE|How much softer the notes between the accents are.
+echo|ECHO|SPACE|How much is sent to the tape echo.
+echoTime|TIME|SPACE|The echo time, in time with the DAW.
+echoFb|FEEDBACK|SPACE|How many times the echo repeats.
+reverb|REVERB|SPACE|How much is sent to the room.
+size|SIZE|SPACE|From small room to very large hall.
+arrForm|SONG FORM|SONG|The same song form as in the other machines. Follows the loop in your DAW.
+dragBars|LENGTH|SONG|How many bars you drag out.
+material|MATERIAL|METAL|What you hit: string, bar, plate, bell, skin, tube, and everything in between.
+decay|DECAY|METAL|How long it rings.
+vol|VOLUME|METAL|The volume of the whole synthesizer.

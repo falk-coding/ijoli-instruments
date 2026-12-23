@@ -1,0 +1,31 @@
+genre|GENRE|SCRIPT|What kind of movie the dice and NEW SCRIPT write for.
+voice|VOICE|SCRIPT|As cast: every line has its own actor. Otherwise one actor says everything.
+line|MELODY LINE|SCRIPT|The line that is played from C2 and up.
+mode|MODE|SCRIPT|One shot plays the whole line. Gate stops when you let go. Loop starts again.
+chop|CHOP|SCRIPT|Word by word: every key press plays the next word.
+drama|DRAMA|VOICE|How much the voice goes up and down. 0 = completely flat.
+pitch|PITCH|VOICE|Moves the voice up or down without changing the speed.
+speed|SPEED|VOICE|How fast it talks, without changing the pitch.
+depth|CHEST|VOICE|Closer to the microphone: more bottom and a more even voice.
+double|DOUBLE|VOICE|A second voice one octave below.
+robot|ROBOT|VOICE|Turns the voice into metal.
+source|SOURCE|FILM|What the voice comes through: cinema, video tape, telephone, megaphone ...
+grit|GRIT|FILM|Distortion.
+hiss|HISS|FILM|Tape hiss and crackle, only while someone speaks.
+wobble|WOBBLE|FILM|Worn tape that cannot keep its speed.
+stutter|STUTTER|STUTTER|Repeats the start of the line in time with the DAW.
+repeats|REPEATS|STUTTER|How many times it stutters before the line goes on.
+reverse|REVERSE|STUTTER|Plays the line backwards.
+cutoff|CUTOFF|FILTER|Low pass filter. All the way up = not in use.
+reso|RESONANCE|FILTER|Emphasis at the cutoff.
+echo|ECHO|SPACE|How much is sent to the tape echo.
+echoTime|TIME|SPACE|The echo time, in time with the DAW.
+echoFb|FEEDBACK|SPACE|How many times the echo repeats.
+reverb|REVERB|SPACE|How much is sent to the room.
+size|SIZE|SPACE|From small room to very large hall.
+director|DIRECTOR|DIRECTOR|How often a line can come by itself while the DAW plays.
+chance|CHANCE|DIRECTOR|How likely it is that the line comes.
+seed|SEED|DIRECTOR|Another number gives other lines. The same number always gives the same.
+arrForm|SONG FORM|DIRECTOR|The same song form as in the other machines. Most lines come in the breaks.
+dragBars|LENGTH|DIRECTOR|How many bars you drag out.
+vol|VOLUME|OUT|The volume of the whole machine.

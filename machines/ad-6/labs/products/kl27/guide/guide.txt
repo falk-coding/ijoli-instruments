@@ -1,0 +1,80 @@
+= START HERE
+# Up and running in two minutes
+tags: start begin first quick intro kom igång börja komma igång första
+KL-27 is a synthesizer that hits things. You choose what it hits, how hard, and two hands play the chord you hold.
+1. Hold a chord of three or four notes. Two hands start playing it.
+2. Turn **MATERIAL** slowly. It glides from string to bar, plate, bell, skin and tube.
+3. Turn **DECAY**. Short is percussion, long is bells.
+4. Try {Bells - Clock Tower}, {Bars - Warehouse Marimba} and {Bowed - Cold Choir}.
+5. Like it? Drag **DRAG MIDI TO DAW** to your track.
+
+Turn **HANDS** off and you play it like a normal keyboard.
+
+# How it is built
+tags: overview structure layout översikt hur fungerar uppbyggnad
+- **STRIKE:** what hits the metal, and where.
+- **RESONATOR** and the steel plate: what is being hit.
+- **LEFT HAND** and **RIGHT HAND:** two patterns of their own length. The left plays the low half of your chord, the right plays the high half.
+- **GROOVE, SPACE, FILTER:** feel, room and tone.
+
+There are no samples. Every note is thirty small vibrations that are set in motion.
+
+= HOW DO I ...
+# Make it darker or softer
+tags: dark darker bright sharp harsh soft calm mörk mörkare mörkt ljus vass skarp mjuk
+1. Lower **HARDNESS**. A soft mallet does more than any filter.
+2. Raise **DAMPING**, so that the bright part dies first.
+3. Then lower **CUTOFF**.
+
+Try {Dark - Subway Bell} or {Bowed - Undertow}.
+
+# Make techno percussion
+tags: techno drums percussion short hard industrial perc trummor slagverk
+1. Set **DECAY** below 500 ms and **HARDNESS** high.
+2. Use MATERIAL between Bar and Plate, or Skin for tuned drums.
+3. Add **DRIVE** and a little **NOISE**.
+4. Hold a single note, or two notes a fifth apart.
+
+Try {Plates - Anvil Line}, {Plates - Boiler Room} and {Skins - Tuned Drums}.
+
+# Get polyrhythm between the hands
+tags: polyrhythm odd length pattern steps meet hypnotic polyrytmik polyrytm mönster
+1. Give the hands different **STEPS**, such as 16 and 12, or 5 and 7.
+2. Keep **HITS** at less than half of the steps.
+3. **ROTATE** moves a pattern sideways without changing it.
+4. Lower one **LEVEL** so that one hand leads.
+
+16 against 12 meet again after 48 steps, which is 3 bars. 5 against 7 meet after 35 steps. Try {Meet - Five Against Seven}.
+
+# Make slow pads and drones
+tags: pad drone bow bowed ambient long matta stråke
+1. Turn **HANDS** off and hold a chord.
+2. Raise **BOW** and lower **HARDNESS**.
+3. Raise **BEATING** until the sound moves by itself.
+4. Add **REVERB** with a big **SIZE**.
+
+# Move the pattern to my DAW
+tags: export midi drag drop daw track clip notes exportera dra
+1. Hold or latch the chord you want.
+2. Set **LENGTH**, or let it follow the loop in your DAW.
+3. Drag **DRAG MIDI TO DAW** to a track. You get one track per hand.
+
+HANDS turns itself off afterwards, so that nothing plays twice.
+
+# Turn a loop into a whole track
+tags: arrange song form whole arrangement intro break drop låt arrangera hel låt
+1. Put the loop in your DAW around the whole track.
+2. Choose the same **SONG FORM** as in the other machines.
+3. The right hand waits during the intro, and both hands thin out in the break.
+
+= SOMETHING IS WRONG
+# I hear nothing
+tags: silent no sound quiet mute inget ljud tyst hörs inget
+- Hold a key. KL-27 only plays while a note is held, unless **LATCH** is on.
+- HANDS is on but both **HITS** are 0? Then nobody plays. Raise one.
+- **CHANCE** at 0 means that no hit is played.
+- **CUTOFF** all the way down hides most of the sound.
+
+# Notes play twice
+tags: double twice doubled dubbelt dubbla
+You dragged the pattern to the track and HANDS is still on. Turn **HANDS** off.

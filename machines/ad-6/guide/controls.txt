@@ -1,0 +1,37 @@
+kickTone|SWEEP (KICK)|SOUND STRIPS|How far the pitch falls at the start. This is the punch.
+kickSnap|CLICK (KICK)|SOUND STRIPS|The click at the very start. Makes the kick heard on small speakers.
+snareSnap|SNAPPY (SNARE)|SOUND STRIPS|How much of the snare wires you hear.
+clapSnap|SPREAD (CLAP)|SOUND STRIPS|How far apart the hands in the clap are.
+rimSnap|CLICK (RIM)|SOUND STRIPS|How hard the attack is.
+tom?Tone|SWEEP (TOMS)|SOUND STRIPS|How far the pitch falls at the start.
+*STune|S.TUNE|SAMPLE LAYER|Transposes your sample in semitones.
+*SStart|S.START|SAMPLE LAYER|Where in the sample playback starts.
+*SDecay|S.DECAY|SAMPLE LAYER|How long the sample rings. Fully up = all of it.
+*Blend|BLEND|SAMPLE LAYER|0 = only analog, 100 % = only your sample.
+rumbleAmt|AMOUNT|RUMBLE|How loud the rumble is. 0 = off. The mod wheel raises it.
+rumbleDecay|DECAY|RUMBLE|Low = separate pulses, high = one long bed.
+rumbleTone|TONE|RUMBLE|Low = only sub, high = more grit and room.
+rumbleDrive|DRIVE|RUMBLE|Overtones, so that the rumble is heard on small speakers.
+rumbleDuck|DUCK|RUMBLE|How much the kick pushes the rumble away.
+*Tune|TUNE|SOUND STRIPS|The pitch of the sound in semitones.
+*Decay|DECAY|SOUND STRIPS|How long the sound rings.
+*Tone|TONE|SOUND STRIPS|Dark on the left, bright on the right.
+*Snap|NOISE|SOUND STRIPS|How much noise is mixed in.
+*Drive|DRIVE|SOUND STRIPS|Distortion. A little adds weight, a lot adds dirt.
+*Cutoff|CUTOFF|SOUND STRIPS|Low-pass filter. Takes away everything above this frequency.
+*Reso|RESO|SOUND STRIPS|Emphasises the sound right at the cutoff.
+*Level|LEVEL|SOUND STRIPS|How loud the sound is.
+*Pan|PAN|SOUND STRIPS|Left or right.
+*Out|OUT|SOUND STRIPS|Main = in the mix. Own = its own output in the DAW.
+*Mute|M|SEQUENCER|Silences the sound completely, also for MIDI.
+*Seq|SEQ|SEQUENCER|The sequencer plays this sound. Switched off after you drag its MIDI.
+*Len|STEPS|SEQUENCER|Length of the row, 1 to 32 steps. Different lengths drift against each other.
+rate|RATE|SEQUENCER|How long one step is.
+swing|SWING|SEQUENCER|Delays every other step.
+humanize|HUMANIZE|SEQUENCER|Small variations in time and strength.
+patSel|PATTERN A-D|SEQUENCER|The pattern you see and edit. Without a chain it is also the one that plays.
+evolve|EVOLVE|SONG|Every sound slowly gets busier and sparser over the track.
+fills|FILLS|SONG|The chance of a fill at the end of a phrase.
+phrase|PHRASE|SONG|How many bars a phrase has.
+arrForm|FORM|SONG|Intro, build, main, break, build-up, drop and outro. Same bars in all four machines.
+master|VOLUME|OUTPUT|The main level.

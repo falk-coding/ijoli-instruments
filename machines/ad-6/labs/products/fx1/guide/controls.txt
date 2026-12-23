@@ -1,0 +1,43 @@
+driveOn|ON (DRIVE)|DRIVE|Turns the distortion on.
+driveType|TYPE (DRIVE)|DRIVE|Tape is round, Tube is warm and uneven, Fuzz is brutal.
+drive|DRIVE|DRIVE|How hard it is driven. The volume is kept fairly even.
+driveTone|TONE|DRIVE|Left = darker, right = thinner, middle = untouched.
+crush|CRUSH|DRIVE|Old sampler: fewer bits and a lower sample rate.
+driveMix|MIX (DRIVE)|DRIVE|Blends with the clean sound.
+filterOn|ON (FILTER)|FILTER|Turns the filter on.
+filterType|TYPE (FILTER)|FILTER|Low pass, band pass or high pass.
+cutoff|CUTOFF|FILTER|Where the filter starts to cut.
+reso|RESONANCE|FILTER|Emphasis at the cutoff.
+move|MOVE|FILTER|How much the filter moves by itself.
+moveRate|MOVE RATE|FILTER|How long one movement is, in time with the DAW.
+modOn|ON (CHORUS)|CHORUS|Turns the chorus on.
+modType|TYPE (CHORUS)|CHORUS|Chorus is wide, Flanger is a jet, Phaser is a slow swirl.
+modRate|RATE|CHORUS|How fast it moves.
+modDepth|DEPTH|CHORUS|How far it moves.
+modFb|FEEDBACK (CHORUS)|CHORUS|Makes flanger and phaser sharper.
+modMix|MIX (CHORUS)|CHORUS|How much you hear. The middle is the deepest for flanger and phaser.
+echoOn|ON (ECHO)|ECHO|Turns the echo on.
+echoTime|TIME|ECHO|The echo time, in time with the DAW.
+echoPing|PING|ECHO|The echo bounces between left and right.
+echoFb|FEEDBACK (ECHO)|ECHO|How many times it repeats. Above 100 % it never stops.
+echoTone|DARK (ECHO)|ECHO|How much darker each repeat gets.
+echoWow|WOW|ECHO|Worn tape: the pitch of the echo wobbles.
+echoMix|MIX (ECHO)|ECHO|How much echo you hear.
+revOn|ON (REVERB)|REVERB|Turns the reverb on.
+revFreeze|FREEZE|REVERB|Holds the tail for ever. New sound is not let in.
+revSize|SIZE|REVERB|From small room to very large hall.
+revDark|DARK (REVERB)|REVERB|How dark the room is.
+revDuck|DUCK|REVERB|The reverb steps back while the sound plays, and comes forward in the gaps.
+revMix|MIX (REVERB)|REVERB|How much reverb you hear.
+compOn|ON (COMP)|COMP|Turns the compressor on.
+squeeze|SQUEEZE|COMP|How much it compresses. The volume is raised to match.
+attack|ATTACK|COMP|How fast it reacts. Slow lets the hit through.
+release|RELEASE|COMP|How fast it lets go.
+pump|PUMP|COMP|Dips the sound in time with the DAW, as if a kick pushed it away.
+pumpRate|PUMP RATE|COMP|How often it dips.
+compMix|MIX (COMP)|COMP|Blends with the uncompressed sound.
+input|INPUT|MASTER|The level into the box.
+width|WIDTH|MASTER|0 = mono, 100 % = untouched, 200 % = extra wide.
+mix|MIX|MASTER|Blends the whole box with the original.
+output|OUTPUT|MASTER|The level out of the box.
+order|ORDER|MASTER|Which effect the sound meets first.

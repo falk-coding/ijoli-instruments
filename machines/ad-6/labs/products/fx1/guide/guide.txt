@@ -1,0 +1,71 @@
+= START HERE
+# Up and running in two minutes
+tags: start begin first quick intro kom igång börja komma igång första
+FX-1 is six effects in one box. Put it on a track, on a group or on the master.
+1. Start with everything off. The sound passes through completely untouched.
+2. Press **ON** in one box and turn its first knob.
+3. Try {Drums - Warehouse Bus} on drums, {Pads - Slow Tide} on a pad and {Pump - On The Floor} on anything.
+4. Use the big **MIX** knob to blend the whole box with the original.
+
+# How it is built
+tags: overview structure layout översikt hur fungerar uppbyggnad order
+The sound goes through the boxes one by one. **ORDER** decides who is first.
+- **Drive first:** drive, filter, chorus, echo, reverb, comp. The normal choice.
+- **Comp first:** even out first, then add effects.
+- **Space first:** echo and reverb go into the distortion. Dirty and huge.
+- **Chorus first:** the movement is distorted too.
+
+= HOW DO I ...
+# Make it darker or warmer
+tags: dark darker warm soft bright sharp harsh mörk mörkare mörkt varm mjuk vass
+1. Turn on **DRIVE** with type Tape, and turn **TONE** to the left.
+2. Or turn on **FILTER** as Low pass and lower **CUTOFF**.
+3. In ECHO and REVERB, raise **DARK**. The tail gets darker, the original stays clear.
+
+Try {Bass - Warm Iron} and {Space - Behind The Wall}.
+
+# Pump without a kick
+tags: pump sidechain duck ducking kick compressor pumpa
+1. Turn on **COMP** and raise **PUMP**.
+2. **PUMP RATE** 1/4 dips on every beat. No sidechain cable is needed, it follows the DAW.
+3. Lower **SQUEEZE** if you only want the pumping.
+
+# Make drums hit harder
+tags: drums punch compressor bus smack hard trummor slag kompressor
+1. Turn on **COMP**. Set **ATTACK** to 20-30 ms so that the hit gets through.
+2. Set **RELEASE** to about 100 ms, and raise **SQUEEZE** until half of the lamps light up.
+3. Too much? Lower **MIX** in COMP to blend in the original.
+4. A little **DRIVE** in front does the rest.
+
+# Make a sound move
+tags: movement lfo sweep filter modulation automatic rörelse svep
+1. Turn on **FILTER** and raise **MOVE**.
+2. **MOVE RATE** is in time with the DAW. 16 bars is a slow opening, 1/8 is a wobble.
+3. Turn on **CHORUS** as Phaser with a low **RATE** for something calmer.
+
+# Freeze a chord
+tags: freeze hold drone ambient reverb frysa matta
+1. Turn on **REVERB** with a big **SIZE** and **MIX** above half.
+2. Play a chord and press **FREEZE**. It stays until you press again.
+3. Automate FREEZE for a break that hangs in the air.
+
+# Use it in a whole song
+tags: arrange song automation arrangement automate whole låt arrangera hel låt
+Automate one thing at a time: **CUTOFF** in the break, **FEEDBACK** in ECHO in the last bar before the drop, and **MIX** on the plate to take it all away.
+
+# Record MIDI or export it
+tags: midi export daw drag exportera
+FX-1 is an effect. It has no notes and nothing to drag. MIDI comes from the machine on the track, such as AD-6 or KL-27.
+
+= SOMETHING IS WRONG
+# I hear nothing
+tags: silent no sound quiet mute inget ljud tyst hörs inget
+- FX-1 makes no sound of its own. It must sit on a track where something plays.
+- FILTER on High pass with a high **CUTOFF** removes almost everything.
+- **OUTPUT** or **INPUT** may be turned down.
+- FREEZE is on and MIX in REVERB is fully up? Then you only hear the frozen tail.
+
+# It gets too loud
+tags: loud clipping distortion level feedback starkt klipper nivå
+- **FEEDBACK** above 100 % in ECHO keeps growing. Turn it down.
+- Lower **OUTPUT** on the plate after a lot of DRIVE.

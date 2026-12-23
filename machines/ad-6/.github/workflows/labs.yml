@@ -1,0 +1,113 @@
+name: Labs (KL-27, VO-84, FX-1)
+
+# De nya maskinerna. Körs bara när ett commit-meddelande innehåller [build labs] – allt annat testas lokalt först.
+on:
+  push:
+    paths: ["labs/**", ".github/workflows/labs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux – tester och pluginval
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build labs]')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build libasound2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev xvfb
+      - name: Bygg
+        run: |
+          cmake -S labs -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+      - name: Tester
+        run: for m in kl27 vo84 fx1; do echo "== $m"; xvfb-run -a build/${m}Shot_artefacts/Release/${m}Shot --test; done
+      - name: pluginval (VST3, strikthet 10)
+        run: |
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
+          unzip -q pluginval.zip
+          for v in build/*_artefacts/Release/VST3/*.vst3; do
+            kor() { xvfb-run -a ./pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 --validate "$v" 2>&1 | tee pluginval.log; return "${PIPESTATUS[0]}"; }
+            kod=0; kor || kod=$?
+            # Samma kända krasch i pluginvals egen Linux-kod som i build.yml: bara 139 utan testfel ger ett nytt försök.
+            if [ "$kod" -eq 139 ] && ! grep -qE '^!!!|FAILED' pluginval.log; then kod=0; kor || kod=$?; fi
+            [ "$kod" -eq 0 ] || exit "$kod"
+          done
+
+  macos:
+    name: macOS – VST3 och AU
+    needs: linux
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Bygg (universal: Apple Silicon + Intel)"
+        run: |
+          cmake -S labs -B build -G Xcode -DLABS_BUILD_SHOT=OFF
+          cmake --build build --config Release --parallel -- -quiet
+      - name: Signera, validera och paketera
+        run: |
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          mkdir -p ut ~/Library/Audio/Plug-Ins/Components
+          while read -r t n code kind file; do
+            A="build/${t}_artefacts/Release"
+            for b in "$A/VST3/$n.vst3" "$A/AU/$n.component"; do codesign --force --deep --sign - "$b"; codesign --verify --verbose "$b"; done
+            lipo -info "$A/VST3/$n.vst3/Contents/MacOS/$n"
+            ./pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --timeout-ms 600000 --validate "$A/VST3/$n.vst3" < /dev/null
+            cp -R "$A/AU/$n.component" ~/Library/Audio/Plug-Ins/Components/
+            killall -9 AudioComponentRegistrar || true
+            sleep 3
+            auval -v "$kind" "$code" Falk < /dev/null
+            P="$file-mac"; mkdir "$P"
+            cp -R "$A/VST3/$n.vst3" "$A/AU/$n.component" "$P/"
+            if [ "$t" = vo84 ]; then cp labs/licenses/LICENSE-Flite.txt "$P/"; fi
+            ditto -c -k --sequesterRsrc --keepParent "$P" "ut/$file-mac.zip"
+          done <<'LISTA'
+          kl27 KL-27 Kl27 aumu kl-27
+          vo84 VO-84 Vo84 aumu vo-84
+          fx1 FX-1 Fx01 aufx fx-1
+          LISTA
+      - uses: actions/upload-artifact@v4
+        with:
+          name: labs-mac
+          path: ut/
+          retention-days: 7
+
+  windows:
+    name: Windows – VST3
+    needs: linux
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bygg (x64, statisk runtime)
+        shell: bash
+        run: |
+          cmake -S labs -B build -DLABS_BUILD_SHOT=OFF -G "Visual Studio 17 2022" -A x64
+          cmake --build build --config Release --parallel
+      - name: Validera och paketera
+        shell: bash
+        run: |
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          7z x -y pluginval.zip > /dev/null
+          mkdir ut
+          while read -r t n file; do
+            V="build/${t}_artefacts/Release/VST3/$n.vst3"
+            ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 600000 --validate "$V" < /dev/null
+            P="$file-windows"; mkdir "$P"; cp -R "$V" "$P/"
+            if [ "$t" = vo84 ]; then cp labs/licenses/LICENSE-Flite.txt "$P/"; fi
+            7z a -tzip "ut/$file-windows.zip" "$P" > /dev/null
+          done <<'LISTA'
+          kl27 KL-27 kl-27
+          vo84 VO-84 vo-84
+          fx1 FX-1 fx-1
+          LISTA
+      - uses: actions/upload-artifact@v4
+        with:
+          name: labs-windows
+          path: ut/
+          retention-days: 7

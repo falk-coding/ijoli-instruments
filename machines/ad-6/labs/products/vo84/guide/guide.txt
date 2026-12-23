@@ -1,0 +1,77 @@
+= START HERE
+# Up and running in two minutes
+tags: start begin first quick intro kom igång börja komma igång första
+VO-84 speaks movie lines from a film that was never made. Eight lines sit on eight keys.
+1. Play **C1** to **G1**. Each key says one line.
+2. Press **NEW SCRIPT** for eight new lines. Choose **GENRE** first.
+3. Click a line and write your own. English works best.
+4. Click the name to the right of a line to change who says it.
+5. Try {Cinema - Trailer Man}, {Tape - Rental Copy} and {Machine - Self Aware}.
+
+Nothing is sent anywhere. The voices are made inside the plugin, so it works without internet.
+
+# How it is built
+tags: overview structure layout översikt hur fungerar uppbyggnad
+- **SCRIPT:** the lines, who says them, and how they are played.
+- **VOICE:** the actor. **FILM:** the tape, phone or megaphone the voice comes through.
+- **STUTTER, FILTER, SPACE:** for the club version.
+- **DIRECTOR:** drops in a line now and then while your DAW is playing.
+
+A preset changes the sound, never your lines. **Save preset...** saves both.
+
+= HOW DO I ...
+# Make it darker or more evil
+tags: dark darker deep villain monster scary low mörk mörkare mörkt ond djup läskig
+1. Choose **VOICE** Villain.
+2. Lower **PITCH** by 2 to 6 semitones and raise **CHEST**.
+3. Add **DOUBLE**. It puts a second voice one octave below.
+4. Lower **CUTOFF** a little and add **REVERB**.
+
+Try {Evil - The Basement} and {Evil - Through The Wall}.
+
+# Make a trailer voice
+tags: trailer cinema movie film deep narrator announcer biograf berättare
+1. Load {Cinema - Trailer Man}.
+2. Set **GENRE** to Trailer and press **NEW SCRIPT**.
+3. Lower **SPEED** to 0.9. Slow is expensive.
+4. Give it space: let the line come in the break, not on top of the drop.
+
+# Play a line as a melody
+tags: melody keyboard chromatic pitch notes play melodi tangenter spela
+Keys from **C2** and up play one line at different pitches. C3 is the original pitch.
+1. Choose the line with **MELODY LINE**.
+2. Short words work best. Turn **CHOP** to Word by word, and every key plays the next word.
+3. **MODE** Gate stops the line when you let go of the key.
+
+# Chop it up for techno
+tags: chop stutter word cut rhythm techno club hacka stamma rytm
+1. Set **STUTTER** to 1/16 and **REPEATS** to 3. The start of the line repeats in time and then plays on.
+2. Or set **CHOP** to Word by word and tap the rhythm on one key.
+3. Add **GRIT** and **ECHO**.
+
+Try {Club - Stutter Announcer} and {Club - One Word At A Time}.
+
+# Let it speak by itself
+tags: director automatic random arrange song form arrangement whole låt automatisk arrangera hel låt
+1. Set **DIRECTOR** to 8 bars and press play in your DAW.
+2. **CHANCE** decides how often a line really comes. **SEED** decides which.
+3. With a **SONG FORM**, most lines come in breaks and build-ups.
+4. It plays the same lines at the same place every time.
+
+# Move the lines to my DAW
+tags: export midi drag drop daw track clip notes exportera dra
+1. Set up the **DIRECTOR**.
+2. Set **LENGTH**, or let it follow the loop in your DAW.
+3. Drag **DRAG MIDI TO DAW** to the track, then turn DIRECTOR off so that nothing is said twice.
+
+= SOMETHING IS WRONG
+# I hear nothing
+tags: silent no sound quiet mute inget ljud tyst hörs inget
+- The lines are on **C1 to G1** (MIDI note 36 to 43). Lower keys are silent.
+- The display says RECORDING for a moment after you change a line. Wait until it is done.
+- Check that the line is not empty.
+
+# It says a word wrong
+tags: pronunciation spelling wrong word accent uttal fel ord svenska
+Spell it the way it sounds: "tek no" instead of "techno". Commas and full stops make pauses.
+The voices speak English. Swedish comes out with a very strong accent, which can be a feature.
