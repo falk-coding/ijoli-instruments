@@ -120,7 +120,7 @@ Mål: **Pitch, Osc 2, Osc 3, PW, Cutoff, Reso, Feedback, Noise, Volume, Pan**.
 **Prova:** LFO 2 (Sync *8 bars*) → Cutoff 30 % för ett långsamt svep · Random → Pan 50 % för ett brett arp · Touch → Cutoff 40 % · LFO 2 (Saw, *1/4*) → Volume 80 % för pumpande ljud.
 
 ### Effects och Output
-**Chorus** (Off/I/II), **Delay** (Sync, Time, Feedback, mängd). Med **Sync** på ett notvärde (1/8D = punkterad åttondel, T = triol) följer ekot tempot och *Time* används inte, **Reverb** (mängd). **Volume** är huvudvolymen. *Stämmor* uppe till höger visar hur många röster som spelar.
+**Chorus** (Off/I/II), **Delay** (Sync, Time, Feedback, mängd). Med **Sync** på ett notvärde (1/8D = punkterad åttondel, T = triol) följer ekot tempot och *Time* används inte, **Reverb** (mängd). **Volume** är huvudvolymen. *VOICES* i OUTPUT visar hur många röster som spelar.
 
 ---
 

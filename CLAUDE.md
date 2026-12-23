@@ -39,6 +39,7 @@ Kör Ableton på Mac (bytte från Reason 2026-12-22). Kostnadsmedveten. Säg emo
   Inga neonfärger, inga glansiga gradienter, inga moderna "kort". Inga fläktar, VU-mätare eller rör (Hans: "ser billigt ut").
 - Rattar ska ha luft till modulens kant åt båda håll (Hans: "trillar ur").
 - Allt som står still ritas en gång i bakgrunden. Under spelning målas bara det som ändras; testet vaktar det.
+- Panelens rader delas efter antal kontroller, i signalens ordning (`place` i `resized()`): VCO 1–3 + Subharmonics, Mixer + VCF, Filter Env + Amp Env + LFO, Voice + Effects + Output. Översta raden har `setKnobLimit (52)`; krymp hellre innehållet per rad än rattarna.
 - Färger och typsnitt: `Source/UiCommon.h`; ritning: `Source/PluginEditor.cpp`, `SeqPanel.*`, `PolyPanel.*`. Flyttas en ratt: `invalidateBackground()`. `SH812_LOOK=1` kör bara utseendetestet.
 
 ## Bygga och testa
@@ -92,7 +93,7 @@ Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro – f�
 - `meetBars`: mönstret börjar om var N:e takt från låtens början (`seq::cycleStep`). Instanserna pratar inte med varandra, samma tal räcker.
 - Kontroll att gamla mönster är orörda: `Sh812Tests --midi-dump fil` före och efter en ändring, jämför med diff.
 
-## Status (2026-12, v2.3.0)
+## Status (2026-12, v2.3.1)
 v2.3: nytt utseende, hjälpsida om Ableton. Ljud, presets och sekvenser orörda.
 v2.2: upp till 64 steg, Meet, fyra trior (12 presets). MIDI från alla 213 äldre presets är identisk med v2.1. Släppt 2026-12-22. Nästa idé: låtformen "Drift" i alla fyra.
 v2.1: ackordföljd i sekvenseraren, LFO 2 + matris med fyra platser (enheten MOD), aftertouch, synkat delay, 60 nya presets.
@@ -108,4 +109,4 @@ som mdl4 (grånad plåt), produktnamn + monogram i huvudet, inga rackfästen. Lj
 5. Betatest, ljuddemos, produktsida, butik via merchant of record (Paddle/Lemon Squeezy).
 
 ## Senaste release
-v2.3.0 släppt 2026-12-23 (nytt utseende i hela familjen).
+v2.3.1 släppt 2026-12-23 (undertonerna i egen modul, mixern vid filtret, luftigare övre rad). v2.3.0 samma dag: nytt utseende.

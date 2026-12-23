@@ -87,13 +87,13 @@ Levels for **OSC 1–3**, **Sub Oct** (a classic square one octave below OSC 1) 
 | Feedback | Filter output fed back in – dirtier, thicker |
 | Warmth | Soft saturation after the filter |
 
-### Filter env and Amp env (FILTERKURVA / VOLYMKURVA, ADSR)
+### Filter env and Amp env (ADSR)
 **Attack**, **Decay**, **Sustain** (level while the key is held), **Release** (tail after letting go). The amp envelope's **Velocity** sets how much playing strength affects volume.
 
 ### Modulation (LFO)
 A slow oscillator that moves the sound: **Wave**, **Rate**, **Fade In** (vibrato fades in), and amounts to **Pitch** (vibrato), **Filter** (wah) and **PW** (pulse-width modulation, all three oscillators). The mod wheel adds extra vibrato.
 
-### Voice (STÄMMA)
+### Voice
 | Knob | Does |
 |---|---|
 | Mode | **Poly** (chords) · **Mono** · **Legato** (glide only on tied notes) |
@@ -121,8 +121,8 @@ Destinations: **Pitch, Osc 2, Osc 3, PW, Cutoff, Reso, Feedback, Noise, Volume, 
 
 **Try:** LFO 2 (Sync *8 bars*) → Cutoff 30 % for a slow sweep · Random → Pan 50 % for a wide arp · Touch → Cutoff 40 % · LFO 2 (Saw, *1/4*) → Volume 80 % for pumping.
 
-### Effects and Output (EFFEKTER / UTGÅNG)
-**Chorus** (Off/I/II), **Delay** (Sync, Time, Feedback, amount). With **Sync** on a note value (1/8D = dotted eighth, T = triplet) the delay follows the tempo and *Time* is not used, **Reverb** (amount). **Volume** is the master level. *Stämmor* (voices) at the top right shows how many voices are playing.
+### Effects and Output
+**Chorus** (Off/I/II), **Delay** (Sync, Time, Feedback, amount). With **Sync** on a note value (1/8D = dotted eighth, T = triplet) the delay follows the tempo and *Time* is not used, **Reverb** (amount). **Volume** is the master level. *VOICES* in OUTPUT shows how many voices are playing.
 
 ---
 
@@ -175,7 +175,7 @@ The **CHORDS** box moves the pattern (Seq, Arp or Polyrhythm) through a chord pr
 
 With a song **Form**, each part starts from the first chord, intro and outro stay on it, and the buildup holds the last chord so the drop resolves. The chords are included when you drag MIDI. mdl4 and LS-40 follow the same rules: same key, progression, scale and bars = the same chord changes.
 
-## 6. Polyrhythm (POLYRYTM)
+## 6. Polyrhythm
 
 Turn on **Polyrhythm** in the sequencer row. It takes over from Arp/Seq and plays from the key you hold. The rings show where the hits fall – where lanes meet you get an **accent**.
 
