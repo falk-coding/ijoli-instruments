@@ -81,13 +81,13 @@ const install=()=>!D.open?'':`<section class="ins"><div class="w"><h2>Install in
 const page=m=>`<section class="m" ${tone(m)}><div class="w pg"><div class="pt"><div><h1 class="name">${m.n}</h1><p class="k">${m.kind}${test(m)}</p><p class="l">${m.line}</p></div><div>${D.open?`<div class="two" style="margin:0"><a class="go" href="${m.mac}">Download for Mac</a><a class="go" href="${m.win}">Download for Windows</a></div><p style="margin-top:10px;font-size:15px">Version ${m.v}${m.test?'. Early and still changing, so expect rough edges.':''}</p>`:`<p class="soon">Free beta coming soon</p><p style="margin-top:10px;font-size:15px">VST3 for Mac and Windows, AU for Mac.</p>`}</div></div>${img(m,m.pic)}<div class="fa">${m.facts.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div><div class="g"><div class="cl"><h2>Listen</h2>${m.clips.map(clip).join('')}<p style="font-size:15px">Recorded straight from the plugin, no other processing than level.</p></div><div class="cl" style="gap:24px">${m.pts.map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join('')}</div></div></div></section>`+install();
 const $=s=>document.querySelector(s),au=new Audio();let cur=null;
 $('#nav').innerHTML=D.m.map(m=>`<a href="#${m.id}">${m.n}</a>`).join('');
-const paint=()=>{if(!cur)return;const s=+cur.dataset.s,t=au.currentTime||0,c=cur.querySelectorAll('.st i'),k=t/s*c.length;c.forEach((e,i)=>e.classList.toggle('l',i<k&&(t>0)));cur.querySelector('time').textContent=mm(t>0?t:s);cur.querySelector('.st').setAttribute('aria-valuenow',Math.round(t));};
+const paint=()=>{if(!cur)return;const s=+cur.dataset.s,t=au.currentTime||0,c=cur.querySelectorAll('.st i'),k=t/s*c.length;c.forEach((e,i)=>e.classList.toggle('l',i<k&&(t>0)));cur.querySelector('time').textContent=mm(Math.max(0,Math.min(s,Math.ceil(s-t))));cur.querySelector('.st').setAttribute('aria-valuenow',Math.round(t));};
 const off=()=>{if(!cur)return;au.pause();cur.classList.remove('on');cur.querySelector('button').innerHTML=play;};
 const start=(e,at)=>{if(cur!==e){off();if(cur){cur.querySelectorAll('.l').forEach(x=>x.classList.remove('l'));cur.querySelector('time').textContent=mm(+cur.dataset.s);}cur=e;au.src='audio/'+e.dataset.f+'.mp3';}
  const go=()=>{if(at!=null)au.currentTime=at;};if(au.readyState)go();else au.addEventListener('loadedmetadata',go,{once:true});
  au.play().then(()=>{e.classList.add('on');e.querySelector('button').innerHTML=stop;}).catch(()=>{off();e.querySelector('time').textContent='Could not play';});tick();};
 const tick=()=>{paint();if(cur&&!au.paused)requestAnimationFrame(tick);};
-au.onplaying=tick;au.onended=()=>{off();au.currentTime=0;paint();};
+au.onplaying=tick;au.onended=()=>{const l=[...document.querySelectorAll('.all .clip')],n=l[l.indexOf(cur)+1],go=l.includes(cur)&&n;off();au.currentTime=0;paint();if(go)start(n);};
 $('#main').addEventListener('click',e=>{const c=e.target.closest('.clip');if(!c)return;const st=e.target.closest('.st');
  if(st){const r=st.getBoundingClientRect();start(c,Math.max(0,(e.clientX-r.left)/r.width)*c.dataset.s);}
  else if(e.target.closest('button'))cur===c&&!au.paused?off():start(c);});
