@@ -1,0 +1,5 @@
+# Byggskripten körs även på Windows, där git annars byter radslut.
+*.sh text eol=lf
+*.command text eol=lf
+ci/machines.txt text eol=lf
+packaging/machines.txt text eol=lf
