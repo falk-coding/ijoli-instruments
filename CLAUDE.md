@@ -75,3 +75,6 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 - Lokalt (Linux, utan JUCE): `g++ -std=c++20 -O2 tests/EngineTest.cpp Source/engine/Engine.cpp Source/music/Theory.cpp -o EngineTest && ./EngineTest --wav-dir .`
 - Plugin: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build`
 - CI (GitHub Actions) bygger Linux (tester, pluginval), macOS (VST3+AU, universal) och Windows (VST3). Release: en commit vars meddelande börjar med `Release vX.Y.Z` (taggar kan inte pushas från molnmiljön), en tagg `v*`, eller Run workflow med `release_tag`.
+
+## Senaste release
+v0.5.0 släppt 2026-12-23 (nytt utseende i hela familjen).
