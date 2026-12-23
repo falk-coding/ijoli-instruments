@@ -8,6 +8,6 @@ FALK INSTRUMENTS - plugins for Mac (VST3 + AU)
    Ableton Live: Browser > Plug-Ins > VST3 > Falk Instruments.
    Missing? Settings > Plug-Ins, hold Option and click Rescan.
 
-Works on Apple Silicon and Intel. The plugins aren't signed with a paid Apple developer account, which is why macOS asks.
+Works on Apple Silicon and Intel, macOS 11 or later. The plugins aren't signed with a paid Apple developer account, which is why macOS asks.
 Projects and presets from earlier versions still work.
 Help: click the Falk logo at the top right of any plugin.

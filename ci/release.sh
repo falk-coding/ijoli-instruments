@@ -3,11 +3,14 @@
 set -euo pipefail
 list="$(jq -r '.[]' <<< "$1")"
 for x in $list; do
-    ( source "$(dirname "$0")/lib.sh" "$x"; bash ci/fetch.sh "$m"; v="$(version "$m")"
+    ( source "$(dirname "$0")/lib.sh" "$x"; v="$(version "$m")"
+      # Finns den redan (omkörning efter ett fel halvvägs): gå vidare till nästa maskin.
+      if gh release view "$m-v$v" >/dev/null 2>&1; then echo "::notice::$m-v$v finns redan"; exit 0; fi
+      FROM_THIS_RUN=1 bash ci/fetch.sh "$m"   # släpp exakt det som just testades
       pre=(); if [[ "$v" == 0.1.* ]]; then pre=(--prerelease); fi   # 0.1.x = testversion, inställningar kan ändras
       gh release create "$m-v$v" "in/$m-mac.zip" "in/$m-windows.zip" "${pre[@]}" --target "$GITHUB_SHA" --title "$name v$v" --notes "**Mac:** download **$m-mac.zip**, unzip and double-click **Install.command**
-(first time: right-click → Open). Restart your DAW.
+(macOS says no? System Settings → Privacy & Security → Open Anyway). Restart your DAW.
 
 **Windows:** download **$m-windows.zip**, unzip and double-click **Install.bat**
-(accept the administrator prompt). Restart your DAW." )
+(Windows protected your PC? More info → Run anyway. Then accept the administrator prompt). Restart your DAW." )
 done

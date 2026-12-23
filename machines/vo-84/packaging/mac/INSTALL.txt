@@ -1,9 +1,11 @@
 VO-84 (Falk Instruments) – installing on Mac
 ============================================
 
+Needs macOS 11 or later, Apple Silicon or Intel.
+
 1. Double-click "Install.command".
-   The first time, macOS says it can't be opened → right-click the file → Open → Open.
-   (Or: System Settings → Privacy & Security → "Open Anyway".)
+   macOS says it can't be opened? System Settings → Privacy & Security → "Open Anyway".
+   On older macOS: right-click the file → Open → Open.
 2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → VO-84.
    (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
 

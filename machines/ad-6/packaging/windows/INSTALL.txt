@@ -3,8 +3,13 @@ AD-6 (Falk Instruments) – installing on Windows
 
 1. Unzip the whole archive.
 2. Double-click "Install.bat" and accept the administrator prompt.
-3. Restart your DAW. AD-6 is under Instruments → Falk Instruments.
+   Windows shows "Windows protected your PC"? Click More info > Run anyway.
+3. Restart your DAW. In Ableton Live: Browser > Plug-Ins > VST3 > Falk Instruments > AD-6.
+   (Missing? Settings > Plug-Ins: turn on "Use VST3 System Folders", then hold Alt and click Rescan.)
 
 Manual install: copy AD-6.vst3 to C:\Program Files\Common Files\VST3\
 
 Help: click the Falk logo at the top right of the plugin for tips, recipes and every knob explained.
+
+The plugin isn't signed with a paid certificate, which is why Windows asks. If Smart App Control is on
+(Windows Security > App & browser control), Windows can block the plugin completely.

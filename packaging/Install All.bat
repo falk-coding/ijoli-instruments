@@ -3,10 +3,16 @@ rem Installs every Falk Instruments plugin in the Plugins folder (VST3) into the
 rem Needs administrator rights (the folder is under Program Files).
 setlocal
 
-net session >nul 2>&1
-if %errorlevel% neq 0 (
+fltmc >nul 2>&1
+if errorlevel 1 (
     echo Asking for administrator rights ...
-    powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+    set "SELF=%~f0"
+    powershell -NoProfile -Command "try { Start-Process -FilePath $env:SELF -Verb RunAs -ErrorAction Stop } catch { exit 1 }"
+    if errorlevel 1 (
+        echo.
+        echo Nothing was installed. Run this file again and answer Yes to the administrator prompt.
+        pause
+    )
     exit /b
 )
 
@@ -39,12 +45,22 @@ if not exist "%SRC%" (
     set FAILED=1
     exit /b
 )
-if exist "%DIR%\%~1.vst3" rmdir /s /q "%DIR%\%~1.vst3"
+rem Move the old version aside first: Windows refuses while a DAW uses it, and then nothing is lost.
+if exist "%DIR%\%~1.vst3.old" rmdir /s /q "%DIR%\%~1.vst3.old"
+if exist "%DIR%\%~1.vst3" ren "%DIR%\%~1.vst3" "%~1.vst3.old"
+if exist "%DIR%\%~1.vst3" (
+    echo   %~1: FAILED, it is in use
+    set FAILED=1
+    exit /b
+)
 xcopy "%SRC%" "%DIR%\%~1.vst3\" /e /i /q /y >nul
 if errorlevel 1 (
+    rmdir /s /q "%DIR%\%~1.vst3"
+    if exist "%DIR%\%~1.vst3.old" ren "%DIR%\%~1.vst3.old" "%~1.vst3"
     echo   %~1: FAILED
     set FAILED=1
 ) else (
+    if exist "%DIR%\%~1.vst3.old" rmdir /s /q "%DIR%\%~1.vst3.old"
     echo   %~1: installed
 )
 exit /b

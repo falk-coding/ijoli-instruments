@@ -6,7 +6,9 @@ FALK INSTRUMENTS - plugins for Windows (VST3, 64-bit)
    Windows shows "Windows protected your PC"? Click More info > Run anyway.
 3. Restart your DAW.
    Ableton Live: Browser > Plug-Ins > VST3 > Falk Instruments.
-   Missing? Settings > Plug-Ins, hold Alt and click Rescan.
+   Missing? Settings > Plug-Ins: turn on "Use VST3 System Folders", then hold Alt and click Rescan.
 
 You need a 64-bit DAW that can use VST3 plugins.
+The plugins aren't signed with a paid certificate, which is why Windows asks. If Smart App Control is on
+(Windows Security > App & browser control), Windows can block them completely.
 Help: click the Falk logo at the top right of any plugin.

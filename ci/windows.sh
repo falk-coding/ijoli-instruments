@@ -7,3 +7,9 @@ curl -sSL -o pluginval.zip "$pluginval_url/pluginval_Windows.zip"; 7z x -y plugi
 ./pluginval.exe --strictness-level 10 --validate-in-process --timeout-ms 600000 --validate "$art/VST3/$name.vst3"
 p="$m-windows"; mkdir -p "ut/$p"; cp -R "$art/VST3/$name.vst3" "ut/$p/"; extras windows "ut/$p"
 (cd ut; 7z a -tzip "$p.zip" "$p" > /dev/null)
+# Provkör installationsfilen, först som ny och sedan som uppdatering.
+inst="$(cygpath "$COMMONPROGRAMFILES")/VST3/$name.vst3"
+for i in 1 2; do
+    cmd //c "ut\\$p\\Install.bat" < /dev/null | tee inst.txt
+    grep -q "^Done!" inst.txt; diff -r "ut/$p/$name.vst3" "$inst"; [ ! -e "$inst.old" ]
+done

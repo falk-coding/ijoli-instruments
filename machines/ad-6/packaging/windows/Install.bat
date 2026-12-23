@@ -2,10 +2,16 @@
 rem Installs AD-6.vst3 (Falk Instruments) into the standard Windows VST3 folder.
 rem Needs administrator rights (the folder is under Program Files).
 
-net session >nul 2>&1
-if %errorlevel% neq 0 (
+fltmc >nul 2>&1
+if errorlevel 1 (
     echo Asking for administrator rights ...
-    powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+    set "SELF=%~f0"
+    powershell -NoProfile -Command "try { Start-Process -FilePath $env:SELF -Verb RunAs -ErrorAction Stop } catch { exit 1 }"
+    if errorlevel 1 (
+        echo.
+        echo Nothing was installed. Run this file again and answer Yes to the administrator prompt.
+        pause
+    )
     exit /b
 )
 
@@ -19,8 +25,25 @@ if not exist "%SRC%" (
 )
 
 if not exist "%CommonProgramFiles%\VST3" mkdir "%CommonProgramFiles%\VST3"
-if exist "%DST%" rmdir /s /q "%DST%"
+rem Move the old version aside first: Windows refuses while a DAW uses it, and then nothing is lost.
+if exist "%DST%.old" rmdir /s /q "%DST%.old"
+if exist "%DST%" ren "%DST%" "AD-6.vst3.old"
+if exist "%DST%" (
+    echo.
+    echo FAILED. AD-6 is in use. Close your DAW and run this file again.
+    pause
+    exit /b 1
+)
 xcopy "%SRC%" "%DST%\" /e /i /q /y >nul
+if errorlevel 1 (
+    rmdir /s /q "%DST%"
+    if exist "%DST%.old" ren "%DST%.old" "AD-6.vst3"
+    echo.
+    echo FAILED. The copy did not work. Check that the disk is not full and try again.
+    pause
+    exit /b 1
+)
+if exist "%DST%.old" rmdir /s /q "%DST%.old"
 
 echo.
 echo Done! AD-6 is installed in:

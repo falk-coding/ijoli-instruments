@@ -3,3 +3,4 @@
 *.command text eol=lf
 ci/machines.txt text eol=lf
 packaging/machines.txt text eol=lf
+*.bat text eol=crlf

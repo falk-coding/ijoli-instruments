@@ -7,13 +7,14 @@ mkdir -p "$VST3" "$AU"
 echo "Falk Instruments - installing"
 echo ""
 failed=0
+# Copy first, then swap: if something goes wrong the version you already have stays.
+put() { rm -rf "${2:?}/.$1.new"; cp -R "Plugins/$1" "$2/.$1.new" && rm -rf "${2:?}/$1" && mv "$2/.$1.new" "$2/$1"; }
 for p in Plugins/*.vst3; do
     n="$(basename "$p" .vst3)"
     if [ ! -d "Plugins/$n.vst3" ] || [ ! -d "Plugins/$n.component" ]; then
         echo "  No plugins found. Unzip the whole archive first."; failed=1; continue
     fi
-    rm -rf "${VST3:?}/${n:?}.vst3" "${AU:?}/${n:?}.component"
-    if cp -R "Plugins/$n.vst3" "$VST3/" && cp -R "Plugins/$n.component" "$AU/"; then
+    if put "$n.vst3" "$VST3" && put "$n.component" "$AU"; then
         xattr -dr com.apple.quarantine "$VST3/$n.vst3" "$AU/$n.component" 2>/dev/null
         echo "  $n: installed"
     else
@@ -27,7 +28,7 @@ if [ $failed = 0 ]; then
     echo "Ableton Live: Browser > Plug-Ins > VST3 > Falk Instruments."
     echo "Missing? Settings > Plug-Ins, hold Option and click Rescan."
 else
-    echo "Something went wrong, see above."
+    echo "Something went wrong, see above. Check that the disk is not full, close your DAW and try again."
 fi
 echo ""
 read -n 1 -s -r -p "Press any key to close."
