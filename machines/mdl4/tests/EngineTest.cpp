@@ -2,7 +2,7 @@
 // att samma seed ger identiskt ljud och skriver WAV-prov.
 //   EngineTest [--wav-dir DIR] [--part K/N]
 #include "../Source/engine/Engine.h"
-#include "../Source/music/Harmony.h"
+#include "music/Harmony.h"
 #include "../Source/music/Theory.h"
 #include "../Source/plugin/PresetBank.h"
 #include <algorithm>

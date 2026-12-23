@@ -4,7 +4,7 @@
 //   AD6_PART=K/N kör var N:te kit från K (0..N-1); övriga tester körs bara i del 0.
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginEditor.h"
-#include "../Source/Arrangement.h"
+#include "music/Arrangement.h"
 #include <iostream>
 #include <map>
 #include <set>

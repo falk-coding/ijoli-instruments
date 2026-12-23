@@ -4,7 +4,7 @@
 #include "PluginTest.h"
 #include <iostream>
 #include "../Source/ui/Editor.h"
-#include "../Source/guide/GuidePanel.h"
+#include "guide/GuidePanel.h"
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
 

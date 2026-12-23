@@ -4,7 +4,7 @@
 // Ett instrument: tyst tills MIDI-toner spelas. Varje ton transponerar lagren (C4 = originalhöjd), ackord fungerar.
 #include "Dsp.h"
 #include "Sounds.h"
-#include "../music/Arrangement.h"
+#include "music/Arrangement.h"
 #include <array>
 #include <atomic>
 

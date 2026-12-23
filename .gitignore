@@ -8,3 +8,5 @@ ut/
 __pycache__/
 preview.png
 *.wav
+in/
+pluginval*

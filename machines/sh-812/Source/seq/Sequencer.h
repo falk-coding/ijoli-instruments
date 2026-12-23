@@ -6,7 +6,7 @@
 #include <array>
 #include <atomic>
 #include <vector>
-#include "Harmony.h"
+#include "music/Harmony.h"
 
 // Sekvenser/arpeggiator. All tidsberäkning utgår från låtens position i PPQ (kvartsnoter från takt 1),
 // så att samma mönster alltid hamnar på samma ställe – och så att en MIDI-export blir identisk med

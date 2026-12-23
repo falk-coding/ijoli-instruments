@@ -1,5 +1,5 @@
 #include "Sequencer.h"
-#include "Arrangement.h"
+#include "music/Arrangement.h"
 #include <algorithm>
 #include <cmath>
 

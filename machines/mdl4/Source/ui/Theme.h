@@ -2,7 +2,7 @@
 // Färger, material och typsnitt. Svartbrun skrynkellack med off-white, graverat tryck och en brungrå, påskruvad Macro-plåt.
 // Ljus, rattar och displayer ritas av look/Hardware.h (gemensam för Falk Instruments-familjen).
 #include <juce_gui_basics/juce_gui_basics.h>
-#include "../look/Hardware.h"
+#include "look/Hardware.h"
 
 namespace mdl4::ui::theme
 {

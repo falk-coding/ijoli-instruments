@@ -1,7 +1,7 @@
 #pragma once
 // MIDI-filer för att dras in i DAW:en: enstaka ackord, ackordföljder eller en hel låt (ett spår per roll).
 #include <juce_audio_basics/juce_audio_basics.h>
-#include "../music/Harmony.h"
+#include "music/Harmony.h"
 // <pulse>
 #include "../music/Pulse.h"
 // </pulse>

@@ -1,0 +1,23 @@
+VO-84 (Falk Instruments) – installing on Mac
+============================================
+
+1. Double-click "Install.command".
+   The first time, macOS says it can't be opened → right-click the file → Open → Open.
+   (Or: System Settings → Privacy & Security → "Open Anyway".)
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → VO-84.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
+
+Manual install:
+1. Copy VO-84.vst3 to ~/Library/Audio/Plug-Ins/VST3/
+   and VO-84.component to ~/Library/Audio/Plug-Ins/Components/
+2. In Terminal:
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/VO-84.vst3 ~/Library/Audio/Plug-Ins/Components/VO-84.component
+3. Restart your DAW.
+
+The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
+
+How to play:
+- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
+- C1 to G1 play the eight lines in the script. Click a line to write your own, or press NEW SCRIPT for new ones.
+- C2 and up play one line as a melody. Choose it with MELODY LINE.
+- The voices are made by Flite, see LICENSE-Flite.txt.

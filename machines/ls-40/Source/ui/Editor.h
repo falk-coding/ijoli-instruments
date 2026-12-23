@@ -5,7 +5,7 @@
 #include "LookAndFeel.h"
 #include "ChordPage.h"
 #include "PresetBar.h"
-#include "../guide/GuidePanel.h"
+#include "guide/GuidePanel.h"
 #include "SampleSlot.h"
 #include "FieldMap.h"
 #include <array>

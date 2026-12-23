@@ -1,7 +1,7 @@
 #pragma once
 // Pulsens mönster: en ren funktion av (seed, åttondelssteg, toner, låtdel). Motorn och MIDI-exporten använder
 // samma funktion, så att den exporterade filen är exakt det som hörs.
-#include "Arrangement.h"
+#include "music/Arrangement.h"
 #include <cstdint>
 #include <cstdlib>
 

@@ -8,13 +8,17 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
 project(ls40 VERSION 0.3.0 LANGUAGES C CXX)
 
+# Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
+get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
+include_directories(${FALK_SHARED})
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # Motortester utan JUCE (körs först, snabbt).
-option(LS40_BUILD_TESTS "Bygg motortesterna" ON)
-if(LS40_BUILD_TESTS)
+option(FALK_TESTS "Bygg motortesterna" ON)
+if(FALK_TESTS)
     add_executable(EngineTest tests/EngineTest.cpp Source/engine/Engine.cpp Source/engine/Sounds.cpp)
 endif()
 
@@ -76,22 +80,19 @@ set(LS40_SOURCES
     Source/ui/Editor.cpp)
 target_sources(ls40 PRIVATE ${LS40_SOURCES})
 
-# Bilder i assets/ och typsnitt byggs in automatiskt. Lägg till/byt PNG:er utan att röra den här filen
-# (kör cmake igen efter att du lagt till en ny fil).
-file(GLOB LS40_PNGS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/*.png")
 juce_add_binary_data(ls40Assets
     NAMESPACE Ls40Assets
     HEADER_NAME BinaryData.h
     SOURCES
-        fonts/DejaVuSansMono-Bold.ttf
-        fonts/texgyreheroscn-bold.otf
-        fonts/texgyreheroscn-regular.otf
-        fonts/texgyreheros-bold.otf
-        fonts/Michroma-Regular.ttf
+        ${FALK_SHARED}/fonts/DejaVuSansMono-Bold.ttf
+        ${FALK_SHARED}/fonts/texgyreheroscn-bold.otf
+        ${FALK_SHARED}/fonts/texgyreheroscn-regular.otf
+        ${FALK_SHARED}/fonts/texgyreheros-bold.otf
+        ${FALK_SHARED}/fonts/Michroma-Regular.ttf
         guide/guide.txt
-        guide/together.txt
+        ${FALK_SHARED}/guide/together.txt
         guide/controls.txt
-        ${LS40_PNGS})
+        ${FALK_SHARED}/assets/logo_mark.png)
 set_target_properties(ls40Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 target_compile_definitions(ls40 PUBLIC
@@ -111,8 +112,8 @@ target_link_libraries(ls40
         juce::juce_recommended_warning_flags)
 
 # Skärmdump av det riktiga fönstret (granskas i CI-loggen).
-option(LS40_BUILD_SHOT "Bygg skärmdumpsprogrammet" ON)
-if(LS40_BUILD_SHOT)
+option(FALK_TESTS "Bygg skärmdumpsprogrammet" ON)
+if(FALK_TESTS)
     juce_add_console_app(Ls40Shot PRODUCT_NAME "Ls40Shot")
     target_sources(Ls40Shot PRIVATE tests/Shot.cpp ${LS40_SOURCES})
     target_compile_definitions(Ls40Shot PRIVATE

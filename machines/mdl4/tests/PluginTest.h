@@ -1,7 +1,7 @@
 #pragma once
 // Tester av pluginlagret (körs med <Shot> --test): sparat läge, egna presets, MIDI-export av låten.
 #include "../Source/plugin/PluginProcessor.h"
-#include "../Source/guide/GuidePanel.h"
+#include "guide/GuidePanel.h"
 #include "../Source/ui/Editor.h"
 #include <functional>
 #include <iostream>

@@ -1,0 +1,23 @@
+KL-27 (Falk Instruments) – installing on Mac
+============================================
+
+1. Double-click "Install.command".
+   The first time, macOS says it can't be opened → right-click the file → Open → Open.
+   (Or: System Settings → Privacy & Security → "Open Anyway".)
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → KL-27.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
+
+Manual install:
+1. Copy KL-27.vst3 to ~/Library/Audio/Plug-Ins/VST3/
+   and KL-27.component to ~/Library/Audio/Plug-Ins/Components/
+2. In Terminal:
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/KL-27.vst3 ~/Library/Audio/Plug-Ins/Components/KL-27.component
+3. Restart your DAW.
+
+The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
+
+How to play:
+- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
+- Hold a note or a chord. With HANDS on, two hands play it in patterns of different lengths. Turn HANDS off to play it yourself.
+- MATERIAL and DECAY on the steel plate change the sound the most.
+- Drag DRAG MIDI TO DAW to a MIDI track to get the pattern as a clip.

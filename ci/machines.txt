@@ -1,0 +1,8 @@
+# mapp|CMake-mål|produktnamn|AU-typ|pluginkod
+ad-6|AD6|AD-6|aumu|Ad6k
+sh-812|SH812|SH-812|aumu|S812
+mdl4|mdl4|mdl4|aumu|Mdl4
+ls-40|ls40|LS-40|aumu|Ls40
+kl-27|kl27|KL-27|aumu|Kl27
+vo-84|vo84|VO-84|aumu|Vo84
+fx-1|fx1|FX-1|aufx|Fx01

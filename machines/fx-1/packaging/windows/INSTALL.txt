@@ -1,0 +1,10 @@
+FX-1 (Falk Instruments) – installing on Windows
+===============================================
+
+1. Unzip the whole archive.
+2. Double-click "Install.bat" and accept the administrator prompt.
+3. Restart your DAW. FX-1 is under Audio Effects → Falk Instruments.
+
+Manual install: copy FX-1.vst3 to C:\Program Files\Common Files\VST3\
+
+Help: click the Falk logo at the top right of the plugin for tips, recipes and every knob explained.

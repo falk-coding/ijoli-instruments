@@ -6,7 +6,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginEditor.h"
-#include "../Source/seq/Arrangement.h"
+#include "music/Arrangement.h"
 
 
 namespace

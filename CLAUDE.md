@@ -1,0 +1,68 @@
+# Falk Instruments – alla maskiner i ett repo. Regler för Claude
+
+| Mapp | Maskin |
+|---|---|
+| `machines/ad-6` | AD-6, trummaskin för mörk techno |
+| `machines/sh-812` | SH-812, polyfon synt med sekvenserare |
+| `machines/mdl4` | mdl4 (alltid gemener), generativ ambient |
+| `machines/ls-40` | LS-40, sample-landskap |
+| `machines/kl-27`, `vo-84`, `fx-1` | Slagen metall, filmröst, effektlåda (v0.1, inte släppta), bygger på `shared/kit` |
+| `shared/` | Allt som delas: `look`, `guide`, `music`, `fonts`, `assets`, `kit` |
+| `ci/`, `packaging/` | Byggskript, Install All |
+
+**Läs `machines/<maskin>/CLAUDE.md` innan du ändrar en maskin** (KL-27, VO-84, FX-1: `shared/kit/README.md`).
+Repot skapades 2026-12-23 ur ad-6, sh-812, mdl4 och ls-40 (historiken är med, gamla commit-nummer gäller). De gamla repona används inte längre, men äldre releaser ligger kvar där.
+
+## Användaren
+Hans: tekniskt kunnig men inte utvecklare. Svara på svenska, kort och skumbart (ADHD), komplett lösning direkt, dumpa inte kod.
+Kör Ableton på Mac (bytte från Reason 2026-12-22). Kostnadsmedveten. Säg emot om något är en dålig idé. Beskriv UI-ändringar i klartext.
+
+## Hårda regler
+1. **Ändra aldrig** tillverkarkod (`Falk`), pluginkoder, BUNDLE_ID, ValueTree-typer eller parameter-id/områden på en släppt maskin. Då hittar DAW:arna inte gamla projekt.
+2. Nya parametrar: standardvärde som inte ändrar ljudet. Nya presets och kit läggs **alltid sist**.
+3. Säg aldrig att något är klart förrän testerna och CI (pluginval/auval) är gröna.
+4. **All text i produkterna är på engelska.** Inga andras varumärken.
+5. Ändras något i `shared/` påverkas alla maskiner: testa alla sju.
+
+## Kostnader (Hans krav)
+- Publikt repo = gratis Actions (så är det 2026-12). Privat repo drar minuter, och Mac/Windows kostar flera gånger mer än Linux.
+- Bygg och testa i molnmiljön först, se Bygga. Starta CI **en gång per färdig leverans**, aldrig "för säkerhets skull". Misslyckas ett jobb: läs loggen, rätta lokalt.
+- Fråga Hans innan något som kostar extra används (betaltjänster, större körningar, många parallella agenter).
+
+## Bygga och testa
+`ci/linux.sh <maskin> [-DJUCE_DIR=...]` bygger, kör alla tester och pluginval, precis som CI. `PLUGINVAL=<sökväg>` använder en lokal pluginval. Resultat i `out/<maskin>`.
+Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev xvfb`. JUCE 8.0.10.
+
+## CI och release (`.github/workflows/build.yml`)
+- Push till main: bara Linux, bara de maskiner som ändrats (`shared/` eller `ci/` ändrat = alla). Bara text: `[skip ci]`.
+- **Release:** höj `VERSION` i maskinens CMakeLists.txt, commit som börjar med `Release ad-6: ...` eller `Release ad-6, mdl4: ...`. Taggen blir `ad-6-v1.2.1`. En version som redan är släppt stoppas.
+- Run workflow: valda maskiner på alla system, med eller utan release.
+- Varje sådan körning gör också `falk-instruments-all-mac` och `-windows` (Install All) av senaste bygget av varje maskin. Byggena sparas i 90 dagar; har något gått ut, kör Run workflow för den maskinen.
+
+## Utseende (godkänt av Hans 2026-12-22)
+- Varje maskin är ett eget slitet 70/80-talsmaterial: AD-6 askgrå hammarlack, SH-812 varmgrå pulverlack, mdl4 svartbrun skrynkellack med brungrå Macro-plåt,
+  LS-40 krackelerad emalj med skitig svart Master-plåt, KL-27 grön hammarlack med stålplåt, VO-84 oxidröd med svart plåt, FX-1 blågrå med gräddvit plåt. Den påskruvade, "lappade" plåten uppskattas.
+- Grund: `shared/look/Hardware.h` (material, rattar, lampor, displayer, `BackgroundCache`, `Clock`).
+- Produktnamnet (Michroma) uppe till vänster, Falk-monogrammet uppe till höger, rubriker graverade inuti modulerna uppe till vänster. Skruvar i hörnen, inga rackfästen.
+- Ett enda ljus uppifrån vänster som står still. **Svag glöd bara på det som lyser på riktigt:** displayer, lampor och tända steg.
+  Inga neonfärger, inga glansiga gradienter, inga moderna "kort". Inga fläktar, VU-mätare eller rör (Hans: "ser billigt ut").
+- Rattar ska ha luft till modulens kant åt båda håll (Hans: "trillar ur").
+- Allt som står still ritas en gång i bakgrunden. Under spelning målas bara det som ändras; testerna vaktar det.
+
+## Hjälpsidan
+- Falk-loggan uppe till höger ÄR hjälpknappen, utan text. Tooltip och tunn ram vid pekning. Kod: `shared/guide/GuidePanel.h`.
+- `shared/guide/together.txt` handlar om hur maskinerna spelar ihop. `guide/guide.txt` och `guide/controls.txt` är maskinens egna.
+- Ny parameter = ny rad i `controls.txt`, annars faller testet. Ljudnamn inom {} testas mot presetlistan. Svenska sökord i `tags:`.
+- Helt offline. COPY FOR AI kopierar fråga + inställningar + guide till urklipp. Bygg aldrig in en API-nyckel.
+
+## Gemensam musik
+- `shared/music/Arrangement.h` (`falk::arr`, låtform): parametern heter `arrForm` överallt (Off/Classic/Long break/Hypnotic/Short). Break 32 takter (Short: 16), sista 8 = buildup;
+  första takten efter break = drop. Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro.
+- `shared/music/Harmony.h` (`falk::harm`, ackordföljder): SH-812, mdl4 och LS-40. Nya följder sist.
+
+## Kvar innan försäljning
+1. Hans lyssnar och testar i Ableton.
+2. Hans byter repot till privat.
+3. Signering: Apple Developer (notarisering) + Windows-kodsignering; riktiga installationsprogram.
+4. JUCE-licens för sluten kod (juce.com), varumärkessök (TMview, klass 9).
+5. Betatest, ljuddemos, produktsida, butik via merchant of record (Paddle/Lemon Squeezy).

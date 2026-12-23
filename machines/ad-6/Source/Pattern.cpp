@@ -1,6 +1,6 @@
 #include "Pattern.h"
 #include "Parameters.h"
-#include "Arrangement.h"
+#include "music/Arrangement.h"
 #include <algorithm>
 #include <cmath>
 #include <functional>

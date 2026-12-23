@@ -1,0 +1,100 @@
+name: Build
+
+# Sparläge: vanlig push = bara Linux, och bara de maskiner som ändrats. Mac och Windows (dyra i privata repon) byggs vid
+# release eller Run workflow, och först när Linux är grönt. Vilka maskiner som byggs bestäms i ci/plan.sh.
+# Release: höj VERSION i maskinens CMakeLists.txt och skriv en commit som börjar med "Release ad-6: ..." (eller "Release ad-6, mdl4: ...").
+# Bara text ändrad? Skriv [skip ci] i commit-meddelandet, så körs ingenting.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      machines:
+        description: "Maskiner: all, eller t.ex. ad-6, mdl4"
+        default: all
+      release:
+        description: "Skapa även en release per maskin"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  plan:
+    name: Vad ska byggas?
+    runs-on: ubuntu-24.04
+    outputs:
+      linux: ${{ steps.p.outputs.linux }}
+      full: ${{ steps.p.outputs.full }}
+      release: ${{ steps.p.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: p
+        run: bash ci/plan.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MSG: ${{ github.event_name == 'push' && github.event.head_commit.message || '' }}
+          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+          IN_MACHINES: ${{ inputs.machines }}
+          IN_RELEASE: ${{ inputs.release }}
+
+  linux:
+    name: Linux – ${{ matrix.m }}
+    needs: plan
+    if: needs.plan.outputs.linux != '[]'
+    strategy: { matrix: { m: "${{ fromJSON(needs.plan.outputs.linux) }}" }, fail-fast: false }
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build libasound2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev xvfb
+      - run: bash ci/linux.sh ${{ matrix.m }}
+
+  macos:
+    name: macOS – ${{ matrix.m }}
+    needs: [plan, linux]
+    if: needs.plan.outputs.full != '[]'
+    strategy: { matrix: { m: "${{ fromJSON(needs.plan.outputs.full) }}" }, fail-fast: false }
+    # Intel-Mac: GitHub har kapacitetsbrist på arm64-Macar (nov 2026). Xcode bygger ändå universal-binär. Finns till 2027, byt då till macos-15/26.
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/mac.sh ${{ matrix.m }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.m }}-mac", path: "ut/${{ matrix.m }}-mac.zip", retention-days: 90 }
+
+  windows:
+    name: Windows – ${{ matrix.m }}
+    needs: [plan, linux]
+    if: needs.plan.outputs.full != '[]'
+    strategy: { matrix: { m: "${{ fromJSON(needs.plan.outputs.full) }}" }, fail-fast: false }
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash ci/windows.sh ${{ matrix.m }}
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.m }}-windows", path: "ut/${{ matrix.m }}-windows.zip", retention-days: 90 }
+
+  publish:
+    name: Install All och release
+    needs: [plan, macos, windows]
+    runs-on: ubuntu-24.04
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release per maskin (taggen blir t.ex. ad-6-v1.2.1)
+        if: needs.plan.outputs.release == 'true'
+        run: bash ci/release.sh '${{ needs.plan.outputs.full }}'
+      - name: Alla maskiner i en fil per system (senaste bygget av varje)
+        run: bash ci/pack.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: falk-instruments-all-mac, path: ut/all/falk-instruments-all-mac.zip, retention-days: 90 }
+      - uses: actions/upload-artifact@v4
+        with: { name: falk-instruments-all-windows, path: ut/all/falk-instruments-all-windows.zip, retention-days: 90 }

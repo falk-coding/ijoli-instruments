@@ -1,5 +1,5 @@
 #include "Theory.h"
-#include "Harmony.h"
+#include "music/Harmony.h"
 #include <algorithm>
 
 namespace mdl4::theory

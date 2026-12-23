@@ -8,6 +8,10 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
 project(AD6 VERSION 1.2.0 LANGUAGES C CXX)
 
+# Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
+get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
+include_directories(${FALK_SHARED})
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
@@ -62,14 +66,14 @@ target_sources(AD6 PRIVATE ${AD6_SOURCES})
 juce_add_binary_data(Ad6Assets
     NAMESPACE Ad6Assets
     SOURCES
-        fonts/texgyreheroscn-bold.otf
-        fonts/texgyreheroscn-regular.otf
-        fonts/texgyreheros-bold.otf
-        fonts/Michroma-Regular.ttf
-        fonts/DejaVuSansMono-Bold.ttf
-        assets/logo_mark.png
+        ${FALK_SHARED}/fonts/texgyreheroscn-bold.otf
+        ${FALK_SHARED}/fonts/texgyreheroscn-regular.otf
+        ${FALK_SHARED}/fonts/texgyreheros-bold.otf
+        ${FALK_SHARED}/fonts/Michroma-Regular.ttf
+        ${FALK_SHARED}/fonts/DejaVuSansMono-Bold.ttf
+        ${FALK_SHARED}/assets/logo_mark.png
         guide/guide.txt
-        guide/together.txt
+        ${FALK_SHARED}/guide/together.txt
         guide/controls.txt)
 set_target_properties(Ad6Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -90,8 +94,8 @@ target_link_libraries(AD6
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
 
-option(AD6_BUILD_TESTS "Bygg testprogrammet" ON)
-if(AD6_BUILD_TESTS)
+option(FALK_TESTS "Bygg testprogrammet" ON)
+if(FALK_TESTS)
     juce_add_console_app(Ad6Tests PRODUCT_NAME "Ad6Tests")
     target_sources(Ad6Tests PRIVATE tests/Ad6Tests.cpp ${AD6_SOURCES})
     target_compile_definitions(Ad6Tests PRIVATE ${AD6_DEFINES})
