@@ -1,0 +1,4 @@
+// Delningsbilden (public/i/share.jpg) ur startsidan. Kör efter gen.py när maskinerna eller rubriken ändras: node share.js
+const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1200,height:630}});
+await p.goto('file://'+path.join(__dirname,'public/index.html'));await p.addStyleTag({content:'header,.all{display:none!important}.hero{padding-top:44px!important}.hero h1{font-size:64px;margin-bottom:14px!important}.hero .t{display:block!important}.pile{margin-top:26px!important;height:400px!important}'});
+await p.evaluate(()=>Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]));await p.screenshot({path:path.join(__dirname,'public/i/share.jpg'),type:'jpeg',quality:88});await b.close()})();

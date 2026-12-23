@@ -12,3 +12,4 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 ## Manuals
 - `manuals.py` (run by `gen.py`) builds `public/manuals/` from the same text as the built-in help: `machines/*/guide/*.txt` and `shared/guide/together.txt`. Change the text there, never in `public/manuals/`.
 - After a text change: `python3 gen.py && node pdf.js`, then push without [skip ci].
+- `node share.js` (after `gen.py`) makes the picture shown when someone shares the link. Run it when the headline or the machines change. No machine count in the texts (Hans, 2026-12-23).

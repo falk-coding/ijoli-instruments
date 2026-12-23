@@ -109,5 +109,5 @@ def build(M):
     write('together',page('Playing together','How to build a track with AD-6, SH-812, MDL4 and LS-40.',None,None,[('Playing together',tg)],M,'together','Playing-together.pdf','#121413','#eceae2'))
     row=lambda n,href,line,pdf,bg,ink:f'<div class="it" style="--c:{bg};--i:{ink}"><a class="n" href="{href}/">{n}</a><span>{e(line)}</span><span class="two"><a class="go" href="{href}/">Read</a><a class="lk" href="{pdf}">PDF</a></span></div>'
     idx='<div class="w head"><h1>Manuals</h1><p>One for each machine, and one about using them together. The same help is built into every plugin: click the Falk logo at the top right of the panel.</p></div><div class="w list">'+''.join(row(m['n'],m['id'],m['line'],m['n']+'-manual.pdf',m['bg'],m['ink']) for m in M)+row('Together','together','Same chords, same song form and one boss in the bass.','Playing-together.pdf','#121413','#eceae2')+'</div>'
-    open(out+'index.html','w').write(shell('Manuals - Falk Instruments','Manuals for all seven Falk Instruments plugins, to read here or as PDF.','manuals/',idx,M,None,'../'))
+    open(out+'index.html','w').write(shell('Manuals - Falk Instruments','Manuals for the Falk Instruments plugins, to read here or as PDF.','manuals/',idx,M,None,'../'))
     return lk
