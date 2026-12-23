@@ -1,5 +1,8 @@
 {
   "name": "falkinstruments",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "workers_dev": true,
+  // Only the sound goes through worker.js, everything else is plain files.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/audio/*"] }
 }
