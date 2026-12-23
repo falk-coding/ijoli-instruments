@@ -1,0 +1,7 @@
+bpm 70
+beats 32
+tail 5
+track build/mdl4/mdl4_artefacts/Release/VST3/mdl4.vst3
+preset "Dawn - First Light"
+chord 0 16 0.7 45 57 60 64
+chord 16 16 0.7 41 57 60 65

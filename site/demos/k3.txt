@@ -1,0 +1,6 @@
+bpm 80
+beats 28
+tail 5
+track build/kl-27/kl27_artefacts/Release/VST3/KL-27.vst3
+preset "Bowed - Cold Choir"
+chord 0 28 0.7 45 52 57 64

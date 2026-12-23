@@ -1,0 +1,9 @@
+bpm 90
+beats 28
+tail 3
+track build/vo-84/vo84_artefacts/Release/VST3/VO-84.vst3
+preset "Cinema - Trailer Man"
+note 0 6 0.9 36
+note 7 6 0.9 37
+note 14 6 0.9 38
+note 21 6 0.9 39

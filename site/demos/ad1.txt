@@ -1,0 +1,4 @@
+bpm 134
+beats 40
+track build/ad-6/AD6_artefacts/Release/VST3/AD-6.vst3
+preset "Warehouse 4AM"

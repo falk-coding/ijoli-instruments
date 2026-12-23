@@ -1,0 +1,33 @@
+bpm 128
+beats 96
+tail 6
+track build/ls-40/ls40_artefacts/Release/VST3/LS-40.vst3 0.5
+preset "Arctic - Polar Night"
+chord 0 32 0.8 45 57
+chord 32 32 0.8 41 57
+chord 64 32 0.8 45 57
+track build/mdl4/mdl4_artefacts/Release/VST3/mdl4.vst3 0.45
+preset "Break - Warehouse Fog"
+chord 0 32 0.8 45 57 60 64
+chord 32 32 0.8 41 57 60 65
+chord 64 32 0.8 45 57 60 64
+track build/kl-27/kl27_artefacts/Release/VST3/KL-27.vst3 0.4
+preset "Meet - Five Against Seven"
+chord 16 16 0.7 45 57 60 64
+chord 32 32 0.8 41 57 60 65
+chord 64 28 0.8 45 57 60 64
+track build/ad-6/AD6_artefacts/Release/VST3/AD-6.vst3 0.75
+preset "Warehouse 4AM"
+mute 32 92
+track build/sh-812/SH812_artefacts/Release/VST3/SH-812.vst3 0.5
+preset "Undertone Bass"
+set "Seq Mode" Seq
+note 48 16 0.8 41
+note 64 28 0.8 45
+track build/vo-84/vo84_artefacts/Release/VST3/VO-84.vst3 0.8
+preset "Evil - The Basement"
+note 24 7 0.9 36
+note 88 7 0.9 38
+master build/fx-1/fx1_artefacts/Release/VST3/FX-1.vst3
+preset "Drums - Warehouse Bus"
+set Mix = 0.5

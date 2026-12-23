@@ -1,0 +1,6 @@
+bpm 60
+beats 30
+tail 5
+track build/ls-40/ls40_artefacts/Release/VST3/LS-40.vst3
+preset "Choir - Snow Chapel"
+chord 0 30 0.8 48 55 60

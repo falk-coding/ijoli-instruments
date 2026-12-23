@@ -1,0 +1,18 @@
+bpm 130
+beats 48
+tail 3
+track build/ad-6/AD6_artefacts/Release/VST3/AD-6.vst3 0.8
+preset "Two Things"
+track build/sh-812/SH812_artefacts/Release/VST3/SH-812.vst3 0.45
+preset "Dub Chord Minor Nine"
+note 6 0.5 0.9 57
+note 14 0.5 0.9 57
+note 22 0.5 0.9 57
+note 30 0.5 0.9 57
+note 38 0.5 0.9 57
+note 46 0.5 0.9 57
+master build/fx-1/fx1_artefacts/Release/VST3/FX-1.vst3
+preset "Synth - Hypnotic Echo"
+auto Mix 0 15.9 0 0
+auto Mix 16 16.1 0 0.8
+auto Mix 40 48 0.8 0.8

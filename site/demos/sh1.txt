@@ -1,0 +1,5 @@
+bpm 132
+beats 40
+track build/sh-812/SH812_artefacts/Release/VST3/SH-812.vst3
+preset "Song - Acid Night"
+note 0 40 0.9 33
