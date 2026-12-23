@@ -1503,6 +1503,7 @@ int main (int argc, char** argv)
     if (argc > 2 && juce::String (argv[1]) == "--midi-dump")
     {
         std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
+        proc->sectionMap = true;   // som före v2.3.2, så att dumpar går att jämföra
         juce::String out;
         for (int i = 0; i < proc->getNumPrograms(); ++i)
         {
