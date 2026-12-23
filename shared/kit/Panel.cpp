@@ -329,6 +329,7 @@ Panel::Panel (Machine& m) : mc (m)
     auto text = [] (const char* d, int n) { return juce::String::fromUTF8 (d, n); };
     falk::guide::Setup setup { P().name, P().version, text (LabAssets::guide_txt, LabAssets::guide_txtSize), text (LabAssets::together_txt, LabAssets::together_txtSize),
                                text (LabAssets::controls_txt, LabAssets::controls_txtSize), [this] { return mc.getPresetName(); }, {} };
+    setup.licence = &mc.licence;
     const auto& mat = P().lacquer;
     falk::guide::Style style { mat.plate, mat.ink, mat.ink.withAlpha (0.8f), mat.ink.withAlpha (0.7f), glassColour, look::amberText, mat.key, mat.keyInk,
                                [] (float h) { return font::label (h * 0.8f, false); }, [] (float h) { return font::label (h * 0.8f, true); }, [] (float h) { return font::head (h * 0.8f); }, [] (float h) { return font::mono (h * 0.8f); } };
@@ -338,11 +339,13 @@ Panel::Panel (Machine& m) : mc (m)
     logoButton->setTooltip ("Help: tips, recipes and every knob explained");
     logoButton->setBounds ((int) P().width - 79, 11, 50, 46);
     guide->onClose = [this] { logoButton->setOpen (false); background.invalidate(); repaint(); };
+    guide->onUnlocked = [this] { background.invalidate(); repaint(); };
     logoButton->onClick = [this] { toggleGuide(); };
     addChildComponent (*guide);
     addAndMakeVisible (*logoButton);
     setSize ((int) P().width, (int) P().height);
     tick (true);
+    if (mc.licence.locked()) { toggleGuide(); guide->showLicence (true); }
 }
 Panel::~Panel() = default;
 
@@ -561,7 +564,7 @@ void Panel::paintBackground (juce::Graphics& g, float scale)
         g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
         g.drawImageTransformed (logo, juce::AffineTransform::scale (s).translated (W - 54.0f - (float) logo.getWidth() * s * 0.5f, 16.0f), true);
     }
-    const juce::String name (p.name), sub (p.subtitle);
+    const juce::String name (p.name), sub (mc.licence.tagline (p.subtitle));
     auto nf = font::brand (26.0f), sf = font::label (8.0f, false).withExtraKerningFactor (0.0f);
     const float nw = juce::GlyphArrangement::getStringWidth (nf, name), sw = juce::GlyphArrangement::getStringWidth (sf, sub), target = juce::jmax (nw, sw);
     nf = nf.withExtraKerningFactor ((target - nw) / (float) juce::jmax (1, name.length() - 1) / nf.getHeight());

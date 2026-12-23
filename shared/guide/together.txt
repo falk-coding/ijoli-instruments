@@ -90,3 +90,11 @@ Turn on **SECTION MAP** before you drag a song with a form, and you also get a t
 - C intro, D build, E main, F break, G build-up, A drop, B outro.
 
 Use it as a map when you arrange. Leave it muted or without an instrument.
+
+# Beta and licence
+tags: beta licence license end date expired unlock key paste slutdatum licens nyckel testversion utgången lås upp köpa buy
+This is a free beta. It works until 28 February 2027, and the date is printed under the name on the panel.
+- After that date your projects open as usual with every setting in place. The machines are silent, and FX-1 lets the sound through untouched.
+- A machine that is already open is never stopped in the middle of a song. The date is only checked when the plugin loads.
+- **To unlock:** copy your licence, click the Falk logo, then **LICENCE** and **PASTE LICENCE**. One licence can open several machines.
+- No internet is needed, and nothing is sent from your computer.

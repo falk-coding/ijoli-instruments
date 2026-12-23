@@ -78,6 +78,11 @@ void Machine::prepareToPlay (double sr, int) { engine->prepare (sr); }
 
 void Machine::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi)
 {
+    if (licence.locked())   // betan är slut: synten är tyst, effekten släpper igenom ljudet
+    {
+        processBlockBypassed (buf, midi);
+        return;
+    }
     juce::ScopedNoDenormals noDenormals;
     const int n = buf.getNumSamples();
     bypassed = false;
@@ -109,7 +114,7 @@ void Machine::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer& mid
 // effekten släpper igenom ljudet och glömmer sina svansar.
 void Machine::processBlockBypassed (juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi)
 {
-    if (product().isSynth) { processBlock (buf, midi); buf.clear(); return; }
+    if (product().isSynth) { if (! licence.locked()) processBlock (buf, midi); buf.clear(); midi.clear(); return; }
     if (buf.getNumChannels() > 1 && getMainBusNumInputChannels() == 1) buf.copyFrom (1, 0, buf, 0, 0, buf.getNumSamples());
     if (! std::exchange (bypassed, true)) engine->prepare (getSampleRate());
     midi.clear();

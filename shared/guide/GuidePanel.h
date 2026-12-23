@@ -14,6 +14,7 @@
 #include <functional>
 #include <memory>
 #include <vector>
+#include "license/License.h"
 
 namespace falk::guide
 {
@@ -33,6 +34,7 @@ struct Setup
     juce::String product, version, guideText, togetherText, controlsText;
     std::function<juce::String()> presetName;    // valt ljud
     std::function<juce::String()> extra;         // t.ex. mönstret som text (får saknas)
+    falk::license::Gate* licence = nullptr;      // betans slutdatum och licensen
 };
 
 //==============================================================================
@@ -181,7 +183,7 @@ private:
 class Panel : public juce::Component, private juce::Timer
 {
 public:
-    Panel (juce::AudioProcessor& p, Setup s, Style st) : proc (p), book (s), style (std::move (st)), product (s.product)
+    Panel (juce::AudioProcessor& p, Setup s, Style st) : proc (p), book (s), style (std::move (st)), product (s.product), gate (s.licence)
     {
         setOpaque (true);
         setWantsKeyboardFocus (true);
@@ -215,12 +217,37 @@ public:
         closeKey.onClick = [this] { close(); };
         addAndMakeVisible (copyKey);
         addAndMakeVisible (closeKey);
+        licenceKey.text = "LICENCE";
+        licenceKey.onClick = [this] { showLicence (! licencePage.isVisible()); };
+        if (gate != nullptr) addAndMakeVisible (licenceKey);
+        addChildComponent (licencePage);
         for (auto* prm : proc.getParameters()) seen.push_back (prm->getValue());
         rebuild();
         startTimerHz (8);
     }
 
     std::function<void()> onClose;
+    std::function<void()> onUnlocked;            // panelen ritar om raden under namnet
+    void showLicence (bool on)
+    {
+        if (gate == nullptr) return;
+        const bool was = gate->isLicensed();
+        if (gate->refresh() && ! was && onUnlocked) onUnlocked();
+        licencePage.message.clear();
+        licencePage.setVisible (on);
+        if (on) licencePage.toFront (false);
+        repaint();
+    }
+    bool licenceVisible() const { return licencePage.isVisible(); }
+    // Det PASTE gör (och testerna): läser in en licens och låser upp.
+    bool enterLicence (const juce::String& text)
+    {
+        const bool was = gate->isLicensed();
+        licencePage.message = gate->enter (text);
+        licencePage.resized(); licencePage.repaint();
+        if (gate->isLicensed() && ! was && onUnlocked) onUnlocked();
+        return gate->isLicensed();
+    }
     const Book& getBook() const noexcept { return book; }
     void setQuestion (const juce::String& q) { search.setText (q, true); rebuild(); }
     int numResults() const { return (int) shown.size(); }
@@ -235,7 +262,7 @@ public:
         const bool recent = turned != nullptr && juce::Time::getMillisecondCounter() - turnedAt < 30000;
         if (search.isEmpty()) { if (recent) showKnob(); else if (current.title.isEmpty() || knobShown) select (1); }
     }
-    void close() { setVisible (false); if (onClose) onClose(); }
+    void close() { licencePage.setVisible (false); setVisible (false); if (onClose) onClose(); }
 
     void resized() override
     {
@@ -247,6 +274,7 @@ public:
         auto bottom = r.removeFromBottom (32);
         r.removeFromBottom (10);
         copyKey.setBounds (bottom.removeFromLeft (130));
+        if (gate != nullptr) { licenceKey.setBounds (bottom.removeFromRight (96)); bottom.removeFromRight (12); }
         hintArea = bottom.withTrimmedLeft (14);
         auto left = r.removeFromLeft (290);
         search.setBounds (left.removeFromTop (32));
@@ -257,6 +285,7 @@ public:
         r.removeFromLeft (18);
         pageArea = r;
         pageView.setBounds (r.reduced (4, 8));
+        licencePage.setBounds (getLocalBounds().reduced (16, 14).withTrimmedTop (40).withTrimmedBottom (42));
         layoutList();
         layoutPage();
     }
@@ -327,6 +356,62 @@ private:
         Panel& owner;
         juce::String text;
         std::function<void()> onClick;
+    };
+
+    // Betan och licensen. PASTE läser urklipp, så att det fungerar även när DAW:en behåller tangentbordet.
+    struct LicencePage : juce::Component, private juce::Timer
+    {
+        explicit LicencePage (Panel& p) : owner (p), paste (p)
+        {
+            setOpaque (true);
+            paste.text = "PASTE LICENCE";
+            paste.onClick = [this] { owner.enterLicence (juce::SystemClipboard::getTextFromClipboard()); };
+            addAndMakeVisible (paste);
+        }
+        void visibilityChanged() override { resized(); if (isVisible()) startTimer (2000); else stopTimer(); }
+        // Upplåst i en annan av maskinerna? Då följer den här med.
+        void timerCallback() override
+        {
+            if (owner.gate->isLicensed() || ! owner.gate->refresh()) return;
+            message.clear(); resized(); repaint();
+            if (owner.onUnlocked) owner.onUnlocked();
+        }
+        void resized() override
+        {
+            paste.setVisible (owner.gate != nullptr && ! owner.gate->isLicensed());
+            paste.setBounds (24, juce::jmin (getHeight() - 74, 176), 150, 34);
+        }
+        void paint (juce::Graphics& g) override
+        {
+            const auto& st = owner.style;
+            const auto& gate = *owner.gate;
+            g.fillAll (st.page);
+            g.setColour (st.line.withAlpha (0.35f));
+            g.drawRoundedRectangle (getLocalBounds().toFloat().reduced (0.5f), 4.0f, 1.0f);
+            auto r = getLocalBounds().reduced (24, 20).withWidth (juce::jmin (getWidth() - 48, 640));
+            g.setColour (st.text);
+            g.setFont (st.head (20.0f));
+            const juce::String end (falk::license::lastDayLong), what = owner.product;
+            g.drawText (gate.isLicensed() ? "LICENSED" : gate.betaEnded() ? "THE BETA HAS ENDED" : "FREE BETA", r.removeFromTop (30), juce::Justification::centredLeft, false);
+            r.removeFromTop (6);
+            juce::String s;
+            if (gate.isLicensed())      s = "This copy is licensed to " + gate.owner() + ". Thank you!";
+            else if (gate.betaEnded())  s = "The beta worked until " + end + ". Your projects and settings are safe, but " + what
+                                            + (owner.proc.acceptsMidi() ? " is silent" : " lets the sound through untouched") + " until you enter a licence.";
+            else                        s = "This beta works until " + end + ". After that your projects still open with every setting in place, but " + what
+                                            + (owner.proc.acceptsMidi() ? " is silent" : " lets the sound through untouched") + " until you enter a licence.";
+            if (! gate.isLicensed())    s << "\n\nHave a licence? Copy it and press PASTE LICENCE. One licence can open several machines, and no internet is needed.";
+            g.setFont (st.body (16.0f));
+            g.drawFittedText (s, r.removeFromTop (116), juce::Justification::topLeft, 6, 1.0f);
+            const int under = paste.isVisible() ? paste.getBottom() + 10 : 96;
+            g.setFont (st.label (14.0f));
+            g.drawFittedText (message.isNotEmpty() ? message : juce::String (gate.isLicensed() ? "" : "Licences: falkinstruments.com"),
+                              24, under, r.getWidth(), 36, juce::Justification::topLeft, 2, 1.0f);
+        }
+        void mouseDown (const juce::MouseEvent&) override {}
+        Panel& owner;
+        Key paste;
+        juce::String message;
     };
 
     // Vänster: ämnen (eller sökträffar) i den svarta displayen.
@@ -401,11 +486,13 @@ private:
     Book book;
     Style style;
     juce::String product;
+    falk::license::Gate* gate;
     juce::TextEditor search;
     List list { *this };
     Page page { *this };
     juce::Viewport listView, pageView;
-    Key copyKey { *this }, closeKey { *this };
+    Key copyKey { *this }, closeKey { *this }, licenceKey { *this };
+    LicencePage licencePage { *this };
     juce::Rectangle<int> titleArea, hintArea, listArea, pageArea;
     std::vector<Topic> shown;      // det som listan visar (plats 0 = senaste ratten när sökrutan är tom)
     Topic current;

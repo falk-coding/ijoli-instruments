@@ -11,6 +11,7 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    falk::license::useTestClock();
     if (argc < 2) { std::cerr << "ange filnamn" << std::endl; return 1; }
     if (juce::String (argv[1]) == "--test") return plugintest::run();
     const auto file = juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]);

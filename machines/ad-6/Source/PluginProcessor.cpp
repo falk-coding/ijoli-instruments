@@ -255,6 +255,7 @@ SamplePtr Ad6Processor::getSample (int v) const
 //==============================================================================
 void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
+    const falk::license::Silence whenEnded { licence, buffer, midi };
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
     buffer.clear();

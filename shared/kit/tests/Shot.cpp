@@ -1,5 +1,6 @@
 // Tester och skärmdumpar, lika för alla nya maskiner.
 // Kör: <Shot> --test [--quick] | --levels | --wav <mapp> | <fil.png> [--2x] [--help[=fråga]] [--preset N] [noter ...]
+#include "license/Tests.h"
 #include "kit/Panel.h"
 #include "kit/Dsp.h"
 #include <juce_audio_formats/juce_audio_formats.h>
@@ -172,6 +173,10 @@ int run (bool quick)
         std::unique_ptr<juce::AudioProcessorEditor> ed (b.createEditor());
         const auto bad = falk::guide::verify (dynamic_cast<Editor&> (*ed).getPanel().getGuide(), b);
         check (bad.isEmpty(), u ("hjälpsidan: ") + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
+    }
+    {
+        const auto bad = falk::license::verifyBeta<Machine> (juce::String (product().name).toLowerCase());
+        check (bad.isEmpty(), "beta och licens: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
     look();
 
@@ -447,6 +452,7 @@ void wav (const juce::File& f, const juce::AudioBuffer<float>& b, double sr)
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    falk::license::useTestClock();
     juce::StringArray args; for (int i = 1; i < argc; ++i) args.add (juce::String::fromUTF8 (argv[i]));
     if (args.isEmpty()) return 1;
     if (args[0] == "--test") return run (args.contains ("--quick"));

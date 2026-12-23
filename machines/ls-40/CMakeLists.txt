@@ -11,6 +11,7 @@ project(ls40 VERSION 0.3.2 LANGUAGES C CXX)
 # Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
 get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
 include_directories(${FALK_SHARED})
+include(${FALK_SHARED}/license/license.cmake)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -105,6 +106,7 @@ target_compile_definitions(ls40 PUBLIC
 target_link_libraries(ls40
     PRIVATE
         ls40Assets
+        falk_license
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags
@@ -126,6 +128,7 @@ if(FALK_TESTS)
     target_link_libraries(Ls40Shot
         PRIVATE
             ls40Assets
+            falk_license
             juce::juce_audio_utils
         PUBLIC
             juce::juce_recommended_config_flags

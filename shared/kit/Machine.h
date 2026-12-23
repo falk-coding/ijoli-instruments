@@ -1,6 +1,7 @@
 #pragma once
 // Pluginlagret, lika för alla maskiner: parametrar, presets, sparat läge, egna presets.
 #include "Product.h"
+#include "license/License.h"
 
 namespace falk::lab
 {
@@ -47,6 +48,7 @@ public:
     Range dragRange() const;          // DAW:ens loop, eller antalet takter i valet "dragBars"
 
     std::unique_ptr<Engine> engine;
+    falk::license::Gate licence { product().name };   // betans slutdatum
     juce::AudioProcessorValueTreeState apvts;
 
 private:

@@ -11,6 +11,7 @@ project(mdl4 VERSION 0.5.2 LANGUAGES C CXX)
 # Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
 get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
 include_directories(${FALK_SHARED})
+include(${FALK_SHARED}/license/license.cmake)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -103,6 +104,7 @@ target_compile_definitions(mdl4 PUBLIC
 target_link_libraries(mdl4
     PRIVATE
         mdl4Assets
+        falk_license
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags
@@ -124,6 +126,7 @@ if(FALK_TESTS)
     target_link_libraries(Mdl4Shot
         PRIVATE
             mdl4Assets
+            falk_license
             juce::juce_audio_utils
         PUBLIC
             juce::juce_recommended_config_flags

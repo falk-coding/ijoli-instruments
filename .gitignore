@@ -10,3 +10,6 @@ preview.png
 *.wav
 in/
 pluginval*
+
+# Hemliga nycklar
+*.pem

@@ -1469,6 +1469,7 @@ Ad6Editor::Ad6Editor (Ad6Processor& p) : AudioProcessorEditor (&p), processor (p
     setSize (baseWidth, baseHeight);
     setOpaque (true);
     clock = std::make_unique<falk::look::Clock> (*this, [this] (bool visible) { return tick (visible); });
+    if (processor.licence.locked()) { logoButton->onClick(); guide->showLicence (true); }
 }
 
 // Hjälpsidan bakom Falk-loggan.
@@ -1478,6 +1479,7 @@ void Ad6Editor::buildGuide()
     auto text = [] (const char* d, int n) { return juce::String::fromUTF8 (d, n); };
     falk::guide::Setup setup { "AD-6", AD6_VERSION, text (Ad6Assets::guide_txt, Ad6Assets::guide_txtSize), text (Ad6Assets::together_txt, Ad6Assets::together_txtSize),
                                text (Ad6Assets::controls_txt, Ad6Assets::controls_txtSize), {}, {} };
+    setup.licence = &processor.licence;
     setup.presetName = [this] { const auto u = processor.getUserKitName(); return u.isNotEmpty() ? u : processor.getProgramName (processor.getCurrentProgram()); };
     setup.extra = [this]
     {
@@ -1502,6 +1504,7 @@ void Ad6Editor::buildGuide()
     guide = std::make_unique<falk::guide::Panel> (processor, std::move (setup), std::move (style));
     logoButton = std::make_unique<falk::guide::LogoButton> (colours::text);
     guide->onClose = [this] { logoButton->setOpen (false); };
+    guide->onUnlocked = [this] { background.invalidate(); repaint(); };
     logoButton->onClick = [this]
     {
         if (guide->isVisible()) { guide->close(); return; }
@@ -1549,7 +1552,7 @@ void Ad6Editor::paintBackground (juce::Graphics& g, float pixelScale)
     unit (voicesH + unitGap, seqH);
 
     // Produktnamn uppe till vänster, Falk-monogrammet uppe till höger. Versionen svagt nere i hörnet.
-    drawBrandHeader (g, juce::Rectangle<float> ((float) earW + 28.0f, 16.0f, 400.0f, 44.0f), "AD-6", "ANALOG DRUM MACHINE");
+    drawBrandHeader (g, juce::Rectangle<float> ((float) earW + 28.0f, 16.0f, 400.0f, 44.0f), "AD-6", processor.licence.tagline ("ANALOG DRUM MACHINE"));
     drawLogo (g, { (float) (earW + innerW) - 28.0f, 14.0f }, 36.0f);
     g.setFont (panelFont (9.0f, false));
     g.setColour (colours::dimText.withAlpha (0.5f));

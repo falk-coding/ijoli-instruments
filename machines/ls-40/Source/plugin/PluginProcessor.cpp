@@ -40,6 +40,7 @@ void Ls40Processor::applyMidiControls (float base)
 
 void Ls40Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
+    const falk::license::Silence whenEnded { licence, buffer, midi };
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     buffer.clear();

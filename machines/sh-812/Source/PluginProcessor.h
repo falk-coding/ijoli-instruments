@@ -1,5 +1,6 @@
 #pragma once
 
+#include "license/License.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "Parameters.h"
 #include "Presets.h"
@@ -40,6 +41,7 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    falk::license::Gate licence { "sh-812" };   // betans slutdatum
     juce::AudioProcessorValueTreeState apvts;
 
     // Lås-fritt klaviatur-tillstånd som GUI:t visar och spelar på.

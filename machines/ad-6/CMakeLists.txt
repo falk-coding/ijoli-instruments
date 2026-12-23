@@ -11,6 +11,7 @@ project(AD6 VERSION 1.3.1 LANGUAGES C CXX)
 # Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
 get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
 include_directories(${FALK_SHARED})
+include(${FALK_SHARED}/license/license.cmake)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -88,6 +89,7 @@ target_compile_definitions(AD6 PUBLIC ${AD6_DEFINES})
 target_link_libraries(AD6
     PRIVATE
         Ad6Assets
+        falk_license
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags
@@ -102,6 +104,7 @@ if(FALK_TESTS)
     target_link_libraries(Ad6Tests
         PRIVATE
             Ad6Assets
+            falk_license
             juce::juce_audio_utils
         PUBLIC
             juce::juce_recommended_config_flags

@@ -11,6 +11,7 @@ project(SH812 VERSION 2.3.3 LANGUAGES C CXX)
 # Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
 get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
 include_directories(${FALK_SHARED})
+include(${FALK_SHARED}/license/license.cmake)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -94,6 +95,7 @@ target_compile_definitions(SH812 PUBLIC ${SH812_DEFINES})
 target_link_libraries(SH812
     PRIVATE
         Sh812Assets
+        falk_license
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -110,6 +112,7 @@ if(FALK_TESTS)
     target_link_libraries(Sh812Tests
         PRIVATE
             Sh812Assets
+            falk_license
             juce::juce_audio_utils
             juce::juce_dsp
         PUBLIC

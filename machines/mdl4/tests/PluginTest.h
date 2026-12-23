@@ -1,5 +1,6 @@
 #pragma once
 // Tester av pluginlagret (körs med <Shot> --test): sparat läge, egna presets, MIDI-export av låten.
+#include "license/Tests.h"
 #include "../Source/plugin/PluginProcessor.h"
 #include "guide/GuidePanel.h"
 #include "../Source/ui/Editor.h"
@@ -130,6 +131,10 @@ inline int run()
         }
     }
 
+    {
+        const auto bad = falk::license::verifyBeta<Mdl4Processor> ("mdl4");
+        check (bad.isEmpty(), "beta och licens: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
+    }
     look();
 
     // sparat läge

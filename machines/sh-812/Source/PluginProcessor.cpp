@@ -333,6 +333,7 @@ void Sh812Processor::runSequencer (int numSamples, juce::MidiBuffer& toEngine, j
 //==============================================================================
 void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
+    const falk::license::Silence whenEnded { licence, buffer, midi };
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
     const int numChannels = buffer.getNumChannels();

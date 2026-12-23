@@ -1,5 +1,6 @@
 #pragma once
 
+#include "license/License.h"
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "Parameters.h"
 #include "Pattern.h"
@@ -38,6 +39,7 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    falk::license::Gate licence { "ad-6" };   // betans slutdatum
     juce::AudioProcessorValueTreeState apvts;
 
     //==============================================================================

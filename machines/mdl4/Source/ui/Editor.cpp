@@ -67,11 +67,13 @@ Panel::Panel (Mdl4Processor& p)
         auto text = [] (const char* d, int n) { return juce::String::fromUTF8 (d, n); };
         falk::guide::Setup setup { "mdl4", MDL4_VERSION, text (Mdl4Assets::guide_txt, Mdl4Assets::guide_txtSize), text (Mdl4Assets::together_txt, Mdl4Assets::together_txtSize),
                                    text (Mdl4Assets::controls_txt, Mdl4Assets::controls_txtSize), [this] { return proc.getPresetName(); }, {} };
+        setup.licence = &proc.licence;
         falk::guide::Style style { theme::plate, theme::silk, theme::silkDim, theme::silkDim, theme::dispGlass, theme::dispOn, theme::knobBody, theme::knobMark,
                                    [] (float h) { return theme::labelFont (h, false); }, [] (float h) { return theme::labelFont (h, true); }, theme::headFont, theme::monoFont };
         guide = std::make_unique<falk::guide::Panel> (proc, std::move (setup), std::move (style));
         logoBtn = std::make_unique<falk::guide::LogoButton> (theme::silk);
         guide->onClose = [this] { logoBtn->setOpen (false); pageChanged(); };
+        guide->onUnlocked = [this] { pageChanged(); };
         logoBtn->onClick = [this]
         {
             if (guide->isVisible()) { guide->close(); return; }
@@ -85,6 +87,7 @@ Panel::Panel (Mdl4Processor& p)
     }
 
     setSize ((int) L.refW, (int) L.refH);
+    if (proc.licence.locked()) { logoBtn->onClick(); guide->showLicence (true); }
 }
 
 Panel::~Panel() = default;
@@ -245,7 +248,7 @@ void Panel::paintPrint (juce::Graphics& g)
     }
     // produktnamn (Eurostile-stil) och undertitel – båda spärras till samma bredd, vänsterkanterna i liv
     {
-        const juce::String name ("MDL4"), sub ("GENERATIVE AMBIENT");
+        const juce::String name ("MDL4"), sub (proc.licence.tagline ("GENERATIVE AMBIENT"));
         auto nameFont = theme::brandFont (26.0f);
         auto subFont = theme::labelFont (10.0f, false).withExtraKerningFactor (0.0f);
         const float nameW0 = juce::GlyphArrangement::getStringWidth (nameFont, name);

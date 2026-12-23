@@ -2,6 +2,7 @@
 //   Ad6Tests [--wav-dir DIR] [--screenshot FILE]
 //   AD6_LOOK=1 kör bara utseendet (och skärmdumparna).
 //   AD6_PART=K/N kör var N:te kit från K (0..N-1); övriga tester körs bara i del 0.
+#include "license/Tests.h"
 #include "../Source/PluginProcessor.h"
 #include "../Source/PluginEditor.h"
 #include "music/Arrangement.h"
@@ -1628,6 +1629,7 @@ void screenshot (const juce::File& file)
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    falk::license::useTestClock();
     juce::File wavDir, shot;
     for (int i = 1; i + 1 < argc; ++i)
     {
@@ -1661,6 +1663,7 @@ int main (int argc, char** argv)
         testState();
         testSamples();
         testGuide();
+    for (const auto& b : falk::license::verifyBeta<Ad6Processor> ("ad-6")) check (false, "beta och licens: " + b);
         testLook();
     }
     if (shot != juce::File())
