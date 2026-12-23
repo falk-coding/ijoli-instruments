@@ -69,9 +69,9 @@ harmonics           ▲
 | **Sub N Div** | Subharmonic divider: the oscillator's frequency ÷ 1–16 |
 | **Sub N** | Subharmonic level (0 = off) |
 
-**Subharmonics (SUBHARMONIC / Sub 1–3)** are framed inside each oscillator. They follow their oscillator's pitch, waveform and PW exactly. ÷2 = one octave down, ÷3 = a fifth below that, ÷4 = two octaves down, ÷5, ÷6 … give ever darker, stranger tones. Try OSC 1 with Sub 1 Div = 3 and Sub 1 = 50 %.
+**Subharmonics (Sub 1–3)** have their own section, one pair per oscillator. Each pair follows its oscillator's pitch, waveform and PW exactly. ÷2 = one octave down, ÷3 = a fifth below that, ÷4 = two octaves down, ÷5, ÷6 … give ever darker, stranger tones. Try OSC 1 with Sub 1 Div = 3 and Sub 1 = 50 %.
 
-### Mixer (NIVÅER)
+### Mixer
 Levels for **OSC 1–3**, **Sub Oct** (a classic square one octave below OSC 1) and **Noise**.
 
 ### Filter (VCF)

@@ -4,8 +4,8 @@ osc1Octave|OCTAVE|VCO 1-3|Moves the whole synth up or down in octaves.
 osc?Semi|SEMI|VCO 1-3|Interval to VCO 1. +7 = a fifth, 12 = an octave.
 osc?Fine|FINE|VCO 1-3|A small detune against VCO 1. A little makes the sound fat.
 osc?PW|PW|VCO 1-3|Pulse width. Only heard with Square. Away from 50 % = thinner and more nasal.
-osc?SubDiv|SUB DIV|VCO 1-3|Divides the pitch by 1 to 16. 2 = one octave down, 3 = an octave and a fifth down.
-mixSubh?|SUB 1-3|VCO 1-3|How loud the subharmonic is. 0 = off.
+osc?SubDiv|SUB DIV|SUBHARMONICS|Divides the pitch by 1 to 16. 2 = one octave down, 3 = an octave and a fifth down.
+mixSubh?|SUB 1-3|SUBHARMONICS|How loud the subharmonic is. 0 = off.
 mixOsc?|OSC 1-3|MIXER|How loud each oscillator is.
 mixSub|SUB OCT|MIXER|A square wave one octave below VCO 1. Adds weight to a bass.
 mixNoise|NOISE|MIXER|Noise. Good for wind, breath and drums.

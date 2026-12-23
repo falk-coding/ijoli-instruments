@@ -90,6 +90,7 @@ public:
              juce::Colour colour, bool isChoice);
 
     void resized() override;
+    int knobLimit = 1000;
 
 private:
     juce::Label label;
@@ -114,12 +115,12 @@ public:
     void resized() override;
     void setHeaderNote (const juce::String& n) { if (n != note) { note = n; repaint(); } }
     // Rattarna från och med index `first` får en egen, djupare ficka med en liten rubrik (t.ex. undertonen).
-    void setGroup (int first, const juce::String& caption) { groupFirst = first; groupCaption = caption; }
+    void setKnobLimit (int size);                                     // mindre rattar = mer luft i täta rader
+    void setPairs() { pairs = true; }                                 // kontrollerna hör ihop två och två
 
 private:
-    int groupFirst = -1;
+    bool pairs = false;
     float depth = 0.07f;
-    juce::String groupCaption;
     juce::String title, note;
     juce::Colour colour;
     std::vector<std::unique_ptr<Control>> controls;

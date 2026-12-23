@@ -158,7 +158,7 @@ void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool, 
 {
     // Väljare = liten försänkt bärnstensdisplay.
     falk::look::drawGlass (g, juce::Rectangle<float> ((float) width, (float) height).reduced (2.5f), true);
-    if (width >= 56)   // smala väljare: ingen pil, så att texten får plats
+    if (width >= 62)   // smala väljare: ingen pil, så att texten får plats
     {
         juce::Path arrow;
         const float ax = (float) width - 10.0f, ay = (float) height * 0.5f;
@@ -170,7 +170,7 @@ void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool, 
 
 void LookAndFeel::positionComboBoxText (juce::ComboBox& box, juce::Label& label)
 {
-    const bool narrow = box.getWidth() < 56;
+    const bool narrow = box.getWidth() < 62;
     label.setBounds (narrow ? 2 : 5, 1, box.getWidth() - (narrow ? 4 : 19), box.getHeight() - 2);
     label.setJustificationType (narrow ? juce::Justification::centred : juce::Justification::centredLeft);
     label.setFont (getComboBoxFont (box));
@@ -315,7 +315,7 @@ void Control::resized()
 
     if (slider != nullptr)
     {
-        const int size = std::min (r.getWidth(), r.getHeight());
+        const int size = std::min ({ r.getWidth(), r.getHeight(), knobLimit });
         slider->setBounds (r.withSizeKeepingCentre (size, size));
     }
     else if (combo != nullptr)
@@ -348,30 +348,39 @@ void Section::paintStatic (juce::Graphics& g)
     const auto r = getLocalBounds().toFloat().reduced (4.0f, 3.0f).withTrimmedBottom (1.0f);
     drawModule (g, r, title, depth, depth > 0.1f ? 0.2f : 0.14f);
 
-    // Grupp (undertonen): en egen, djupare ficka med en liten rubrik ovanför.
-    if (groupFirst >= 0 && groupFirst < (int) controls.size())
-    {
-        const auto span = controls[(size_t) groupFirst]->getBounds().getUnion (controls.back()->getBounds()).toFloat();
-        const auto box = juce::Rectangle<float>::leftTopRightBottom (span.getX() - 1.0f, 36.0f, std::min (span.getRight() + 2.0f, r.getRight() - 3.0f), r.getBottom() - 3.0f);
-        falk::look::drawRecess (g, box, 3.0f, 0.16f, 0.14f);
-        g.setFont (panelFont (9.0f).withExtraKerningFactor (0.06f));
-        g.setColour (colours::text);
-        g.drawText (groupCaption, box.withY (26.0f).withHeight (10.0f), juce::Justification::centred, false);
-    }
+    // Paren skiljs åt av en tunn, graverad skåra.
+    if (pairs)
+        for (size_t i = 2; i < controls.size(); i += 2)
+        {
+            const float x = 0.5f * (float) (controls[i - 1]->getRight() + controls[i]->getX());
+            g.setColour (juce::Colours::black.withAlpha (0.38f));
+            g.fillRect (x - 1.0f, r.getY() + 32.0f, 1.0f, r.getHeight() - 42.0f);
+            g.setColour (juce::Colours::white.withAlpha (0.10f));
+            g.fillRect (x, r.getY() + 32.0f, 1.0f, r.getHeight() - 42.0f);
+        }
 }
 
 void Section::resized()
 {
     auto r = getLocalBounds().reduced (8, 6);
     r.removeFromTop (22);
-    if (groupFirst >= 0)
-        r.removeFromTop (9);   // plats för gruppens rubrik under sektionsrubriken
     if (controls.empty())
         return;
 
-    const int w = r.getWidth() / (int) controls.size();
+    constexpr int pairGap = 12;
+    const int n = (int) controls.size(), w = (r.getWidth() - (pairs ? (n / 2 - 1) * pairGap : 0)) / n;
+    for (int i = 0; i < n; ++i)
+    {
+        if (pairs && i > 0 && i % 2 == 0)
+            r.removeFromLeft (pairGap);
+        controls[(size_t) i]->setBounds (r.removeFromLeft (w));
+    }
+}
+
+void Section::setKnobLimit (int size)
+{
     for (auto& c : controls)
-        c->setBounds (r.removeFromLeft (w));
+        c->knobLimit = size;
 }
 } // namespace sh812::ui
 
@@ -390,25 +399,27 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
     osc1.add (s, pid::osc1Wave, "Wave", true);
     osc1.add (s, pid::osc1Octave, "Octave");
     osc1.add (s, pid::osc1PW, "PW");
-    osc1.add (s, pid::osc1SubDiv, "Sub 1 Div");
-    osc1.add (s, pid::mixSubh1, "Sub 1");
-    osc1.setGroup (3, "SUBHARMONIC 1");
 
     osc2.add (s, pid::osc2Wave, "Wave", true);
     osc2.add (s, pid::osc2Semi, "Semi");
     osc2.add (s, pid::osc2Fine, "Fine");
     osc2.add (s, pid::osc2PW, "PW");
-    osc2.add (s, pid::osc2SubDiv, "Sub 2 Div");
-    osc2.add (s, pid::mixSubh2, "Sub 2");
-    osc2.setGroup (4, "SUBHARMONIC 2");
 
     osc3.add (s, pid::osc3Wave, "Wave", true);
     osc3.add (s, pid::osc3Semi, "Semi");
     osc3.add (s, pid::osc3Fine, "Fine");
     osc3.add (s, pid::osc3PW, "PW");
-    osc3.add (s, pid::osc3SubDiv, "Sub 3 Div");
-    osc3.add (s, pid::mixSubh3, "Sub 3");
-    osc3.setGroup (4, "SUBHARMONIC 3");
+
+    // Undertonerna i en egen modul: ett par (delning + nivå) per oscillator.
+    subs.add (s, pid::osc1SubDiv, "Sub 1 Div");
+    subs.add (s, pid::mixSubh1, "Sub 1");
+    subs.add (s, pid::osc2SubDiv, "Sub 2 Div");
+    subs.add (s, pid::mixSubh2, "Sub 2");
+    subs.add (s, pid::osc3SubDiv, "Sub 3 Div");
+    subs.add (s, pid::mixSubh3, "Sub 3");
+    subs.setPairs();
+    for (auto* c : { &osc1, &osc2, &osc3, &subs })
+        c->setKnobLimit (52);
 
     mixer.add (s, pid::mixOsc1, "Osc 1");
     mixer.add (s, pid::mixOsc2, "Osc 2");
@@ -478,7 +489,7 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
             content.addChildComponent (c);
     }
 
-    for (auto* c : std::initializer_list<juce::Component*> { &osc1, &osc2, &osc3, &mixer, &filter, &filterEnv, &ampEnv,
+    for (auto* c : std::initializer_list<juce::Component*> { &osc1, &osc2, &osc3, &subs, &mixer, &filter, &filterEnv, &ampEnv,
                                                              &lfo, &voice, &fx, &output })
         content.addAndMakeVisible (c);
 
@@ -718,30 +729,24 @@ void Sh812Editor::resized()
     modToggle.setBounds (header.removeFromRight (94).reduced (0, 8));
 
     const int rowH = r.getHeight() / 4;
-    const int unit = r.getWidth() / 16;   // 16 kolumner totalt per rad
 
-    auto row1 = r.removeFromTop (rowH);
+    // Varje rad delas efter antal kontroller, i signalens ordning: toner, mixer och filter, kurvor, utgång.
+    auto place = [&r, rowH] (std::initializer_list<std::pair<sh812::ui::Section*, int>> sections)
     {
-        // Bredd efter antal rattar: OSC 1 (5), OSC 2 (6), OSC 3 (6), Nivåer (5).
-        const int w = row1.getWidth();
-        osc1.setBounds (row1.removeFromLeft (w * 5 / 22));
-        osc2.setBounds (row1.removeFromLeft (w * 6 / 22));
-        osc3.setBounds (row1.removeFromLeft (w * 6 / 22));
-        mixer.setBounds (row1);
-    }
-
-    auto row2 = r.removeFromTop (rowH);
-    filter.setBounds (row2.removeFromLeft (unit * 11));
-    filterEnv.setBounds (row2);
-
-    auto row3 = r.removeFromTop (rowH);
-    ampEnv.setBounds (row3.removeFromLeft (unit * 7));
-    lfo.setBounds (row3);
-
-    auto row4 = r;
-    voice.setBounds (row4.removeFromLeft (unit * 15 / 2));
-    fx.setBounds (row4.removeFromLeft (unit * 13 / 2));
-    output.setBounds (row4);
+        auto row = r.removeFromTop (rowH);
+        int left = 0;
+        for (auto& x : sections)
+            left += x.second;
+        for (auto& x : sections)
+        {
+            x.first->setBounds (row.removeFromLeft (row.getWidth() * x.second / left));
+            left -= x.second;
+        }
+    };
+    place ({ { &osc1, 13 }, { &osc2, 16 }, { &osc3, 16 }, { &subs, 25 } });
+    place ({ { &mixer, 5 }, { &filter, 9 } });
+    place ({ { &filterEnv, 4 }, { &ampEnv, 5 }, { &lfo, 6 } });
+    place ({ { &voice, 15 }, { &fx, 13 }, { &output, 4 } });
 
     // --- Sekvenser- och klaviaturenheterna under
     int y = synthH;

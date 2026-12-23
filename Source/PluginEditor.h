@@ -65,6 +65,7 @@ private:
     sh812::ui::Section osc1 { "VCO 1", sh812::ui::colours::accent };
     sh812::ui::Section osc2 { "VCO 2", sh812::ui::colours::accent };
     sh812::ui::Section osc3 { "VCO 3", sh812::ui::colours::accent };
+    sh812::ui::Section subs { "SUBHARMONICS", sh812::ui::colours::accent };
     sh812::ui::Section mixer { "MIXER", sh812::ui::colours::accent };
     sh812::ui::Section filter { "VCF", sh812::ui::colours::accent2 };
     sh812::ui::Section filterEnv { "FILTER ENV", sh812::ui::colours::accent2 };

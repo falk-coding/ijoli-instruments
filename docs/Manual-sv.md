@@ -67,7 +67,7 @@ toner               ▲
 | **Sub N Div** | Undertonens delare: oscillatorns frekvens ÷ 1–16 |
 | **Sub N** | Undertonens nivå (0 = av) |
 
-**Undertoner (Sub 1–3)** ligger inramade i varje oscillator. De följer sin oscillators tonhöjd, vågform och PW exakt. ÷2 = en oktav ner, ÷3 = en kvint under det, ÷4 = två oktaver ner, ÷5, ÷6 … ger allt mörkare, mer sällsamma klanger. Prova OSC 1 med Sub 1 Div = 3 och Sub 1 = 50 %.
+**Undertoner (Sub 1–3)** har en egen sektion, ett par per oscillator. Varje par följer sin oscillators tonhöjd, vågform och PW exakt. ÷2 = en oktav ner, ÷3 = en kvint under det, ÷4 = två oktaver ner, ÷5, ÷6 … ger allt mörkare, mer sällsamma klanger. Prova OSC 1 med Sub 1 Div = 3 och Sub 1 = 50 %.
 
 ### Mixer
 Volym för **OSC 1–3**, **Sub Oct** (en klassisk fyrkant en oktav under OSC 1) och **Noise** (brus).
