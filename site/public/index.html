@@ -87,7 +87,7 @@ const start=(e,at)=>{if(cur!==e){off();if(cur){cur.querySelectorAll('.l').forEac
  const go=()=>{if(at!=null)au.currentTime=at;};if(au.readyState)go();else au.addEventListener('loadedmetadata',go,{once:true});
  au.play().then(()=>{e.classList.add('on');e.querySelector('button').innerHTML=stop;}).catch(()=>{off();e.querySelector('time').textContent='Could not play';});tick();};
 const tick=()=>{paint();if(cur&&!au.paused)requestAnimationFrame(tick);};
-au.onplaying=tick;au.onended=()=>{const l=[...document.querySelectorAll('.all .clip')],n=l[l.indexOf(cur)+1],go=l.includes(cur)&&n;off();au.currentTime=0;paint();if(go)start(n);};
+au.onplaying=tick;au.onended=()=>{const g=cur&&cur.closest('.all,.cl'),l=g?[...g.querySelectorAll('.clip')]:[],n=l[l.indexOf(cur)+1],go=l.includes(cur)&&n;off();au.currentTime=0;paint();if(go)start(n);};
 $('#main').addEventListener('click',e=>{const c=e.target.closest('.clip');if(!c)return;const st=e.target.closest('.st');
  if(st){const r=st.getBoundingClientRect();start(c,Math.max(0,(e.clientX-r.left)/r.width)*c.dataset.s);}
  else if(e.target.closest('button'))cur===c&&!au.paused?off():start(c);});
