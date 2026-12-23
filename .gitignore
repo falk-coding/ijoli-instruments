@@ -1,0 +1,10 @@
+build/
+out/
+ut/
+.DS_Store
+*.user
+.vscode/
+.idea/
+__pycache__/
+preview.png
+*.wav
