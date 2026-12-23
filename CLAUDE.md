@@ -11,7 +11,7 @@
 | `ci/`, `packaging/` | Byggskript, Install All |
 
 **Läs `machines/<maskin>/CLAUDE.md` innan du ändrar en maskin** (KL-27, VO-84, FX-1: `shared/kit/README.md`).
-Repot skapades 2026-12-23 ur ad-6, sh-812, mdl4 och ls-40 (historiken är med, gamla commit-nummer gäller). De gamla repona används inte längre, men äldre releaser ligger kvar där.
+Repot skapades 2026-12-23 ur ad-6, sh-812, mdl4 och ls-40 (historiken är med, gamla commit-nummer gäller). De gamla repona används inte längre (Hans raderar dem när allt är testat).
 
 ## Användaren
 Hans: tekniskt kunnig men inte utvecklare. Svara på svenska, kort och skumbart (ADHD), komplett lösning direkt, dumpa inte kod.
@@ -36,7 +36,7 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 ## CI och release (`.github/workflows/build.yml`)
 - Push till main: bara Linux, bara de maskiner som ändrats (`shared/` eller `ci/` ändrat = alla). Bara text: `[skip ci]`.
 - **Release:** höj `VERSION` i maskinens CMakeLists.txt, commit som börjar med `Release ad-6: ...` eller `Release ad-6, mdl4: ...`. Taggen blir `ad-6-v1.2.1`. En version som redan är släppt stoppas.
-- Run workflow: valda maskiner på alla system, med eller utan release.
+- Run workflow: valda maskiner på alla system, och release av dem som anges i rutan `release`.
 - Varje sådan körning gör också `falk-instruments-all-mac` och `-windows` (Install All) av senaste bygget av varje maskin. Byggena sparas i 90 dagar; har något gått ut, kör Run workflow för den maskinen.
 
 ## Utseende (godkänt av Hans 2026-12-22)

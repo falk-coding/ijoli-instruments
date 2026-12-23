@@ -14,9 +14,8 @@ on:
         description: "Maskiner: all, eller t.ex. ad-6, mdl4"
         default: all
       release:
-        description: "Skapa även en release per maskin"
-        type: boolean
-        default: false
+        description: "Släpp dessa: tomt = inga, all, eller t.ex. ad-6"
+        default: ""
 
 permissions:
   contents: write
@@ -90,8 +89,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Release per maskin (taggen blir t.ex. ad-6-v1.2.1)
-        if: needs.plan.outputs.release == 'true'
-        run: bash ci/release.sh '${{ needs.plan.outputs.full }}'
+        if: needs.plan.outputs.release != '[]'
+        run: bash ci/release.sh '${{ needs.plan.outputs.release }}'
       - name: Alla maskiner i en fil per system (senaste bygget av varje)
         run: bash ci/pack.sh
       - uses: actions/upload-artifact@v4
