@@ -1,0 +1,28 @@
+l*src|SOUND|LAYERS|Which sound the layer plays. Use the arrows, or load your own file (USER).
+l*lvl|LEVEL|LAYERS|How loud the layer is.
+l*dist|DISTANCE|LAYERS|How far away the layer is. Far = darker, quieter and more room.
+l*tone|TONE|LAYERS|Dark on the left, neutral in the middle, thin and bright on the right.
+l*pitch|PITCH|LAYERS|Transposes the layer in semitones.
+l*fine|FINE|LAYERS|Tunes the layer in cents, so that it sits in key.
+l*str|STRETCH|LAYERS|How slowly the sound is played through. High = almost standing still.
+l*pan|DIRECTION|LAYERS|Left or right. Move the numbered dot on the map to change it.
+l*on|ON|LAYERS|Turns the layer on or off.
+size|SIZE|SPACE|How long the room rings, 3 to 24 seconds.
+dark|DARKNESS|SPACE|Takes away the top of the room.
+mix|SPACE MIX|SPACE|How much of the shared room you hear.
+hold|HOLD|SPACE|Freezes the room, so that it keeps sounding.
+breath|BREATH|ATMOSPHERE|Slow swells in the layers, as if they were breathing.
+coexist|COEXIST|ATMOSPHERE|Loud layers push the others down, so that they make room for each other.
+mystery|MYSTERY|ATMOSPHERE|Short fragments that pass by in the distance.
+weather|WEATHER|ATMOSPHERE|Tape hiss, crackle and wobble.
+drone|DRONE|ATMOSPHERE|A deep tone that follows the lowest note.
+droneTone|DRONE TONE|ATMOSPHERE|Dark or bright drone.
+attack|ATTACK|ATMOSPHERE|How slowly each note fades in.
+release|RELEASE|ATMOSPHERE|How long each note rings after you let go.
+far|FAR|MASTER|Moves all layers away from you. The mod wheel raises it.
+time|TIME|MASTER|Stretches all layers at once.
+seed|SEED|MASTER|The dice. Each number gives its own variation, and the same number always gives the same result.
+cutoff|CUTOFF|MASTER|Low-pass filter on the whole sound. Fully open it does nothing at all.
+reso|RESONANCE|MASTER|Emphasises the sound right at the cutoff. Heard when CUTOFF is turned down.
+vol|VOLUME|MASTER|The main level.
+arrForm|SONG FORM|CHORDS PAGE|Shapes the sound as a song while the DAW plays: intro, build, main, break, drop, outro. Same bars in all four machines.

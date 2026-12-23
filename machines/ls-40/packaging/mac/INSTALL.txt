@@ -1,0 +1,31 @@
+LS-40 (Falk Instruments) – installing on Mac
+===========================================
+
+1. Double-click "Install.command".
+   The first time, macOS says it can't be opened → right-click the file → Open → Open.
+   (Or: System Settings → Privacy & Security → "Open Anyway".)
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → LS-40.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
+
+Manual install:
+1. Copy LS-40.vst3 to ~/Library/Audio/Plug-Ins/VST3/
+   and LS-40.component to ~/Library/Audio/Plug-Ins/Components/
+2. In Terminal:
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/LS-40.vst3 ~/Library/Audio/Plug-Ins/Components/LS-40.component
+3. Restart your DAW.
+
+The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
+
+How to play:
+- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
+- LS-40 is an instrument: it is silent until you play MIDI notes (keyboard or a clip).
+  Every note transposes all layers (C4 = original pitch). Chords work. ATTACK / RELEASE shape each note.
+- TONE per layer makes it darker or brighter so the layers blend. PITCH and FINE tune a layer so it sits in key.
+- Four layers: pick a built-in sound with the arrows or press LOAD to use your own
+  audio file (WAV, AIFF, FLAC, MP3, up to 60 seconds, stored inside your project).
+- DISTANCE pushes a layer far away: darker, quieter, deeper into the shared space.
+  You can also drag the numbered dots on the map.
+- HOLD freezes the space. MYSTERY sends distant fragments. COEXIST lets layers make room for each other.
+- SEED: same seed = same result when bouncing and playing back.
+- Separate outputs: each layer can have its own stereo output next to Main.
+- Presets: 59 landscapes in the plugin's program list.

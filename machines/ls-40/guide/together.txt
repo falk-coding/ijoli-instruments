@@ -1,0 +1,92 @@
+= ALL FOUR TOGETHER
+# Who does what
+tags: overview roles family machines plugins synth together ihop tillsammans maskinerna vilken alla fyra ad-6 sh-812 mdl4 ls-40
+Four machines, one track. Each has its own job, so they rarely fight for the same space.
+- **AD-6** the drums. Kick, hats, claps and the rumble between the kicks.
+- **SH-812** the played parts. Bass, arpeggios, stabs, leads and chords.
+- **mdl4** the harmony bed. A drone, a slow pad and soft bells made from the chords you hold.
+- **LS-40** the place. Distant sound landscapes behind everything else.
+
+Start with AD-6 and SH-812 for a club track. Start with mdl4 and LS-40 for ambient. Add the others when something is missing, not before.
+
+# A whole track in ten minutes
+tags: song arrangement track start recipe form locators intro break drop låt arrangemang bygga hel låt snabbt workflow
+All four know the same song form, so their intros, breaks and drops land on the same bars.
+1. Set the DAW tempo, and put the locators (loop start and end) around the whole track. 128 bars is a good start.
+2. **AD-6:** pick a kit in the Song category. Set **Form** to Classic in the song box, then drag **DRAG ALL TO DAW** to the sequencer.
+3. **mdl4:** open **CHORDS**. Choose key, mode, song form Classic and length DAW LOCATORS. Drag the whole song in. You get chords, bass, pulse and a map of the sections.
+4. **LS-40:** copy the chord clip from mdl4 to its track and set the song form to Classic on its CHORDS page. Keep it low in the mix.
+5. **SH-812:** copy the bass clip from mdl4 to its track, or hold one key and use its own sequencer with **Form** Classic.
+6. Play from the start. Mute what you do not miss.
+
+The rule: same locators and same form in every machine. Then everything lines up.
+
+# Same chords in every machine
+tags: chords harmony key scale progression bass follow ackord tonart harmonik följd samma
+SH-812, mdl4 and LS-40 use the same list of chord progressions and the same rules for when chords change.
+- **Easiest:** make the chords once on the CHORDS page in mdl4 or LS-40, then copy that clip to the other tracks.
+- **With the SH-812 sequencer:** hold only the root note. Set **Progression**, **Scale** and **Change** to the same progression, mode and bars per chord as in mdl4.
+- Use the same song form everywhere. With a form on, every section starts again from the first chord.
+
+AD-6 has no chords, but its kick has a pitch. Set the kick **Tune** so that it fits the key. At 0 the kick rings close to G1.
+
+# Low end: one boss at a time
+tags: bass sub mud muddy rumble kick low lowend mix drone bas grötigt mullrigt botten mudrig
+Four machines can all make bass. Let one of them own the lowest octave.
+- **Rumble on in AD-6:** the rumble is the bass line. Keep the SH-812 above it: **Sub Oct** at 0, or play an octave higher.
+- **SH-812 plays the bass:** turn the AD-6 rumble down to 0.
+- **mdl4:** turn **SUB** in DRONE down when there is a kick. Turn it up in ambient tracks without drums.
+- **LS-40:** turn **DRONE** down, or DRONE TONE up, when the others are playing bass.
+
+In breaks you can swap: when the kick is gone, let the mdl4 drone take over the bottom.
+
+# Let the kick breathe through
+tags: sidechain duck ducking pump pumping compressor space kick pumpa plats
+- In AD-6, set the kick **Out** to Own. The kick gets its own output in the DAW.
+- Put a compressor with sidechain on the mdl4 and LS-40 tracks, and feed it from the kick. A few dB is enough.
+- Without a compressor: in SH-812, open **MOD** and set LFO 2 to Saw with **Sync** 1/4. Then route LFO 2 to Volume in one of the MOD slots.
+- AD-6 already does this inside its rumble with **Duck**.
+
+# Put them at different distances
+tags: mix depth space reverb wide front back djup rum reverb avstånd plats
+Depth makes four machines sound like one track.
+- **Close:** AD-6 kick and SH-812 bass. No reverb.
+- **Middle:** hats, claps, stabs and arpeggios. A little delay or reverb.
+- **Far:** mdl4. More **REVERB** and **DARKNESS**.
+- **Horizon:** LS-40. Turn up **FAR** and keep the volume low. You should notice it when it is muted, not when it plays.
+
+Fewer bright sounds is usually the fix when a mix feels crowded. Lower **BRIGHT** in mdl4 or **Cutoff** in SH-812 first.
+
+# Pairs that work well
+tags: combine recipe ideas inspiration tips combination ideer kombinera kombination
+- **AD-6 + SH-812:** hypnotic techno. Turn on **Polyrhythm** in SH-812 and give one AD-6 sound an odd length such as 7 steps.
+- **mdl4 + LS-40:** pure ambient. Same chord clip on both, STRETCH and EVOLVE high, no drums.
+- **AD-6 + mdl4:** dub techno. A Dub kit, short chords in mdl4 and lots of **ECHO**.
+- **SH-812 + LS-40:** film mood. One slow lead in front of a landscape.
+
+# Breaks and drops that hit
+tags: break drop buildup tension arrangement energy fill uppbyggnad spänning break
+With a song form on, all four follow the break by themselves.
+- **AD-6** goes silent, then a snare roll builds up and stops just before the drop.
+- **SH-812** plays sparser and lower, and its rolls build at the end.
+- **mdl4** swaps sub and pulse for space and field sounds.
+- **LS-40** comes closer and gets stranger.
+
+To make the drop bigger, take something away in the last bar before it. Do not add more.
+Classic and Hypnotic have 32-bar breaks. Short has 16. The last 8 bars are always the build-up.
+
+# Use the machines in Ableton Live
+tags: ableton live daw setup install rescan find outputs automation configure drag installera hittar inte spår utgångar
+Find them: Browser, **Plug-Ins**, VST3, Falk Instruments. Missing? Open Settings, Plug-Ins, turn on the VST3 system folders, hold Alt/Option and click **Rescan**.
+- **Drag a whole song:** drop it on an empty spot in the Arrangement. Every part gets its own MIDI track.
+- **Separate outputs:** make an audio track, choose the machine's track in **Audio From**, choose the output in the menu below, and set Monitor to In.
+- **Automate a knob:** open the device in Live, click **Configure** and move the knob on the panel. It then shows up in Live.
+- **Song length:** if a machine does not find your loop, set the number of bars on its panel instead.
+- **SH-812 playing another synth:** turn on MIDI OUT in SH-812. On the other track, choose the SH-812 track in **MIDI From**, then SH-812 in the menu below, and set Monitor to In.
+
+# Use the MIDI map of the song
+tags: sections markers reason track map midi sektioner karta markörer
+When you drag a song with a form, you also get a track called **Sections**. It makes no music. It has one note where each part starts:
+- C intro, D build, E main, F break, G build-up, A drop, B outro.
+
+Use it as a map when you arrange. Leave it muted or without an instrument.
