@@ -30,7 +30,7 @@ jobs:
       full: ${{ steps.p.outputs.full }}
       release: ${{ steps.p.outputs.release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - id: p
         run: bash ci/plan.sh
@@ -48,7 +48,7 @@ jobs:
     strategy: { matrix: { m: "${{ fromJSON(needs.plan.outputs.linux) }}" }, fail-fast: false }
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           sudo apt-get update -q
           sudo apt-get install -y -q ninja-build libasound2-dev libfreetype-dev libfontconfig1-dev \
@@ -63,9 +63,9 @@ jobs:
     # Intel-Mac: GitHub har kapacitetsbrist på arm64-Macar (nov 2026). Xcode bygger ändå universal-binär. Finns till 2027, byt då till macos-15/26.
     runs-on: macos-15-intel
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash ci/mac.sh ${{ matrix.m }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: "${{ matrix.m }}-mac", path: "ut/${{ matrix.m }}-mac.zip", retention-days: 90 }
 
   windows:
@@ -75,10 +75,10 @@ jobs:
     strategy: { matrix: { m: "${{ fromJSON(needs.plan.outputs.full) }}" }, fail-fast: false }
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash ci/windows.sh ${{ matrix.m }}
         shell: bash
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: "${{ matrix.m }}-windows", path: "ut/${{ matrix.m }}-windows.zip", retention-days: 90 }
 
   publish:
@@ -87,13 +87,13 @@ jobs:
     runs-on: ubuntu-24.04
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Release per maskin (taggen blir t.ex. ad-6-v1.2.1)
         if: needs.plan.outputs.release != '[]'
         run: bash ci/release.sh '${{ needs.plan.outputs.release }}'
       - name: Alla maskiner i en fil per system (senaste bygget av varje)
         run: bash ci/pack.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: falk-instruments-all-mac, path: ut/all/falk-instruments-all-mac.zip, retention-days: 90 }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: falk-instruments-all-windows, path: ut/all/falk-instruments-all-windows.zip, retention-days: 90 }
