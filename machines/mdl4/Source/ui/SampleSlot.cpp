@@ -44,6 +44,7 @@ void SampleSlot::loadFile (const juce::File& f)
 {
     juce::String err;
     if (! proc.getSamples().load (slot, f, err)) { message = err.toUpperCase(); startTimer (2500); }
+    else proc.projectChanged();
     refresh();
     repaint();
 }
@@ -52,7 +53,7 @@ void SampleSlot::mouseUp (const juce::MouseEvent& e)
 {
     const auto p = e.position;
     if (srcAtt != nullptr && srcArea().contains (p)) { srcAtt->setValueAsCompleteGesture (srcOn ? 0.0f : 1.0f); return; }
-    if (proc.getSamples().hasSample (slot) && clearArea().contains (p)) { proc.getSamples().clear (slot); refresh(); return; }
+    if (proc.getSamples().hasSample (slot) && clearArea().contains (p)) { proc.getSamples().clear (slot); proc.projectChanged(); refresh(); return; }
     if (loadArea().contains (p) || lcdArea().contains (p))
     {
         chooser = std::make_unique<juce::FileChooser> ("Load sample", juce::File::getSpecialLocation (juce::File::userMusicDirectory), mdl4::SampleSlots::wildcard());

@@ -27,6 +27,9 @@ bool SampleSlots::decode (int slot, const juce::String& name, juce::MemoryBlock 
     buf->l.assign (tmp.getReadPointer (0), tmp.getReadPointer (0) + total);
     if (tmp.getNumChannels() > 1) buf->r.assign (tmp.getReadPointer (1), tmp.getReadPointer (1) + total);
 
+    for (auto* c : { &buf->l, &buf->r })   // trasiga flyttalsfiler: NaN skulle fastna i filtren
+        for (auto& v : *c) if (! std::isfinite (v)) v = 0.0f;
+
     // normalisera försiktigt så att svaga inspelningar hörs (max +12 dB, topp -1 dBFS)
     float peak = 0.0f;
     for (float v : buf->l) peak = juce::jmax (peak, std::abs (v));

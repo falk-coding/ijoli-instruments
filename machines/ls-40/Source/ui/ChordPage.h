@@ -26,7 +26,7 @@ private:
     // det som sparas/dras: 0..6 = ackord, 7..15 = fabriksföljder, 16 = egen följd, 17 = hela låten
     static constexpr int kProg = 7, kOwn = kProg + falk::harm::numProgressions, kSong = kOwn + 1, kProgTiles = falk::harm::numProgressions + 1;
     int selected = 0;
-    juce::String seen;           // senast ritade värden utifrån
+    juce::String seen, seenChoices;           // senast ritade värden utifrån
     bool dragStarted = false;
     std::unique_ptr<juce::FileChooser> chooser;
 

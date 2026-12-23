@@ -151,8 +151,12 @@ juce::File Ad6Processor::writeMidiExport (double fromPpq, double toPpq, uint32_t
 {
     const auto host = getHostInfo();
     auto settings = currentSettings();
-    settings.arrStart = fromPpq;   // dragningen: låtformen sträcks över just det dragna området
-    settings.arrEnd = toPpq;
+    // Låtformen sträcks över det dragna området. Dras bara en bit av låten mellan DAW:ens markörer följer den låtens form, som i uppspelningen.
+    if (settings.arrEnd <= settings.arrStart || fromPpq < settings.arrStart - 1.0e-6 || toPpq > settings.arrEnd + 1.0e-6)
+    {
+        settings.arrStart = fromPpq;
+        settings.arrEnd = toPpq;
+    }
     const auto midi = seq::renderMidiFile (bank.slot[(size_t) getSelectedSlot()], settings, fromPpq, toPpq, voiceMask,
                                            host.bpm, host.timeSigNum, host.timeSigDen, oneTrack, sectionMap.load());
     auto dir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("AD-6");
@@ -284,17 +288,31 @@ void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
     bpm = juce::jlimit (20.0, 999.0, bpm);
     hostBpm = bpm;
 
-    // MIDI First: spelar klippet ett ljud som sekvensern också spelar vilar hela sekvensern, så att det inte låter dubbelt.
-    // Ljud som är avstängda i sekvensern (enskilt dragna) krockar inte. Medan man spelar in räknas det inte: då är det tangenter.
-    // Vilan ligger kvar till nästa uppspelning och släpper om ett helt varv spelats utan klipp.
-    if (! playing && hostWasPlaying && ! clipHeard) resting = false;
-    if (playing && ! hostWasPlaying) clipHeard = false;
-    if (playing && ! recording && params.midiFirst->load() > 0.5f)
+    // MIDI First: spelar klippet ett ljud som sekvensern också spelar vilar hela sekvensern från den takten och framåt,
+    // så att det inte låter dubbelt. Före klippet spelar den som vanligt, varje gång. Ljud som är avstängda i sekvensern
+    // (enskilt dragna) krockar inte. Under inspelning börjar vilan inte: då är det tangenter (AU berättar inte om inspelning).
+    // Släpper när en uppspelning gått förbi klippets plats utan noter. Kollas även vid start: alla DAW:ar kör inte block i stopp.
+    const auto settings = currentSettings();
+    if (! playing || ! hostWasPlaying)
+    {
+        if (passedClip && ! clipHeard) resting = false;
+        passedClip = clipHeard = false;
+    }
+    if (playing && ppq.hasValue() && params.midiFirst->load() > 0.5f)
+    {
         for (const auto meta : midi)
             if (const auto m = meta.getMessage(); m.isNoteOn())
                 for (int v = 0; v < dsp::numVoices; ++v)
-                    if (voiceInfo[(size_t) v].midiNote == m.getNoteNumber() && params.voice[(size_t) v].seq->load() > 0.5f)
+                    if (voiceInfo[(size_t) v].midiNote == m.getNoteNumber() && params.voice[(size_t) v].seq->load() > 0.5f
+                        && (resting.load() || ! recording))
+                    {
+                        const double at = *ppq + meta.samplePosition * bpm / 60.0 / sampleRate;
+                        const double bar = std::floor (at / settings.barPpq + 1.0e-6) * settings.barPpq;
+                        restFrom = resting.load() ? juce::jmin (restFrom, bar) : bar;
                         resting = clipHeard = true;
+                    }
+        if (resting.load() && *ppq >= restFrom) passedClip = true;
+    }
 
     // Sekvensern.
     if (playing && ppq.hasValue())
@@ -304,12 +322,15 @@ void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
         const double end = start + numSamples * ppqPerSample;
         const bool continuous = hostWasPlaying && std::abs (start - expectedNextPpq) < 1.0e-3;
         // Kant i kant med förra blocket: ett slag precis på gränsen spelas varken dubbelt eller tappas.
-        const double genStart = continuous ? expectedNextPpq : start;
+        // Vid start och hopp: ett sampel tillbaka, för DAW:en kan rapportera en position en hårsmån efter slaget.
+        const double genStart = continuous ? expectedNextPpq : start - ppqPerSample;
         expectedNextPpq = end;
 
         hits.clear();
-        if (! isResting())
-            seq::generate (getPattern(), currentSettings(), genStart, end, 0xFFFFFFFFu, hits);
+        seq::generate (getPattern(), settings, genStart, end, 0xFFFFFFFFu, hits);
+        if (isResting())   // slagen som hör till takterna före klippet är kvar, även de som ligger mellan stegen
+            hits.erase (std::remove_if (hits.begin(), hits.end(), [this] (const seq::Hit& h)
+                                        { return (h.grid > -1.0e17 ? h.grid : h.ppq) >= restFrom - 1.0e-6; }), hits.end());
         for (const auto& h : hits)
             events.push_back ({ juce::jlimit (0, numSamples - 1, (int) std::floor ((h.ppq - start) / ppqPerSample)),
                                 h.voice, h.velocity, h.locks });
@@ -560,7 +581,6 @@ void Ad6Processor::getStateInformation (juce::MemoryBlock& destData)
     state.appendChild (bank.toTree(), nullptr);
     state.setProperty ("userKit", userKitName, nullptr);
     state.setProperty ("sectionMap", sectionMap.load(), nullptr);
-    state.setProperty ("resting", resting.load(), nullptr);
     // Sample-lagren: sökväg + inbäddad ljuddata (projektet fungerar på en annan dator).
     state.removeChild (state.getChildWithName ("Samples"), nullptr);
     state.appendChild (samplesToTree(), nullptr);
@@ -584,7 +604,7 @@ void Ad6Processor::setStateInformation (const void* data, int sizeInBytes)
             tree.removeChild (bt, nullptr);
             userKitName = tree.getProperty ("userKit", "").toString();
             sectionMap = (bool) tree.getProperty ("sectionMap", false);
-            resting = (bool) tree.getProperty ("resting", false);
+            resting = false;   // sparas inte: klippet hörs direkt igen, och ett kopierat instrument utan klipp ska spela
             // Projekt från före v1.3: MIDI First av, så att de låter precis som när de sparades.
             if (! tree.getChildWithProperty ("id", pid::midiFirst).isValid())
             {

@@ -52,7 +52,7 @@ ClipPtr speak (const juce::String& text, int role, float dramaAmount)
     const std::lock_guard<std::mutex> lock (one);
     auto c = std::make_shared<Clip>();
     short* pcm = nullptr; int rate = 0, words[64], nw = 0;
-    const int n = text.isEmpty() ? 0 : speechRender (text.toRawUTF8(), role, dramaAmount, &pcm, &rate, words, 64, &nw);
+    const int n = text.isEmpty() ? 0 : speechRender (vo::safeForSpeech (text).toRawUTF8(), role, dramaAmount, &pcm, &rate, words, 64, &nw);
     if (n <= 0) return c;
     c->rate = rate;
     int a = 0, b = n;
@@ -231,6 +231,8 @@ protected:
     {
         float buf[32] {};
         const bool rev = v[reverse] > 0.5f, two = v[dbl] > 0.001f;
+        if (two && ! wasDouble) for (auto& p : plays) if (p.note >= 0) p.low.start (p.r.time);      // oktaven går in där rösten är
+        wasDouble = two;
         const float up = 1.0f - std::exp (-1.0f / (float) (sr * 0.0015)), dn = std::exp (-1.0f / (float) (sr * 0.004));
         const double slice = stutterBeats[(int) v[stutter]] * 60.0 / tp.bpm * sr;
         const float wob = v[wobble] * v[wobble], base = std::pow (2.0f, v[pitch] / 12.0f);
@@ -387,7 +389,7 @@ private:
 
     std::array<Play, 12> plays; int word[kLines] {};
     TapeEcho echoLine; Room room; Guard guard; Smooth sm[6]; Svf filt[2], tone[4], bump[1]; OnePole chest, crackle; DcBlock dc; Tanh sat; Delay comb; Rng rng { 84 };
-    float level = 0, air = 0, cut = 20000, res = 0, ph1 = 0, ph2 = 0, ring = 0, ringHz = 98, pop = 0; bool wasPlaying = false;
+    float level = 0, air = 0, cut = 20000, res = 0, ph1 = 0, ph2 = 0, ring = 0, ringHz = 98, pop = 0; bool wasPlaying = false, wasDouble = false;
 };
 
 //==============================================================================
@@ -460,7 +462,7 @@ public:
         const int i = juce::jlimit (0, kLines - 1, (int) (((float) e.y - 5.0f) / rowHeight()));
         const float x = (float) (getWidth() - e.x);
         if (x < 36) eng.setLine (i, vo::writeLine ((int) mc.value (genre), rnd), eng.getRole (i));
-        else if (x < 60) eng.audition (i);
+        else if (x < 60) { eng.audition (i); tick(); return; }
         else if (x < 140) eng.setLine (i, eng.getLine (i), eng.getRole (i) + (e.mods.isRightButtonDown() ? -1 : 1));
         else
         {
@@ -469,6 +471,7 @@ public:
             editor.setBounds (row (i).reduced (34.0f, 1.0f).withTrimmedRight (110.0f).toNearestInt());
             editor.setText (eng.getLine (i), false); editor.setVisible (true); editor.grabKeyboardFocus();
         }
+        if (editing < 0) mc.projectChanged();
         tick();
     }
     void newScript()
@@ -482,13 +485,14 @@ public:
             used.add (s.substring (0, 12));
             eng.setLine (i, s, rnd.nextInt (kSpeechVoices));
         }
+        mc.projectChanged();
     }
 private:
     Machine& mc; Speaker& eng; juce::TextEditor editor; juce::Random rnd { juce::Time::currentTimeMillis() };
     int editing = -1, speaking = 0, prog = 0, shownRev = -1, shownAll = -1;
     float rowHeight() const { return ((float) getHeight() - 10.0f) / (float) kLines; }
     juce::Rectangle<float> row (int i) const { return { 2.0f, 5.0f + rowHeight() * (float) i, (float) getWidth() - 4.0f, rowHeight() }; }
-    void finish() { if (editing >= 0) { const int i = editing; editing = -1; if (editor.getText() != eng.getLine (i)) eng.setLine (i, editor.getText(), eng.getRole (i)); editor.setVisible (false); } }
+    void finish() { if (editing >= 0) { const int i = editing; editing = -1; if (editor.getText() != eng.getLine (i)) { eng.setLine (i, editor.getText(), eng.getRole (i)); mc.projectChanged(); } editor.setVisible (false); } }
     void textEditorReturnKeyPressed (juce::TextEditor&) override { finish(); }
     void textEditorEscapeKeyPressed (juce::TextEditor&) override { editing = -1; editor.setVisible (false); }
     void textEditorFocusLost (juce::TextEditor&) override { finish(); }

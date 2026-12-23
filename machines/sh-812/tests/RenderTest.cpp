@@ -507,6 +507,146 @@ void testSequencer()
     std::cout << "  " << live.size() << " toner i 8 takter, export = uppspelning" << std::endl;
 }
 
+// Kantfall runt sekvenseraren: MIDI OUT, avstängning, panik, dragning flera gånger, sparat läge, tempobyten.
+void testSequencerEdges()
+{
+    TestPlayHead ph;
+    int sounding[128] {};
+    auto fresh = [&] (const char* preset)
+    {
+        std::fill (std::begin (sounding), std::end (sounding), 0);
+        auto p = std::make_unique<Sh812Processor>();
+        for (int i = 0; i < p->getNumPrograms(); ++i)
+            if (p->getProgramName (i).contains (preset)) p->setCurrentProgram (i);
+        p->setPlayHead (&ph);
+        p->setRateAndBufferSizeDetails (48000.0, 256);
+        p->prepareToPlay (48000.0, 256);
+        p->apvts.getParameter (sh812::pid::seqMidiOut)->setValueNotifyingHost (1.0f);
+        ph.ppq = 0.0; ph.bpm = 120.0; ph.playing = true;
+        return p;
+    };
+    juce::AudioBuffer<float> buffer (2, 256);
+    auto run = [&] (Sh812Processor& p, int blocks, const juce::MidiBuffer& in = {}, bool bypassed = false)
+    {
+        int ons = 0;
+        for (int b = 0; b < blocks; ++b)
+        {
+            juce::MidiBuffer midi;
+            if (b == 0) midi = in;
+            buffer.clear();
+            if (bypassed) p.processBlockBypassed (buffer, midi); else p.processBlock (buffer, midi);
+            for (const auto meta : midi)
+            {
+                const auto m = meta.getMessage();
+                if (m.isNoteOn()) { ++ons; ++sounding[m.getNoteNumber()]; }
+                if (m.isNoteOff()) sounding[m.getNoteNumber()] = 0;
+            }
+            if (ph.playing) ph.ppq += 256 * ph.bpm / 60.0 / 48000.0;
+        }
+        return ons;
+    };
+    auto hanging = [&] { int n = 0; for (int x : sounding) n += x > 0; return n; };
+    auto on = [] (std::vector<int> notes) { juce::MidiBuffer m; for (int n : notes) m.addEvent (juce::MidiMessage::noteOn (1, n, 0.9f), 0); return m; };
+    auto off = [] (std::vector<int> notes) { juce::MidiBuffer m; for (int n : notes) m.addEvent (juce::MidiMessage::noteOff (1, n), 0); return m; };
+    auto set = [] (Sh812Processor& p, const char* id, float v) { auto* q = p.apvts.getParameter (id); q->setValueNotifyingHost (q->convertTo0to1 (v)); };
+
+    // MIDI OUT: inget hänger när sekvenseraren stängs av mitt i en ton
+    for (int k = 0; k < 12; ++k)
+    {
+        auto p = fresh ("Odd Seven Acid");
+        run (*p, 20 + k, on ({ 45 }));
+        p->sequencerExported();
+        run (*p, 4);
+        check (hanging() == 0, "MIDI OUT hänger efter avstängning");
+    }
+    // Förbikopplad: tyst, inget hänger, och den hållna tonen spelar igen efteråt. Släppt under tiden = tyst efteråt.
+    for (bool release : { false, true })
+    {
+        auto p = fresh ("Odd Seven Acid");
+        run (*p, 40, on ({ 45 }));
+        run (*p, 40, release ? off ({ 45 }) : juce::MidiBuffer {}, true);
+        check (hanging() == 0 && buffer.getMagnitude (0, 256) == 0.0f, "förbikopplad: hängande ton eller ljud");
+        if (release) ph.playing = false;
+        const int n = run (*p, 400);
+        check (release ? n == 0 : n > 4, "förbikopplad: " + juce::String (n) + " toner efteråt");
+    }
+    // Panik
+    {
+        auto p = fresh ("Odd Seven Acid");
+        ph.playing = false;
+        run (*p, 40, on ({ 45 }));
+        juce::MidiBuffer m; m.addEvent (juce::MidiMessage::allNotesOff (1), 0);
+        run (*p, 1, m);
+        check (run (*p, 400) == 0 && hanging() == 0, "All Notes Off stoppar inte sekvenseraren");
+    }
+    // Dra, låt klippet spela, dra igen: samma klipp. Även efter spara och öppna.
+    {
+        auto p = fresh ("Five Over Four Arp");
+        run (*p, 10, on ({ 57, 60, 64 }));
+        auto read = [&] (Sh812Processor& x) { juce::String s; for (const auto& n : readMidiFile (x.writeMidiExport (0.0, 32.0, "edge.mid"), 0.0)) s << n.note << " "; return s; };
+        const auto first = read (*p);
+        p->sequencerExported();
+        run (*p, 4, off ({ 57, 60, 64 }));
+        run (*p, 4, on ({ 84 })); run (*p, 4, off ({ 84 }));
+        check (first.isNotEmpty() && read (*p) == first, "andra dragningen ger andra toner");
+        juce::MemoryBlock mb; p->getStateInformation (mb);
+        Sh812Processor q; q.setStateInformation (mb.getData(), (int) mb.getSize());
+        check (read (q) == first, "dragning efter omstart ger andra toner");
+        // egen förinställning sparad efter dragningen: sekvenseraren är på
+        const auto file = p->saveUserPreset ("AD-HOC edge test");
+        if (file.existsAsFile())
+        {
+            Sh812Processor r;
+            const auto copy = file.getSiblingFile ("AD-HOC copy" + file.getFileExtension());
+            check (file.copyFileTo (copy) && r.loadUserPreset (copy) && r.getUserPresetName() == "AD-HOC copy", "omdöpt förinställning visar det gamla namnet");
+            copy.deleteFile();
+            check (r.loadUserPreset (file) && (int) r.apvts.getRawParameterValue (sh812::pid::seqMode)->load() != 0, "förinställning sparad efter dragning får sekvenseraren avstängd");
+            file.deleteFile();
+        }
+    }
+    // Tempobyte mitt i ett block: inget steg tappas
+    {
+        auto p = fresh ("Odd Seven Acid");
+        set (*p, sh812::pid::seqLatch, 1.0f);
+        auto count = [&] (bool jumps)
+        {
+            p->prepareToPlay (48000.0, 256); ph.ppq = 0.0; ph.bpm = 120.0; ph.playing = true;
+            int n = run (*p, 1, on ({ 45 }));
+            juce::Random r (4);
+            while (ph.ppq < 64.0)
+            {
+                const double before = ph.ppq;
+                n += run (*p, 1);
+                if (jumps && r.nextInt (20) == 0) { ph.ppq = before + 256 * (ph.bpm + 40.0) / 60.0 / 48000.0; }
+            }
+            run (*p, 1, off ({ 45 }));
+            return n;
+        };
+        const int a = count (false), b = count (true);
+        check (std::abs (a - b) <= 1, "tempobyten i blocket: " + juce::String (b) + " toner i stället för " + juce::String (a));
+    }
+    // Div-spår i Polyrytm: slaget på taktens början finns alltid i exporten
+    {
+        auto p = fresh ("Odd Seven Acid");
+        auto st = p->currentSeqSettings();
+        st.mode = sh812::seq::Mode::poly; st.stepPpq = 1.0 / 3.0;
+        for (auto& l : st.lanes) l.on = false;
+        auto& l = st.lanes[0]; l.on = true; l.type = 1; l.pulses = 5; l.steps = 1; l.pitch = 0;
+        sh812::seq::Chord c; c.count = 1; c.notes[0] = 60;
+        int missing = 0;
+        for (int bar = 0; bar < 1000; bar += 5)
+        {
+            const double from = bar * 4.0;
+            bool hit = false;
+            const auto f = sh812::seq::renderMidiFile (p->getPattern(), st, c, from, from + 4.0, 120.0, 4, 4, false);
+            for (auto* e : *f.getTrack (0)) hit = hit || (e->message.isNoteOn() && e->message.getTimeStamp() == 0.0);
+            missing += hit ? 0 : 1;
+        }
+        check (missing == 0, "Div 5: " + juce::String (missing) + " av 200 takter saknar första slaget");
+    }
+    std::cout << "Sekvenserarens kantfall:\n  klart" << std::endl;
+}
+
 void testPolyrhythm()
 {
     std::cout << "Polyrytm:" << std::endl;
@@ -1533,6 +1673,7 @@ int main (int argc, char** argv)
     testSongMode();
     testArrangement();
     testMeet();
+    testSequencerEdges();
     testChords();
     testModulation();
     testGuide();

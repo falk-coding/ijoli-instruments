@@ -343,7 +343,7 @@ bool VoiceStrip::refresh()
 MidiDragSource::MidiDragSource (Ad6Processor& p, uint32_t m, Kind k) : processor (p), mask (m), kind (k)
 {
     setMouseCursor (juce::MouseCursor::DraggingHandCursor);
-    setTooltip (kind == Kind::clip   ? "Drag all sounds as one clip. Drop it on the AD-6 track. The sequencer then stops playing."
+    setTooltip (kind == Kind::clip   ? "Drag all sounds as one clip. Drop it on the AD-6 track. With MIDI first on, the sequencer rests while the clip plays."
               : kind == Kind::tracks ? "Drag all sounds as one track each. Drop them on an empty area, below your tracks. The sequencer then stops playing."
                                      : "Drag this sound to its own MIDI track. The sequencer then stops playing it.");
 }
@@ -419,9 +419,12 @@ void MidiDragSource::mouseDrag (const juce::MouseEvent& e)
     auto* proc = &processor;
     const auto m = mask;
     juce::Component::SafePointer<MidiDragSource> safe (this);
-    juce::DragAndDropContainer::performExternalDragDropOfFiles ({ file.getFullPathName() }, false, this, [proc, safe, m]
+    juce::DragAndDropContainer::performExternalDragDropOfFiles ({ file.getFullPathName() }, false, this, [proc, safe, m, oneClip = kind == Kind::clip]
     {
-        proc->voicesExported (m);
+        // Släppt på vårt eget fönster = ångrat. Ett klipp till AD-6-spåret med MIDI First på: sekvensern vilar av sig själv när klippet spelar.
+        const bool cancelled = safe != nullptr && safe->getTopLevelComponent()->getScreenBounds().contains (juce::Desktop::getMousePosition());
+        if (! cancelled && ! (oneClip && proc->isMidiFirst()))
+            proc->voicesExported (m);
         if (safe != nullptr)
         {
             safe->dragging = false;
@@ -708,7 +711,9 @@ void StepGrid::mouseDown (const juce::MouseEvent& e)
     if (! wasOn)
     {
         paintValue = true;
-        pat.clearStep (dragVoice, dragStep);
+        // Dubbelklick: första klicket släckte slaget. Tänd det igen med sina värden kvar.
+        if (e.getNumberOfClicks() < 2)
+            pat.clearStep (dragVoice, dragStep);
         pat.on[vi][si] = true;
         markDirty (processor);
         repaint();
@@ -790,7 +795,11 @@ bool StepGrid::refresh()
     const auto s = processor.currentSettings();
     int hash = processor.getSelectedSlot() * 7919 + s.chainLen;
     for (int v = 0; v < dsp::numVoices; ++v)
+    {
         hash = hash * 31 + s.length[(size_t) v] * 2 + (s.enabled[(size_t) v] ? 1 : 0);
+        if (mode == EditMode::lock)   // olåsta steg visar rattens värde
+            hash = hash * 31 + juce::roundToInt (lockTarget (v)->getValue() * 1000.0f);
+    }
     const int prog = processor.programChangeCounter.load();
     const auto play = playSteps();
     if (hash != lastHash || prog != lastProgram)
@@ -877,13 +886,7 @@ SeqPanel::SeqPanel (Ad6Processor& p)
     }
     rangeMode.onChange = [this] { dragAll.repaint(); };
 
-    auto& st = processor.apvts.state;
-    if (! st.hasProperty ("exportRange")) st.setProperty ("exportRange", 1, nullptr);
-    if (! st.hasProperty ("exportFrom"))  st.setProperty ("exportFrom", 1, nullptr);
-    if (! st.hasProperty ("exportTo"))    st.setProperty ("exportTo", 5, nullptr);
-    rangeMode.getSelectedIdAsValue().referTo (st.getPropertyAsValue ("exportRange", nullptr));
-    fromBar.getValueObject().referTo (st.getPropertyAsValue ("exportFrom", nullptr));
-    toBar.getValueObject().referTo (st.getPropertyAsValue ("exportTo", nullptr));
+    bindRange();
 
     for (auto* l : { &fromLabel, &toLabel })
     {
@@ -1391,6 +1394,18 @@ void SeqPanel::resized()
     dragAll.setBounds (right);
 }
 
+// Kopplar längdvalet till projektet. Görs om när ett sparat läge laddats: då är trädet ett nytt.
+void SeqPanel::bindRange()
+{
+    auto& st = processor.apvts.state;
+    if (! st.hasProperty ("exportRange")) st.setProperty ("exportRange", 1, nullptr);
+    if (! st.hasProperty ("exportFrom"))  st.setProperty ("exportFrom", 1, nullptr);
+    if (! st.hasProperty ("exportTo"))    st.setProperty ("exportTo", 5, nullptr);
+    rangeMode.getSelectedIdAsValue().referTo (st.getPropertyAsValue ("exportRange", nullptr));
+    fromBar.getValueObject().referTo (st.getPropertyAsValue ("exportFrom", nullptr));
+    toBar.getValueObject().referTo (st.getPropertyAsValue ("exportTo", nullptr));
+}
+
 bool SeqPanel::refresh()
 {
     const bool moving = grid.refresh();
@@ -1398,6 +1413,7 @@ bool SeqPanel::refresh()
     if (const int prog = processor.programChangeCounter.load(); prog != lastProgram)
     {
         lastProgram = prog;
+        bindRange();
         showCurrentKit();
     }
     const auto range = computeRange();

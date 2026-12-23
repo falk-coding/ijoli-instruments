@@ -18,7 +18,9 @@ public:
     void reset() override;
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     using AudioProcessor::processBlock;
+    using AudioProcessor::processBlockBypassed;
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
@@ -27,7 +29,7 @@ public:
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return true; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 3.0; }
+    double getTailLengthSeconds() const override { return 10.0; }
 
     int getNumPrograms() override;
     int getCurrentProgram() override { return currentProgram; }
@@ -122,6 +124,9 @@ private:
     std::vector<sh812::seq::NoteStream::Out> outEvents;
     juce::MidiBuffer engineMidi, seqOutMidi;
     int lastSeqMode = 0;
+    std::array<bool, 128> sentOut {};   // toner som klingar i instrumentet på andra sidan MIDI OUT
+    bool lastMidiOut = false, bypassed = false;
+    void releaseSentNotes (juce::MidiBuffer& out);
     bool hostWasPlaying = false, freeRunning = false;
     double expectedNextPpq = 0, freePpq = 0;
     bool hostPlaying = false;

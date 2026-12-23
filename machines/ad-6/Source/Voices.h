@@ -357,6 +357,8 @@ public:
         }
         if (params.cutoff < 19000.0f || params.reso > 0.01f)
             x = filter.process (x, params.cutoff, 0.6f + params.reso * 9.0f, sr)[0];
+        else
+            filter.reset();   // annars klickar nästa filtrerade slag
 
         return x * params.level;
     }

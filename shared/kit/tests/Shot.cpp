@@ -175,6 +175,22 @@ int run (bool quick)
     }
     look();
 
+    // värden som skrivs in i DAW:en
+    {
+        juce::StringArray bad;
+        for (const auto& p : pr.params)
+        {
+            if (! p.choices.empty()) continue;
+            auto* q = a.apvts.getParameter (p.id);
+            for (float x : { 0.0f, 0.3f, 0.7f, 1.0f })
+            {
+                const auto s = q->getText (x, 64);
+                if (q->getText (q->getValueForText (s), 64) != s) bad.add (juce::String (p.id) + " " + s);
+            }
+        }
+        check (bad.isEmpty(), u ("inskrivna värden: ") + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
+    }
+
     // ljudet: alla presets
     for (double sr : quick ? std::vector<double> { 48000.0 } : std::vector<double> { 44100.0, 96000.0 })
     {
@@ -258,6 +274,48 @@ int run (bool quick)
             }
             check (jump < 0.06f, u ("av/på utan knäpp: ") + f + " " + juce::String (jump, 3));
         }
+        // rattar som hoppar (automation) knäpper inte
+        const std::pair<const char*, const char*> knobs[] { { "driveOn", "driveMix" }, { "driveOn", "drive" }, { "modOn", "modMix" }, { "echoOn", "echoMix" }, { "revOn", "revMix" } };
+        for (const auto& [f, knob] : knobs)
+        {
+            a.setCurrentProgram (0); a.prepareToPlay (48000.0, 64); put (a, f, 1); put (a, knob, 0); float last = 0, jump = 0; int at = 0;
+            for (int k = 0; k < 800; ++k)
+            {
+                if (k == 700) put (a, knob, 1);
+                juce::AudioBuffer<float> x (2, 64);
+                for (int i = 0; i < 64; ++i, ++at) for (int c = 0; c < 2; ++c) x.setSample (c, i, 0.4f * std::sin ((float) at * 0.02f));
+                a.processBlock (x, m);
+                for (int i = 0; i < 64; ++i) { if (k >= 690) jump = juce::jmax (jump, std::abs (x.getSample (0, i) - last)); last = x.getSample (0, i); }
+            }
+            check (jump < 0.06f, u ("ratt som hoppar: ") + knob + " " + juce::String (jump, 3));
+        }
+        // ett trasigt sampel (NaN) från en annan plugin får inte fastna
+        for (auto* f : flags)
+        {
+            a.setCurrentProgram (0); put (a, f, 1); a.prepareToPlay (48000.0, 512); float after = 0; bool finite = true;
+            for (int k = 0; k < 400; ++k)
+            {
+                juce::AudioBuffer<float> x (2, 512); x.clear();
+                if (k == 4) x.setSample (0, 100, std::numeric_limits<float>::quiet_NaN());
+                a.processBlock (x, m);
+                const auto s = stat (x, 0, 512); finite = finite && s.finite; if (k > 300) after = juce::jmax (after, s.peak);
+            }
+            check (finite && after < 1.0e-3f, u ("NaN in fastnar inte: ") + f + " " + juce::String (after, 5));
+        }
+        // chorus med full feedback klingar ut
+        {
+            a.setCurrentProgram (0); put (a, "modOn", 1); put (a, "modType", 0); put (a, "modFb", 1);
+            const auto o = render (a, 48000.0, 20.0, 1.0);
+            check (stat (o, 48000 * 19, 48000 * 20).peak < 0.01f, u ("chorus med full feedback klingar ut: ") + juce::String (stat (o, 48000 * 19, 48000 * 20).peak, 5));
+        }
+        // förbikopplad: ljudet går igenom och gamla ekon hoppar inte fram efteråt
+        {
+            a.setCurrentProgram (0); put (a, "echoOn", 1); put (a, "echoFb", 0.9f); render (a, 48000.0, 2.0, 2.0);
+            juce::AudioBuffer<float> x (2, 512); for (int c = 0; c < 2; ++c) for (int i = 0; i < 512; ++i) x.setSample (c, i, 0.25f);
+            a.processBlockBypassed (x, m); const bool through = x.getSample (0, 511) == 0.25f && x.getSample (1, 511) == 0.25f;
+            float late = 0; for (int k = 0; k < 200; ++k) { x.clear(); a.processBlock (x, m); late = juce::jmax (late, stat (x, 0, 512).peak); }
+            check (through && late < 1.0e-3f, u ("förbikopplad: ") + juce::String (late, 5));
+        }
         // frys: svansen står kvar
         a.setCurrentProgram (0); put (a, "revOn", 1); put (a, "revMix", 1); put (a, "revFreeze", 0);
         render (a, 48000.0, 2.0, 2.0); put (a, "revFreeze", 1);
@@ -272,6 +330,55 @@ int run (bool quick)
         a.setCurrentProgram (0); put (a, "director", 0); put (a, "latch", 0); put (a, "reverb", 0); put (a, "echo", 0);
         const auto o = render (a, 48000.0, 14.0, 1.0);
         check (stat (o, 48000 * 13, 48000 * 14).peak < 1.0e-4f, u ("klingar ut efter släppt tangent: ") + juce::String (stat (o, 48000 * 13, 48000 * 14).peak, 6));
+
+        if (pr.indexOf ("play") >= 0)
+        {
+            // ackord mitt på ett slag: första slaget hörs, hur DAW:en än avrundar tonens plats
+            auto setup = [&] { a.setCurrentProgram (0); for (const char* id : { "echo", "reverb", "bow", "swing" }) put (a, id, 0); put (a, "chance", 1); put (a, "decay", 0.1f); };
+            auto firstSound = [&] (double bpm, bool playing, double beat, int shift, double idle)
+            {
+                Head h; h.playing = playing; h.bpm = bpm; a.setPlayHead (&h); a.prepareToPlay (48000.0, 256);
+                const double per = bpm / 60.0 / 48000.0; const int on = (int) (playing ? std::floor (beat / per) + shift : idle * 48000.0), end = on + 24000;
+                int heard = -1;
+                for (int i = 0; i < end; i += 256)
+                {
+                    juce::AudioBuffer<float> x (2, 256); juce::MidiBuffer mm; h.ppq = i * per;
+                    if (on >= i && on < i + 256) for (int k : notes()) mm.addEvent (juce::MidiMessage::noteOn (1, k, 0.8f), on - i);
+                    a.processBlock (x, mm);
+                    for (int s = 0; s < 256 && heard < 0; ++s) if (i + s >= on && std::abs (x.getSample (0, s)) > 1.0e-3f) heard = i + s - on;
+                }
+                a.setPlayHead (nullptr);
+                return heard;
+            };
+            setup();
+            int late = 0, lateFree = 0;
+            for (int bpm = 100; bpm <= 150; bpm += 3) for (int shift : { 0, 1 }) { const int d = firstSound (bpm, true, 4.0, shift, 0); late += d < 0 || d > 960; }
+            for (double idle : { 0.0, 0.3, 1.0, 1.37, 2.2 }) { const int d = firstSound (120, false, 0, 0, idle); lateFree += d < 0 || d > 960; }
+            check (late == 0, u ("ackord på slaget: ") + juce::String (late) + u (" av 34 utan första slag"));
+            check (lateFree == 0, u ("stillastående DAW: ") + juce::String (lateFree) + u (" av 5 utan första slag"));
+            put (a, "play", 0);
+            Machine z; z.prepareToPlay (48000.0, 256);
+            juce::AudioBuffer<float> x (2, 256); juce::MidiBuffer mm; mm.addEvent (juce::MidiMessage::noteOn (1, 60, 1.0f), 0); z.processBlock (x, mm);
+            Transport t; int top = 0; const auto f = z.getEngine().exportMidi (z.snapshot().data(), 0, 16, t);
+            for (int k = 0; k < f.getNumTracks(); ++k) for (auto* e : *f.getTrack (k)) if (e->message.isNoteOn()) top = juce::jmax (top, (int) e->message.getVelocity());
+            check (top > 110, "MIDI-filen har anslaget som spelades: " + juce::String (top));
+        }
+        if (juce::String (pr.name) == "VO-84")
+        {
+            // belopp som fick talsyntesen att krascha
+            juce::ValueTree lines ("Extra");
+            for (auto* s : { "It cost $1,234,567 million.", "$1,000,000 million", "$4,000,000 trillion", "$5 million, $1,000,000 and 1,000 billion", "$,,, million", "US$9,999,999,999 billion", "$1,234.56 million", "-$1,111,111 zillion" })
+            { juce::ValueTree l ("Line"); l.setProperty ("text", s, nullptr); l.setProperty ("cast", 1, nullptr); lines.appendChild (l, nullptr); }
+            Machine z; z.getEngine().loadExtra (lines); z.setNonRealtime (true); z.prepareToPlay (48000.0, 512);
+            int heard = 0;
+            for (int k = 0; k < 8; ++k)
+            {
+                float peak = 0;
+                for (int b2 = 0; b2 < 60; ++b2) { juce::AudioBuffer<float> x (2, 512); juce::MidiBuffer mm; if (b2 == 0) mm.addEvent (juce::MidiMessage::noteOn (1, 36 + k, 0.8f), 0); z.processBlock (x, mm); peak = juce::jmax (peak, stat (x, 0, 512).peak); }
+                heard += peak > 0.02f;
+            }
+            check (heard >= 7, u ("stora belopp läses utan krasch: ") + juce::String (heard) + " av 8");
+        }
 
         // MIDI-filen = det som spelas
         a.setCurrentProgram (0); put (a, "director", 1); put (a, "chance", 0.8f);

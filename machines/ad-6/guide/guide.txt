@@ -96,9 +96,11 @@ tags: export midi drag tracks separate reason exportera midi dra spår separata
 3. Want to edit each sound on its own? Drag **DRAG ONE TRACK PER SOUND** and drop it on the empty area below your tracks.
 4. Or drag the small box at the end of a row to get only that sound.
 
-Sounds you have dragged are switched off in the AD-6 sequencer, so that they do not play twice. **Seq on** switches them back on.
+**MIDI FIRST** makes sure nothing sounds twice: from the bar where the clip on the track begins, the whole sequencer rests. Before that bar it plays as usual. Remove the clip, play past that spot once, and the sequencer comes back.
 
-**MIDI FIRST** does the same for any clip on the track, also copied ones: when the clip plays the drums, the whole sequencer rests. Remove the clip, play once, and the sequencer comes back. Turn MIDI FIRST off to finger drum on top of the pattern. In projects made before version 1.3 it is off, so they sound as they did.
+Sounds dragged to their own tracks are switched off in the AD-6 sequencer instead. **Seq on** switches them back on. The same goes for the whole clip when MIDI FIRST is off.
+
+Turn MIDI FIRST off to finger drum on top of the pattern. In projects made before version 1.3 it is off, so they sound as they did.
 
 # Turn a loop into a whole track
 tags: song arrangement form intro break drop evolve låt arrangemang hel låt inspiration

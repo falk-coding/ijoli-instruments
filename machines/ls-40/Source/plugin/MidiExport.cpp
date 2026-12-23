@@ -34,9 +34,9 @@ namespace
     }
 }
 
-juce::MidiFile chordFile (const juce::String& name, const std::vector<std::vector<int>>& chords, int barsEach)
+juce::MidiFile chordFile (const juce::String& name, const std::vector<std::vector<int>>& chords, int barsEach, double barPpq)
 {
-    const double len = 4.0 * juce::jmax (1, barsEach);
+    const double len = barPpq * juce::jmax (1, barsEach);
     auto seq = track (name);
     for (size_t i = 0; i < chords.size(); ++i)
         for (int n : chords[i]) note (seq, n, 90, (double) i * len, (double) (i + 1) * len - 10.0 / tpq);

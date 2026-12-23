@@ -16,7 +16,7 @@ struct Song
     int sigNum = 4, sigDen = 4;
 };
 
-juce::MidiFile chordFile (const juce::String& name, const std::vector<std::vector<int>>& chords, int barsEach);
+juce::MidiFile chordFile (const juce::String& name, const std::vector<std::vector<int>>& chords, int barsEach, double barPpq = 4.0);
 juce::MidiFile songFile (const Song&);
 
 bool write (const juce::MidiFile&, const juce::File&);

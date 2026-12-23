@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_audio_basics/juce_audio_basics.h>
+#include <utility>
 #include <vector>
 
 namespace sh812::dsp
@@ -69,6 +70,7 @@ private:
     float sr = 44100.0f;
     DelayLine dl, dr;
     juce::SmoothedValue<float> time, fb, wet;
+    bool fresh = true;   // första blocket: hoppa direkt till inställd tid
     float lpL = 0.0f, lpR = 0.0f, lpCoef = 0.5f;
 };
 

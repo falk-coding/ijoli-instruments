@@ -301,7 +301,7 @@ void SynthEngine::prepare (double sr, int)
     decimatorL.reset();
     decimatorR.reset();
     cutoffSmoothed.reset (sr, 0.02);
-    cutoffSmoothed.setCurrentAndTargetValue (2500.0f);
+    freshCutoff = true;   // första blocket: hoppa direkt till rattens läge
     reset();
 }
 
@@ -421,6 +421,8 @@ void SynthEngine::updateBlockParams (const ParamPointers& p)
         matrix.slots[(size_t) matrix.count++] = { source, dest, scaled };
     }
 
+    if (std::exchange (freshCutoff, false))
+        cutoffSmoothed.setCurrentAndTargetValue (p.cutoff->load());
     cutoffSmoothed.setTargetValue (p.cutoff->load());
 
     const auto newMode = (Mode) juce::jlimit (0, 2, (int) p.voiceMode->load());

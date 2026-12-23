@@ -218,6 +218,53 @@ void songTests()
     check (a.r.l == b.r.l, "låtform av: markörerna påverkar inte ljudet");
     check (render (off, hold, 6.0, bpm, false).l == render (p, hold, 6.0, bpm, false).l, "låtform: gäller bara när DAW:en spelar");
 
+    // efter outrot: svansen får inte hoppa upp igen, men en ny ton ska höras
+    {
+        const auto t = song (p, 0.0, end + 16.0, bpm, end, notes);
+        const double e0 = end * 60.0 / bpm;
+        const double last = stats (t.r, e0 - 0.5, e0).rms, after = stats (t.r, e0 + 0.2, e0 + 3.0).rms;
+        check (after <= last * 1.2, "låtform: tyst efter slutet (" + std::to_string (db (last)) + " -> " + std::to_string (db (after)) + " dBFS)");
+        auto more = notes; more.push_back ({ end + 1.0, 57, true });
+        check (stats (song (p, 0.0, end + 16.0, bpm, end, more).r, e0 + 4.0, e0 + 6.0).rms > last * 2.0, "låtform: en ny ton efter slutet hörs");
+    }
+    // tempot sjunker 140 -> 100: med TRANSITION = Bar ska varje ackord ändå komma på sin takt
+    {
+        Engine e; e.p.byte = 2; e.p.oktav = 1; e.prepare (kSr);
+        std::vector<float> l (256), r (256);
+        double ppq = 0; int missed = 0, on = -1; bool checked = true;
+        while (ppq < 80.0)
+        {
+            Transport t; t.valid = t.playing = true; t.bpm = ppq < 32.0 ? 140.0 - 40.0 * ppq / 32.0 : 100.0; t.ppq = ppq;
+            e.setTransport (t);
+            const double per = std::max (100.0, t.bpm - 0.02) / 60.0 / kSr;
+            const int at = on < 0 ? 0 : (int) std::ceil (((on + 1) * 4.0 - ppq) / per);     // ackordet kommer exakt på taktslaget
+            if (at < 256)
+            {
+                e.render (l.data(), r.data(), at);
+                if (on >= 0) e.noteOff (45 + on % 5);
+                ++on; e.noteOn (45 + on % 5); checked = false;
+                e.render (l.data(), r.data(), 256 - at);
+            }
+            else e.render (l.data(), r.data(), 256);
+            if (! checked && ppq - on * 4.0 > 3.0)
+            {
+                checked = true;
+                bool found = false;
+                for (int n = 0; n < 128; ++n) if (e.sounding[(size_t) n].load() && n % 12 == (45 + on % 5) % 12) found = true;
+                missed += found ? 0 : 1;
+            }
+            ppq += 256 * per;
+        }
+        check (missed == 0, "tempoändring med TRANSITION = Bar: " + std::to_string (missed) + " ackord kom inte fram");
+    }
+    // pluginen stängs av och på medan ett ackord hålls: note-off går förlorad, ackordet får inte hänga kvar
+    {
+        Engine e; e.prepare (kSr); std::vector<float> l (4800), r (4800);
+        e.noteOn (57); e.render (l.data(), r.data(), 4800); e.prepare (kSr); e.render (l.data(), r.data(), 4800);
+        int n = 0; for (auto& m : e.material) n += m.load();
+        check (n == 0, "omstart av ljudet släpper hållna toner");
+    }
+
     // pedal
     {
         Engine e; e.prepare (kSr); std::vector<float> l (4800), r (4800);

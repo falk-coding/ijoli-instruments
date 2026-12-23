@@ -102,6 +102,8 @@ private:
     // låtform: lagrens nivåer per del. Allt exakt 1 (och 0) när formen är av, så att ljudet är oförändrat.
     struct SongMix { float drone = 1, sub = 1, pad = 1, field = 1, room = 1, vol = 1, bright = 0; };
     SongMix sm;
+    bool songEnded = false, wasOutro = false;   // låten har tonat ut
+    int lastStrict = 0;
     bool songOn = false;
     falk::arr::Section section (double ppq) const;
     static SongMix songTarget (const falk::arr::Section&);

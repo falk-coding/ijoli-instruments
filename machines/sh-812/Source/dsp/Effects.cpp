@@ -71,6 +71,7 @@ void StereoDelay::prepare (double sampleRate)
     fb.reset (sampleRate, 0.05);
     wet.reset (sampleRate, 0.05);
     lpCoef = 1.0f - std::exp (-twoPi * 4500.0f / sr);
+    fresh = true;
     reset();
 }
 
@@ -84,6 +85,8 @@ void StereoDelay::reset()
 
 void StereoDelay::process (float* left, float* right, int numSamples, float timeSeconds, float feedback, float mix)
 {
+    if (std::exchange (fresh, false))
+        time.setCurrentAndTargetValue (timeSeconds * sr);
     time.setTargetValue (timeSeconds * sr);
     fb.setTargetValue (feedback);
     wet.setTargetValue (mix);

@@ -136,12 +136,14 @@ void Ls40Processor::setSongBars (int bars)
 {
     songBars = juce::jlimit (0, 1024, bars);
     apvts.state.setProperty ("songBars", songBars.load(), nullptr);
+    projectChanged();
 }
 
 void Ls40Processor::setSectionMap (bool on)
 {
     sectionMap = on;
     apvts.state.setProperty ("sectionMap", on, nullptr);
+    projectChanged();
 }
 
 Ls40Processor::SongRange Ls40Processor::songRange() const

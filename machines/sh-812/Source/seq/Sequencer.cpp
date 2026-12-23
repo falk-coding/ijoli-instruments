@@ -570,8 +570,8 @@ namespace
     {
         const int phrase = std::max (1, s.phraseBars);
         const double barPpq = std::max (0.25, s.barPpq);
-        std::vector<NoteEvent> result;
-        result.reserve (events.size() * 2);
+        static thread_local std::vector<NoteEvent> result;   // återanvänds: ljudtråden ska inte allokera i varje block
+        result.clear();
 
         for (const auto& src : events)
         {
@@ -631,8 +631,8 @@ namespace
     void applyArrangement (const Settings& s, std::vector<NoteEvent>& events)
     {
         using falk::arr::Part;
-        std::vector<NoteEvent> result;
-        result.reserve (events.size() * 2);
+        static thread_local std::vector<NoteEvent> result;   // återanvänds: ljudtråden ska inte allokera i varje block
+        result.clear();
         for (const auto& src : events)
         {
             auto e = src;
@@ -738,12 +738,16 @@ static void generateNotes (const Pattern& pattern, const Settings& s, const Chor
     }
 
     // Generera lite före fönstret: en fill kan dela en ton som började i förra blocket.
-    std::vector<NoteEvent> tmp;
+    static thread_local std::vector<NoteEvent> tmp;
+    tmp.clear();
     generateBase (pattern, s, chord, fromPpq - 2.0 * std::max (0.125, s.stepPpq), toPpq, tmp);
     applySong (s, tmp);
     if (s.arrForm > falk::arr::off)
         applyArrangement (s, tmp);
-    std::stable_sort (tmp.begin(), tmp.end(), [] (const NoteEvent& a, const NoteEvent& b) { return a.ppqOn < b.ppqOn; });
+    // Nästan sorterat redan. Sorteras på plats och stabilt (std::stable_sort allokerar).
+    for (size_t i = 1; i < tmp.size(); ++i)
+        for (size_t k = i; k > 0 && tmp[k].ppqOn < tmp[k - 1].ppqOn; --k)
+            std::swap (tmp[k], tmp[k - 1]);
     for (const auto& e : tmp)
         if (e.ppqOn >= fromPpq && e.ppqOn < toPpq)
             out.push_back (e);
@@ -764,7 +768,10 @@ juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings,
     constexpr int ticksPerQuarter = 960;
 
     std::vector<NoteEvent> events;
-    generate (pattern, settings, chord, fromPpq, toPpq, events);
+    // En hårsmån tidigare i båda ändar: avrundning får inte ta bort ett slag precis på gränsen.
+    generate (pattern, settings, chord, fromPpq - 1.0e-6, toPpq - 1.0e-6, events);
+    for (auto& e : events)
+        e.ppqOn = std::max (e.ppqOn, fromPpq);
 
     std::vector<NoteStream::Out> out;
     NoteStream stream;

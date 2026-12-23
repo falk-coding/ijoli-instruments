@@ -289,6 +289,14 @@ int main (int argc, char** argv)
         check (a.finite && a.peak <= 1.0f && b.finite && b.peak <= 1.0f, "ytterlägen: ändligt och inget klipp");
     }
 
+    // HOLD sparat i projektet: första uppspelningen ska frysa rummet, precis som den andra
+    if (part())
+    {
+        Run h; h.p.hold = 1; h.p.release = 0.3f; h.seconds = 16.0; h.notes = { { 4.0, 57, true }, { 7.5, 57, false } };
+        const auto r = render (h);
+        check (rms (r, 48000, 13, 16) > 1.0e-3, "HOLD fryser rummet redan första gången");
+    }
+
     // låtform
     if (part())
     {
@@ -312,6 +320,8 @@ int main (int argc, char** argv)
         std::printf ("    rms: intro %.4f  main %.4f  break %.4f  slut %.4f\n", intro, body, brk, tail);
         check (s.finite && s.peak <= 1.0f, "låtform: ändligt och inget klipp");
         check (intro < body && brk > body && tail < body * 0.5, "låtform: tunt intro, landskapet växer i breaket, slutet tonar ut");
+        const auto after = song (4, end, end * 60.0 / bpm + 4.0);   // tonen hålls: ändå tyst efter slutet
+        check (rms (after, 48000, 48.3, 51.5) < body * 0.1, "låtform: tyst efter slutet");
         check (song (0, end, 6.0).l == song (0, 0.0, 6.0).l, "låtform av: markörerna påverkar inte ljudet");
         Run st; st.playing = false; st.seconds = 5.0; Run sf = st; sf.p.arrForm = 1;
         check (render (st).l == render (sf).l, "låtform: gäller bara när DAW:en spelar");

@@ -30,7 +30,7 @@ public:
     void prepare (double sampleRate) override
     {
         sr = sampleRate; hits.reserve (512); offs.reserve (512); offs.clear();
-        phys = {}; held = {}; freePpq = 0; expected = -1; samplePos = 0;
+        phys = {}; held = {}; freePpq = 0; expected = -1; samplePos = 0; playedTo = longAgo; restart = false;
         prepareSound();
     }
 
@@ -39,12 +39,14 @@ public:
         values = v; tp = t;
         const double perSample = t.bpm / 60.0 / sr;
         double pos;
+        if (t.playing ? std::abs (t.ppq - expected) >= 0.02 : expected >= 0) playedTo = longAgo;    // start, stopp eller hopp
         if (t.playing) { pos = std::abs (t.ppq - expected) < 0.02 ? expected : t.ppq; expected = t.ppq + n * perSample; freePpq = 0; }
         else { pos = freePpq; expected = -1; }
         const double step = t.playing ? (expected - pos) / n : perSample;
         const bool patternOn = patternEnabled (v);
         if (patternOn != wasPattern) { stopAll(); wasPattern = patternOn; }
         if (latched && ! latchEnabled (v)) { latched = false; copyHeld(); }
+        if (latchEnabled (v) && phys.count > 0) latched = true;      // LATCH kan slås på medan ackordet hålls
         beginBlock (v);
 
         int done = 0;
@@ -55,7 +57,8 @@ public:
                 const int len = std::min (32, to - done);
                 const double a = pos + done * step, b = pos + (done + len) * step;
                 hits.clear();
-                if (patternOn && (held.count > 0 || ! patternNeedsNotes())) pattern (a, b, v, held, tp, hits);
+                // Börjar mönstret nu? Se ett och ett halvt sampel bakåt: DAW:en avrundar tonens plats, och ettan får inte missas.
+                if (patternOn && (held.count > 0 || ! patternNeedsNotes())) { pattern (std::min (a, std::max (a - 1.5 * step, playedTo)), b, v, held, tp, hits); playedTo = b; }
                 std::sort (hits.begin(), hits.end(), [] (const Hit& x, const Hit& y) { return x.ppq < y.ppq; });
                 int at = 0;
                 size_t h = 0;
@@ -84,9 +87,10 @@ public:
         {
             run (juce::jlimit (0, n, meta.samplePosition));
             handle (meta.getMessage(), v, patternOn);
+            if (std::exchange (restart, false) && ! t.playing) { pos = -done * step; playedTo = longAgo; }      // stillastående DAW: mönstret börjar från början med ackordet
         }
         run (n);
-        if (! t.playing) freePpq += n * perSample;
+        if (! t.playing) freePpq = pos + n * step;
         viewPattern (pos + n * step, v, patternOn && (held.count > 0 || ! patternNeedsNotes()));
     }
 
@@ -102,6 +106,7 @@ public:
     juce::MidiFile exportMidi (const float* v, double from, double to, const Transport& t) override
     {
         Held h;
+        h.velocity = lastVelocity.load();
         for (int i = 0; i < 128 && h.count < 16; ++i) if ((lastMask[(size_t) (i >> 6)].load() >> (i & 63)) & 1u) h.notes[h.count++] = i;
         if (h.count == 0) for (int nn : { 45, 57, 60, 64 }) h.notes[h.count++] = nn;
         std::vector<Hit> all;
@@ -157,7 +162,10 @@ private:
     std::vector<Off> offs;
     Held phys;                        // toner som är nertryckta just nu
     bool latched = false, wasPattern = false;
-    double freePpq = 0, expected = -1;
+    static constexpr double longAgo = -1.0e18;
+    double freePpq = 0, expected = -1, playedTo = longAgo;      // playedTo: hit har mönstret spelats
+    bool restart = false;
+    std::atomic<float> lastVelocity { 0.8f };
     int64_t samplePos = 0;
     std::array<std::atomic<uint64_t>, 2> mask {}, lastMask {};
 
@@ -175,7 +183,7 @@ private:
         if (m.isNoteOn())
         {
             const bool fresh = phys.count == 0;
-            if (fresh && held.count == 0) freePpq = 0;
+            if (fresh && held.count == 0) restart = true;
             int at = 0;
             while (at < phys.count && phys.notes[at] < note) ++at;
             if ((at >= phys.count || phys.notes[at] != note) && phys.count < 16)
@@ -183,7 +191,7 @@ private:
                 for (int i = phys.count; i > at; --i) phys.notes[i] = phys.notes[i - 1];
                 phys.notes[at] = note; ++phys.count;
             }
-            phys.velocity = m.getFloatVelocity();
+            lastVelocity = phys.velocity = m.getFloatVelocity();
             latched = latchEnabled (v);
             copyHeld();
             if (! patternOn || livePlay()) soundOn (note, m.getFloatVelocity(), v);
@@ -197,7 +205,7 @@ private:
         }
         else if (m.isSustainPedalOn()) pedal (true);
         else if (m.isSustainPedalOff()) pedal (false);
-        else if (m.isAllNotesOff() || m.isAllSoundOff()) { stopAll(); phys = {}; latched = false; copyHeld(); if (m.isAllSoundOff()) silence(); }
+        else if (m.isAllNotesOff() || m.isAllSoundOff()) { stopAll(); phys = {}; latched = false; pedal (false); copyHeld(); if (m.isAllSoundOff()) silence(); }
     }
 };
 } // namespace falk::lab

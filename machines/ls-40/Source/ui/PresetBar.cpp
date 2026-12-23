@@ -122,7 +122,7 @@ void PresetBar::saveDialog()
                           {
                               const auto f = fc.getResult();
                               if (safe == nullptr || f == juce::File()) return;
-                              safe->say (safe->proc.saveUserPreset (f.withFileExtension (Ls40Processor::presetExtension)) ? "SAVED" : "COULD NOT SAVE");
+                              safe->say (safe->proc.saveUserPreset (f.hasFileExtension (Ls40Processor::presetExtension) ? f : juce::File (f.getFullPathName() + Ls40Processor::presetExtension)) ? "SAVED" : "COULD NOT SAVE");
                           });
 }
 } // namespace ls40::ui

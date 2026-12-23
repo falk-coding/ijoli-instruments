@@ -139,8 +139,12 @@ juce::File Sh812Processor::writeMidiExport (double fromPpq, double toPpq, const 
         settings.mode = polyBeforeExport ? sh812::seq::Mode::poly
                                          : (sh812::seq::Mode) juce::jlimit (1, 2, modeBeforeExport);
 
-    settings.arrStart = fromPpq;   // dragningen: låtformen sträcks över just det dragna området
-    settings.arrEnd = toPpq;
+    // Låtformen sträcks över det dragna området. Dras bara en bit av låten mellan DAW:ens markörer följer den låtens form, som i uppspelningen.
+    if (settings.arrEnd <= settings.arrStart || fromPpq < settings.arrStart - 1.0e-6 || toPpq > settings.arrEnd + 1.0e-6)
+    {
+        settings.arrStart = fromPpq;
+        settings.arrEnd = toPpq;
+    }
     const auto host = getHostInfo();
     const auto midiFile = sh812::seq::renderMidiFile (pattern, settings, getExportChord(), fromPpq, toPpq,
                                                       host.bpm, host.timeSigNum, host.timeSigDen, sectionMap.load());
@@ -207,6 +211,8 @@ void Sh812Processor::notePressed (int note)
         physical.notes[(size_t) physical.count++] = note;
 
     latched = physical;
+    if (bypassedByExport && effectiveSeqMode() == 0)
+        return;   // klippet spelar: minns ackordet som drogs, inte klippets toner
     exportCount = physical.count;
     for (int i = 0; i < physical.count; ++i)
         exportNotes[(size_t) i] = physical.notes[(size_t) i];
@@ -244,7 +250,9 @@ void Sh812Processor::runSequencer (int numSamples, juce::MidiBuffer& toEngine, j
     {
         start = *hostPpq;
         // Hopp i transporten (loop, flytt av spelhuvudet) -> släpp klingande toner.
-        if (! hostWasPlaying || std::abs (start - expectedNextPpq) > 1.0e-3)
+        // En liten skillnad är ett tempobyte mitt i blocket, inget hopp: då spelas glappet ikapp.
+        const double jump = start - expectedNextPpq;
+        if (! hostWasPlaying || jump > 0.1 || jump < -0.02)
             flushSequencer (toEngine, toOut);
         else
             continuous = true;
@@ -273,7 +281,7 @@ void Sh812Processor::runSequencer (int numSamples, juce::MidiBuffer& toEngine, j
             freeRunning = false;
         }
     }
-    hostWasPlaying = hostPlaying;
+    hostWasPlaying = hostPlaying && hostPpq.hasValue();
 
     if (! run)
     {
@@ -287,8 +295,9 @@ void Sh812Processor::runSequencer (int numSamples, juce::MidiBuffer& toEngine, j
     const double end = start + numSamples * ppqPerSample;
     // Generera kant i kant med förra blocket: värdens position kan avrunda en aning olika från block
     // till block, och ett slag precis på gränsen får varken spelas två gånger eller tappas.
-    const double genStart = continuous ? expectedNextPpq : start;
-    expectedNextPpq = end;
+    // Vid start och hopp: ett sampel tillbaka, för DAW:en kan rapportera en position en hårsmån efter slaget.
+    const double genStart = continuous ? expectedNextPpq : freeRunning ? start : start - ppqPerSample;
+    expectedNextPpq = continuous ? juce::jmax (end, genStart) : end;
     if (freeRunning)
         freePpq = end;
 
@@ -327,6 +336,7 @@ void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
     const int numChannels = buffer.getNumChannels();
+    bypassed = false;
 
     // Lägg till toner från GUI-klaviaturen.
     keyboardState.processNextMidiBuffer (midi, 0, numSamples, true);
@@ -389,6 +399,12 @@ void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
         else
         {
             engineMidi.addEvent (m, meta.samplePosition);
+            if (m.isAllNotesOff() || m.isAllSoundOff())   // panik: även arpen och sekvensen ska tystna
+            {
+                physical = {};
+                if (m.isAllSoundOff()) latched = {};
+                flushSequencer (engineMidi, seqOutMidi);
+            }
         }
     }
 
@@ -453,8 +469,37 @@ void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
 
     // MIDI ut: sekvenserns toner (för DAW:ar som kan spela in MIDI från instrument).
     midi.clear();
-    if (seqMode != 0 && params.seqMidiOut->load() > 0.5f)
+    const bool midiOut = seqMode != 0 && params.seqMidiOut->load() > 0.5f;
+    if (midiOut)
+    {
         midi.swapWith (seqOutMidi);
+        for (const auto meta : midi)
+            if (const auto m = meta.getMessage(); m.isNoteOnOrOff())
+                sentOut[(size_t) m.getNoteNumber()] = m.isNoteOn();
+    }
+    else if (lastMidiOut)
+        releaseSentNotes (midi);   // stängdes av medan toner klingade: släpp dem, annars hänger de i det andra instrumentet
+    lastMidiOut = midiOut;
+}
+
+void Sh812Processor::releaseSentNotes (juce::MidiBuffer& out)
+{
+    for (int n = 0; n < 128; ++n)
+        if (std::exchange (sentOut[(size_t) n], false))
+            out.addEvent (juce::MidiMessage::noteOff (1, n), 0);
+}
+
+// Förbikopplad i DAW:en: tyst utåt.
+void Sh812Processor::processBlockBypassed (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+{
+    // Fortsätt lyssna i tysthet: hållna toner stämmer när synten slås på igen.
+    const bool first = ! bypassed;
+    processBlock (buffer, midi);
+    bypassed = true;
+    buffer.clear();
+    midi.clear();
+    if (first)
+        releaseSentNotes (midi);
 }
 
 juce::AudioProcessorEditor* Sh812Processor::createEditor()
@@ -477,6 +522,8 @@ void Sh812Processor::setCurrentProgram (int index)
     currentProgram = index;
     sh812::applyPreset (apvts, presets[(size_t) index], pattern);
     bypassedByExport = false;
+    modeBeforeExport = 2;
+    polyBeforeExport = false;
     userPresetName = {};
     ++programChangeCounter;
 }
@@ -494,6 +541,14 @@ void Sh812Processor::getStateInformation (juce::MemoryBlock& destData)
     state.setProperty ("version", SH812_VERSION, nullptr);
     state.setProperty ("userPreset", userPresetName, nullptr);
     state.setProperty ("sectionMap", sectionMap.load(), nullptr);
+    state.setProperty ("exported", bypassedByExport.load(), nullptr);   // så att Re-enable finns kvar när projektet öppnas igen
+    state.setProperty ("exportedMode", modeBeforeExport, nullptr);
+    state.setProperty ("exportedPoly", polyBeforeExport, nullptr);
+    const auto chord = getExportChord();   // tonen eller ackordet som MIDI-dragningen använder
+    juce::StringArray chordNotes;
+    for (int i = 0; i < chord.count; ++i)
+        chordNotes.add (juce::String (chord.notes[(size_t) i]));
+    state.setProperty ("exportedChord", chordNotes.joinIntoString (" "), nullptr);
     state.removeChild (state.getChildWithName ("Pattern"), nullptr);
     state.appendChild (pattern.toTree(), nullptr);
     if (auto xml = state.createXml())
@@ -510,6 +565,15 @@ void Sh812Processor::setStateInformation (const void* data, int sizeInBytes)
             currentProgram = juce::jlimit (0, getNumPrograms() - 1, (int) tree.getProperty ("program", 0));
             userPresetName = tree.getProperty ("userPreset", juce::String()).toString();
             sectionMap = (bool) tree.getProperty ("sectionMap", false);
+            bypassedByExport = (bool) tree.getProperty ("exported", false);
+            modeBeforeExport = juce::jlimit (0, 2, (int) tree.getProperty ("exportedMode", 2));
+            polyBeforeExport = (bool) tree.getProperty ("exportedPoly", false);
+            const auto chordNotes = juce::StringArray::fromTokens (tree.getProperty ("exportedChord").toString(), false);
+            const int count = juce::jmin (sh812::seq::maxHeld, chordNotes.size());
+            for (int i = 0; i < count; ++i)
+                exportNotes[(size_t) i] = juce::jlimit (0, 127, chordNotes[i].getIntValue());
+            if (count > 0)
+                exportCount = count;
             const auto patternTree = tree.getChildWithName ("Pattern");
             if (patternTree.isValid())
                 pattern.fromTree (patternTree);
@@ -576,7 +640,13 @@ juce::File Sh812Processor::saveUserPreset (const juce::String& rawName)
         {
             juce::ValueTree param ("PARAM");
             param.setProperty ("id", rp->getParameterID(), nullptr);
-            param.setProperty ("value", rp->convertFrom0to1 (rp->getValue()), nullptr);
+            float value = rp->convertFrom0to1 (rp->getValue());
+            if (bypassedByExport && effectiveSeqMode() == 0)   // avstängd bara för att klippet spelar: spara mönstret påslaget
+            {
+                if (rp->getParameterID() == sh812::pid::seqMode) value = (float) modeBeforeExport;
+                if (rp->getParameterID() == sh812::pid::polyOn)  value = polyBeforeExport ? 1.0f : 0.0f;
+            }
+            param.setProperty ("value", value, nullptr);
             preset.appendChild (param, nullptr);
         }
     }
@@ -617,8 +687,12 @@ bool Sh812Processor::loadUserPreset (const juce::File& file)
     else
         pattern.setDefault();
 
-    userPresetName = preset.getProperty ("name", file.getFileNameWithoutExtension()).toString();
+    // Namnet kan ha tecken som inte går i filnamn. Är filen omdöpt eller kopierad gäller filens namn.
+    const auto stored = preset.getProperty ("name").toString();
+    userPresetName = juce::File::createLegalFileName (stored) == file.getFileNameWithoutExtension() ? stored : file.getFileNameWithoutExtension();
     bypassedByExport = false;
+    modeBeforeExport = 2;
+    polyBeforeExport = false;
     ++programChangeCounter;
     return true;
 }

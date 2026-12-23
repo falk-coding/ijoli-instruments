@@ -88,7 +88,7 @@ protected:
         echoLine.prepare (sr); room.prepare (sr); guard.prepare (sr);
         for (auto& s : sm) s.prepare (sr, 15.0f);
         for (int c = 0; c < 2; ++c) { filt[c].reset(); dc[c] = {}; sat[c] = {}; }
-        rng = Rng { 5 }; clock = 0; tick = 0; cut = 20000; res = 0;
+        rng = Rng { 5 }; sustain = false; clock = 0; tick = 0; cut = 20000; res = 0;
     }
     void silence() override { for (auto& v : voices) { std::fill (&v.y1[0][0], &v.y1[0][0] + 2 * kModes, 0.0f); std::fill (&v.y2[0][0], &v.y2[0][0] + 2 * kModes, 0.0f); v.bowEnv = 0; v.level = 0; } }
     void pedal (bool d) override { sustain = d; }

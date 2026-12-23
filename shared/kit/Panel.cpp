@@ -216,6 +216,7 @@ public:
         {
             if (safe == nullptr) return;
             safe->busy = false;
+            if (safe->getTopLevelComponent()->getScreenBounds().contains (juce::Desktop::getMousePosition())) return;     // släppt på eget fönster = ångrat
             if (auto* p = machine.apvts.getParameter ("play")) p->setValueNotifyingHost (0.0f);     // annars spelas allt dubbelt
         });
         if (! ok) busy = false;

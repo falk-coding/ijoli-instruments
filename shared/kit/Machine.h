@@ -12,7 +12,10 @@ public:
     void releaseResources() override {}
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     using AudioProcessor::processBlock;
+    // Talar om för DAW:en att något som inte är en parameter ändrats, så att den frågar om att spara.
+    void projectChanged() { updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true)); }
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
     const juce::String getName() const override { return product().name; }
@@ -51,6 +54,7 @@ private:
     std::vector<std::atomic<float>*> raw;
     std::vector<float> now;
     int current = 0;
+    bool bypassed = false;
     juce::CriticalSection nameLock;
     juce::String presetName;
     bool userPreset = false;

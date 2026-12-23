@@ -67,8 +67,15 @@ public:
         if (p.amount <= 0.0001f && amt < 1.0e-4f)
         {
             amt = 0;
-            if (p.amount <= 0.0f) { pulse = numPulses; target = env = 0; return {}; }
+            if (p.amount <= 0.0f)
+            {
+                if (! idle) { idle = true; for (auto* f : { &roomIn, &subLp, &subLp2, &subHp, &roomLpL, &roomLpR, &roomHpL, &roomHpR }) f->reset(); damp.fill (0); clearAt = clearPos = 0; }
+                clearSome();   // rummet töms lite i taget, så att en gammal svans inte kommer tillbaka när Amount höjs
+                pulse = numPulses; target = env = 0; return {};
+            }
         }
+
+        idle = false;
 
         // ---- pulser: 16-delarna efter kicken, stigande in mot nästa slag. Utan ny kick klingar de ut.
         const float dec = std::clamp (p.decay, 0.0f, 1.0f);
@@ -144,6 +151,15 @@ public:
     }
 
 private:
+    void clearSome() noexcept
+    {
+        for (int left = 64; left > 0 && clearAt < numLines; --left)
+        {
+            lines[clearAt][clearPos] = 0.0f;
+            if (++clearPos >= lines[clearAt].size()) { clearPos = 0; ++clearAt; }
+        }
+    }
+
     static constexpr size_t numLines = 8;
     static constexpr int numPulses = 11;
     float sr = 44100.0f;
@@ -155,6 +171,7 @@ private:
     double step = 5000.0, swingDelay = 0;
     int pulse = numPulses, duckHold = 0;
     int64_t sinceKick = 0;
-    bool rising = false, ducking = false;
+    bool rising = false, ducking = false, idle = true;
+    size_t clearAt = numLines, clearPos = 0;
 };
 } // namespace ad6::dsp

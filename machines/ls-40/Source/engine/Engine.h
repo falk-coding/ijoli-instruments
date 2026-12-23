@@ -146,6 +146,7 @@ private:
     // låtform: lagren kommer och går, breaken drar landskapet närmare. Allt exakt 1 (och 0) när formen är av.
     struct SongMix { float layer[kLayers] { 1, 1, 1, 1 }; float far = 0, drone = 1, mystery = 1, weather = 1, vol = 1; };
     SongMix sm;
+    bool songEnded = false, wasOutro = false;   // låten har tonat ut
     bool songOn = false;
     double songPpq = 0.0;
     static SongMix songTarget (const falk::arr::Section&);

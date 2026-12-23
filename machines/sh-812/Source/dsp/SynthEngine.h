@@ -2,6 +2,7 @@
 
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <array>
+#include <utility>
 #include "DspUtils.h"
 #include "../Parameters.h"
 
@@ -171,6 +172,7 @@ private:
     std::array<float, 128> polyTouch {};
 
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> cutoffSmoothed;
+    bool freshCutoff = true;
     HalfbandDecimator decimatorL, decimatorR;
 };
 } // namespace sh812::dsp

@@ -52,6 +52,8 @@ public:
     bool isUserPreset() const { const juce::ScopedLock sl (nameLock); return userPreset; }
 
     // Låten på CHORDS-sidan. songBars 0 = DAW:ens markörer (utan markörer: 128 takter vid export).
+    // Talar om för DAW:en att något som inte är en parameter ändrats, så att den frågar om att spara.
+    void projectChanged() { updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true)); }
     int getSongBars() const noexcept { return songBars.load(); }
     void setSongBars (int bars);
     bool getSectionMap() const noexcept { return sectionMap.load(); }     // spåret Sections i den dragna låten, av som standard

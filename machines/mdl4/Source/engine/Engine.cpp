@@ -17,6 +17,8 @@ namespace
 
 void Engine::prepare (double sampleRate)
 {
+    allNotesOff();   // note-off kan ha gått förlorade medan pluginen var avstängd
+    lastStrict = p.oktav;
     sr = (float) sampleRate;
     ctlDt = (float) kCtl / sr;
     ctlCount = 0;
@@ -117,6 +119,7 @@ void Engine::noteOn (int note)
     mat[(size_t) note] = true;
     sus[(size_t) note] = false;
     matDirty = true;
+    songEnded = wasOutro = false;
     ctlCount = 0;      // tonerna gäller från nästa sampel (pulsen på samma taktslag ska få det nya ackordet)
 }
 
@@ -238,6 +241,8 @@ void Engine::movePad()
 
 void Engine::setTransport (const Transport& t)
 {
+    // Pulsen slår tre sampel efter slaget (se render): en start strax efter slaget ska inte ge steget före också.
+    auto first = [&] (double pos) { return (long long) std::ceil (pos - 3.0 * t.bpm / 30.0 / sr) - 1; };
     const bool start = t.valid && t.playing && ! wasPlaying;
     const bool stop = t.valid && ! t.playing && wasPlaying;
     tr = t;
@@ -246,7 +251,7 @@ void Engine::setTransport (const Transport& t)
     {
         resetGenerative();
         eighthPos = t.ppq * 2.0;
-        lastEighth = (long long) std::ceil (eighthPos) - 1;
+        lastEighth = first (eighthPos);
     }
     else if (t.valid && t.playing)
     {
@@ -254,8 +259,9 @@ void Engine::setTransport (const Transport& t)
         if (std::fabs (host - eighthPos) > 0.25) // loop eller hopp
         {
             eighthPos = host;
-            lastEighth = (long long) std::ceil (eighthPos) - 1;
+            lastEighth = first (eighthPos);
         }
+        else eighthPos = host;   // följ DAW:en: annars glider klockan isär när tempot ändras
     }
     wasPlaying = t.valid && t.playing;
 }
@@ -381,7 +387,13 @@ void Engine::control()
     {
         // drop och uppstart tar rattarnas värden direkt, övriga delar glider över på någon sekund
         const auto sec = section (eighthPos * 0.5);
-        const auto t = songTarget (sec);
+        auto t = songTarget (sec);
+        // Efter outrot: tyst tills en ny ton spelas, så att svansen inte hoppar upp igen när låten är slut.
+        const bool past = p.arrForm > falk::arr::off && tr.valid && tr.playing && tr.arrEnd > tr.arrStart && eighthPos * 0.5 >= tr.arrEnd;
+        if (! past) songEnded = false;
+        else if (wasOutro) songEnded = true;
+        wasOutro = sec.part == falk::arr::Part::outro;
+        if (songEnded) t.vol = 0.0f;
         const bool on = sec.part != falk::arr::Part::none;
         const float k = ! on || ! songOn || sec.part == falk::arr::Part::main ? 1.0f : tcCoef (0.8f, sr / (float) kCtl);
         songOn = on;
@@ -402,7 +414,8 @@ void Engine::control()
     }
 
     // tonmaterial och ackordbyten
-    const long long bar = (long long) std::floor (eighthPos / 2.0 / std::max (1, tr.beatsPerBar));
+    const long long bar = (long long) std::floor (eighthPos / 2.0 / std::max (0.25, tr.barPpq));
+    if (p.oktav != lastStrict) { lastStrict = p.oktav; matDirty = true; }
     if (matDirty)
     {
         matDirty = false;
@@ -514,7 +527,7 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         // klocka för pulsen
         // tre sampel efter taktslaget: ett ackord på samma slag har då alltid hunnit fram, även med avrundade noter
         const long long e = (long long) std::floor (eighthPos - 3.0 * eighthPerSample);
-        if (e != lastEighth) { lastEighth = e; pulseStep (e); }
+        if (e > lastEighth) { lastEighth = e; pulseStep (e); }
         eighthPos += eighthPerSample;
 
         // drone (mono)

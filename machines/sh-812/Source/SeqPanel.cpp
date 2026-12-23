@@ -262,8 +262,8 @@ void StepGrid::applyAt (const juce::MouseEvent& e, bool isDown)
             pat.pitch[(size_t) dragStep] = juce::jlimit (-24, 24, startPitch - dy);
             break;
         }
-        case rowProb:   pat.prob[idx] = valueFromY (0.0f); break;
-        case rowGate:   pat.gate[idx] = valueFromY (0.05f); break;
+        case rowProb:   pat.prob[idx] = std::round (valueFromY (0.0f) * 100.0f) / 100.0f; break;
+        case rowGate:   pat.gate[idx] = std::round (valueFromY (0.05f) * 100.0f) / 100.0f; break;
         default: break;
     }
 
@@ -426,7 +426,9 @@ void DragBox::mouseDrag (const juce::MouseEvent& e)
     juce::Component::SafePointer<DragBox> safe (this);
     juce::DragAndDropContainer::performExternalDragDropOfFiles ({ file.getFullPathName() }, false, this, [proc, safe]
     {
-        proc->sequencerExported();
+        // Släppt på vårt eget fönster = ångrat.
+        if (safe != nullptr && ! safe->getTopLevelComponent()->getScreenBounds().contains (juce::Desktop::getMousePosition()))
+            proc->sequencerExported();
         if (safe != nullptr)
         {
             safe->dragging = false;

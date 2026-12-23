@@ -24,8 +24,8 @@ ChordPage::ChordPage (Mdl4Processor& p) : proc (p)
 
 int ChordPage::key() const  { return juce::jlimit (0, 11, (int) proc.apvts.state.getProperty (kKeyProp, 9)); }
 int ChordPage::mode() const { return juce::jlimit (0, theory::kModes - 1, (int) proc.apvts.state.getProperty (kModeProp, 0)); }
-void ChordPage::setKey (int k)  { proc.apvts.state.setProperty (kKeyProp, (k % 12 + 12) % 12, nullptr); repaint(); }
-void ChordPage::setMode (int m) { proc.apvts.state.setProperty (kModeProp, (m % theory::kModes + theory::kModes) % theory::kModes, nullptr); repaint(); }
+void ChordPage::setKey (int k)  { proc.apvts.state.setProperty (kKeyProp, (k % 12 + 12) % 12, nullptr); proc.projectChanged(); repaint(); }
+void ChordPage::setMode (int m) { proc.apvts.state.setProperty (kModeProp, (m % theory::kModes + theory::kModes) % theory::kModes, nullptr); proc.projectChanged(); repaint(); }
 
 juce::Rectangle<float> ChordPage::local (float x, float y, float w, float h) const
 {
@@ -44,7 +44,7 @@ int ChordPage::hitTile (juce::Point<float> p) const
 
 // ------------------------------------------------------------------ låtens inställningar (sparas i projektet)
 int ChordPage::prog() const { return juce::jlimit (0, kProgTiles - 1, (int) proc.apvts.state.getProperty (kProgProp, 0)); }
-void ChordPage::setProg (int i) { proc.apvts.state.setProperty (kProgProp, i, nullptr); }
+void ChordPage::setProg (int i) { proc.apvts.state.setProperty (kProgProp, i, nullptr); proc.projectChanged(); }
 
 std::vector<int> ChordPage::own() const
 {
@@ -57,7 +57,7 @@ void ChordPage::setOwn (const std::vector<int>& v)
 {
     juce::StringArray t;
     for (int d : v) t.add (juce::String (d));
-    proc.apvts.state.setProperty (kOwnProp, t.joinIntoString (","), nullptr);
+    proc.apvts.state.setProperty (kOwnProp, t.joinIntoString (","), nullptr); proc.projectChanged();
     repaint();
 }
 std::vector<int> ChordPage::degrees (int i) const
@@ -70,7 +70,7 @@ int ChordPage::barsPerChord() const { return juce::jlimit (1, 8, (int) proc.apvt
 void ChordPage::stepBars (int dir)
 {
     const int b = barsPerChord();
-    proc.apvts.state.setProperty (kBarsProp, dir > 0 ? (b >= 8 ? 1 : b * 2) : (b <= 1 ? 8 : b / 2), nullptr);
+    proc.apvts.state.setProperty (kBarsProp, dir > 0 ? (b >= 8 ? 1 : b * 2) : (b <= 1 ? 8 : b / 2), nullptr); proc.projectChanged();
     repaint();
 }
 int ChordPage::form() const { return juce::roundToInt (proc.apvts.getRawParameterValue (params::id::arrForm)->load()); }
@@ -98,6 +98,15 @@ bool ChordPage::refresh()
     const double at = proc.playPosition();
     const int head = at >= r.start && at < r.end ? (int) ((at - r.start) / (r.end - r.start) * C.map.w) : -1;
     const auto now = juce::String (r.start) + "/" + juce::String (r.end) + "/" + juce::String (r.bpm) + "/" + juce::String (form()) + "/" + juce::String (head);
+    // Tonart, följd och val kan bytas utifrån (ett sparat läge laddas, ångra).
+    const auto choices = juce::String (key()) + "/" + juce::String (mode()) + "/" + proc.apvts.state.getProperty (kProgProp).toString() + "/" + proc.apvts.state.getProperty (kOwnProp).toString()
+                       + "/" + juce::String (barsPerChord()) + "/" + juce::String (proc.getSongBars()) + "/" + juce::String ((int) proc.getSectionMap());
+    if (choices != seenChoices)
+    {
+        const bool firstTime = seenChoices.isEmpty();
+        seenChoices = choices;
+        if (! firstTime) { repaint(); seen = now; return true; }
+    }
     if (now == seen) return false;
     seen = now;
     repaint (local (C.formSel.x, C.formSel.y - 20, 780, 120).toNearestInt());
@@ -111,7 +120,7 @@ juce::MidiFile ChordPage::makeFile (int tile, juce::String& name) const
     {
         const auto c = theory::diatonic (key(), mode(), tile);
         name = U (c.name);
-        return midi::chordFile (name, { c.notes }, 4);
+        return midi::chordFile (name, { c.notes }, 4, proc.songRange().barPpq);
     }
     if (tile < kSong)
     {
@@ -119,7 +128,7 @@ juce::MidiFile ChordPage::makeFile (int tile, juce::String& name) const
         std::vector<std::vector<int>> chords;
         for (int d : deg) chords.push_back (theory::diatonic (key(), mode(), d).notes);
         name = keyName + " " + U (theory::progression (key(), mode(), deg).label).removeCharacters (" ");
-        return midi::chordFile (name, chords, barsPerChord());
+        return midi::chordFile (name, chords, barsPerChord(), proc.songRange().barPpq);
     }
     const auto r = proc.songRange();
     midi::Song s;

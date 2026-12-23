@@ -417,7 +417,11 @@ void generate (const Pattern& base, const Settings& s, double fromPpq, double to
             if (h > 0.0)
             {
                 vel += (hash01 (seed, v, n, 0x56454C00u) - 0.5) * 2.0 * h * 0.25;
-                t0 += (hash01 (seed, v, n, 0x54494D45u) - 0.5) * 2.0 * h * 0.06 * s.stepPpq;
+                double jitter = (hash01 (seed, v, n, 0x54494D45u) - 0.5) * 2.0 * h * 0.06 * s.stepPpq;
+                // Taktens första slag kommer aldrig för tidigt: då hamnar det utanför klippet, loopen eller dropet och försvinner.
+                if ((double) n * s.stepPpq - (double) bar * s.barPpq < 1.0e-6)
+                    jitter = std::max (0.0, jitter);
+                t0 += jitter;
             }
             vel = std::clamp (vel, 0.05, 1.0);
 
@@ -428,7 +432,7 @@ void generate (const Pattern& base, const Settings& s, double fromPpq, double to
                 const double t = t0 + (double) k * s.stepPpq / (double) r;
                 if (t < fromPpq || t >= toPpq)
                     continue;
-                out.push_back ({ t, v, (float) std::max (0.05, vel * std::pow (0.82, (double) k)), locks });
+                out.push_back ({ t, v, (float) std::max (0.05, vel * std::pow (0.82, (double) k)), locks, (double) n * s.stepPpq });
             }
         }
     }
@@ -474,11 +478,11 @@ void generate (const Pattern& base, const Settings& s, double fromPpq, double to
     {
         using falk::arr::Part;
         const auto arrAt = [&s] (double t) { return falk::arr::sectionAt (s.arrForm, t, s.arrStart, s.arrEnd, s.barPpq); };
-        std::vector<Hit> kept;
+        size_t kept = start;   // sållas på plats: inget minne får begäras i ljudtråden
         for (size_t k = start; k < out.size(); ++k)
         {
             auto h = out[k];
-            const auto sec = arrAt (h.ppq);
+            const auto sec = arrAt (std::max (h.ppq, h.grid));
             const int v = h.voice;
             bool keep = true;
             float gain = 1.0f;
@@ -510,11 +514,10 @@ void generate (const Pattern& base, const Settings& s, double fromPpq, double to
             if (keep)
             {
                 h.velocity = std::clamp (h.velocity * gain, 0.05f, 1.0f);
-                kept.push_back (h);
+                out[kept++] = h;
             }
         }
-        out.resize (start);
-        out.insert (out.end(), kept.begin(), kept.end());
+        out.resize (kept);
 
         // Buildup: virvelrullning som accelererar (1/4 -> 1/8 -> 1/16 -> 1/32) och växer i styrka,
         // med en kort paus (sista åttondelen) före dropet. Drop: cymbal på första slaget.

@@ -62,6 +62,7 @@ void LayerSlot::loadFile (const juce::File& f)
     juce::String err;
     if (! proc.getSamples().load (layer, f, err)) { message = err.toUpperCase(); startTimer (2500); }
     else if (srcAtt != nullptr) srcAtt->setValueAsCompleteGesture ((float) Engine::kUserSrc);   // eget ljud väljs direkt
+    proc.projectChanged();
     refresh();
     repaint();
 }
@@ -72,7 +73,7 @@ void LayerSlot::mouseUp (const juce::MouseEvent& e)
     if (prevArea().contains (p)) { step (-1); return; }
     if (nextArea().contains (p)) { step (1); return; }
     if (onArea().contains (p) && onAtt != nullptr) { onAtt->setValueAsCompleteGesture (on ? 0.0f : 1.0f); return; }
-    if (src == Engine::kUserSrc && proc.getSamples().hasSample (layer) && clearArea().contains (p)) { proc.getSamples().clear (layer); refresh(); return; }
+    if (src == Engine::kUserSrc && proc.getSamples().hasSample (layer) && clearArea().contains (p)) { proc.getSamples().clear (layer); proc.projectChanged(); refresh(); return; }
     if (loadArea().contains (p) || (src == Engine::kUserSrc && lcdArea().contains (p)))
     {
         chooser = std::make_unique<juce::FileChooser> ("Load sample", juce::File::getSpecialLocation (juce::File::userMusicDirectory), SampleSlots::wildcard());

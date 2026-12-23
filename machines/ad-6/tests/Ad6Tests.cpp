@@ -897,17 +897,21 @@ void testMidiFirst()
     p->setCurrentProgram (13);   // kitbyte slår på Seq igen – får inte ge dubbla slag
     setParam (*p, pid::arrForm, (float) falk::arr::classic);
     check (play (*p, &clip) == want, "dubbla slag efter kitbyte");
-    // Sparas i projektet.
     juce::MemoryBlock mb;
     p->getStateInformation (mb);
-    {
-        auto q = makeProc();
-        q->setStateInformation (mb.getData(), (int) mb.getSize());
-        check (q->isResting(), "vilan sparas inte");
-    }
     // Klippet borttaget: ett tyst varv, sedan spelar sekvensern igen.
     play (*p, nullptr);
     check (! p->isResting() && play (*p, nullptr) == want, "sekvensern kommer inte tillbaka när klippet är borta");
+    // Ett klipp från takt 5: introt före klippet ska spelas av sekvensern varje gång, inte bara första varvet.
+    juce::MidiMessageSequence late;
+    for (const auto* e : clip) if (e->message.getTimeStamp() >= 16.0) late.addEvent (e->message);
+    for (int pass = 0; pass < 3; ++pass)
+        check (play (*p, &late) == want, "klipp från takt 5: varv " + juce::String (pass + 1) + " skiljer sig");
+    // DAW:en nollställer pluginen vid stopp, utan ett enda block i stopp: ska ändå släppa när klippet är borta.
+    p->reset();
+    play (*p, nullptr);
+    p->reset();
+    check (play (*p, nullptr) == want, "vilan släpper inte när DAW:en nollställer vid stopp");
     // Ett enskilt draget ljud: resten av sekvensern fortsätter.
     p->voicesExported (1u << dsp::kick);
     juce::MidiMessageSequence kicks;
@@ -933,6 +937,55 @@ void testMidiFirst()
         check (q->apvts.getRawParameterValue (pid::midiFirst)->load() < 0.5f, "gammalt projekt fick MIDI First på");
     }
     std::cout << "  ett klipp = samma slag, inga dubbla, kitbyte, borttaget klipp, enskilt ljud, gamla projekt ok" << std::endl;
+}
+
+// Humanize får inte flytta ettan ut ur klippet, loopen eller dropet.
+void testDownbeats()
+{
+    std::cout << "Ettan med Humanize:" << std::endl;
+    int kits = 0;
+    for (int k = 0; k < (int) getKits().size(); ++k)
+    {
+        auto p = makeProc();
+        p->setCurrentProgram (k);
+        auto s = p->currentSettings();
+        const auto& pat = p->getPattern();
+        if (s.humanize <= 0.0f || ! pat.on[(size_t) dsp::kick][0].load() || pat.cond[(size_t) dsp::kick][0].load() != seq::always
+            || pat.probability[(size_t) dsp::kick][0].load() < 1.0f || pat.nudge[(size_t) dsp::kick][0].load() < 0.0f)
+            continue;
+        ++kits;
+        for (int form : { 0, (int) falk::arr::classic })
+        {
+            s.arrForm = form; s.arrStart = 0.0; s.arrEnd = 512.0; s.evolve = 0.0f;
+            std::vector<seq::Hit> hits;
+            seq::generate (pat, s, 0.0, 512.0, 1u << dsp::kick, hits);
+            for (double at : { 0.0, 384.0 })
+            {
+                if (at > 0.0 && (form == 0 || ! falk::arr::sectionAt (form, at, 0.0, 512.0, 4.0).drop)) continue;
+                bool found = false;
+                for (const auto& h : hits) found = found || (h.ppq >= at && h.ppq < at + 0.05);
+                check (found, getKits()[(size_t) k].name + ": kicken saknas på ettan vid takt " + juce::String (at / 4.0 + 1.0));
+            }
+            check (hits.empty() || hits.back().ppq < 511.9, getKits()[(size_t) k].name + ": nästa etta följer med i slutet av klippet");
+        }
+    }
+    check (kits > 20, "för få kit med Humanize att testa");
+    // DAW:en rapporterar en position en hårsmån efter slaget: första kicken ska ändå spela.
+    auto p = makeProc();
+    p->getPattern().clear();
+    p->getPattern().setVoiceFromString (dsp::kick, "X...............");
+    PlayHead ph;
+    ph.bpm = 127.3; ph.playing = true; ph.ppq = 16.0 + 1.0e-9;
+    p->setPlayHead (&ph);
+    p->setRateAndBufferSizeDetails (48000.0, 512);
+    p->prepareToPlay (48000.0, 512);
+    juce::AudioBuffer<float> buf (p->getTotalNumOutputChannels(), 512);
+    juce::MidiBuffer midi;
+    const auto before = p->getHitCounter (dsp::kick);
+    p->processBlock (buf, midi);
+    check (p->getHitCounter (dsp::kick) == before + 1, "första kicken tappas när DAW:en startar en hårsmån sent");
+    p->setPlayHead (nullptr);
+    std::cout << "  " << kits << " kit ok" << std::endl;
 }
 
 void testRumble()
@@ -1603,6 +1656,7 @@ int main (int argc, char** argv)
         testPatterns();
         testArrangement();
         testMidiFirst();
+        testDownbeats();
         testRumble();
         testState();
         testSamples();

@@ -118,6 +118,7 @@ struct Hit
     int voice = 0;
     float velocity = 1;
     LockSet locks {};
+    double grid = -1.0e18;   // slagets plats i rutnätet före nudge/humanize: avgör vilken del av låtformen det hör till
 };
 
 // Vilket mönster (0..3) kedjan spelar vid ppq, eller -1 utan kedja.

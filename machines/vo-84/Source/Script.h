@@ -91,4 +91,19 @@ inline juce::String cleanLine (const juce::String& in)
     }
     return s.trim().substring (0, 160);
 }
+// Rösten kraschar på belopp som "$1,234,567 million". Ta bort kommana i beloppet; texten på panelen ändras inte.
+inline juce::String safeForSpeech (const juce::String& in)
+{
+    if (! in.containsChar ('$') || ! in.containsIgnoreCase ("illion")) return in;
+    juce::String s;
+    bool amount = false;
+    for (auto t = in.getCharPointer(); ! t.isEmpty();)
+    {
+        const auto c = t.getAndAdvance();
+        if (c == '$') amount = true;
+        else if (c == ' ') amount = false;
+        if (! (amount && c == ',')) s << juce::String::charToString (c);
+    }
+    return s;
+}
 } // namespace falk::vo

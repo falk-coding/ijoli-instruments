@@ -82,6 +82,8 @@ void Engine::prepare (double sampleRate)
     for (int i = 0; i < kLayers; ++i) { lay[i].breath.rate = kBreathHz[i]; lay[i].breath.ph = 0.25f * (float) i; }
     limRel = std::exp (-1.0f / (0.5f * sr));
     for (auto& v : vo) v = Voice();
+    sustain = false;
+    holdMute = true; wasHold = false; holdTimer = 0.0f;   // HOLD fångar från första tonen, inte från tystnaden före den
     maxEnv = 0.0f; activeCount = 0;
     for (int i = 0; i < kLayers; ++i) { user[i] = userNext[(size_t) i].load (std::memory_order_acquire); resolveSource (i); }
     sCutLog = std::log (clampf (p.cutoff, 20.0f, 20000.0f)); sRes = p.reso;
@@ -120,6 +122,7 @@ void Engine::noteOn (int note, float velocity)
     v->held = true;
     v->sus = false;
     v->age = ++voiceClock;
+    songEnded = wasOutro = false;
 }
 
 void Engine::noteOff (int note)
@@ -243,6 +246,8 @@ void Engine::spawnGrain (int i)
     slot->pos = off * b->rate;
     slot->inc = (double) rate * (double) b->rate / (double) sr;
     slot->len = std::max (16, (int) (durSec * sr));
+    // Korta ljud: kornet ska hinna tona ut innan filen tar slut, annars klickar det.
+    if (const double left = ((double) b->l.size() - 2.0 - slot->pos) / slot->inc; left < slot->len) slot->len = std::max (16, (int) left);
     slot->age = 0;
     slot->amp = 0.55f * std::pow ((float) nAct, -0.25f);
     slot->voice = vi;
@@ -294,7 +299,13 @@ void Engine::control()
     {
         falk::arr::Section sec;
         if (p.arrForm > falk::arr::off && tr.valid && tr.playing) sec = falk::arr::sectionAt (p.arrForm, songPpq, tr.arrStart, tr.arrEnd, tr.barPpq);
-        const auto t = songTarget (sec);
+        auto t = songTarget (sec);
+        // Efter outrot: tyst tills en ny ton spelas, så att svansen inte hoppar upp igen när låten är slut.
+        const bool past = p.arrForm > falk::arr::off && tr.valid && tr.playing && tr.arrEnd > tr.arrStart && songPpq >= tr.arrEnd;
+        if (! past) songEnded = false;
+        else if (wasOutro) songEnded = true;
+        wasOutro = sec.part == falk::arr::Part::outro;
+        if (songEnded) t.vol = 0.0f;
         const bool on = sec.part != falk::arr::Part::none;
         const float k = ! on || ! songOn || sec.part == falk::arr::Part::main ? 1.0f : tcCoef (0.8f, rate);
         songOn = on;
@@ -302,6 +313,9 @@ void Engine::control()
         for (int i = 0; i < kLayers; ++i) to (sm.layer[i], t.layer[i]);
         to (sm.far, t.far); to (sm.drone, t.drone); to (sm.mystery, t.mystery); to (sm.weather, t.weather); to (sm.vol, t.vol);
     }
+
+    // Vrids MYSTERY upp ska nästa händelse inte vänta på den gamla, långsamma takten.
+    if (p.mystery > 0.01f) nextEvent = std::min (nextEvent, 60.0 / (p.mystery * 8.0) * 1.6 * sr);
 
     // toner: tona in/klinga av
     envA = 1.0f - std::exp (-1.0f / (clampf (p.attack, 0.005f, 10.0f) * sr));

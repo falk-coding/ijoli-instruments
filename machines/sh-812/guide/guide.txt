@@ -84,7 +84,7 @@ tags: sequencer steps pattern arp arpeggio latch sekvenser mönster arpeggio ste
 4. In the grid: click **Step** on or off, and drag **Pitch** up or down.
 5. Set **Prob** below 100 % on some steps for variation.
 
-**Latch** keeps it going after you let go. Set Steps, Acc steps and Gate steps to different lengths for patterns that take a long time to repeat.
+**Latch** keeps it going after you let go, as long as your DAW is playing. Set Steps, Acc steps and Gate steps to different lengths for patterns that take a long time to repeat.
 
 # Play a chord progression with one key
 tags: chords progression harmony key scale one finger ackord följd tonart skala harmonik

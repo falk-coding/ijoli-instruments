@@ -136,12 +136,14 @@ void Mdl4Processor::setSongBars (int bars)
 {
     songBars = juce::jlimit (0, 1024, bars);
     apvts.state.setProperty ("songBars", songBars.load(), nullptr);
+    projectChanged();
 }
 
 void Mdl4Processor::setSectionMap (bool on)
 {
     sectionMap = on;
     apvts.state.setProperty ("sectionMap", on, nullptr);
+    projectChanged();
 }
 
 Mdl4Processor::SongRange Mdl4Processor::songRange() const

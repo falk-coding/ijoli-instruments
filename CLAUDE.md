@@ -61,6 +61,13 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
   första takten efter break = drop. Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro. **Av som standard** (SECTION MAP, sparas som `sectionMap`): i Ableton hamnar extra spår på maskinerna under.
 - `shared/music/Harmony.h` (`falk::harm`, ackordföljder): SH-812, mdl4 och LS-40. Nya följder sist.
 
+## Buggjakten 2026-12-23 (rättat på main, INTE släppt förrän Hans säger till)
+- Alla sju granskade. Varje rättning har ett test. Fabriksljud och SH-812:s MIDI är oförändrade.
+- Hörs i gamla projekt: AD-6 med Humanize (ettan flyttas aldrig före takten, kickar som saknades är tillbaka),
+  mdl4/LS-40 (tyst efter outrot i stället för att hoppa upp), FX-1 (chorus med feedback över 80 % självsvänger inte).
+- Medvetet lämnat: KL-27 Bow och FX-1 Duck beror något på samplerate, SH-812:s brus likaså (ändring = annat ljud i sparade projekt).
+- Pluginval på Linux kan krascha ibland i sin egen händelseslinga (`juce::RunLoop`, FdCallback). Kör om och läs gdb-spåret innan du letar i pluginen.
+
 ## Kvar innan försäljning
 1. Hans lyssnar och testar i Ableton.
 2. Hans byter repot till privat.

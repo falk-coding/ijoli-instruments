@@ -17,6 +17,17 @@ namespace
         if (u == "x")  return juce::String (v, 2) + " x";
         return juce::String (juce::roundToInt (v));
     }
+    // Det som skrivs in i DAW:en, t.ex. "2.5 kHz", "50 %" eller "500 ms".
+    float valueFromText (const Param& p, const juce::String& in)
+    {
+        const auto s = in.trim().toLowerCase().replaceCharacter (',', '.');
+        const juce::String u (p.unit);
+        const float x = s.getFloatValue();
+        if (u == "%")  return s.containsChar ('%') || x > p.max ? x * 0.01f : x;
+        if (u == "Hz") return s.containsChar ('k') ? x * 1000.0f : x;
+        if (u == "s")  return s.contains ("ms") ? x * 0.001f : x;
+        return x;
+    }
     bool whole (const Param& p) { const juce::String u (p.unit); return u == "#" || u == "st"; }
 
     juce::AudioProcessorValueTreeState::ParameterLayout layout()
@@ -36,7 +47,8 @@ namespace
             if (p.centre > 0.0f) r.setSkewForCentre (p.centre);
             const Param copy = p;
             l.add (std::make_unique<juce::AudioParameterFloat> (id, p.name, r, p.def,
-                juce::AudioParameterFloatAttributes().withStringFromValueFunction ([copy] (float v, int) { return valueText (copy, v); })));
+                juce::AudioParameterFloatAttributes().withStringFromValueFunction ([copy] (float v, int) { return valueText (copy, v); })
+                                                      .withValueFromStringFunction ([copy] (const juce::String& s) { return valueFromText (copy, s); })));
         }
         return l;
     }
@@ -68,6 +80,7 @@ void Machine::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer& mid
 {
     juce::ScopedNoDenormals noDenormals;
     const int n = buf.getNumSamples();
+    bypassed = false;
     if (buf.getNumChannels() < 2 || n == 0) { midi.clear(); return; }
     if (product().isSynth) buf.clear();
     else if (getMainBusNumInputChannels() == 1) buf.copyFrom (1, 0, buf, 0, 0, n);
@@ -89,6 +102,16 @@ void Machine::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer& mid
         }
     if (isNonRealtime()) engine->sync (now.data());
     engine->process (buf.getWritePointer (0), buf.getWritePointer (1), n, midi, t, now.data());
+    midi.clear();
+}
+
+// Avstängd i DAW:en. Synten fortsätter lyssna i tysthet så att hållna toner stämmer när den slås på igen;
+// effekten släpper igenom ljudet och glömmer sina svansar.
+void Machine::processBlockBypassed (juce::AudioBuffer<float>& buf, juce::MidiBuffer& midi)
+{
+    if (product().isSynth) { processBlock (buf, midi); buf.clear(); return; }
+    if (buf.getNumChannels() > 1 && getMainBusNumInputChannels() == 1) buf.copyFrom (1, 0, buf, 0, 0, buf.getNumSamples());
+    if (! std::exchange (bypassed, true)) engine->prepare (getSampleRate());
     midi.clear();
 }
 

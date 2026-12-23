@@ -46,6 +46,7 @@ public:
         sr = sampleRate;
         for (auto& s : on) s.prepare (sr, 8.0f);
         for (auto& s : sm) s.prepare (sr, 15.0f);
+        for (auto& s : knob) s.prepare (sr, 15.0f);
         for (int c = 0; c < 2; ++c)
         {
             sat[c] = {}; dc[c] = {}; tone[c] = {}; filt[c].reset(); line[c].prepare ((int) (0.05 * sr)); hold[c] = 0; fbk[c] = 0; bump[c] = {}; bump[c].set (sr, 90.0f);
@@ -72,7 +73,7 @@ public:
         {
             if ((i & 15) == 0) control (v, pos);
             const float inG = sm[0] (ga), outG = sm[1] (go), wd = sm[2] (wide), mx = sm[3] (blend);
-            const float dryL = L[i], dryR = R[i];
+            const float dryL = std::isfinite (L[i]) ? L[i] : 0.0f, dryR = std::isfinite (R[i]) ? R[i] : 0.0f;    // ett trasigt sampel från en annan plugin ska inte fastna i ekot
             float x[2] { dryL, dryR };
             bool touched = inG != 1.0f || outG != 1.0f || wd != 1.0f;
             if (inG != 1.0f) { x[0] *= inG; x[1] *= inG; }
@@ -102,8 +103,8 @@ public:
             if (wd != 1.0f) { const float m = (x[0] + x[1]) * 0.5f, s = (x[0] - x[1]) * 0.5f * wd; x[0] = m + s; x[1] = m - s; }
             if (mx != 1.0f) { x[0] = mix (dryL, x[0], mx); x[1] = mix (dryR, x[1], mx); }
             if (outG != 1.0f) { x[0] *= outG; x[1] *= outG; }
+            for (int c = 0; c < 2; ++c) if (! std::isfinite (x[c])) { x[c] = 0; bad = true; }          // före skyddet nedan: det gör NaN till en siffra
             if (touched) for (float& y : x) y = clamp (y, -4.0f, 4.0f);              // skydd för öron och högtalare, +12 dB över full nivå
-            for (int c = 0; c < 2; ++c) if (! std::isfinite (x[c])) { x[c] = 0; bad = true; }
             L[i] = x[0]; R[i] = x[1];
         }
         if (bad) { bad = false; prepare (sr); }
@@ -120,7 +121,8 @@ public:
 
 private:
     double sr = 48000, freePpq = 0;
-    Smooth on[6], sm[4]; bool awake[6] {}, bad = false;
+    Smooth on[6], sm[4], knob[5];   // knob: drive, drivens, chorusens, ekots och rummets blandning (inga knäppar när de vrids)
+    bool awake[6] {}, bad = false;
     Tanh sat[2]; DcBlock dc[2]; OnePole tone[2], bump[2]; float hold[2] {}, holdPhase = 1;
     Svf filt[2]; float cut = 0;
     Delay line[2]; float fbk[2] {}, lfo = 0, ap[2][6] {};
@@ -130,6 +132,8 @@ private:
     void sleep (int m)          // avstängd effekt glömmer sin svans, så att den inte hoppar fram senare
     {
         awake[m] = false;
+        if (m == 0) knob[0].first = knob[1].first = true;
+        if (m >= 2 && m <= 4) knob[m].first = true;
         if (m == 3) echo.prepare (sr);
         if (m == 4) room.prepare (sr);
         if (m == 2) for (int c = 0; c < 2; ++c) { fbk[c] = 0; for (auto& s : ap[c]) s = 0; }
@@ -152,7 +156,7 @@ private:
     }
     void doDrive (float* x, const float* v)
     {
-        const float d = v[drive], g = std::pow (10.0f, d * (v[driveType] > 1.5f ? 2.3f : 1.6f));
+        const float d = knob[0] (v[drive]), dm = knob[1] (v[driveMix]), g = std::pow (10.0f, d * (v[driveType] > 1.5f ? 2.3f : 1.6f));
         const int ty = (int) v[driveType];
         const float level = ty == 0 ? std::pow (g, -0.62f) : ty == 1 ? std::pow (g, -0.66f) : std::pow (g, -0.8f) * 0.9f;
         holdPhase += ty >= 0 ? 1.0f - v[crush] * 0.965f * (0.4f + 0.6f * v[crush]) : 1.0f;
@@ -171,7 +175,7 @@ private:
                 if (take) hold[c] = std::round (y * q) / q;
                 y = hold[c];
             }
-            x[c] = mix (x[c], y, v[driveMix]);
+            x[c] = mix (x[c], y, dm);
         }
     }
     void doFilter (float* x, const float* v)
@@ -183,6 +187,7 @@ private:
     {
         lfo += v[modRate] / (float) sr; if (lfo >= 1.0f) lfo -= 1.0f;
         const int ty = (int) v[modType];
+        const float mm = knob[2] (v[modMix]), fb = ty == 0 ? std::min (0.8f, v[modFb]) : v[modFb];     // chorusen summerar två ekon: över 0,8 växer slingan av sig själv
         for (int c = 0; c < 2; ++c)
         {
             const float p = 2.0f * pi * (lfo + (c ? 0.25f : 0.0f)), s = std::sin (p);
@@ -193,23 +198,23 @@ private:
                 y = x[c] + fbk[c] * v[modFb] * 0.9f;
                 for (auto& z : ap[c]) { const float o = a * y + z; z = y - a * o; y = o; }
                 fbk[c] = std::tanh (y);
-                x[c] = mix (x[c], y, v[modMix]);                       // hälften av varje = djupast
+                x[c] = mix (x[c], y, mm);                       // hälften av varje = djupast
             }
             else
             {
                 const float base = ty == 0 ? 0.011f : 0.0032f, swing = ty == 0 ? 0.0048f : 0.0029f;
-                line[c].write (std::tanh ((x[c] + fbk[c] * v[modFb]) * 0.8f) * 1.25f);
+                line[c].write (std::tanh ((x[c] + fbk[c] * fb) * 0.8f) * 1.25f);
                 y = line[c].read ((base + swing * v[modDepth] * s) * (float) sr);
                 if (ty == 0) y = 0.62f * (y + line[c].read ((base * 1.55f + swing * v[modDepth] * std::sin (p * 1.0f + 2.1f)) * (float) sr));
                 fbk[c] = y;
-                x[c] = ty == 0 ? x[c] * (1.0f - 0.4f * v[modMix]) + y * v[modMix] : mix (x[c], y, v[modMix]);
+                x[c] = ty == 0 ? x[c] * (1.0f - 0.4f * mm) + y * mm : mix (x[c], y, mm);
             }
         }
     }
     void doEcho (float* x, const float* v)
     {
         float l, r; echo (x[0], x[1], l, r);
-        const float m = v[echoMix], dry = std::min (1.0f, 2.0f - 2.0f * m), wet = std::min (1.0f, 2.0f * m);
+        const float m = knob[3] (v[echoMix]), dry = std::min (1.0f, 2.0f - 2.0f * m), wet = std::min (1.0f, 2.0f * m);
         x[0] = x[0] * dry + l * wet; x[1] = x[1] * dry + r * wet;
     }
     void doRoom (float* x, const float* v)
@@ -217,7 +222,7 @@ private:
         float l, r; room (x[0], x[1], l, r);
         const float p = std::max (std::abs (x[0]), std::abs (x[1]));
         duck += (p - duck) * (p > duck ? 0.01f : 0.00012f);
-        const float d = 1.0f / (1.0f + v[revDuck] * duck * 14.0f), m = v[revMix], dry = std::min (1.0f, 2.0f - 2.0f * m), wet = std::min (1.0f, 2.0f * m) * 1.2f * d;
+        const float d = 1.0f / (1.0f + v[revDuck] * duck * 14.0f), m = knob[4] (v[revMix]), dry = std::min (1.0f, 2.0f - 2.0f * m), wet = std::min (1.0f, 2.0f * m) * 1.2f * d;
         x[0] = x[0] * dry + l * wet; x[1] = x[1] * dry + r * wet;
     }
     void doComp (float* x, const float* v, double pos, bool)

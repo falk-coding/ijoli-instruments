@@ -122,7 +122,7 @@ void PresetBar::saveDialog()
                           {
                               const auto f = fc.getResult();
                               if (safe == nullptr || f == juce::File()) return;
-                              safe->say (safe->proc.saveUserPreset (f.withFileExtension (Mdl4Processor::presetExtension)) ? "SAVED" : "COULD NOT SAVE");
+                              safe->say (safe->proc.saveUserPreset (f.hasFileExtension (Mdl4Processor::presetExtension) ? f : juce::File (f.getFullPathName() + Mdl4Processor::presetExtension)) ? "SAVED" : "COULD NOT SAVE");
                           });
 }
 } // namespace mdl4::ui

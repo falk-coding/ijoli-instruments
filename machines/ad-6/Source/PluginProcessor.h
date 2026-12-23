@@ -93,11 +93,14 @@ public:
     void collectGarbage();
 
     // MIDI First: sekvensern vilar för att spåret har ett klipp som spelar samma ljud.
+    bool isMidiFirst() const noexcept { return params.midiFirst->load() > 0.5f; }
     bool isResting() const noexcept { return resting.load() && params.midiFirst->load() > 0.5f; }
 
 private:
     std::atomic<bool> resting { false };
-    bool clipHeard = false;   // klippet har hörts sedan uppspelningen startade
+    bool clipHeard = false;    // klippet har hörts sedan uppspelningen startade
+    bool passedClip = false;   // uppspelningen har varit där klippet låg
+    double restFrom = 0.0;     // takten där klippet börjar
     static BusesProperties makeBuses();
     void triggerVoice (int voice, float velocity, const ad6::seq::LockSet& locks);
     ad6::seq::LockSet locksForMidi (int voice, double ppq);

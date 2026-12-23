@@ -146,6 +146,7 @@ private:
     std::vector<int> kitOrder;           // bläddringsordning: fabrikskit >= 0, egna kit = -(index + 1)
     void rebuildKitList();
     void showCurrentKit();
+    void bindRange();
     int currentUserKit() const;
     void stepKit (int delta);
     void kitChosen (int id);
