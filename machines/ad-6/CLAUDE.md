@@ -57,7 +57,7 @@ skärmdumpar (`ad-6.png`, `-kit`, `-cond`, `-lock`, `-sample`). Delkörning para
 - Lås kan inte skrivas i MIDI-filer. `locksForMidi` hämtar dem ur mönstret när sekvensern är av för ljudet och DAW:en spelar noten.
 - Egna kit: `.ad6kit` i Dokument/Falk Instruments/AD-6/Kits. Out och Seq följer inte med.
 
-## Status (2026-12, v1.3.0)
+## Status (2026-12, v1.3.1)
 v1.3: ett klipp med alla ljud, MIDI First, Section map av som standard. Ljudet orört.
 v1.2: nytt utseende, hjälpsida om Ableton. Ljudet orört.
 v1.1: parameterlås, villkor, mönster A–D med kedja, egna kit, 56 nya kit. Gamla projekt och kit spelar som i v1.0, utom Rumble
@@ -66,4 +66,4 @@ som är omgjord från grunden (Hans: den gamla lät dåligt – den var ostämd 
 **Kvar:** manual en/sv. Hans testar i Ableton: dragning med flera spår, egna utgångar, lås via dragna klipp.
 
 ## Senaste release
-v1.3.0, 2026-12-23: ett klipp med alla ljud, MIDI First, Section map av som standard.
+v1.3.1, 2026-12-23: rättningar: ettan med Humanize, MIDI First vilar per takt. Tidigare: v1.3.0, 2026-12-23: ett klipp med alla ljud, MIDI First, Section map av som standard.

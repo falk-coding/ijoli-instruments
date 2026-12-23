@@ -52,7 +52,7 @@ Delkörning: `SH812_PART=K/N` (var N:te preset, K från 0), `SH812_FIRST=153` (b
 - `meetBars`: mönstret börjar om var N:e takt från låtens början (`seq::cycleStep`). Instanserna pratar inte med varandra, samma tal räcker.
 - Kontroll att gamla mönster är orörda: `Sh812Tests --midi-dump fil` före och efter en ändring, jämför med diff.
 
-## Status (2026-12, v2.3.2)
+## Status (2026-12, v2.3.3)
 v2.3: nytt utseende, hjälpsida om Ableton. Ljud, presets och sekvenser orörda.
 v2.2: upp till 64 steg, Meet, fyra trior (12 presets). MIDI från alla 213 äldre presets är identisk med v2.1. Släppt 2026-12-22. Nästa idé: låtformen "Drift" i alla fyra.
 v2.1: ackordföljd i sekvenseraren, LFO 2 + matris med fyra platser (enheten MOD), aftertouch, synkat delay, 60 nya presets.
@@ -61,4 +61,4 @@ v2.0: ny produkt i Falk Instruments-familjen. Nya plugin-id:n (installeras som e
 som mdl4 (grånad plåt), produktnamn + monogram i huvudet, inga rackfästen. Ljudmotor, presets och sekvenser oförändrade.
 
 ## Senaste release
-v2.3.2, 2026-12-23: Section map av som standard. v2.3.1: undertonerna i egen modul, mixern vid filtret, luftigare övre rad.
+v2.3.3, 2026-12-23: rättningar: hängande toner via MIDI OUT, andra dragningen, förbikoppling. Tidigare: v2.3.2, 2026-12-23: Section map av som standard. v2.3.1: undertonerna i egen modul, mixern vid filtret, luftigare övre rad.
