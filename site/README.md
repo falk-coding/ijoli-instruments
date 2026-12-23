@@ -6,3 +6,4 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 - **After every release:** change the version numbers in `gen.py`, otherwise the download buttons give the old version.
 - `demos/*.txt` are the scores for the sound examples, `recorder/` plays them through our own VST3 files: `demo site/demos/ad1.txt ad1.wav` (run from the repo root). MP3, -15 LUFS.
 - The downloads are GitHub releases, so the repo has to stay public for the buttons to work.
+- The synth is written **MDL4** on the site (Hans, 2026-12-23). File names and links keep `mdl4`.

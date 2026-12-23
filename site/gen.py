@@ -16,7 +16,7 @@ dict(id='sh-812',n='SH-812',v='2.3.3',bg='#4b4843',ink='#f1ece0',kind='Polyphoni
  ('Two filters with character','A 24 dB ladder that sings on its own, and Steppe, a raw 12 dB filter that screams. Feedback and warmth push both further.'),
  ('Steps, arpeggios and polyrhythms','Seven steps against sixteen, five over four, up to four chord changes from one held key. Meet brings the odd lengths back together.'),
  ('A manual you can print','The PDF manual comes with the download, in English and Swedish.')]),
-dict(id='mdl4',n='mdl4',v='0.5.2',bg='#2b2421',ink='#eee4d3',kind='Generative ambient synthesizer',line='Hold a chord. It turns into a drone, a slow pad, soft bells and weather.',
+dict(id='mdl4',n='MDL4',v='0.5.2',bg='#2b2421',ink='#eee4d3',kind='Generative ambient synthesizer',line='Hold a chord. It turns into a drone, a slow pad, soft bells and weather.',
  clips=[('m1','Dawn - First Light'),('m2','Pulse - Seven Lanterns')],
  facts=[('64','presets'),('5','layers'),('0','samples'),('5','outputs')],
  pts=[('Only the notes you hold','Drone, pad and pulse are made from your chord and nothing else, so it always fits the track.'),
