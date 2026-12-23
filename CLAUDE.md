@@ -106,3 +106,6 @@ som mdl4 (grånad plåt), produktnamn + monogram i huvudet, inga rackfästen. Lj
 3. Signering: Apple Developer (notarisering) + Windows-kodsignering; riktiga installationsprogram (.pkg/.exe).
 4. JUCE-licens för sluten kod (kolla juce.com), varumärkessök Falk Instruments/SH-812 (TMview, klass 9).
 5. Betatest, ljuddemos, produktsida, butik via merchant of record (Paddle/Lemon Squeezy).
+
+## Senaste release
+v2.3.0 släppt 2026-12-23 (nytt utseende i hela familjen).
