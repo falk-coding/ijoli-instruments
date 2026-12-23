@@ -2,7 +2,7 @@ import json
 P=json.load(open('peaks.json'))
 R='https://github.com/falk-coding/falk-instruments/releases/download/'
 M=[
-dict(id='ad-6',n='AD-6',v='1.4.0',bg='#858e8b',ink='#121413',kind='Analog drum machine',line='Ten analog drum sounds and a rumble that is tuned to the kick.',
+dict(id='ad-6',n='AD-6',v='1.4.0',bg='#939c99',ink='#121413',kind='Analog drum machine',line='Ten analog drum sounds and a rumble that is tuned to the kick.',
  clips=[('ad-42', 'Phase'), ('ad-2', 'Pressure'), ('ad-11', 'Bare Kick'), ('ad-16', 'Wrong Foot'), ('ad-20', 'Drag'), ('ad-27', 'Heavy Water'), ('ad-33', 'No Exit'), ('ad-49', 'Pinhole')],
  facts=[('79','kits'),('10','sounds'),('32','steps'),('11','outputs')],
  pts=[('Rumble that follows the kick','A rolling sub between the kicks, tuned to the kick and ducked by it, inside a dark stereo room.'),
@@ -67,4 +67,4 @@ ALL=[dict(f=f,t=t,b=b,s=P[f][0],p=P[f][1]) for f,t,b in [('seven','Desolate and 
 D=dict(open=OPEN,m=M,all=ALL)
 import manuals
 for i,h in manuals.build(M).items(): next(m for m in M if m['id']==i)['how']=h
-open('public/index.html','w').write(open('tpl.html').read().replace('/*DATA*/',json.dumps(D)))
+open('public/index.html','w').write(open('tpl.html').read().replace('/*DATA*/',json.dumps(D)).replace('/*HEAD*/',manuals.head(M,'',False)).replace('/*V*/',manuals.V))
