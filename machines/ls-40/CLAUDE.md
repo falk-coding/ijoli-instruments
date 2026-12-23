@@ -22,7 +22,7 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 2. **Egen LookAndFeel** (`Source/ui/LookAndFeel.*`) – ingen standard-JUCE-design någonstans.
 3. **All layout på ett ställe:** `Source/ui/Layout.h`.
 4. **Färger och typsnitt** bara i `Source/ui/Theme.h`.
-5. **Allt ritas i kod** (inga bildremsor längre). Bara `shared/assets/logo_mark.png` är en bild. Synterns egen plåt: `Source/ui/PlateWork.h`.
+5. **Allt ritas i kod** (inga bildremsor längre). Bara `shared/assets/dark/logo_mark.png` är en bild. Synterns egen plåt: `Source/ui/PlateWork.h`.
 6. **Estetik:** se Utseende nedan. Etiketter i TeX Gyre Heros Cn (versaler), rubriker Heros Bold spärrat, produktnamnet i Michroma, monospace bara i displayer.
 7. **All text i produkten är på engelska.** Svar till Hans skrivs på svenska.
 8. **Rapportera UI-ändringar:** beskriv kort i klartext vad som ändrades, utan att dumpa kod.

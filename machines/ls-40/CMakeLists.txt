@@ -92,7 +92,7 @@ juce_add_binary_data(ls40Assets
         guide/guide.txt
         ${FALK_SHARED}/guide/together.txt
         guide/controls.txt
-        ${FALK_SHARED}/assets/logo_mark.png)
+        ${FALK_SHARED}/assets/dark/logo_mark.png)
 set_target_properties(ls40Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 target_compile_definitions(ls40 PUBLIC

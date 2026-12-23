@@ -71,7 +71,7 @@ juce_add_binary_data(Ad6Assets
         ${FALK_SHARED}/fonts/texgyreheros-bold.otf
         ${FALK_SHARED}/fonts/Michroma-Regular.ttf
         ${FALK_SHARED}/fonts/DejaVuSansMono-Bold.ttf
-        ${FALK_SHARED}/assets/logo_mark.png
+        ${FALK_SHARED}/assets/dark/logo_mark.png
         guide/guide.txt
         ${FALK_SHARED}/guide/together.txt
         guide/controls.txt)

@@ -42,6 +42,7 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 ## Utseende (godkänt av Hans 2026-12-22)
 - Varje maskin är ett eget slitet 70/80-talsmaterial: AD-6 askgrå hammarlack, SH-812 varmgrå pulverlack, mdl4 svartbrun skrynkellack med brungrå Macro-plåt,
   LS-40 krackelerad emalj med skitig svart Master-plåt, KL-27 grön hammarlack med stålplåt, VO-84 oxidröd med svart plåt, FX-1 blågrå med gräddvit plåt. Den påskruvade, "lappade" plåten uppskattas.
+- Loggan finns i två varianter: `shared/assets/light` (mdl4, SH-812) och `dark` (övriga). De är **inte** samma bild.
 - Grund: `shared/look/Hardware.h` (material, rattar, lampor, displayer, `BackgroundCache`, `Clock`).
 - Produktnamnet (Michroma) uppe till vänster, Falk-monogrammet uppe till höger, rubriker graverade inuti modulerna uppe till vänster. Skruvar i hörnen, inga rackfästen.
 - Ett enda ljus uppifrån vänster som står still. **Svag glöd bara på det som lyser på riktigt:** displayer, lampor och tända steg.

@@ -90,7 +90,7 @@ juce_add_binary_data(mdl4Assets
         guide/guide.txt
         ${FALK_SHARED}/guide/together.txt
         guide/controls.txt
-        ${FALK_SHARED}/assets/logo_mark.png)
+        ${FALK_SHARED}/assets/light/logo_mark.png)
 set_target_properties(mdl4Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 target_compile_definitions(mdl4 PUBLIC
