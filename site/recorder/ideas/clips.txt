@@ -1,0 +1,350 @@
+AD-6 1 | Bunker Straight | 128 BPM
+AD-6 2 | Steel Pulse | 130 BPM
+AD-6 3 | Night Shift | 124 BPM
+AD-6 4 | Late Hats | 126 BPM
+AD-6 5 | Broken Shuffle | 122 BPM
+AD-6 6 | Ghost Train | 120 BPM
+AD-6 7 | Polymeter Drift | 124 BPM
+AD-6 8 | Off-grid Toms | 118 BPM
+AD-6 9 | Concrete Rumble | 128 BPM
+AD-6 10 | Deep Hall Rumble | 124 BPM
+AD-6 11 | Warehouse 4AM | 130 BPM
+AD-6 12 | Sparse Ritual | 112 BPM
+AD-6 13 | Iron Gate | 126 BPM
+AD-6 14 | Platform Nine | 122 BPM
+AD-6 15 | Grey Tower | 120 BPM
+AD-6 16 | Signal Box | 124 BPM
+AD-6 17 | Pressure Line | 128 BPM
+AD-6 18 | Clockwork Yard | 118 BPM
+AD-6 19 | Night Freight | 126 BPM
+AD-6 20 | Loose Cable | 116 BPM
+AD-6 21 | Five Against Four | 122 BPM
+AD-6 22 | Low Ceiling | 124 BPM
+AD-6 23 | Slow Escalator | 110 BPM
+AD-6 24 | Subway Draft | 126 BPM
+AD-6 25 | Undertow | 118 BPM
+AD-6 26 | Long Corridor | 114 BPM
+AD-6 27 | Half Demolished | 120 BPM
+AD-6 28 | Tide Tables | 108 BPM
+AD-6 29 | Hydraulic | 128 BPM
+AD-6 30 | Slow Reveal | 122 BPM
+AD-6 31 | Two rooms down | 118 BPM
+AD-6 32 | Rim in five | 122 BPM
+AD-6 33 | Cold concrete | 126 BPM
+AD-6 34 | Seven steps | 96 BPM
+AD-6 35 | Nobody here | 124 BPM
+AD-6 36 | Wire and wood | 104 BPM
+AD-6 37 | Late train | 128 BPM
+AD-6 38 | Low tide | 88 BPM
+AD-6 39 | Grey morning | 120 BPM
+AD-6 40 | After closing | 110 BPM
+AD-6 41 | Tunnel lights | 118 BPM
+AD-6 42 | Half awake | 122 BPM
+AD-6 43 | Rain on steel | 126 BPM
+AD-6 44 | Last shift | 96 BPM
+AD-6 45 | Under the bridge | 124 BPM
+AD-6 46 | Pendulum | 104 BPM
+AD-6 47 | Dry ice | 128 BPM
+AD-6 48 | Distant yard | 88 BPM
+AD-6 49 | Black water | 120 BPM
+AD-6 50 | Final hour | 110 BPM
+SH-812 1 | Falling keys | 84 BPM
+SH-812 2 | Cold kitchen | 92 BPM
+SH-812 3 | Paper moon | 100 BPM
+SH-812 4 | Snow bells | 76 BPM
+SH-812 5 | Glass stairs | 108 BPM
+SH-812 6 | Threadbare | 96 BPM
+SH-812 7 | Seven doors | 84 BPM
+SH-812 8 | Unsent letter | 92 BPM
+SH-812 9 | Old projector | 100 BPM
+SH-812 10 | Frozen window | 76 BPM
+SH-812 11 | Dim corridor | 108 BPM
+SH-812 12 | Far bell | 96 BPM
+SH-812 13 | Last scene | 70 BPM
+SH-812 14 | Grey harbour | 76 BPM
+SH-812 15 | Slow goodbye | 82 BPM
+SH-812 16 | The empty house | 70 BPM
+SH-812 17 | No signal | 76 BPM
+SH-812 18 | Winter light | 82 BPM
+SH-812 19 | End titles | 70 BPM
+SH-812 20 | Thin ice | 76 BPM
+SH-812 21 | Faint memory | 82 BPM
+SH-812 22 | Two moons | 70 BPM
+SH-812 23 | Far shore | 76 BPM
+SH-812 24 | Slow burn | 122 BPM
+SH-812 25 | Thirteen steps down | 126 BPM
+SH-812 26 | Seven under | 118 BPM
+SH-812 27 | Motorway at night | 124 BPM
+SH-812 28 | Nine lives left | 128 BPM
+SH-812 29 | Machine room | 125 BPM
+SH-812 30 | Black corridor | 121 BPM
+SH-812 31 | Half a sentence | 72 BPM
+SH-812 32 | Alone on the ferry | 76 BPM
+SH-812 33 | Someone humming | 80 BPM
+SH-812 34 | Hollow | 84 BPM
+SH-812 35 | Fog horn | 88 BPM
+SH-812 36 | Streetlight | 92 BPM
+SH-812 37 | Slow tide | 90 BPM
+SH-812 38 | Undertones | 90 BPM
+SH-812 39 | Divided | 90 BPM
+SH-812 40 | Turbine hall | 90 BPM
+SH-812 41 | Gears below | 90 BPM
+SH-812 42 | Far North 7 | 118 BPM
+SH-812 43 | Far North 9 | 112 BPM
+SH-812 44 | Signal Fires 5 | 120 BPM
+SH-812 45 | Signal Fires 7 | 122 BPM
+SH-812 46 | Deep Field 9 | 110 BPM
+SH-812 47 | Deep Field 15 | 124 BPM
+SH-812 48 | Four Against Three | 114 BPM
+SH-812 49 | Pressure Lead | 118 BPM
+SH-812 50 | Euclid 3 of 8 Bass | 122 BPM
+mdl4 1 | Mist - Morning Fjord | 72 BPM
+mdl4 2 | Mist - Grey Light | 78 BPM
+mdl4 3 | Ice - Cornflower | 84 BPM
+mdl4 4 | Deep - Below the Surface | 72 BPM
+mdl4 5 | Dawn - After the Rain | 78 BPM
+mdl4 6 | Mist - Low Cloud | 84 BPM
+mdl4 7 | Mist - Wet Wool | 72 BPM
+mdl4 8 | Mist - Silver Birch | 78 BPM
+mdl4 9 | Mist - Slow Exhale | 84 BPM
+mdl4 10 | Ice - Glacier Mouth | 72 BPM
+mdl4 11 | Ice - Thin Air | 78 BPM
+mdl4 12 | Ice - Glass Lake | 84 BPM
+mdl4 13 | Ice - Aurora | 72 BPM
+mdl4 14 | Ice - Hoarfrost | 78 BPM
+mdl4 15 | Deep - Hull Pressure | 84 BPM
+mdl4 16 | Deep - Whale Road | 72 BPM
+mdl4 17 | Deep - Black Sand | 78 BPM
+mdl4 18 | Deep - Undertow | 84 BPM
+mdl4 19 | Dawn - First Light | 72 BPM
+mdl4 20 | Dawn - Marsh Birds | 78 BPM
+mdl4 21 | Dawn - Warm Stone | 84 BPM
+mdl4 22 | Dawn - Open Window | 72 BPM
+mdl4 23 | Night - Empty Road | 78 BPM
+mdl4 24 | Night - Sodium Lamp | 84 BPM
+mdl4 25 | Night - Last Train | 72 BPM
+mdl4 26 | Night - Moonless | 78 BPM
+mdl4 27 | Pulse - Clockwork Snow | 112 BPM
+mdl4 28 | Pulse - Seven Lanterns | 112 BPM
+mdl4 29 | Pulse - Thirteen Moons | 112 BPM
+mdl4 30 | Pulse - Wooden Rain | 112 BPM
+mdl4 31 | Pulse - Bell Tower | 112 BPM
+mdl4 32 | Pulse - Copper Wire | 112 BPM
+mdl4 33 | Pulse - Five Against Night | 112 BPM
+mdl4 34 | Cathedral - Stone Nave | 72 BPM
+mdl4 35 | Cathedral - Evensong | 78 BPM
+mdl4 36 | Cathedral - Crypt | 84 BPM
+mdl4 37 | Cathedral - Rose Window | 72 BPM
+mdl4 38 | Cathedral - Organ Loft | 78 BPM
+mdl4 39 | Break - Before the Drop | 84 BPM
+mdl4 40 | Break - Strobe Memory | 72 BPM
+mdl4 41 | Break - Concrete Choir | 78 BPM
+mdl4 42 | Still - One Tone | 84 BPM
+mdl4 43 | Still - Paper Lantern | 72 BPM
+mdl4 44 | Still - Long Distance | 78 BPM
+mdl4 45 | Still - Bare Room | 84 BPM
+mdl4 46 | Night - Cricket Field | 72 BPM
+mdl4 47 | Dub - Tape Harbour | 78 BPM
+mdl4 48 | Dub - Red Eye | 84 BPM
+mdl4 49 | Dawn - Harvest | 72 BPM
+mdl4 50 | Ice - Frost Night | 78 BPM
+LS-40 1 | Far congregation | 72 BPM
+LS-40 2 | Low choir | 72 BPM
+LS-40 3 | Choir at dusk | 72 BPM
+LS-40 4 | Cold vespers, slow | 72 BPM
+LS-40 5 | Three voices | 72 BPM
+LS-40 6 | Snow outside | 72 BPM
+LS-40 7 | Arctic - Polar Night | 72 BPM
+LS-40 8 | Coast - Harbour Fog | 78 BPM
+LS-40 9 | Radio - Radio Arctic | 84 BPM
+LS-40 10 | Deep - Substrata | 72 BPM
+LS-40 11 | Arctic - Ice Shelf | 78 BPM
+LS-40 12 | Coast - Night Ferry | 84 BPM
+LS-40 13 | Arctic - Pressure Ridge | 72 BPM
+LS-40 14 | Arctic - Blue Hour | 78 BPM
+LS-40 15 | Arctic - Seal Holes | 72 BPM
+LS-40 16 | Arctic - Polar Station | 78 BPM
+LS-40 17 | Coast - Lighthouse | 72 BPM
+LS-40 18 | Coast - Breakwater | 78 BPM
+LS-40 19 | Coast - Kelp Forest | 84 BPM
+LS-40 20 | Coast - Rusted Hull | 78 BPM
+LS-40 21 | Coast - Slack Water | 84 BPM
+LS-40 22 | Radio - Numbers Station | 72 BPM
+LS-40 23 | Radio - Long Wave | 78 BPM
+LS-40 24 | Radio - Between Stations | 84 BPM
+LS-40 25 | Radio - Dead Air | 72 BPM
+LS-40 26 | Radio - Night Shift | 78 BPM
+LS-40 27 | Radio - Lost Satellite | 84 BPM
+LS-40 28 | Deep - Ocean Floor | 72 BPM
+LS-40 29 | Deep - Magma | 78 BPM
+LS-40 30 | Deep - Mineshaft | 84 BPM
+LS-40 31 | Deep - Root System | 72 BPM
+LS-40 32 | Deep - Black Smoker | 78 BPM
+LS-40 33 | Choir - Monks of Static | 72 BPM
+LS-40 34 | Choir - Unspoken | 78 BPM
+LS-40 35 | Choir - Cold Vespers | 84 BPM
+LS-40 36 | Choir - Small Hours | 72 BPM
+LS-40 37 | Tape - Warped Cassette | 78 BPM
+LS-40 38 | Tape - Attic Reel | 84 BPM
+LS-40 39 | Tape - Dust and Hum | 72 BPM
+LS-40 40 | Tape - Memory Loop | 78 BPM
+LS-40 41 | Space - Event Horizon | 72 BPM
+LS-40 42 | Space - Airlock | 84 BPM
+LS-40 43 | Space - Dark Side | 72 BPM
+LS-40 44 | Break - Empty Warehouse | 84 BPM
+LS-40 45 | Break - Last Light Standing | 84 BPM
+LS-40 46 | Motion - Shoal | 78 BPM
+LS-40 47 | Motion - Migrating Birds | 84 BPM
+LS-40 48 | Motion - Tidal Engine | 72 BPM
+LS-40 49 | Motion - Loose Shutters | 78 BPM
+LS-40 50 | Motion - Slow Orbit | 84 BPM
+KL-27 1 | Night harp | 78 BPM
+KL-27 2 | Wire in the wind | 86 BPM
+KL-27 3 | Seven slow hammers | 94 BPM
+KL-27 4 | Rust and thread | 72 BPM
+KL-27 5 | Falling thread | 78 BPM
+KL-27 6 | Unlit stage | 86 BPM
+KL-27 7 | Attic strings | 94 BPM
+KL-27 8 | Three heavy notes | 72 BPM
+KL-27 9 | Loose wire | 86 BPM
+KL-27 10 | Tower clock, far | 94 BPM
+KL-27 11 | Two harps 1 | 80 BPM
+KL-27 12 | Wire duet 1 | 90 BPM
+KL-27 13 | Two harps 2 | 100 BPM
+KL-27 14 | Wire duet 2 | 76 BPM
+KL-27 15 | Two harps 3 | 80 BPM
+KL-27 16 | Wire duet 3 | 90 BPM
+KL-27 17 | Two harps 4 | 100 BPM
+KL-27 18 | Two harps 5 | 80 BPM
+KL-27 19 | Two harps 6 | 100 BPM
+KL-27 20 | Two harps 7 | 80 BPM
+KL-27 21 | Wire duet 7 | 90 BPM
+KL-27 22 | Two harps 8 | 100 BPM
+KL-27 23 | Wire duet 8 | 76 BPM
+KL-27 24 | Two harps 9 | 80 BPM
+KL-27 25 | Wire duet 9 | 90 BPM
+KL-27 26 | Two harps 10 | 100 BPM
+KL-27 27 | Two harps 11 | 80 BPM
+KL-27 28 | Wire duet 11 | 90 BPM
+KL-27 29 | Start - Struck Plate | 118 BPM
+KL-27 30 | Bells - Clock Tower | 96 BPM
+KL-27 31 | Plates - Rusty Gate | 96 BPM
+KL-27 32 | Strings - Hammered Wire | 88 BPM
+KL-27 33 | Strings - Night Harp | 118 BPM
+KL-27 34 | Bars - Warehouse Marimba | 96 BPM
+KL-27 35 | Bars - Glass Bottles | 108 BPM
+KL-27 36 | Bars - Hypnotic Seven | 88 BPM
+KL-27 37 | Skins - Tunnel March | 118 BPM
+KL-27 38 | Tubes - Pipe Works | 96 BPM
+KL-27 39 | Bowed - Cold Choir | 88 BPM
+KL-27 40 | Bowed - Singing Steel | 124 BPM
+KL-27 41 | Meet - Slow Machinery | 88 BPM
+KL-27 42 | Dark - Subway Bell | 124 BPM
+KL-27 43 | Bells - Clock Tower (low) | 88 BPM
+KL-27 44 | Plates - Rusty Gate (low) | 88 BPM
+KL-27 45 | Strings - Hammered Wire (low) | 118 BPM
+KL-27 46 | Strings - Night Harp (low) | 108 BPM
+KL-27 47 | Tubes - Pipe Works (low) | 88 BPM
+KL-27 48 | Bowed - Cold Choir (low) | 118 BPM
+KL-27 49 | Dark - Subway Bell (low) | 96 BPM
+KL-27 50 | Dark - Empty Factory (low) | 108 BPM
+VO-84 1 | I still leave the light on for you | 120 BPM
+VO-84 2 | The last train left an hour ago | 120 BPM
+VO-84 3 | Do you remember the sea | 120 BPM
+VO-84 4 | It was raining the night they closed the station | 120 BPM
+VO-84 5 | Somebody is still transmitting | 120 BPM
+VO-84 6 | I called you from every city | 120 BPM
+VO-84 7 | We are not alone in this building | 120 BPM
+VO-84 8 | Tell her I waited | 120 BPM
+VO-84 9 | This is the final broadcast | 120 BPM
+VO-84 10 | All systems are quiet tonight | 120 BPM
+VO-84 11 | You said it would only take a minute | 120 BPM
+VO-84 12 | The machine still knows my name | 120 BPM
+VO-84 13 | In a city without windows | 120 BPM
+VO-84 14 | Close the door behind you | 120 BPM
+VO-84 15 | I dream in someone else's voice | 120 BPM
+VO-84 16 | There was a fire at the harbor | 120 BPM
+VO-84 17 | Do not follow me down there | 120 BPM
+VO-84 18 | Every winter the phone rings once | 120 BPM
+VO-84 19 | I can hear the party through the wall | 120 BPM
+VO-84 20 | Lower the lights | 120 BPM
+VO-84 21 | Memory at nine percent | 120 BPM
+VO-84 22 | She walked into the fog | 120 BPM
+VO-84 23 | Is anyone receiving this | 120 BPM
+VO-84 24 | You look just like the photograph | 120 BPM
+VO-84 25 | Midnight again | 120 BPM
+VO-84 26 | I leave it on every night | 120 BPM
+VO-84 27 | And the clock has stopped | 120 BPM
+VO-84 28 | And the cold | 120 BPM
+VO-84 29 | Nobody asked why | 120 BPM
+VO-84 30 | Every night at three | 120 BPM
+VO-84 31 | Now it is me who cannot sleep | 120 BPM
+VO-84 32 | And do not look up | 120 BPM
+VO-84 33 | Tell her nothing else | 120 BPM
+VO-84 34 | Help is not coming | 120 BPM
+VO-84 35 | Goodnight, Doctor | 120 BPM
+VO-84 36 | I still have your coat | 120 BPM
+VO-84 37 | I wish we both could | 120 BPM
+VO-84 38 | And no one is speaking | 120 BPM
+VO-84 39 | It knows your name | 120 BPM
+VO-84 40 | Please do not repair it | 120 BPM
+VO-84 41 | It played for hours | 120 BPM
+VO-84 42 | It sounds like you | 120 BPM
+VO-84 43 | Not even tonight | 120 BPM
+VO-84 44 | It is snowing in here | 120 BPM
+VO-84 45 | Now we wait | 120 BPM
+VO-84 46 | The rest you can delete | 120 BPM
+VO-84 47 | We never found her shoes | 120 BPM
+VO-84 48 | I will leave the channel open | 120 BPM
+VO-84 49 | And I am running out of matches | 120 BPM
+VO-84 50 | Nothing ever opens | 120 BPM
+FX-1 1 | Warehouse Bus on techno beat | 124 BPM
+FX-1 2 | Warehouse Bus on broken beat | 92 BPM
+FX-1 3 | Parallel Smash on techno beat | 124 BPM
+FX-1 4 | Parallel Smash on broken beat | 110 BPM
+FX-1 5 | Broken Sampler on techno beat | 124 BPM
+FX-1 6 | Broken Sampler on keys | 100 BPM
+FX-1 7 | Concrete Room on broken beat | 110 BPM
+FX-1 8 | Concrete Room on techno beat | 124 BPM
+FX-1 9 | Warm Iron on bassline | 124 BPM
+FX-1 10 | Angry Neighbour on bassline | 124 BPM
+FX-1 11 | Warm Iron on keys | 92 BPM
+FX-1 12 | Slow Tide on string pad | 100 BPM
+FX-1 13 | Slow Tide on metal harp | 110 BPM
+FX-1 14 | Breathing Fog on string pad | 92 BPM
+FX-1 15 | Breathing Fog on keys | 100 BPM
+FX-1 16 | Frozen Air on string pad | 110 BPM
+FX-1 17 | Frozen Air on voice | 92 BPM
+FX-1 18 | Hypnotic Echo on chords | 100 BPM
+FX-1 19 | Hypnotic Echo on keys | 110 BPM
+FX-1 20 | Seasick Tape on keys | 92 BPM
+FX-1 21 | Seasick Tape on string pad | 100 BPM
+FX-1 22 | Wide Machine on metal harp | 110 BPM
+FX-1 23 | Wide Machine on chords | 92 BPM
+FX-1 24 | Acid Bath on bassline | 124 BPM
+FX-1 25 | Acid Bath on chords | 110 BPM
+FX-1 26 | Bar Sweep on string pad | 92 BPM
+FX-1 27 | Bar Sweep on techno beat | 124 BPM
+FX-1 28 | Sixteen Bar Opening on bassline | 124 BPM
+FX-1 29 | Sixteen Bar Opening on string pad | 92 BPM
+FX-1 30 | Jet Hangar on techno beat | 124 BPM
+FX-1 31 | Jet Hangar on string pad | 110 BPM
+FX-1 32 | Six Stage on keys | 92 BPM
+FX-1 33 | Six Stage on chords | 100 BPM
+FX-1 34 | On The Floor on string pad | 110 BPM
+FX-1 35 | On The Floor on choir | 92 BPM
+FX-1 36 | Double Time on string pad | 100 BPM
+FX-1 37 | Ghost Station on metal harp | 110 BPM
+FX-1 38 | Ghost Station on voice | 92 BPM
+FX-1 39 | Ghost Station on broken beat | 100 BPM
+FX-1 40 | Behind The Wall on techno beat | 124 BPM
+FX-1 41 | Behind The Wall on voice | 92 BPM
+FX-1 42 | Polite Hall on keys | 100 BPM
+FX-1 43 | Polite Hall on metal harp | 110 BPM
+FX-1 44 | Old Telephone on voice | 92 BPM
+FX-1 45 | Cinema Echo on voice | 100 BPM
+FX-1 46 | Cinema Echo on chords | 110 BPM
+FX-1 47 | Meltdown on broken beat | 92 BPM
+FX-1 48 | Meltdown on keys | 100 BPM
+FX-1 49 | Meltdown on voice | 110 BPM
+FX-1 50 | Angry Neighbour on techno beat | 124 BPM

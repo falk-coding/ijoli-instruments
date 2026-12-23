@@ -1,0 +1,1 @@
+D=$(realpath $(find ../b -name demo -type f|head -1)); cd k; ls $1-*.txt | sed 's/.txt//' | xargs -P4 -I{} sh -c "timeout 100 xvfb-run -a $D {}.txt {}.wav >{}.log 2>&1 || echo fel {}"; grep -h "SAKNA\|REPLIK FEL" $1-*.log | sort | uniq -c | head

@@ -1,0 +1,1 @@
+D=$(realpath $(find ../b -name demo -type f|head -1)); cd s5; seq 10 | xargs -P4 -I{} sh -c "timeout 170 xvfb-run -a $D {}.txt {}.wav st{} > {}.log 2>&1 || echo fel {}"; grep -h SAKNA *.log | sort | uniq -c | head
