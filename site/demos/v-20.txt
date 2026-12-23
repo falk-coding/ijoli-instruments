@@ -1,0 +1,12 @@
+bpm 120
+beats 28
+tail 4
+track build/VST3/VO-84.vst3
+preset "Wire - Elevator Speaker"
+lufs -18
+line 0 "Lower the lights." 3
+line 1 "Let them think we have gone." 3
+line 2 "Now we wait." 3
+note 0.50000 8.50000 0.900 36
+note 10.00000 8.50000 0.900 37
+note 19.00000 8.50000 0.900 38

@@ -1,9 +1,0 @@
-bpm 90
-beats 28
-tail 3
-track build/vo-84/vo84_artefacts/Release/VST3/VO-84.vst3
-preset "Machine - Self Aware"
-note 0 6 0.9 40
-note 7 6 0.9 41
-note 14 6 0.9 42
-note 21 6 0.9 43

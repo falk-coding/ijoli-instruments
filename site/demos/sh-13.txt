@@ -1,0 +1,32 @@
+bpm 70
+beats 16
+tail 5
+track build/VST3/SH-812.vst3
+preset "Analog Strings"
+lufs -18
+set "Analog Drift" "8 %"
+set "LFO > Pitch" "0"
+set "Glide" "0 ms"
+set "Delay Mix" "0 %"
+set "Cutoff" "900 Hz"
+set "Resonance" "0 %"
+set "Amp Attack" "1.4 s"
+set "Amp Release" "3.5 s"
+set "Amp Sustain" "90 %"
+set "Reverb Mix" "45 %"
+note 0.00000 7.97000 0.620 60
+note 0.00000 11.97000 0.620 62
+note 0.00000 15.90000 0.620 55
+note 0.00000 15.90000 0.620 63
+note 8.00000 7.90000 0.620 56
+note 12.00000 3.90000 0.620 60
+set "Amp Attack" "500 ms"
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "6500"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "80 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "26 %"

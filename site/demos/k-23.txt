@@ -1,0 +1,37 @@
+bpm 76
+beats 16
+tail 5
+track build/VST3/KL-27.vst3
+preset "Strings - Hammered Wire"
+lufs -18
+set "Hands" "Off"
+set "Echo" = 0.0000
+set "Beating" = 0.0800
+set "Noise" = 0.0200
+set "Hardness" = 0.5000
+set "Reverb" = 0.4200
+set "Size" = 0.7500
+set "Damping" = 0.0600
+set "Cutoff" "2800"
+set "Decay" "7"
+note 0.00000 3.73000 0.240 61
+note 1.25000 3.73000 0.298 65
+note 3.75000 3.73000 0.335 61
+note 5.00000 3.73000 0.404 65
+note 7.50000 3.73000 0.439 61
+note 8.75000 3.73000 0.519 65
+note 11.25000 3.73000 0.552 61
+note 12.50000 3.98000 0.480 65
+note 15.00000 3.98000 0.600 61
+note 8.00000 5.23000 0.300 53
+note 11.50000 5.98000 0.484 42
+note 13.25000 5.98000 0.458 53
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "6500"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "80 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "24 %"

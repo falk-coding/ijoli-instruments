@@ -1,0 +1,16 @@
+bpm 100
+beats 24
+tail 4
+track build/VST3/VO-84.vst3
+preset "Cinema - Leading Lady"
+lufs -18
+line 0 "The last train left an hour ago." 1
+line 1 "I still leave the light on for you." 1
+note 0.50000 8.00000 0.900 36
+note 7.20000 8.00000 0.900 37
+note 15.60000 8.00000 0.900 36
+insert build/VST3/FX-1.vst3
+preset "Voice - Cinema Echo"
+auto "Mix" 0 3.92 0 0
+auto "Mix" 4.0 4.2 0 1
+auto "Mix" 4.24 24 1 1

@@ -1,0 +1,20 @@
+bpm 118
+beats 24
+tail 3.5
+track build/VST3/SH-812.vst3
+preset "Pressure Lead"
+lufs -18
+set "Analog Drift" "8 %"
+set "LFO > Pitch" "0"
+set "Glide" "0 ms"
+set "Delay Mix" "0 %"
+note 0.00000 23.95000 0.800 45
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "4500"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "60 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "18 %"

@@ -1,0 +1,29 @@
+bpm 124
+beats 32
+tail 4
+track build/VST3/KL-27.vst3
+preset "Bowed - Singing Steel"
+lufs -18
+set "Cutoff" "3500"
+set "Echo" = 0.0000
+set "Beating" = 0.1000
+set "Noise" = 0.0400
+set "Damping" = 0.3000
+note 0.00000 31.95000 0.800 47
+note 0.00000 31.95000 0.800 59
+note 0.00000 31.95000 0.800 62
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "5500"
+set "Resonance" "0 %"
+set "Echo On" "On"
+set "Echo Time" "3/16"
+set "Echo Feedback" "40 %"
+set "Echo Dark" "60 %"
+set "Echo Wow" "8 %"
+set "Echo Mix" "18 %"
+set "Reverb On" "On"
+set "Reverb Size" "70 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "14 %"

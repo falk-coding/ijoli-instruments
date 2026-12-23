@@ -1,0 +1,21 @@
+bpm 120
+beats 28
+tail 4
+track build/VST3/VO-84.vst3
+preset "Tape - Eaten By The Player"
+lufs -18
+line 0 "Help is not coming." 0
+line 1 "This is the final broadcast." 0
+line 2 "Please stay where you are." 0
+note 0.50000 8.50000 0.900 36
+note 10.00000 8.50000 0.900 37
+note 19.00000 8.50000 0.900 38
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "2800"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "90 %"
+set "Reverb Dark" "70 %"
+set "Reverb Mix" "40 %"

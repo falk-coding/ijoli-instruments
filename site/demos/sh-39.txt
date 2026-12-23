@@ -1,0 +1,21 @@
+bpm 90
+beats 24
+tail 5
+track build/VST3/SH-812.vst3
+preset "Divided Fifths Drone"
+lufs -18
+set "Analog Drift" "8 %"
+set "LFO > Pitch" "0"
+set "Glide" "0 ms"
+set "Delay Mix" "0 %"
+set "Cutoff" "1.1 kHz"
+note 0.00000 23.95000 0.800 48
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "6500"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "85 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "30 %"

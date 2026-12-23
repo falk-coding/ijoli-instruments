@@ -1,0 +1,44 @@
+bpm 92
+beats 24
+tail 3.5
+track build/VST3/SH-812.vst3
+preset "Soft Keys"
+lufs -18
+set "Analog Drift" "8 %"
+set "LFO > Pitch" "0"
+set "Glide" "0 ms"
+set "Delay Mix" "0 %"
+set "Cutoff" "900 Hz"
+set "Resonance" "5 %"
+set "Amp Decay" "6 s"
+set "Amp Release" "3 s"
+set "Filter Decay" "3 s"
+set "Reverb Mix" "28 %"
+note 0.00000 3.98000 0.260 60
+note 2.50000 3.98000 0.393 64
+note 3.75000 3.98000 0.363 57
+note 6.25000 3.98000 0.395 59
+note 7.50000 3.98000 0.475 60
+note 10.00000 1.98000 0.506 64
+note 11.25000 3.98000 0.598 57
+note 13.75000 3.98000 0.585 60
+note 15.00000 3.98000 0.650 62
+note 17.50000 3.98000 0.618 65
+note 18.75000 3.98000 0.520 57
+note 21.25000 3.98000 0.650 60
+note 22.50000 3.98000 0.553 62
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "5500"
+set "Resonance" "0 %"
+set "Echo On" "On"
+set "Echo Time" "1/4"
+set "Echo Feedback" "45 %"
+set "Echo Dark" "60 %"
+set "Echo Wow" "8 %"
+set "Echo Mix" "22 %"
+set "Reverb On" "On"
+set "Reverb Size" "70 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "20 %"

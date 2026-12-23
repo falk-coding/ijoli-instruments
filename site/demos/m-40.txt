@@ -1,0 +1,19 @@
+bpm 72
+beats 16
+tail 5
+track build/VST3/mdl4.vst3
+preset "Break - Strobe Memory"
+lufs -18
+set "Transition" "Direct"
+set "Drone level" = 0.1600
+set "Drone sub" = 0.0000
+set "Pad level" = 0.7500
+set "Cutoff" "2500 Hz"
+set "Crickets" = 0.0000
+set "Wind" = 0.0600
+set "Rain" = 0.0000
+set "Sea" = 0.0000
+set "Echo time" "3/16"
+set "Echo" = 0.1400
+chord 0 7.96 0.8 47 54 59 61 62
+chord 8 7.96 0.8 47 54 55 59 62

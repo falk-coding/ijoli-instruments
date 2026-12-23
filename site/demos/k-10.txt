@@ -1,0 +1,39 @@
+bpm 94
+beats 24
+tail 5
+track build/VST3/KL-27.vst3
+preset "Strings - Night Harp"
+lufs -18
+set "Hands" "Off"
+set "Echo" = 0.0000
+set "Beating" = 0.0800
+set "Noise" = 0.0200
+set "Hardness" = 0.5500
+set "Reverb" = 0.4200
+set "Size" = 0.7500
+set "Damping" = 0.0600
+set "Cutoff" "3000"
+set "Decay" "8"
+note 0.00000 4.98000 0.280 50
+note 1.75000 4.98000 0.361 53
+note 3.50000 4.98000 0.452 57
+note 5.25000 4.98000 0.428 50
+note 7.00000 4.98000 0.526 53
+note 8.75000 3.23000 0.484 57
+note 10.50000 4.98000 0.591 50
+note 12.25000 4.98000 0.700 55
+note 14.00000 4.98000 0.595 58
+note 15.75000 4.98000 0.665 50
+note 17.50000 4.98000 0.560 55
+note 19.25000 4.98000 0.630 58
+note 21.00000 4.98000 0.700 50
+note 22.75000 4.98000 0.595 55
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "6500"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "70 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "20 %"

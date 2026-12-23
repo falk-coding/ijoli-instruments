@@ -5,3 +5,5 @@
 Note: before 2026-12-23, AD-6, mdl4 and LS-40 read a typed "30 %" as 100 %. `main.cpp` works around it for older builds. Tracks from rounds 2 and 3 were recorded before that.
 
 AD-6 was redone dry: `ad8.py` + `kit8.py` + `one8.sh`, numbers in `clips-ad6-v2.txt`. No reverb, echo, filter or Rumble; only the compressor in FX-1.
+
+`pick_clips.py` drew eight clips per machine for the site (2026-12-23, seed 20261223). The first one in each list is on the front page. To swap one, change it in `gen.py`.

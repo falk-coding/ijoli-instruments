@@ -1,0 +1,20 @@
+bpm 72
+beats 24
+tail 5
+track build/VST3/LS-40.vst3
+preset "Choir - Far Congregation"
+lufs -18
+set "Weather" = 0.0000
+set "Coexist" = 0.0000
+set "Mystery" = 0.0000
+set "Drone" = 0.0000
+set "Cutoff" "2200"
+set "Layer 1 source" "CHOIR"
+set "Layer 1 pitch" "-12 st"
+set "Layer 2 source" "CHOIR"
+set "Layer 2 pitch" "0 st"
+set "Layer 3 on" "Off"
+set "Layer 4 on" "Off"
+note 0.00000 7.95000 0.800 64
+note 8.00000 7.95000 0.800 64
+note 16.00000 7.95000 0.800 64

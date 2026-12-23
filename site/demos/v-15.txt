@@ -1,0 +1,12 @@
+bpm 120
+beats 28
+tail 4
+track build/VST3/VO-84.vst3
+preset "Evil - Through The Wall"
+lufs -18
+line 0 "I dream in someone else's voice." 5
+line 1 "Is that a malfunction?" 5
+line 2 "Please do not repair it." 5
+note 0.50000 8.50000 0.900 36
+note 10.00000 8.50000 0.900 37
+note 19.00000 8.50000 0.900 38

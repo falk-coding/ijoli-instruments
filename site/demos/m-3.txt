@@ -1,0 +1,20 @@
+bpm 84
+beats 16
+tail 5
+track build/VST3/mdl4.vst3
+preset "Ice - Cornflower"
+lufs -18
+set "Transition" "Direct"
+set "Drone level" = 0.1600
+set "Drone sub" = 0.0000
+set "Pad level" = 0.7500
+set "Cutoff" "4500 Hz"
+set "Crickets" = 0.0000
+set "Wind" = 0.0600
+set "Rain" = 0.0000
+set "Sea" = 0.0000
+set "Echo time" "3/16"
+set "Echo" = 0.1400
+chord 0 3.96 0.8 36 50 51 55 60
+chord 4 3.96 0.8 46 48 51 55 58
+chord 8 7.96 0.8 44 48 51 55 56

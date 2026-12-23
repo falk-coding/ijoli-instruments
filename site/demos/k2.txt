@@ -1,7 +1,0 @@
-bpm 120
-beats 40
-tail 4
-track build/kl-27/kl27_artefacts/Release/VST3/KL-27.vst3
-preset "Bars - Warehouse Marimba"
-chord 0 20 0.8 45 57 60 64
-chord 20 20 0.8 43 55 59 62

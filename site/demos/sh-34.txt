@@ -1,0 +1,35 @@
+bpm 84
+beats 16
+tail 5
+track build/VST3/SH-812.vst3
+preset "Hollow Tri Lead"
+lufs -18
+set "Analog Drift" "8 %"
+set "LFO > Pitch" "0"
+set "Glide" "0 ms"
+set "Delay Mix" "0 %"
+set "Cutoff" "1.3 kHz"
+set "Resonance" "5 %"
+set "Amp Attack" "60 ms"
+set "Amp Release" "1.2 s"
+note 0.00000 2.82000 0.700 59
+note 3.00000 1.41000 0.700 67
+note 4.50000 3.29000 0.700 64
+note 8.00000 2.35000 0.700 69
+note 10.50000 1.41000 0.700 60
+note 12.00000 3.76000 0.700 64
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "4500"
+set "Resonance" "0 %"
+set "Echo On" "On"
+set "Echo Time" "1/4"
+set "Echo Feedback" "40 %"
+set "Echo Dark" "60 %"
+set "Echo Wow" "8 %"
+set "Echo Mix" "24 %"
+set "Reverb On" "On"
+set "Reverb Size" "70 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "30 %"

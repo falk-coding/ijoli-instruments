@@ -1,0 +1,21 @@
+bpm 120
+beats 28
+tail 4
+track build/VST3/VO-84.vst3
+preset "Dream - Slow Confession"
+lufs -18
+line 0 "And I am running out of matches." 1
+line 1 "You look just like the photograph." 1
+line 2 "But the photograph is burning." 1
+note 0.50000 8.50000 0.900 36
+note 10.00000 8.50000 0.900 37
+note 19.00000 8.50000 0.900 38
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "2800"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "90 %"
+set "Reverb Dark" "70 %"
+set "Reverb Mix" "40 %"

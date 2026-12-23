@@ -1,0 +1,21 @@
+bpm 120
+beats 28
+tail 4
+track build/VST3/VO-84.vst3
+preset "Club - Stutter Announcer"
+lufs -18
+line 0 "Do you remember the sea?" 1
+line 1 "I only remember the sound." 0
+line 2 "And the cold." 0
+note 0.50000 8.50000 0.900 36
+note 10.00000 8.50000 0.900 37
+note 19.00000 8.50000 0.900 38
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "On"
+set "Cutoff" "3500"
+set "Resonance" "0 %"
+set "Reverb On" "On"
+set "Reverb Size" "75 %"
+set "Reverb Dark" "60 %"
+set "Reverb Mix" "30 %"
