@@ -61,7 +61,8 @@ inline void sha512 (const juce::uint8* data, size_t size, juce::uint8 out[64])
     u64 h[8] { 0x6a09e667f3bcc908ull, 0xbb67ae8584caa73bull, 0x3c6ef372fe94f82bull, 0xa54ff53a5f1d36f1ull, 0x510e527fade682d1ull, 0x9b05688c2b3e6c1full, 0x1f83d9abfb41bd6bull, 0x5be0cd19137e2179ull };
     std::vector<juce::uint8> m (data, data + size);
     m.push_back (0x80);
-    while (m.size() % 128 != 120) m.push_back (0);
+    while (m.size() % 128 != 112) m.push_back (0);
+    m.insert (m.end(), 8, (juce::uint8) 0);   // längden är 128 bitar, övre halvan alltid noll
     for (int i = 7; i >= 0; --i) m.push_back ((juce::uint8) (((u64) size * 8) >> (i * 8)));
     const auto rot = [] (u64 x, int n) { return (x >> n) | (x << (64 - n)); };
     for (size_t at = 0; at < m.size(); at += 128)

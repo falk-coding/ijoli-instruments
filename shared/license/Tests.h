@@ -18,7 +18,7 @@ juce::StringArray verifyBeta (const juce::String& product)
     const auto day = [] (int month, int d, int h, int m) { testing().now = juce::Time (2027, month - 1, d, h, m).toMilliseconds(); };
     const auto expect = [&bad] (bool ok, const char* what) { if (! ok) bad.add (what); };
 
-    const auto make = [] { auto p = std::make_unique<Processor>(); p->setRateAndBufferSizeDetails (48000.0, 512); p->prepareToPlay (48000.0, 512); return p; };
+    const auto make = [] { auto p = std::make_unique<Processor>(); p->setNonRealtime (true); p->setRateAndBufferSizeDetails (48000.0, 512); p->prepareToPlay (48000.0, 512); return p; };
     // Starkaste ljudet under två sekunder. För effekten: största skillnaden mot det som skickas in när dry = true.
     const auto play = [] (Processor& p, bool dry = false)
     {
@@ -43,6 +43,14 @@ juce::StringArray verifyBeta (const juce::String& product)
         for (auto* k : c.getChildren()) if (auto* g = find (*k)) return g;
         return nullptr;
     };
+
+    {
+        // SHA-512 för alla längder 0-259: annars nekas äkta licenser med vissa namnlängder.
+        juce::MemoryBlock all512, in; juce::uint8 h[64];
+        for (int n = 0; n < 260; ++n) { sha512 (static_cast<const juce::uint8*> (in.getData()), in.getSize(), h); all512.append (h, 64); const auto c = (juce::uint8) n; in.append (&c, 1); }
+        sha512 (static_cast<const juce::uint8*> (all512.getData()), all512.getSize(), h);
+        expect (juce::String::toHexString (h, 64, 0) == "07a4303a896861cbd92e9635e5df16d9efb8c7a290e085ef8507140ed236e10825ff228fcd7ef4e63e3bd0c8d30ffc16dec525003ca0a62ab7193e44ccb68b18", "SHA-512 räknar fel");
+    }
 
     day (2, 28, 23, 58);
     auto running = make();

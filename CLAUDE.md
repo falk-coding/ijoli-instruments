@@ -68,6 +68,13 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 - Medvetet lämnat: KL-27 Bow och FX-1 Duck beror något på samplerate, SH-812:s brus likaså (ändring = annat ljud i sparade projekt).
 - Pluginval på Linux kan krascha ibland i sin egen händelseslinga (`juce::RunLoop`, FdCallback). Kör om och läs gdb-spåret innan du letar i pluginen.
 
+## Beta och licens (`shared/license/`)
+- Betan fungerar till och med **28 feb 2027** (Hans val). Datumet ändras på tre rader överst i `License.h`. Kontrolleras bara när pluginen laddas, aldrig mitt i en låt.
+- Efter slutdatumet: projekt öppnas med allt kvar, synten är tyst, FX-1 släpper igenom ljudet orört. Licensen klistras in via hjälpen (LICENCE). Helt offline.
+- Licens skapas med `python3 tools/licence.py falk-licence-key.pem all "Namn" nummer`. **Den hemliga nyckeln finns bara hos Hans** – aldrig i repot, aldrig i en logg. Byts nyckelparet slutar alla sålda licenser fungera.
+- `verifyBeta` i `shared/license/Tests.h` körs i alla sju testprogram. `FALK_TEST_DAY=ended` ger skärmdump av hur det ser ut efteråt.
+- Sidan ligger i `site/` (se `site/README.md`). Bara ändringar där startar inga pluginbyggen; Cloudflare lägger ut dem själv.
+
 ## Kvar innan försäljning
 1. Hans lyssnar och testar i Ableton.
 2. Hans byter repot till privat.
