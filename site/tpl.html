@@ -97,16 +97,22 @@ const page=m=>`<section class="m" data-m="${m.id}" ${tone(m)}><div class="w pg">
 const $=s=>document.querySelector(s),au=new Audio();let cur=null;
 const paint=()=>{if(!cur)return;const s=+cur.dataset.s,t=au.currentTime||0,c=cur.querySelectorAll('.st i'),k=t/s*c.length;c.forEach((e,i)=>e.classList.toggle('l',i<k&&(t>0)));cur.querySelector('time').textContent=mm(Math.max(0,Math.min(s,Math.ceil(s-t))));cur.querySelector('.st').setAttribute('aria-valuenow',Math.round(t));};
 const off=()=>{if(!cur)return;au.pause();cur.classList.remove('on');cur.querySelector('button').innerHTML=play;};
-const start=(e,at)=>{if(cur!==e){off();if(cur){cur.querySelectorAll('.l').forEach(x=>x.classList.remove('l'));cur.querySelector('time').textContent=mm(+cur.dataset.s);}cur=e;au.src='audio/'+e.dataset.f+'.mp3';}
+const start=(e,at)=>{if(cur!==e){off();if(cur){cur.querySelectorAll('.l').forEach(x=>x.classList.remove('l'));cur.querySelector('time').textContent=mm(+cur.dataset.s);}cur=e;au.src='audio/'+e.dataset.f+'.mp3';media();}
  const go=()=>{if(at!=null)au.currentTime=at;};if(au.readyState)go();else au.addEventListener('loadedmetadata',go,{once:true});
  au.play().then(()=>{e.classList.add('on');e.querySelector('button').innerHTML=stop;}).catch(()=>{off();e.querySelector('time').textContent='Could not play';});tick();};
 const load=(d,n,go)=>{const id=d.dataset.d,l=id==='all'?D.all:D.m.find(x=>x.id===id).clips;if(!l[n])return;if(cur&&d.contains(cur)){off();au.currentTime=0;}else off();cur=null;d.querySelector('.now').innerHTML=now(l[n],id,n);d.querySelectorAll('li').forEach((x,i)=>i===n?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));if(go)start(d.querySelector('.clip'));};
+// phone lock screen and control centre: name, cover, previous and next
+const ms=navigator.mediaSession,act=(a,f)=>{try{ms.setActionHandler(a,f)}catch{}};
+const media=()=>{if(!ms||!window.MediaMetadata||!cur)return;const d=cur.closest('.deck'),n=+cur.dataset.n,f=cur.dataset.f,m=D.m.find(x=>x.clips.some(c=>c.f===f)),c=[...D.all,...D.m.flatMap(x=>x.clips)].find(x=>x.f===f);
+ ms.metadata=new MediaMetadata({title:c.t,artist:'Falk Instruments',album:m?m.n:'The machines together',artwork:[{src:new URL('i/c/'+f+'.jpg',location.href.split('#')[0]).href,sizes:'512x512',type:'image/jpeg'}]});
+ act('play',()=>cur&&start(cur));act('pause',off);act('previoustrack',d?()=>n&&au.currentTime<3?load(d,n-1,1):start(cur,0):null);act('nexttrack',d&&n<d.querySelectorAll('li').length-1?()=>load(d,n+1,1):null);};
+au.onpause=()=>{if(cur&&au.paused){cur.classList.remove('on');cur.querySelector('button').innerHTML=play;}};
 const tick=()=>{paint();if(cur&&!au.paused)requestAnimationFrame(tick);};
 au.onplaying=tick;au.onended=()=>{const c=cur,d=c&&c.closest('.deck');off();au.currentTime=0;paint();if(d)load(d,+c.dataset.n+1,1);};
 $('#main').addEventListener('click',e=>{const li=e.target.closest('.deck li button');if(li){const d=li.closest('.deck'),t=d.querySelector('.clip');if(+t.dataset.n===+li.dataset.n)cur===t&&!au.paused?off():start(t);else load(d,+li.dataset.n,1);return;}const c=e.target.closest('.clip');if(!c)return;const st=e.target.closest('.st');
  if(st){const r=st.getBoundingClientRect();start(c,Math.max(0,(e.clientX-r.left)/r.width)*c.dataset.s);}
  else if(e.target.closest('button'))cur===c&&!au.paused?off():start(c);});
 $('#main').addEventListener('keydown',e=>{const c=e.target.closest('.st')?.closest('.clip');if(!c)return;const d={ArrowRight:3,ArrowLeft:-3}[e.key];if(d){e.preventDefault();start(c,Math.max(0,(cur===c?au.currentTime:0)+d));}});
-const route=()=>{const id=location.hash.slice(1),m=D.m.find(x=>x.id===id);off();cur=null;$('#main').innerHTML=m?page(m):home();document.querySelectorAll('.top0 nav a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo({top:0,behavior:'instant'});};
+const route=()=>{const id=location.hash.slice(1),m=D.m.find(x=>x.id===id);off();cur=null;if(ms)ms.metadata=null;$('#main').innerHTML=m?page(m):home();document.querySelectorAll('.top0 nav a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo({top:0,behavior:'instant'});};
 addEventListener('hashchange',route);route();
 }</script></body></html>

@@ -18,5 +18,5 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 - Manual pages: `.it` = screwed-on plate in the lacquer of the machine (overview), `.sheet` = the paper the manual text sits on. The PDFs stay white.
 
 ## Player
-- `deck()` in `tpl.html`: one player with a playlist, on the front page and on each machine page. Every clip has its own cover in `public/i/c/`, drawn from our own panels by `node covers.js [id ...]`: songs in `covers.js` (only the machines that play), machine clips in `covers-clips.js` (after the title). A new clip needs a new cover. The next clip starts by itself and the time counts down (Hans). Each machine on the front page keeps one small clip.
+- `deck()` in `tpl.html`: one player with a playlist, on the front page and on each machine page. Every clip has its own cover in `public/i/c/`, drawn from our own panels by `node covers.js [id ...]`: songs in `covers.js` (only the machines that play), machine clips in `covers-clips.js` (after the title). A new clip needs a new cover. The JPG is for the phone's lock screen and control centre (`media()` in `tpl.html`). The next clip starts by itself and the time counts down (Hans). Each machine on the front page keeps one small clip.
 - `peaks.json`: length in seconds and 120 levels per clip.
