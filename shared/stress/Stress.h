@@ -46,7 +46,8 @@ int run()
     {
         p.setPlayHead (nullptr);
         float peak = 0;
-        for (int i = 0; i < 200; ++i) { const float k = block (p, 512, i % 40 == 0 ? chord() : juce::MidiBuffer()); if (k < 0) { bad (where + ": hämtar sig inte"); return; } peak = juce::jmax (peak, k); }
+        for (int i = 0; i < 2000 && (i < 200 || peak < 1.0e-4f); ++i) { if (i >= 200) juce::Thread::sleep (5);      // VO-84 läser in orden i en egen tråd
+            const float k = block (p, 512, i % 40 == 0 ? chord() : juce::MidiBuffer()); if (k < 0) { bad (where + ": hämtar sig inte"); return; } peak = juce::jmax (peak, k); }
         if (peak < 1.0e-4f) bad (where + ": tyst efteråt");
     };
     const auto randomise = [&] (Processor& p) { for (auto* q : p.getParameters()) q->setValueNotifyingHost (rnd.nextInt (6) == 0 ? (float) rnd.nextInt (2) : rnd.nextFloat()); };
@@ -237,6 +238,7 @@ int run()
         }
         ed.reset(); stop = true; audio.join();
         judge (worst.load() > 1.0e8f ? -1.0f : worst.load(), "under spelning", 8.0f);
+        { auto fresh = make(); juce::MemoryBlock start; fresh->getStateInformation (start); p->setStateInformation (start.getData(), (int) start.getSize()); }   // slumpen kan ha tystat allt
         alive (*p, "efter trådprovet");
     }
     std::cout << (fails == 0 ? "HÅRDPROV OK" : juce::String (fails) + " FEL I HÅRDPROVET") << std::endl;
