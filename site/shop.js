@@ -64,18 +64,22 @@ async function licenceFor(env, s) {
 }
 
 const html = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+async function send(env, key, message) {
+  const r = await fetch((env.RESEND_API ?? "https://api.resend.com") + "/emails", {
+    method: "POST", headers: { authorization: "Bearer " + env.RESEND_KEY, "content-type": "application/json", "idempotency-key": key },
+    body: JSON.stringify({ from: FROM, ...message }),
+  });
+  if (!r.ok) throw new Error("Resend " + r.status);
+}
+
 async function mail(env, l, key) {
   const steps = [`Download and install the machines from ${SITE}.`, "Open any of them in your DAW and click the Falk logo, then LICENSE.", "Copy the license above and press PASTE LICENSE. All the machines are open."];
-  const more = [`It works on three computers. See or change them at ${SITE}/license`, `Lost this email? Get it again at ${SITE}/lost`, "Something wrong? Just reply to this email."];
+  const more = [`It works on three computers. See or change them at ${SITE}/license`, `Lost this email? Get it again at ${SITE}/lost`, `Changed your mind? You have 14 days, and you do not need a reason: ${SITE}/withdraw`, "Something wrong? Just reply to this email."];
   const text = `Hello ${l.name},\n\nThank you. This is your license for all the machines:\n\n${l.text}\n\n${steps.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n\n${more.join("\n")}\n\nFalk Instruments\n`;
   const body = `<div style="font:16px/1.5 Helvetica,Arial,sans-serif;color:#121413;max-width:560px"><p>Hello ${html(l.name)},</p><p>Thank you. This is your license for all the machines:</p>`
     + `<p style="font:14px/1.5 Menlo,Consolas,monospace;background:#1b0f05;color:#ffb257;padding:16px;border-radius:5px;word-break:break-all">${l.text}</p>`
     + `<ol>${steps.map(t => `<li>${html(t)}</li>`).join("")}</ol>${more.map(t => `<p>${html(t)}</p>`).join("")}<p>Falk Instruments</p></div>`;
-  const r = await fetch((env.RESEND_API ?? "https://api.resend.com") + "/emails", {
-    method: "POST", headers: { authorization: "Bearer " + env.RESEND_KEY, "content-type": "application/json", "idempotency-key": key },
-    body: JSON.stringify({ from: FROM, to: [l.email], reply_to: REPLY, subject: "Your Falk Instruments license", text, html: body }),
-  });
-  if (!r.ok) throw new Error("Resend " + r.status);
+  await send(env, key, { to: [l.email], reply_to: REPLY, subject: "Your Falk Instruments license", text, html: body });
 }
 
 async function fulfil(env, s) {
@@ -118,47 +122,79 @@ async function order(env, id) {
 
 // Always the same answer, so nobody can find out who has bought. The mail goes only to the address in the purchase.
 const SENT = { ok: true, message: "If there is a license for that address, it is in your inbox in a minute. Look in the spam folder too." };
-async function lost(env, email, ip) {
-  email = String(email ?? "").trim();
-  if (!/^[^\s@|]{1,64}@[^\s@|]{3,190}$/.test(email)) return no("That does not look like an email address.");
-  if (!(await box(env, "ip:" + await sha("falk|" + ip)).allow(10)) || !(await box(env, "mail:" + await sha("falk|" + email.toLowerCase())).allow(3))) return no("That is enough for today. Try again tomorrow, or write to " + REPLY + ".");
-  const seen = new Set();
+const isEmail = t => /^[^\s@|]{1,64}@[^\s@|]{3,190}$/.test(t);
+const allowed = async (env, what, email, ip) => await box(env, what + "ip:" + await sha("falk|" + ip)).allow(10) && await box(env, what + "mail:" + await sha("falk|" + email.toLowerCase())).allow(3);
+async function purchases(env, email) {   // paid, not refunded
+  const found = new Map();
   for (const a of new Set([email, email.toLowerCase()])) {
     const r = await stripe(env, "checkout/sessions?" + new URLSearchParams({ "customer_details[email]": a, status: "complete", limit: "20" }));
     for (const s of r.data) {
       if (!paid(s) || s.customer_details.email.toLowerCase() !== email.toLowerCase()) continue;
       const l = await licenceFor(env, s);
-      if (seen.has(l.id) || (await box(env, l.id).order()).blocked) continue;
-      seen.add(l.id);
-      await mail(env, l, `lost-${l.id}-${crypto.randomUUID()}`);
+      if (!found.has(l.id) && !(await box(env, l.id).order()).blocked) found.set(l.id, { l, s });
     }
   }
+  return [...found.values()];
+}
+async function lost(env, email, ip) {
+  email = String(email ?? "").trim();
+  if (!isEmail(email)) return no("That does not look like an email address.");
+  if (!await allowed(env, "", email, ip)) return no("That is enough for today. Try again tomorrow, or write to " + REPLY + ".");
+  for (const { l } of await purchases(env, email)) await mail(env, l, `lost-${l.id}-${crypto.randomUUID()}`);
   return SENT;
 }
 
+// The right of withdrawal: EU rules since 19 June 2026 ask for a function on the site, a second step to confirm, and a receipt with the time by email.
+// Nothing is refunded by itself, since anybody can write an address. We get an email with a link to the payment, and the refund in Stripe blocks the licence.
+// The buyer gets the receipt only if there is a purchase, so the form cannot be used to send mail to strangers. We are told either way.
+const DAYS = 14;
+async function withdraw(env, q, ip) {
+  const email = String(q.email ?? "").trim(), name = String(q.name ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!name) return no("Write your name.");
+  if (!isEmail(email)) return no("That does not look like an email address.");
+  if (!await allowed(env, "withdraw:", email, ip)) return no("We already have it. If you want to add something, write to " + REPLY + ".");
+  const now = new Date(), time = now.toISOString().slice(0, 16).replace("T", " ") + " UTC", key = crypto.randomUUID();
+  const day = s => new Date(s.created * 1000).toISOString().slice(0, 10), late = s => now / 1000 - s.created > (DAYS + 1) * 86400;   // a day extra, for time zones
+  const found = await purchases(env, email);
+  const what = found.map(({ l, s }) => `${NAME}, bought ${day(s)}, order ${l.id}`);
+  const plain = t => t.split("\n\n").map(p => `<p>${html(p).replace(/\n/g, "<br>")}</p>`).join("");
+  const us = [`${name} (${email}) wants to withdraw from the purchase. Received ${time}.`,
+    ...(found.length ? found.map(({ l, s }) => `${late(s) ? "BOUGHT MORE THAN 14 DAYS AGO: you decide." : "Within 14 days: refund all of it, within 14 days from now."}\n${NAME}, bought ${day(s)}, order ${l.id}${s.livemode === true ? "" : "\nTEST PURCHASE"}\nhttps://dashboard.stripe.com/${s.livemode === true ? "" : "test/"}payments/${intent(s)}`)
+      : ["No purchase found with this address, so no receipt was sent. Answer this email and ask which address was used."]), "Reply to this email to write to the buyer. The license is blocked by itself when you refund."].join("\n\n");
+  await send(env, "withdraw-us-" + key, { to: [REPLY], reply_to: email, subject: "Withdrawal: " + email, text: us, html: plain(us) });
+  if (found.length) {
+    const t = [`Hello ${name},`, "We have received your withdrawal. This is what you sent us:", `I withdraw from my contract for:\n${what.join("\n")}\nName: ${name}\nEmail: ${email}\nReceived: ${time}`,
+      found.every(({ s }) => late(s)) ? "The purchase is older than 14 days, so we look at it and write to you." : "You get all your money back, the same way you paid, within 14 days. The license then stops working. Your projects are not touched.",
+      "Was this not you? Reply to this email and nothing happens.", "Falk Instruments"].join("\n\n");
+    await send(env, "withdraw-" + key, { to: [email], reply_to: REPLY, subject: "We have received your withdrawal", text: t, html: plain(t) });
+  }
+  return { ok: true, message: `Received ${time}. A receipt is on its way to ${email}. If it has not arrived in a few minutes, the purchase was probably made with another address. Then try that one, or write to ${REPLY}.` };
+}
+
 export async function shopApi(request, env) {
-  const send = (o, status = 200) => Response.json(o, { status, headers: { "cache-control": "no-store" } });
+  const reply = (o, status = 200) => Response.json(o, { status, headers: { "cache-control": "no-store" } });
   const url = new URL(request.url), path = url.pathname.slice("/api/shop/".length);
-  if (!open(env)) return send(no("The shop is not open yet."), 503);
+  if (!open(env)) return reply(no("The shop is not open yet."), 503);
   const hook = path === "stripe";
-  if (request.method !== "POST") return send(no("Use POST."), 405);
+  if (request.method !== "POST") return reply(no("Use POST."), 405);
   try {
     const body = await request.text();
-    if (body.length > (hook ? 500000 : 2000)) return send(no("The request is too long."), 413);
+    if (body.length > (hook ? 500000 : 2000)) return reply(no("The request is too long."), 413);
     if (hook) {
-      if (!await signed(env.STRIPE_WEBHOOK_SECRET, request.headers.get("stripe-signature"), body)) return send(no("Not allowed."), 400);
+      if (!await signed(env.STRIPE_WEBHOOK_SECRET, request.headers.get("stripe-signature"), body)) return reply(no("Not allowed."), 400);
       await event(env, JSON.parse(body));
-      return send({ ok: true });
+      return reply({ ok: true });
     }
-    if (request.headers.get("origin") !== url.origin) return send(no("Not allowed."), 403);   // only our own pages
+    if (request.headers.get("origin") !== url.origin) return reply(no("Not allowed."), 403);   // only our own pages
     let q; try { q = JSON.parse(body || "{}"); } catch { q = null; }
-    if (!q || typeof q !== "object") return send(no("The request could not be read."), 400);
-    if (path === "buy") return send(await buy(env, url.origin));
-    if (path === "order") return send(await order(env, q.s));
-    if (path === "lost") return send(await lost(env, q.email, request.headers.get("cf-connecting-ip") ?? ""));
-    return send(no("Unknown address."), 404);
+    if (!q || typeof q !== "object") return reply(no("The request could not be read."), 400);
+    if (path === "buy") return reply(await buy(env, url.origin));
+    if (path === "order") return reply(await order(env, q.s));
+    if (path === "lost") return reply(await lost(env, q.email, request.headers.get("cf-connecting-ip") ?? ""));
+    if (path === "withdraw") return reply(await withdraw(env, q, request.headers.get("cf-connecting-ip") ?? ""));
+    return reply(no("Unknown address."), 404);
   } catch (e) {
     console.error("shop", path, e.message);   // no names or addresses in the log
-    return send(no("Something went wrong on our side. Nothing has been lost. Try again in a minute."), 500);
+    return reply(no("Something went wrong on our side. Nothing has been lost. Try again in a minute."), 500);
   }
 }

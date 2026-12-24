@@ -85,7 +85,7 @@ SC="https://on.soundcloud.com/BH2nKCpVZNzULgZFm3"   # SoundCloud-adressen. Tom =
 YT="https://www.youtube.com/playlist?list=PLZaMiAygUngc"   # spellistan, under spelaren
 YTC="https://www.youtube.com/@falkinstruments"             # kanalen, i sidfoten
 SHOP=False   # sätts av gen.py
-def shop(up): return f'<a href="{up}buy/">Buy</a><a href="{up}terms/">Terms</a><a href="{up}privacy/">Privacy</a>' if SHOP else ""
+def shop(up): return f'<a href="{up}buy/">Buy</a><a href="{up}terms/">Terms</a><a href="{up}privacy/">Privacy</a><a href="{up}withdraw/">Withdraw from contract</a>' if SHOP else ""
 def sc(): return (f'<a href="{SC}" rel="noopener">SoundCloud</a>' if SC else "")+(f'<a href="{YTC}" rel="me noopener">YouTube</a>' if YTC else "")
 # huvudet och menyn, samma på startsidan och i manualerna (menu.css, menu.js)
 V=hashlib.sha256(b''.join(open(ROOT+f,'rb').read() for f in ('menu.css','menu.js','manuals.py'))).hexdigest()[:8]

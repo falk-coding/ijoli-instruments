@@ -22,7 +22,8 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 - `peaks.json`: length in seconds and 120 levels per clip.
 
 ## Shop (built 2026-12-24, not open)
-- One package, "the suite", 49 US dollars with tax included (Hans). Never write how many machines there are. `shop.js` answers `/api/shop/*`: buy, order (thanks page), lost, stripe (webhook). `shop.py` builds `public/buy|thanks|lost|terms|privacy/`.
+- One package, "the suite", 49 US dollars with tax included (Hans). Never write how many machines there are. `shop.js` answers `/api/shop/*`: buy, order (thanks page), lost, withdraw, stripe (webhook). `shop.py` builds `public/buy|thanks|lost|withdraw|terms|privacy/`.
+- **Withdraw from contract is required by law** (EU directive 2023/2673, Swedish law since 19 June 2026): linked at the bottom of every page, two steps, receipt with the time by email. Never remove it. It refunds nothing by itself: hello@ gets an email with a link to the payment, and the refund in Stripe blocks the licence.
 - Stripe Managed Payments is the seller towards the buyer and handles VAT. Costs 3.5 % on top of the card fee. The Stripe account must be approved for it, the product tax code is in `shop.js`.
 - No buyer data is stored here. The licence id comes from the payment, so the same payment always gives the same licence. Refund or lost dispute = blocked.
 - **To open:** secrets `STRIPE_KEY` (restricted: Checkout Sessions write), `STRIPE_WEBHOOK_SECRET`, `RESEND_KEY` in Cloudflare. Webhook to `https://falkinstruments.com/api/shop/stripe` with checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded, charge.dispute.closed. The domain verified in Resend. hello@falkinstruments.com must reach Hans. Seller details in the terms (`SELLER DETAILS` in `shop.py`). `OPEN=True` and `SHOP=True` in `gen.py`.

@@ -56,6 +56,17 @@ check(!(await post("order", { s: a.id })).licence, "refunded: not on the thanks 
 const rf = session(); await hook("charge.refunded", { payment_intent: rf.payment_intent, refunded: true }); await hook("checkout.session.completed", rf); check(!to(rf).length, "refund heard of before the purchase: no licence");
 const dp = session(); await hook("checkout.session.completed", dp); const DL = licence(to(dp)[0]); await hook("charge.dispute.closed", { payment_intent: dp.payment_intent, status: "won" }); const won = (await lic("computers", DL)).ok; await hook("charge.dispute.closed", { payment_intent: dp.payment_intent, status: "lost" }); check(won && !(await lic("computers", DL)).ok, "card dispute: blocked only when lost");
 check((await hook("something.else", {})).status === 200, "unknown messages are fine");
+const w = session(), us = s => mails.filter(m => m.to[0] === "hello@falkinstruments.com" && m.reply_to === s); await hook("checkout.session.completed", w); const W = licence(to(w)[0]), we = w.customer_details.email;
+check(/\/withdraw/.test(to(w)[0].text), "the purchase email tells about the 14 days");
+r = await post("withdraw", { name: "Åsa <b>\nBcc: x", email: we }); const rc = to(w)[1];
+check(r.ok && us(we).length === 1 && us(we)[0].text.includes("/payments/" + w.payment_intent) && /Within 14 days/.test(us(we)[0].text), "withdraw: we get a link to the payment");
+check(rc && /I withdraw/.test(rc.text) && /Received: \d{4}-\d\d-\d\d \d\d:\d\d UTC/.test(rc.text) && rc.text.includes("bought ") && !rc.html.includes("<b>") && !/\nBcc/.test(rc.text), "withdraw: the buyer gets a receipt with the time");
+check((await lic("computers", W)).ok, "withdraw: nothing is blocked before the refund"); await hook("charge.refunded", { payment_intent: w.payment_intent, refunded: true }); check(!(await lic("computers", W)).ok, "withdraw: blocked after the refund");
+r = await post("withdraw", { name: "Bo", email: "nobody2@example.com" }); check(r.ok && !mails.some(m => m.to[0] === "nobody2@example.com") && /No purchase found/.test(us("nobody2@example.com")[0].text), "withdraw: strangers get no email, we are told");
+const w2 = session({ created: Math.floor(Date.now() / 1000) - 40 * 86400 }); await post("withdraw", { name: "Bo", email: w2.customer_details.email }); check(/MORE THAN 14/.test(us(w2.customer_details.email)[0].text) && /older than 14 days/.test(to(w2)[0].text), "withdraw: too late is said clearly");
+const w3 = session(); mailDown = true; check((await raw("withdraw", { name: "Bo", email: w3.customer_details.email })).status === 500, "withdraw: email down gives an error, not a yes"); mailDown = false;
+check(!(await post("withdraw", { email: we })).ok && !(await post("withdraw", { name: "Bo", email: "x" })).ok, "withdraw: name and address are needed");
+for (let i = 0; i < 9; i++) r = await post("withdraw", { name: "Bo", email: `v${i}@example.com` }); check(!r.ok, "withdraw: a limit per visitor");
 stripeDown = true; r = await raw("buy", {}); check(r.status === 500 && !/stripe/i.test(await r.text()), "Stripe down: a kind answer"); stripeDown = false;
 check((await fetch(base + "/api/shop/buy")).status === 405 && (await raw("buy", "{")).status === 400 && (await raw("buy", "x".repeat(3000))).status === 413 && (await raw("nothing", {})).status === 404, "refused: broken requests");
 for (let i = 0; i < 12; i++) r = await post("lost", { email: `n${i}@example.com` }); check(!r.ok, "lost: a limit per visitor");
