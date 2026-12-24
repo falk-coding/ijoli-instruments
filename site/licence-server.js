@@ -34,7 +34,7 @@ async function open(env, prefix, text) {
     return ok ? new TextDecoder().decode(body).split("|") : null;
   } catch { return null; }
 }
-async function seal(env, prefix, text) {
+export async function seal(env, prefix, text) {
   const body = new TextEncoder().encode(text);
   const sig = new Uint8Array(await crypto.subtle.sign("Ed25519", (await getKeys(env.LICENCE_KEY)).sign, body));
   return prefix + toB64(new Uint8Array([...body, ...sig]));
@@ -117,6 +117,19 @@ export const licenceBox = Base => class LicenceBox extends Base {
     await this.write(s);
     return this.view(s);
   }
+  // For the shop (shop.js): has the licence been mailed, is it blocked? And how many times today has somebody asked for a lost licence?
+  async order(mailed) {
+    if (mailed) await this.ctx.storage.put("mailed", true);
+    return { mailed: !!(await this.ctx.storage.get("mailed")), blocked: (await this.read()).blocked };
+  }
+  async allow(times) {
+    const day = Math.floor(Date.now() / 864e5), d = await this.ctx.storage.get("asked"), n = d?.day === day ? d.n : 0;
+    if (n >= times) return false;
+    await this.ctx.storage.put("asked", { day, n: n + 1 });
+    await this.ctx.storage.setAlarm((day + 1) * 864e5);
+    return true;
+  }
+  async alarm() { await this.ctx.storage.delete("asked"); }
   async admin(command) {
     let s = await this.read();
     if (command === "block" || command === "unblock") s.blocked = command === "block";

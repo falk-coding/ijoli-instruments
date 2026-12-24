@@ -84,6 +84,8 @@ a:focus-visible{outline:3px solid #ffab4a;outline-offset:3px}
 SC="https://on.soundcloud.com/BH2nKCpVZNzULgZFm3"   # SoundCloud-adressen. Tom = ingen länk visas.
 YT="https://www.youtube.com/playlist?list=PLZaMiAygUngc"   # spellistan, under spelaren
 YTC="https://www.youtube.com/@falkinstruments"             # kanalen, i sidfoten
+SHOP=False   # sätts av gen.py
+def shop(up): return f'<a href="{up}buy/">Buy</a><a href="{up}terms/">Terms</a><a href="{up}privacy/">Privacy</a>' if SHOP else ""
 def sc(): return (f'<a href="{SC}" rel="noopener">SoundCloud</a>' if SC else "")+(f'<a href="{YTC}" rel="me noopener">YouTube</a>' if YTC else "")
 # huvudet och menyn, samma på startsidan och i manualerna (menu.css, menu.js)
 V=hashlib.sha256(b''.join(open(ROOT+f,'rb').read() for f in ('menu.css','menu.js','manuals.py'))).hexdigest()[:8]
@@ -95,7 +97,7 @@ def shell(title,desc,path,main,M,cur,up,man=True):
     skin=cur if any(m['id']==cur for m in M) else 'mdl4'
     return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="https://falkinstruments.com/{path}"><link rel="icon" type="image/png" sizes="512x512" href="{up}i/icon-lit.png"><link rel="apple-touch-icon" href="{up}i/icon-lit.png"><meta name="theme-color" content="#121413"><link rel="stylesheet" href="{up}menu.css?v={V}"><link rel="stylesheet" href="{up}manuals/manual.css?v={V}"></head><body data-m="{skin}">
 {head(M,up,man)}
-<main>{main}</main><footer><div class="w"><span>Falk Instruments</span><a href="{up}manuals/">Manuals</a>{sc()}<span>VST3 for Mac and Windows, AU for Mac</span></div></footer><script src="{up}menu.js?v={V}"></script></body></html>'''
+<main>{main}</main><footer><div class="w"><span>Falk Instruments</span><a href="{up}manuals/">Manuals</a>{shop(up)}{sc()}<span>VST3 for Mac and Windows, AU for Mac</span></div></footer><script src="{up}menu.js?v={V}"></script></body></html>'''
 def page(name,line,img,ver,groups,M,cur,pdf,bg,ink):
     toc=''.join(f'<div><b>{e(g)}</b>'+''.join(f'<a href="#{i}">{e(nice(t))}</a>' for i,t,_ in ts)+'</div>' for g,ts in groups)
     txt=''.join(f'<h2>{e(g)}</h2>'+''.join(h for _,_,h in ts) for g,ts in groups)
