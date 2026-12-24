@@ -22,6 +22,6 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 - `peaks.json`: length in seconds and 120 levels per clip.
 
 ## Licences
-- `licence-server.js` answers `/api/licence/*` and counts computers, three per licence. `licence.py` builds the page `public/licence/` where the buyer removes a computer. The page is not linked and not indexed until the shop opens.
+- `licence-server.js` answers `/api/licence/*` and counts computers, three per licence. `licence.py` builds the page `public/license/` (`/licence` redirects there, see `public/_redirects`; released versions print the old address) where the buyer removes a computer. The page is not linked and not indexed until the shop opens.
 - Needs the secret `LICENCE_KEY` in Cloudflare (Worker falkinstruments, Settings, Variables and Secrets): the whole text of `falk-licence-key.pem`. The storage is created by itself at the first publish (`migrations` in `wrangler.jsonc`, never change or remove that line).
 - Test: see the top of `licence.test.mjs`.

@@ -72,7 +72,8 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 ## Beta och licens (`shared/license/`)
 - Betan fungerar till och med **28 feb 2027** (Hans val). Datumet ändras på tre rader överst i `License.h`. Kontrolleras bara när pluginen laddas, aldrig mitt i en låt.
 - Efter slutdatumet: projekt öppnas med allt kvar, synten är tyst, FX-1 släpper igenom ljudet orört. Licensen klistras in via hjälpen (LICENCE).
-- **Tre datorer per licens (Hans, 2026-12-24).** Aktiveras en gång per dator över internet, sedan offline för alltid. Utan internet: COPY REQUEST + falkinstruments.com/licence.
+- **Tre datorer per licens (Hans, 2026-12-24).** Aktiveras en gång per dator över internet, sedan offline för alltid. Utan internet: COPY REQUEST + falkinstruments.com/license.
+  **Amerikansk stavning i allt som syns: license (Hans, 2026-12-24).** Kvar med c, ändra ALDRIG: `/api/licence/*` och JSON-fältet `licence` (utgivna versioner anropar dem), hemligheten `LICENCE_KEY`, filen `Licences.txt` på kundens dator, `LicenceBox`/`licences-1` i wrangler. `/licence` skickar vidare till `/license`.
   Köparen tar själv bort datorer där, högst tre per år. **Månadskontroll (Hans, 2026-12-24):** när en panel öppnas och 30 dagar gått frågar maskinen servern. Bara ett uttryckligt nej (spärrad licens, borttagen dator) låser, och först
   vid nästa laddning. Utan internet eller vid fel på servern händer ingenting: en betalande kund får aldrig låsas ute av oss.
 - Namn och e-post står i licensen och visas i maskinen. Servern (`site/licence-server.js`, ett Durable Object per licens) sparar bara datorkod, Mac/Windows och datum.

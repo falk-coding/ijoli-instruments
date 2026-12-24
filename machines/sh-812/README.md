@@ -59,5 +59,5 @@ The tests render every preset (44.1 and 96 kHz) and check NaN, clipping, silence
 | `Source/PluginEditor.*`, `Source/UiCommon.h`, `Source/SeqPanel.*`, `Source/PolyPanel.*` | The panel |
 | `docs/Manual-*.md` → `tools/make_manual.sh` → `docs/Manual-*.pdf` | Manual |
 
-## Licences
-Fonts: TeX Gyre Heros (GUST Font License), Michroma (SIL Open Font License), DejaVu Sans Mono – see `fonts/`. JUCE is used under the JUCE 8 licence. VST is a trademark of Steinberg Media Technologies GmbH.
+## Licenses
+Fonts: TeX Gyre Heros (GUST Font License), Michroma (SIL Open Font License), DejaVu Sans Mono – see `fonts/`. JUCE is used under the JUCE 8 license. VST is a trademark of Steinberg Media Technologies GmbH.

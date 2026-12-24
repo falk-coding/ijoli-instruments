@@ -41,8 +41,8 @@ async function seal(env, prefix, text) {
 }
 
 const no = message => ({ ok: false, message });
-const NOT_A_LICENCE = "This is not a complete licence. Copy all of it, from FALK- to the last character.";
-const BLOCKED = "This licence has been blocked. Reply to the email it came in if you think that is wrong.";
+const NOT_A_LICENCE = "This is not a complete license. Copy all of it, from FALK- to the last character.";
+const BLOCKED = "This license has been blocked. Reply to the email it came in if you think that is wrong.";
 
 async function answer(path, q, env) {
   if (path === "/api/licence/admin") {
@@ -69,7 +69,7 @@ async function answer(path, q, env) {
 export async function licenceApi(request, env) {
   const send = (o, status = 200) => Response.json(o, { status, headers: { "cache-control": "no-store" } });
   if (request.method !== "POST") return send(no("Use POST."), 405);
-  if (!env.LICENCE_KEY || !env.LICENCES) return send(no("Licences are not open yet."), 503);
+  if (!env.LICENCE_KEY || !env.LICENCES) return send(no("Licenses are not open yet."), 503);
   let q;
   try {
     const text = await request.text();
@@ -91,7 +91,7 @@ export const licenceBox = Base => class LicenceBox extends Base {
     const s = await this.read();
     if (s.blocked) return no(BLOCKED);
     if (!s.computers.some(c => c.code === code)) {
-      if (s.computers.length >= MAX) return no(`This licence is already used on ${MAX} computers. Remove one at falkinstruments.com/licence, then press ACTIVATE.`);
+      if (s.computers.length >= MAX) return no(`This license is already used on ${MAX} computers. Remove one at falkinstruments.com/license, then press ACTIVATE.`);
       s.computers.push({ code, system, since: Date.now() });
       s.gone = s.gone.filter(c => c !== code);
       await this.write(s);
@@ -110,7 +110,7 @@ export const licenceBox = Base => class LicenceBox extends Base {
     if (s.blocked) return no(BLOCKED);
     if (!s.computers.some(c => c.code === code)) return this.view(s);
     s.removed = this.recent(s);
-    if (s.removed.length >= REMOVALS) return no(`You can remove ${REMOVALS} computers per year, and they are used up. Reply to the email your licence came in and we will sort it out.`);
+    if (s.removed.length >= REMOVALS) return no(`You can remove ${REMOVALS} computers per year, and they are used up. Reply to the email your license came in and we will sort it out.`);
     s.computers = s.computers.filter(c => c.code !== code);
     s.removed.push(Date.now());
     s.gone = [...s.gone.filter(c => c !== code), code].slice(-100);
