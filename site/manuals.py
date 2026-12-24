@@ -81,6 +81,8 @@ a:focus-visible{outline:3px solid #ffab4a;outline-offset:3px}
 @media print{@page{size:A4}body{background:#fff!important;font-size:10.5pt;line-height:1.45}header,footer,.two{display:none}.w{padding:0}.top{background:var(--c);border-radius:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top .w{padding:22px 24px;grid-template-columns:1fr}.top p{margin:8px 0 0;font-size:13pt}.top img{box-shadow:none;width:auto;max-height:105mm}
 .sheet{padding:0}.sheet .doc{display:block;padding:22px 0 0;background:none;box-shadow:none}.toc{position:static;max-height:none;columns:4;column-gap:18px;font-size:8.5pt;break-inside:avoid;break-after:page}.toc div{break-inside:avoid;margin-bottom:12px}.toc a{padding:2px 0}.txt{max-width:none}.txt h2{font-size:23pt;margin:26px 0 16px;padding-top:12px;break-after:avoid}.t{margin-bottom:20px;break-inside:avoid}.t.long{break-inside:auto}.t h3{font-size:14.5pt;break-after:avoid}.t dl div{break-inside:avoid;padding:5px 0;grid-template-columns:160px 1fr}}
 '''
+SC=""   # SoundCloud-adressen. Tom = ingen länk visas.
+def sc(): return f'<a href="{SC}" rel="me noopener">SoundCloud</a>' if SC else ""
 # huvudet och menyn, samma på startsidan och i manualerna (menu.css, menu.js)
 V=hashlib.sha256(b''.join(open(ROOT+f,'rb').read() for f in ('menu.css','menu.js','manuals.py'))).hexdigest()[:8]
 for f in ('menu.css','menu.js'): shutil.copy(ROOT+f,ROOT+'public/'+f)
@@ -91,7 +93,7 @@ def shell(title,desc,path,main,M,cur,up):
     skin=cur if any(m['id']==cur for m in M) else 'mdl4'
     return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="https://falkinstruments.com/{path}"><link rel="icon" type="image/png" sizes="512x512" href="{up}i/icon-lit.png"><link rel="apple-touch-icon" href="{up}i/icon-lit.png"><meta name="theme-color" content="#121413"><link rel="stylesheet" href="{up}menu.css?v={V}"><link rel="stylesheet" href="{up}manuals/manual.css?v={V}"></head><body data-m="{skin}">
 {head(M,up,True)}
-<main>{main}</main><footer><div class="w"><span>Falk Instruments</span><a href="{up}manuals/">Manuals</a><span>VST3 for Mac and Windows, AU for Mac</span></div></footer><script src="{up}menu.js?v={V}"></script></body></html>'''
+<main>{main}</main><footer><div class="w"><span>Falk Instruments</span><a href="{up}manuals/">Manuals</a>{sc()}<span>VST3 for Mac and Windows, AU for Mac</span></div></footer><script src="{up}menu.js?v={V}"></script></body></html>'''
 def page(name,line,img,ver,groups,M,cur,pdf,bg,ink):
     toc=''.join(f'<div><b>{e(g)}</b>'+''.join(f'<a href="#{i}">{e(nice(t))}</a>' for i,t,_ in ts)+'</div>' for g,ts in groups)
     txt=''.join(f'<h2>{e(g)}</h2>'+''.join(h for _,_,h in ts) for g,ts in groups)

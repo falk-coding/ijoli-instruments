@@ -69,7 +69,7 @@ footer{background:#121413;color:#eceae2}footer .w{padding-block:34px;display:fle
 </style></head><body>
 /*HEAD*/
 <main id="main"></main>
-<footer><div class="w"><span>Falk Instruments</span><a href="manuals/">Manuals</a><span>VST3 for Mac and Windows, AU for Mac</span><span>Free beta coming soon</span></div></footer>
+<footer><div class="w"><span>Falk Instruments</span><a href="manuals/">Manuals</a>/*SC*/<span>VST3 for Mac and Windows, AU for Mac</span><span>Free beta coming soon</span></div></footer>
 <script src="menu.js?v=/*V*/"></script>
 <script>{
 const D=/*DATA*/;
@@ -87,7 +87,7 @@ const parts=['Intro','Build','Main','Break','Rise','Drop'];
 const lv={'AD-6':[.3,.7,1,.12,.6,1],'SH-812':[.15,.6,1,.3,.7,1],'MDL4':[.5,.8,1,.9,.7,1],'LS-40':[.7,.8,.8,1,.8,.8],'KL-27':[.45,.8,1,.25,.65,1],'VO-84':[.45,.25,.25,.95,.95,.25]};
 const home=()=>`<section class="hero" data-m="mdl4"><div class="w t"><div><h1>Machines for dark electronic music</h1><p>Plugins that live in symbiosis. Each one has its own job, and together they sound like one big machine.</p></div>
 <div class="pile">${[['ls-40',3,3],['mdl4',36,0],['fx-1',8,18],['vo-84',36,15],['kl-27',20,32],['sh-812',0,47],['ad-6',36,48]].map(([id,x,y])=>`<a href="#${id}" style="left:${x}%;top:${y}%"><img src="i/${id}.webp" alt="${id.toUpperCase()}"></a>`).join('')}</div>
-<div class="all"><h2>The machines together</h2>${deck('all',D.all,1)}</div></div></section>`
+<div class="all"><h2>The machines together</h2>${deck('all',D.all,1)}${D.sc?`<div class="two"><a class="lk" href="${D.sc}" rel="noopener">Listen on SoundCloud</a></div>`:''}</div></div></section>`
 +`<section class="tog"><div class="w"><h2>They play as one</h2><p style="margin-top:14px">Choose the same song form in each machine. They build up, fall away and drop on the same bars, and when the drums go quiet in the break, the voice and the landscapes step forward.</p><div class="lanes"><div class="lane"><span></span><div class="bar parts">${parts.map(p=>`<span>${p}</span>`).join('')}</div></div>${D.m.filter(m=>lv[m.n]).map(m=>`<div class="lane"><span>${m.n}</span><div class="bar" ${`style="--c:${{MDL4:'#a07c5c','SH-812':'#8f877b','KL-27':'#6f9482','VO-84':'#bb563b'}[m.n]||m.bg}"`}>${lv[m.n].map(o=>`<i style="--o:${o}"></i>`).join('')}</div></div>`).join('')}</div><p style="font-size:15px">Stronger colour means that the machine plays more.</p><div class="g sy"><div><h3>Same chords</h3><p>SH-812, MDL4 and LS-40 share one list of progressions. Make the chords once and copy the clip to the others.</p></div><div><h3>Own space</h3><p>Drums up close, bass in the middle, MDL4 further back and LS-40 on the horizon.</p></div><div><h3>Same pulse</h3><p>FX-1 can duck whatever you run through it on the beat, in time with your DAW and without a sidechain cable.</p></div></div></div></section>`
 +D.m.map(m=>`<section class="m" data-m="${m.id}" ${tone(m)}><div class="w row"><div><h2 class="name">${m.n}</h2><p class="k">${m.kind}${test(m)}</p><p class="l">${m.line}</p>${clip(m.clips[0])}<div class="two"><a class="go" href="#${m.id}">See the ${m.n}</a></div></div><a class="pic" href="#${m.id}" tabindex="-1">${img(m)}</a></div></section>`).join('')
 +install();
