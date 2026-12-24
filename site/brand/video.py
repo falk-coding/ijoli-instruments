@@ -46,7 +46,7 @@ def one(src,out,t,still):
     off,on=shots(src,t); v,d=levels(f'{src}/{t}.flac')
     if still:
         from PIL import Image; Image.fromarray(draw(off,on,v[int(len(v)*.55)])).save(f'{out}/{t}.png'); return
-    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r',str(FPS),'-i','-','-i',f'{src}/{t}.flac','-map','0:v','-map','1:a','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','fast','-crf','17','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','60','-c:a','aac','-b:a','320k','-movflags','+faststart','-metadata',f'title={t}','-metadata','artist=Falk Instruments',f'{out}/{t}.mp4'],stdin=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r',str(FPS),'-i','-','-i',f'{src}/{t}.flac','-map','0:v','-map','1:a','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','slow','-crf','21.5','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','300','-c:a','aac','-b:a','320k','-movflags','+faststart','-metadata',f'title={t}','-metadata','artist=Falk Instruments',f'{out}/{t}.mp4'],stdin=subprocess.PIPE)
     for r in v: p.stdin.write(draw(off,on,r).tobytes())
     p.stdin.close(); assert p.wait()==0; print(t,round(d,1),flush=True)
 import glob
