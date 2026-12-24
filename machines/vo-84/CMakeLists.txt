@@ -5,7 +5,7 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
-project(vo84 VERSION 0.2.0 LANGUAGES C CXX)
+project(vo84 VERSION 0.2.1 LANGUAGES C CXX)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../shared/kit/kit.cmake)
 
 # Talsyntesen i VO-84: Flite 2.2 (Carnegie Mellon University, fri även i kommersiella produkter). Licensen: licenses/LICENSE-Flite.txt
