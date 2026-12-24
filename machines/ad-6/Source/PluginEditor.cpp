@@ -793,18 +793,18 @@ void StepGrid::mouseDoubleClick (const juce::MouseEvent& e)
 bool StepGrid::refresh()
 {
     const auto s = processor.currentSettings();
-    int hash = processor.getSelectedSlot() * 7919 + s.chainLen;
+    unsigned hash = (unsigned) (processor.getSelectedSlot() * 7919 + s.chainLen);      // får slå runt
     for (int v = 0; v < dsp::numVoices; ++v)
     {
-        hash = hash * 31 + s.length[(size_t) v] * 2 + (s.enabled[(size_t) v] ? 1 : 0);
+        hash = hash * 31u + (unsigned) (s.length[(size_t) v] * 2 + (s.enabled[(size_t) v] ? 1 : 0));
         if (mode == EditMode::lock)   // olåsta steg visar rattens värde
-            hash = hash * 31 + juce::roundToInt (lockTarget (v)->getValue() * 1000.0f);
+            hash = hash * 31u + (unsigned) juce::roundToInt (lockTarget (v)->getValue() * 1000.0f);
     }
     const int prog = processor.programChangeCounter.load();
     const auto play = playSteps();
-    if (hash != lastHash || prog != lastProgram)
+    if ((int) hash != lastHash || prog != lastProgram)
     {
-        lastHash = hash;
+        lastHash = (int) hash;
         lastProgram = prog;
         lastPlay = play;
         repaint();
