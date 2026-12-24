@@ -71,9 +71,15 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 
 ## Beta och licens (`shared/license/`)
 - Betan fungerar till och med **28 feb 2027** (Hans val). Datumet ändras på tre rader överst i `License.h`. Kontrolleras bara när pluginen laddas, aldrig mitt i en låt.
-- Efter slutdatumet: projekt öppnas med allt kvar, synten är tyst, FX-1 släpper igenom ljudet orört. Licensen klistras in via hjälpen (LICENCE). Helt offline.
-- Licens skapas med `python3 tools/licence.py falk-licence-key.pem all "Namn" nummer`. **Den hemliga nyckeln finns bara hos Hans** – aldrig i repot, aldrig i en logg. Byts nyckelparet slutar alla sålda licenser fungera.
-- `verifyBeta` i `shared/license/Tests.h` körs i alla sju testprogram. `FALK_TEST_DAY=ended` ger skärmdump av hur det ser ut efteråt.
+- Efter slutdatumet: projekt öppnas med allt kvar, synten är tyst, FX-1 släpper igenom ljudet orört. Licensen klistras in via hjälpen (LICENCE).
+- **Tre datorer per licens (Hans, 2026-12-24).** Aktiveras en gång per dator över internet, sedan offline för alltid. Utan internet: COPY REQUEST + falkinstruments.com/licence.
+  Köparen tar själv bort datorer där, högst tre per år. En borttagen eller spärrad dator som redan är aktiverad fortsätter fungera (medvetet: offline går före).
+- Namn och e-post står i licensen och visas i maskinen. Servern (`site/licence-server.js`, ett Durable Object per licens) sparar bara datorkod, Mac/Windows och datum.
+- Licenser: `python3 tools/licence.py falk-licence-key.pem new all "Namn" e-post`, och `show|block|unblock|clear ID`. Den gamla sorten ("1|", utan datorgräns) godkänns inte längre.
+- **Den hemliga nyckeln finns bara hos Hans** och som hemlighet `LICENCE_KEY` i Cloudflare – aldrig i repot, aldrig i en logg. Byts nyckelparet slutar alla sålda licenser fungera.
+- Testa servern: `site/licence.test.mjs` (överst står hur). Maskinerna mot samma server: `FALK_LICENCE_SERVER` + `FALK_LICENCE_TEXT`, se `shared/license/Tests.h`.
+- Ordning vid släpp: `LICENCE_KEY` i Cloudflare, sajten, sedan maskinerna. Utan nyckeln svarar servern "not open yet" och sajten fungerar som vanligt.
+- `verifyBeta` i `shared/license/Tests.h` körs i alla sju testprogram. `FALK_TEST_DAY=ended` ger skärmdump av hur det ser ut efteråt, `FALK_TEST_LICENCE` lägger in en licens.
 - Sidan ligger i `site/` (se `site/README.md`). Bara ändringar där startar inga pluginbyggen; Cloudflare lägger ut dem själv.
 
 ## Inskrivna värden (`shared/kit/TypedValue.h`)

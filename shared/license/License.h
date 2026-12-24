@@ -3,27 +3,38 @@
 //
 // Betan fungerar till och med lastDay. Efter det öppnas projekt som vanligt med alla inställningar, men synten är tyst
 // (FX-1 släpper igenom ljudet orört) tills en licens läggs in. Datumet kontrolleras bara när pluginen laddas, aldrig mitt i en låt.
-// Allt sker på datorn, inget skickas. En licens är "FALK-" + base64url (text + Ed25519-signatur av texten), texten är
-// "1|all|namn|nummer" eller "1|ad-6,kl-27|namn|nummer". Den hemliga nyckeln finns ALDRIG i repot (Hans har den). Skapas med tools/licence.py.
+//
+// En licens gäller tre datorer. Den är "FALK-" + base64url (text + Ed25519-signatur av texten), texten är "2|all|namn|e-post|id" eller
+// "2|ad-6,kl-27|namn|e-post|id". Första gången på en dator frågar pluginen servern (site/licence-server.js) om det finns plats och får
+// tillbaka "FALKA-" + text "A|id|datorkod", signerad med samma nyckel. Båda sparas i Licences.txt, och sedan behövs aldrig internet mer.
+// Datorkoden är en hash av licensens id och datorns id: den säger inget om datorn och är olika för varje licens.
+// Utan internet: COPY REQUEST ger "licens.datorkod.system", sidan falkinstruments.com/licence ger svaret som klistras in med PASTE.
+// Den hemliga nyckeln finns ALDRIG i repot (Hans har den). Licenser skapas med tools/licence.py.
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <atomic>
 #include <cstring>
+#include <functional>
+#include <memory>
 #include "monocypher.h"
 
 namespace falk::license
 {
+inline const char* const serverAddress = "https://falkinstruments.com";
 inline constexpr int endYear = 2027, endMonth = 2, endDay = 28;   // sista dagen betan fungerar
 inline const char* const lastDay = "28 FEB 2027";
 inline const char* const lastDayLong = "28 February 2027";
 
-// Bara för testerna: låtsasklocka, egen fil och egen nyckel.
-struct Testing { juce::int64 now = 0; juce::File file; const juce::uint8* key = nullptr; };
+// Bara för testerna: låtsasklocka, egen fil, egen nyckel, låtsasdator och låtsasserver (eller en riktig på en annan adress).
+struct Testing { juce::int64 now = 0; juce::File file; const juce::uint8* key = nullptr; juce::String device, server; std::function<juce::String (juce::String)> post; };
 inline Testing& testing() { static Testing t; return t; }
 inline void useTestClock()   // testerna ska ge samma svar även efter slutdatumet och aldrig läsa en riktig licens
 {
     const bool ended = juce::SystemStats::getEnvironmentVariable ("FALK_TEST_DAY", {}) == "ended";   // skärmdump av hur det ser ut efteråt
     testing().now = (ended ? juce::Time (2027, 2, 2, 12, 0) : juce::Time (2026, 11, 23, 12, 0)).toMilliseconds();
     testing().file = juce::File::createTempFile (".licence");
+    testing().device = "studio";
+    testing().post = [] (juce::String) { return juce::String(); };   // aldrig nätet
+    if (const auto l = juce::SystemStats::getEnvironmentVariable ("FALK_TEST_LICENCE", {}); l.isNotEmpty()) testing().file.replaceWithText (l);   // skärmdump med licens
 }
 
 inline juce::File file()
@@ -84,19 +95,17 @@ inline void sha512 (const juce::uint8* data, size_t size, juce::uint8 out[64])
     for (size_t i = 0; i < 64; ++i) out[i] = (juce::uint8) (h[i / 8] >> (56 - 8 * (i % 8)));
 }
 
-struct Licence { bool valid = false; juce::StringArray products; juce::String name; };
-
-inline Licence read (const juce::String& text)
+// Kontrollerar signaturen och ger delarna i texten, eller en tom lista.
+inline juce::StringArray unseal (const juce::String& prefix, const juce::String& text)
 {
     static constexpr juce::uint8 real[32] { 0xd9,0xf4,0x97,0x31,0x3f,0x2c,0xb8,0x8a,0x37,0x81,0xaf,0x46,0x48,0xf8,0xe6,0xdd,0x14,0xe3,0xc9,0x91,0x0e,0x27,0x2f,0xad,0x93,0x00,0x8a,0x18,0x19,0xe2,0x18,0xe6, };
     const auto* key = testing().key != nullptr ? testing().key : real;
-    Licence out;
     auto s = text.removeCharacters (" \t\r\n\"'");
-    if (s.length() > 2000 || ! s.startsWithIgnoreCase ("FALK-")) return out;
-    s = s.substring (5).replaceCharacters ("-_", "+/");
+    if (s.length() > 2000 || ! s.startsWithIgnoreCase (prefix)) return {};
+    s = s.substring (prefix.length()).replaceCharacters ("-_", "+/");
     while (s.length() % 4 != 0) s << "=";
     juce::MemoryOutputStream bytes;
-    if (! juce::Base64::convertFromBase64 (bytes, s) || bytes.getDataSize() < 70) return out;
+    if (! juce::Base64::convertFromBase64 (bytes, s) || bytes.getDataSize() < 70) return {};
     const auto* d = static_cast<const juce::uint8*> (bytes.getData());
     const size_t n = bytes.getDataSize() - 64;
     const auto* sig = d + n;
@@ -106,16 +115,83 @@ inline Licence read (const juce::String& text)
     juce::uint8 hash[64], reduced[32];
     sha512 (m.data(), m.size(), hash);
     crypto_eddsa_reduce (reduced, hash);
-    if (crypto_eddsa_check_equation (sig, key, reduced) != 0) return out;
-    const auto f = juce::StringArray::fromTokens (juce::String::fromUTF8 (reinterpret_cast<const char*> (d), (int) n), "|", "");
-    if (f.size() < 3 || f[0] != "1") return out;
-    out.products = juce::StringArray::fromTokens (f[1], ",", "");
-    out.name = f[2];
-    out.valid = true;
-    return out;
+    if (crypto_eddsa_check_equation (sig, key, reduced) != 0) return {};
+    return juce::StringArray::fromTokens (juce::String::fromUTF8 (reinterpret_cast<const char*> (d), (int) n), "|", "");
 }
 
-// En per plugininstans. locked() får läsas från ljudtråden.
+struct Licence { juce::StringArray products; juce::String name, email, id, text; bool valid() const { return id.isNotEmpty(); } };
+
+inline Licence read (const juce::String& text)
+{
+    const auto f = unseal ("FALK-", text);
+    if (f.size() != 5 || f[0] != "2") return {};
+    return { juce::StringArray::fromTokens (f[1], ",", ""), f[2], f[3], f[4], text.removeCharacters (" \t\r\n\"'") };
+}
+
+// Den här datorns kod för en viss licens.
+inline juce::String computerCode (const juce::String& licenceId)
+{
+    static const juce::String own = [] { const auto s = juce::SystemStats::getUniqueDeviceID(); return s.isNotEmpty() ? s : "name:" + juce::SystemStats::getComputerName(); }();
+    const auto s = "falk|" + licenceId + "|" + (testing().device.isNotEmpty() ? testing().device : own);
+    juce::uint8 h[64];
+    sha512 (reinterpret_cast<const juce::uint8*> (s.toRawUTF8()), s.getNumBytesAsUTF8(), h);
+    return juce::String::toHexString (h, 16, 0);
+}
+inline const char* systemName()
+{
+   #if JUCE_MAC
+    return "Mac";
+   #elif JUCE_WINDOWS
+    return "Windows";
+   #else
+    return "Linux";
+   #endif
+}
+
+// En fråga till servern i en egen tråd, så att DAW:en aldrig står still. Avbryts om pluginen tas bort under tiden.
+class Question : private juce::Thread
+{
+public:
+    explicit Question (const juce::String& json) : juce::Thread ("Falk licence"), body (json), fake (testing().post),
+        address ((testing().server.isNotEmpty() ? testing().server : juce::String (serverAddress)) + "/api/licence/activate") { startThread(); }
+    ~Question() override
+    {
+        signalThreadShouldExit();
+        { const juce::ScopedLock sl (lock); if (stream != nullptr) stream->cancel(); }
+        stopThread (15000);
+    }
+    bool finished() const noexcept { return done.load (std::memory_order_acquire); }
+    const juce::String& answer() const noexcept { return reply; }   // först när finished() är sant
+
+private:
+    void run() override
+    {
+        if (fake) reply = fake (body);
+        else
+        {
+            {
+                const juce::ScopedLock sl (lock);
+                stream = std::make_unique<juce::WebInputStream> (juce::URL (address).withPOSTData (body), true);
+                stream->withExtraHeaders ("Content-Type: application/json").withConnectionTimeout (10000);
+            }
+            juce::MemoryBlock data;
+            if (! threadShouldExit() && stream->connect (nullptr) && ! threadShouldExit()) stream->readIntoMemoryBlock (data, 8192);
+            reply = data.toString();
+            const juce::ScopedLock sl (lock);
+            stream.reset();
+        }
+        done.store (true, std::memory_order_release);
+    }
+    juce::CriticalSection lock;
+    std::unique_ptr<juce::WebInputStream> stream;
+    const juce::String body;
+    const std::function<juce::String (juce::String)> fake;
+    const juce::String address;
+    juce::String reply;
+    std::atomic<bool> done { false };
+};
+
+// En per plugininstans. locked() får läsas från ljudtråden, resten hör till panelen.
 class Gate
 {
 public:
@@ -128,7 +204,11 @@ public:
     bool locked() const noexcept { return ended && ! licensed.load (std::memory_order_relaxed); }
     bool isLicensed() const noexcept { return licensed.load(); }
     bool betaEnded() const noexcept { return ended; }
-    juce::String owner() const { return name; }
+    bool isWaiting() const noexcept { return ! licensed.load() && mine.valid(); }   // licensen finns, men datorn är inte aktiverad
+    bool isAsking() const noexcept { return question != nullptr; }
+    juce::String owner() const { return mine.email.isEmpty() ? mine.name : mine.name + " (" + mine.email + ")"; }
+    juce::String shortCode() const { return mine.valid() ? computerCode (mine.id).substring (0, 4).toUpperCase() : juce::String(); }
+    juce::String request() const { return mine.valid() ? mine.text + "." + computerCode (mine.id) + "." + systemName() : juce::String(); }
 
     // Läs filen igen: licensen kan ha lagts in i en annan av maskinerna.
     bool refresh()
@@ -136,23 +216,62 @@ public:
         if (licensed.load()) return true;
         juce::StringArray lines;
         if (file().existsAsFile()) file().readLines (lines);
-        for (const auto& l : lines) if (accept (read (l))) return true;
+        for (const auto& l : lines)
+            if (const auto found = read (l); found.valid() && covers (found))
+            {
+                if (question == nullptr) mine = found;                          // den senaste gäller
+                for (const auto& a : lines) if (opens (a, found)) { mine = found; licensed = true; return true; }
+            }
         return false;
     }
 
-    // Tomt svar = upplåst. Annars texten som visas.
+    // Licens eller svar från sidan. Tomt svar = upplåst. Annars texten som visas.
     juce::String enter (const juce::String& text)
     {
         if (text.trim().isEmpty()) return "Copy your licence first, then press PASTE.";
+        if (text.trim().startsWithIgnoreCase ("FALKA-"))
+        {
+            refresh();
+            if (licensed.load()) return {};
+            if (! mine.valid()) return "Paste your licence first, then the answer.";
+            return opens (text, mine) ? unlock (text) : juce::String ("This answer is for another computer, or not complete. Copy all of it.");
+        }
         const auto l = read (text);
-        if (! l.valid) return "This is not a complete licence. Copy all of it, from FALK- to the last character.";
+        if (! l.valid()) return unseal ("FALK-", text)[0] == "1" ? "This is an old kind of licence that no longer works. Ask for a new one."
+                                                                 : "This is not a complete licence. Copy all of it, from FALK- to the last character.";
         if (! covers (l)) return "This licence is for " + l.products.joinIntoString (", ").toUpperCase() + ", not for " + product.toUpperCase() + ".";
-        const auto f = file();
-        auto old = f.existsAsFile() ? f.loadFileAsString() : juce::String();
-        const auto line = text.removeCharacters (" \t\r\n\"'");
-        const bool saved = old.contains (line) || (f.getParentDirectory().createDirectory().wasOk() && f.replaceWithText (old.trimEnd() + (old.isEmpty() ? "" : "\n") + line + "\n"));
-        accept (l);
-        return saved ? juce::String() : juce::String ("Unlocked for now, but the licence could not be saved: ") + f.getFullPathName();
+        question.reset();
+        mine = l;
+        save (l.text);
+        if (refresh()) return {};
+        mine = l;
+        return activate();
+    }
+
+    // Fråga servern om den här datorn får plats. Svaret hämtas med poll().
+    juce::String activate()
+    {
+        if (! isWaiting()) return {};
+        auto* o = new juce::DynamicObject();
+        const juce::var json (o);
+        o->setProperty ("licence", mine.text);
+        o->setProperty ("code", computerCode (mine.id));
+        o->setProperty ("system", systemName());
+        question = std::make_unique<Question> (juce::JSON::toString (json, true));
+        return "Activating this computer ...";
+    }
+
+    // Har servern svarat? Då är message texten som visas (tom = upplåst).
+    bool poll (juce::String& message)
+    {
+        if (question == nullptr || ! question->finished()) return false;
+        const auto a = juce::JSON::parse (question->answer());
+        question.reset();
+        const auto text = a["activation"].toString();
+        if (opens (text, mine))                          message = unlock (text);
+        else if (a["message"].toString().isNotEmpty())   message = a["message"].toString().substring (0, 300);
+        else message = "No answer from falkinstruments.com. Check the internet and press ACTIVATE again. No internet on this computer? Press COPY REQUEST and paste it at falkinstruments.com/licence on another one.";
+        return true;
     }
 
     // Raden under produktnamnet på panelen: det vanliga, eller betan och dess slutdatum.
@@ -164,10 +283,29 @@ public:
 
 private:
     bool covers (const Licence& l) const { return l.products.contains ("all") || l.products.contains (product); }
-    bool accept (const Licence& l) { if (! l.valid || ! covers (l)) return false; name = l.name; licensed = true; return true; }
-    juce::String product, name;
+    static bool opens (const juce::String& answer, const Licence& l)
+    {
+        const auto f = unseal ("FALKA-", answer);
+        return l.valid() && f.size() == 3 && f[0] == "A" && f[1] == l.id && f[2] == computerCode (l.id);
+    }
+    static bool save (const juce::String& text)
+    {
+        const auto f = file();
+        const auto old = f.existsAsFile() ? f.loadFileAsString() : juce::String();
+        const auto line = text.removeCharacters (" \t\r\n\"'");
+        return old.contains (line) || (f.getParentDirectory().createDirectory().wasOk() && f.replaceWithText (old.trimEnd() + (old.isEmpty() ? "" : "\n") + line + "\n"));
+    }
+    juce::String unlock (const juce::String& answer)
+    {
+        const bool saved = save (mine.text) && save (answer);
+        licensed = true;
+        return saved ? juce::String() : juce::String ("Unlocked for now, but the licence could not be saved: ") + file().getFullPathName();
+    }
+    juce::String product;
+    Licence mine;
     bool ended = false;
     std::atomic<bool> licensed { false };
+    std::unique_ptr<Question> question;
 };
 
 // Överst i processBlock: tömmer ljud och MIDI på vägen ut när betan är slut.

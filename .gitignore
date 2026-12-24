@@ -13,3 +13,7 @@ pluginval*
 
 # Hemliga nycklar
 *.pem
+
+# Cloudflares lokala testmiljö
+.wrangler/
+*.vars

@@ -20,3 +20,8 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 ## Player
 - `deck()` in `tpl.html`: one player with a playlist, on the front page and on each machine page. Every clip has its own cover in `public/i/c/`, drawn from our own panels by `node covers.js [id ...]`: songs in `covers.js` (only the machines that play), machine clips in `covers-clips.js` (after the title). A new clip needs a new cover. The JPG is for the phone's lock screen and control centre (`media()` in `tpl.html`). The next clip starts by itself and the time counts down (Hans). Each machine on the front page keeps one small clip.
 - `peaks.json`: length in seconds and 120 levels per clip.
+
+## Licences
+- `licence-server.js` answers `/api/licence/*` and counts computers, three per licence. `licence.py` builds the page `public/licence/` where the buyer removes a computer. The page is not linked and not indexed until the shop opens.
+- Needs the secret `LICENCE_KEY` in Cloudflare (Worker falkinstruments, Settings, Variables and Secrets): the whole text of `falk-licence-key.pem`. The storage is created by itself at the first publish (`migrations` in `wrangler.jsonc`, never change or remove that line).
+- Test: see the top of `licence.test.mjs`.

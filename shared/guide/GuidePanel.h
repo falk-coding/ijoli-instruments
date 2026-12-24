@@ -232,14 +232,15 @@ public:
     {
         if (gate == nullptr) return;
         const bool was = gate->isLicensed();
+        licencePage.message = gate->isAsking() ? "Activating this computer ..." : "";
+        gate->poll (licencePage.message);
         if (gate->refresh() && ! was && onUnlocked) onUnlocked();
-        licencePage.message.clear();
         licencePage.setVisible (on);
         if (on) licencePage.toFront (false);
         repaint();
     }
     bool licenceVisible() const { return licencePage.isVisible(); }
-    // Det PASTE gör (och testerna): läser in en licens och låser upp.
+    // Det PASTE gör (och testerna): läser in en licens och frågar servern, eller läser in svaret från sidan.
     bool enterLicence (const juce::String& text)
     {
         const bool was = gate->isLicensed();
@@ -248,6 +249,16 @@ public:
         if (gate->isLicensed() && ! was && onUnlocked) onUnlocked();
         return gate->isLicensed();
     }
+    void activateLicence() { licencePage.message = gate->activate(); licencePage.resized(); licencePage.repaint(); }
+    // Har servern svarat? Sidan frågar själv medan den är öppen.
+    bool pollLicence()
+    {
+        if (! gate->poll (licencePage.message)) return false;
+        licencePage.resized(); licencePage.repaint();
+        if (gate->isLicensed() && onUnlocked) onUnlocked();
+        return true;
+    }
+    juce::String licenceMessage() const { return licencePage.message; }
     const Book& getBook() const noexcept { return book; }
     void setQuestion (const juce::String& q) { search.setText (q, true); rebuild(); }
     int numResults() const { return (int) shown.size(); }
@@ -361,25 +372,40 @@ private:
     // Betan och licensen. PASTE läser urklipp, så att det fungerar även när DAW:en behåller tangentbordet.
     struct LicencePage : juce::Component, private juce::Timer
     {
-        explicit LicencePage (Panel& p) : owner (p), paste (p)
+        explicit LicencePage (Panel& p) : owner (p), paste (p), activate (p), request (p)
         {
             setOpaque (true);
-            paste.text = "PASTE LICENCE";
             paste.onClick = [this] { owner.enterLicence (juce::SystemClipboard::getTextFromClipboard()); };
-            addAndMakeVisible (paste);
+            activate.text = "ACTIVATE";
+            activate.onClick = [this] { if (! owner.gate->isAsking()) owner.activateLicence(); };
+            request.text = "COPY REQUEST";
+            request.onClick = [this]
+            {
+                juce::SystemClipboard::copyTextToClipboard (owner.gate->request());
+                message = "Copied. Paste it at falkinstruments.com/licence on a computer or phone with internet. Copy the answer back here and press PASTE.";
+                repaint();
+            };
+            for (auto* k : { &paste, &activate, &request }) addChildComponent (*k);
         }
-        void visibilityChanged() override { resized(); if (isVisible()) startTimer (2000); else stopTimer(); }
-        // Upplåst i en annan av maskinerna? Då följer den här med.
+        void visibilityChanged() override { resized(); ticks = 0; if (isVisible()) startTimer (200); else stopTimer(); }
+        // Svar från servern, eller upplåst i en annan av maskinerna? Då följer den här med.
         void timerCallback() override
         {
-            if (owner.gate->isLicensed() || ! owner.gate->refresh()) return;
+            if (owner.gate->isAsking()) { owner.pollLicence(); return; }
+            if (++ticks % 10 != 0 || owner.gate->isLicensed()) return;
+            const bool waiting = owner.gate->isWaiting(), open = owner.gate->refresh();
+            if (! open && waiting == owner.gate->isWaiting()) return;
             message.clear(); resized(); repaint();
-            if (owner.onUnlocked) owner.onUnlocked();
+            if (open && owner.onUnlocked) owner.onUnlocked();
         }
         void resized() override
         {
-            paste.setVisible (owner.gate != nullptr && ! owner.gate->isLicensed());
-            paste.setBounds (24, juce::jmin (getHeight() - 74, 176), 150, 34);
+            const bool open = owner.gate == nullptr || owner.gate->isLicensed(), waiting = ! open && owner.gate->isWaiting();
+            paste.text = waiting ? "PASTE" : "PASTE LICENCE";
+            paste.setVisible (! open); activate.setVisible (waiting); request.setVisible (waiting);
+            juce::Rectangle<int> row (24, juce::jmin (getHeight() - 90, 176), juce::jmax (0, getWidth() - 48), 34);
+            if (waiting) { activate.setBounds (row.removeFromLeft (120)); row.removeFromLeft (10); request.setBounds (row.removeFromLeft (150)); row.removeFromLeft (10); }
+            paste.setBounds (row.removeFromLeft (waiting ? 90 : 150));
         }
         void paint (juce::Graphics& g) override
         {
@@ -392,26 +418,29 @@ private:
             g.setColour (st.text);
             g.setFont (st.head (20.0f));
             const juce::String end (falk::license::lastDayLong), what = owner.product;
-            g.drawText (gate.isLicensed() ? "LICENSED" : gate.betaEnded() ? "THE BETA HAS ENDED" : "FREE BETA", r.removeFromTop (30), juce::Justification::centredLeft, false);
+            const juce::String after = what + (owner.proc.acceptsMidi() ? " is silent" : " lets the sound through untouched");
+            g.drawText (gate.isLicensed() ? "LICENSED" : gate.isWaiting() ? "ONE STEP LEFT" : gate.betaEnded() ? "THE BETA HAS ENDED" : "FREE BETA", r.removeFromTop (30), juce::Justification::centredLeft, false);
             r.removeFromTop (6);
             juce::String s;
-            if (gate.isLicensed())      s = "This copy is licensed to " + gate.owner() + ". Thank you!";
-            else if (gate.betaEnded())  s = "The beta worked until " + end + ". Your projects and settings are safe, but " + what
-                                            + (owner.proc.acceptsMidi() ? " is silent" : " lets the sound through untouched") + " until you enter a licence.";
-            else                        s = "This beta works until " + end + ". After that your projects still open with every setting in place, but " + what
-                                            + (owner.proc.acceptsMidi() ? " is silent" : " lets the sound through untouched") + " until you enter a licence.";
-            if (! gate.isLicensed())    s << "\n\nHave a licence? Copy it and press PASTE LICENCE. One licence can open several machines, and no internet is needed.";
+            if (gate.isLicensed())      s = "Licensed to " + gate.owner() + ". Thank you!\n\nThis computer: " + gate.shortCode() + ". See and change your computers at falkinstruments.com/licence.";
+            else if (gate.isWaiting())  s = "Licence for " + gate.owner() + ".\n\nThis computer (" + gate.shortCode() + ") has to be activated once, over the internet. After that it works offline. A licence is for three computers.";
+            else
+            {
+                s = gate.betaEnded() ? "The beta worked until " + end + ". Your projects and settings are safe, but " + after + " until you enter a licence."
+                                     : "This beta works until " + end + ". After that your projects still open with every setting in place, but " + after + " until you enter a licence.";
+                s << "\n\nHave a licence? Copy it and press PASTE LICENCE. One licence can open several machines, on up to three computers.";
+            }
             g.setFont (st.body (16.0f));
             g.drawFittedText (s, r.removeFromTop (116), juce::Justification::topLeft, 6, 1.0f);
-            const int under = paste.isVisible() ? paste.getBottom() + 10 : 96;
             g.setFont (st.label (14.0f));
             g.drawFittedText (message.isNotEmpty() ? message : juce::String (gate.isLicensed() ? "" : "Licences: falkinstruments.com"),
-                              24, under, r.getWidth(), 36, juce::Justification::topLeft, 2, 1.0f);
+                              24, paste.isVisible() ? paste.getBottom() + 10 : 160, r.getWidth(), 54, juce::Justification::topLeft, 3, 1.0f);
         }
         void mouseDown (const juce::MouseEvent&) override {}
         Panel& owner;
-        Key paste;
+        Key paste, activate, request;
         juce::String message;
+        int ticks = 0;
     };
 
     // Vänster: ämnen (eller sökträffar) i den svarta displayen.

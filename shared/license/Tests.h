@@ -1,20 +1,28 @@
 #pragma once
 // Gemensam kontroll av slutdatum och licens. Tomt svar = allt stämmer. Nycklarna här gäller bara i testerna.
 #include "guide/GuidePanel.h"
+#include <iostream>
 
 namespace falk::license
 {
 template <class Processor>
 juce::StringArray verifyBeta (const juce::String& product)
 {
-    static constexpr juce::uint8 testKey[32] { 0xda,0xa5,0xb8,0x0c,0xab,0x15,0x29,0x02,0x1e,0xa6,0x2e,0x4b,0x82,0xb9,0xa4,0x8a,0x17,0xb1,0xf9,0x82,0xa4,0x9f,0xbb,0xbc,0xf3,0x69,0xca,0x9c,0xa8,0xee,0x27,0xa3, };
-    const juce::String all ("FALK-MXxhbGx8VGVzdCDDhXNhfFQxxpqe6_YeUrGMZ0ksSAzDcSBLwrFBEU3sLQtLjtnGQJP9lr-uC6_M752gjfUQIjjbbzaEpTMmVssbyuPWVbz1DQ");
-    const juce::String some ("FALK-MXxhZC02LGtsLTI3fFRlc3R8VDKyHDy7wGAoywoNCWcHlDA8V2_sMmFeituKDL-sS1sxQkCvR8sJtcX18LZw2RWYopmNgKLlmw_pA8mYasUB1gYP");   // ad-6, kl-27
-    const juce::String foreign ("FALK-MXxhbGx8VGVzdHxUM8SRkmvO7cym8fbYMeACyYIkMpwNXqaW_ciJUbiY-tqAEmn0CkDsPet8r0qG1vFsDJqh7H4CFQOI69peYllbQAk");   // annan nyckel
+    // Nyckeln görs av en fast text (site/licence.test.mjs använder samma) och öppnar ingenting på riktigt. Datorn heter "studio" i testerna.
+    static constexpr juce::uint8 testKey[32] { 0xf6,0x89,0x52,0x9b,0xc2,0x7a,0x90,0x8c,0x00,0xf0,0x79,0x14,0xb0,0xeb,0xb4,0x07,0x1c,0x0c,0x6e,0xbb,0xbb,0xda,0x99,0x99,0x4a,0x61,0xe2,0x9e,0xb7,0x4a,0xda,0x90 };
+    const juce::String all ("FALK-MnxhbGx8VGVzdCDDhXx0ZXN0QGV4YW1wbGUuY29tfHRlc3RhbGwwMDAwMDAwMDGQbTt0gVvCUbZJeD5mPMj8tkxK8B3Y4YTkO0EakTuKLb6WJR2fYchjmK913TQ0AczPHepK5qqCQxn6paPBUCYL");
+    const juce::String some ("FALK-MnxhZC02LGtsLTI3fFRlc3R8dGVzdEBleGFtcGxlLmNvbXx0ZXN0c29tZTAwMDAwMDAxCWDszt4i2DP8bYG3TA7v143hODyBp2v9wkeBknBhd5xDBTW-coTYkRDWYEycsV_fdQD6dJfDCz2BKEAEJEQmBw");   // ad-6, kl-27
+    const juce::String foreign ("FALK-MnxhbGx8VGVzdHx0ZXN0QGV4YW1wbGUuY29tfHRlc3RhbGwwMDAwMDAwMDElmPyVGlXmMmsfhaadXNGI7Hkb6ARiHUQtciga57kEGX0TRo7ZUfPuMxFi6wmmNsLVO1lc_qWecbwNjpVfYiUM");   // annan nyckel
+    const juce::String old ("FALK-MXxhbGx8VGVzdHwxctUGrvV68EFJw64oSfc1IWSInLjDC7LbI5i91baTgxZFsjLlaSJ3EqRlU_oL9mifyke3ac8UldGE24hocybtDQ");   // utan datorgräns, gäller inte längre
+    const juce::String allHere ("FALKA-QXx0ZXN0YWxsMDAwMDAwMDAxfGQ0NGU0YWQzMTQ5NmYzN2U0ZjUxMzRlMzhlZDRmMjA3W5p3F1Vcy1O9qxLDUydcASpz794FmXvi_fH6WMLmaaVZiyM7nX0OP9nyfG-3WVSmpP2O7tYBKVycAw_VI9LHBQ");
+    const juce::String someHere ("FALKA-QXx0ZXN0c29tZTAwMDAwMDAxfDg3YjIyZDk0YmJjZDQwYzZiMmM5ODllYWIyZDM1Mjc2RsfPIL2vXD3JfAXm9CfZOA2GfjOVggdXDraXiQTv7DzPq-nwFmzGde44rMcrnBgBPJpjIQOdVUSV7lq3ERPdBg");
+    const juce::String allLaptop ("FALKA-QXx0ZXN0YWxsMDAwMDAwMDAxfDRiZDExMjU5ZTgyNWU5NzEwOTA5ZjNkZWM0ODIyMmM3eZ96RpnPrSarLGRr-IkfTWUXD37r_JXt2IdJFxPy7WQu94WR73Y-EE2UohB2koiNSmYxumExXDBHOC2YWAgWBA");
     juce::StringArray bad;
     const auto before = testing();
     testing().key = testKey;
     testing().file = juce::File::createTempFile (".licence");
+    testing().device = "studio";
+    testing().post = [] (juce::String) { return juce::String(); };   // inget test får prata med den riktiga servern
     const auto day = [] (int month, int d, int h, int m) { testing().now = juce::Time (2027, month - 1, d, h, m).toMilliseconds(); };
     const auto expect = [&bad] (bool ok, const char* what) { if (! ok) bad.add (what); };
 
@@ -81,15 +89,73 @@ juce::StringArray verifyBeta (const juce::String& product)
             expect (! g->enterLicence (all.replaceSection (at, 1, all[at] == 'A' ? "B" : "A")), "ändrad licens godkändes");
         const bool covered = product == "ad-6" || product == "kl-27";
         if (! covered) expect (! g->enterLicence (some), "licens för andra maskiner godkändes");
-        expect (late->licence.locked() && ! testing().file.existsAsFile(), "fel licens sparades");
+        expect (! g->enterLicence (old) && g->licenceMessage().contains ("old kind"), "gammal licens utan datorgräns godkändes");
+        expect (! g->enterLicence (allHere), "svar utan licens godkändes");
+        expect (late->licence.locked() && ! late->licence.isWaiting() && ! testing().file.existsAsFile(), "fel licens sparades");
+
         bool told = false; g->onUnlocked = [&told] { told = true; };
-        expect (g->enterLicence ("  " + (covered ? some : all.substring (0, 40) + "\r\n " + all.substring (40)) + "\n") && told, "riktig licens godkändes inte");
+        const auto& mine = covered ? some : all; const auto& here = covered ? someHere : allHere;
+        juce::String asked;
+        const auto server = [&asked] (const juce::String& reply) { testing().post = [&asked, reply] (juce::String q) { asked = q; return reply; }; };
+        const auto wait = [g] { for (int i = 0; i < 500 && ! g->pollLicence(); ++i) juce::Thread::sleep (10); };
+        const auto shut = [&] { return late->licence.locked() && late->licence.isWaiting() && ! told && play (*late, true) == 0.0f; };
+
+        g->enterLicence ("  " + mine.substring (0, 40) + "\r\n " + mine.substring (40) + "\n"); wait();
+        expect (shut() && g->licenceMessage().contains ("No answer"), "utan svar från servern ska licensen vänta");
+        server (R"({"ok":false,"message":"This licence is already used on 3 computers."})"); g->activateLicence(); wait();
+        expect (shut() && g->licenceMessage().contains ("already used on 3"), "serverns nej visas inte");
+        const auto q = juce::JSON::parse (asked);
+        expect (q["licence"].toString() == mine && q["code"].toString().length() == 32 && q["system"].toString().isNotEmpty() && q.getDynamicObject()->getProperties().size() == 3, "fel fråga till servern");
+        for (const auto& wrong : { allLaptop, here.replaceSection (20, 1, here[20] == 'A' ? "B" : "A"), covered ? allHere : someHere, juce::String ("[]"), mine })
+        {
+            server ("{\"ok\":true,\"activation\":\"" + wrong + "\"}"); g->activateLicence(); wait();
+            expect (shut() && ! g->enterLicence (wrong == mine ? juce::String ("FALKA-") : wrong), "svar för en annan dator eller licens godkändes");
+            if (late->licence.isAsking()) wait();
+        }
+        {
+            // Pluginen tas bort medan servern dröjer: får inte hänga eller krascha.
+            testing().post = [] (juce::String) { juce::Thread::sleep (200); return juce::String(); };
+            auto gone = make();
+            expect (gone->licence.isWaiting(), "nästa instans ska veta att licensen väntar");
+            gone->licence.activate();
+        }
+        expect (late->licence.request() == mine + "." + q["code"].toString() + "." + q["system"].toString(), "fel begäran för datorer utan internet");
+        if (covered) { server ("{\"ok\":true,\"activation\":\"" + here + "\"}"); g->activateLicence(); expect (late->licence.isAsking(), "frågan ska gå i bakgrunden"); wait(); }
+        else         expect (g->enterLicence (here + "\n"), "svaret från sidan godkändes inte");   // utan internet
+        expect (told && late->licence.isLicensed() && g->licenceMessage().isEmpty(), "riktig licens godkändes inte");
     }
     expect (! late->licence.locked() && play (*late) > 0.001f, "upplåst men tyst");
     expect (late->licence.tagline ("X") == "X", "betaraden finns kvar efter licens");
     expect (other->licence.locked() && other->licence.refresh() && ! other->licence.locked(), "en andra instans ska låsas upp av filen");
+    testing().post = [] (juce::String) { jassertfalse; return juce::String(); };
     auto fresh = make();
-    expect (! fresh->licence.locked() && fresh->licence.owner().startsWith ("Test"), "licensen ska finnas kvar nästa gång");
+    expect (! fresh->licence.locked() && ! fresh->licence.isAsking() && fresh->licence.owner().startsWith ("Test") && fresh->licence.owner().contains ("test@example.com"), "licensen ska finnas kvar nästa gång, utan internet");
+    testing().device = "laptop";
+    auto copied = make();
+    expect (copied->licence.locked() && copied->licence.isWaiting(), "en kopierad licensfil får inte låsa upp en annan dator");
+    testing().device = "studio";
+
+    // Hela vägen mot den riktiga serverkoden (site/licence.test.mjs beskriver hur den startas).
+    if (const auto address = juce::SystemStats::getEnvironmentVariable ("FALK_LICENCE_SERVER", {}); address.isNotEmpty())
+    {
+        testing().post = nullptr; testing().server = address;
+        juce::StringArray lines; lines.addLines (juce::SystemStats::getEnvironmentVariable ("FALK_LICENCE_TEXT", {}));
+        for (int n = 1; n <= 4; ++n)
+        {
+            testing().device = "e2e " + juce::String (n);
+            testing().file.deleteFile();
+            auto p = make();
+            juce::String message = p->licence.enter (lines[0]);
+            for (int i = 0; i < 1500 && ! p->licence.poll (message); ++i) juce::Thread::sleep (10);
+            expect (p->licence.isLicensed() == (n < 4), "riktig server: fel svar för en av datorerna");
+            if (n == 4) expect (message.contains ("already used on 3 computers"), "riktig server: fel text");
+        }
+        testing().server = "http://127.0.0.1:9";   // ingen som svarar
+        auto p = make(); juce::String message; p->licence.activate();
+        for (int i = 0; i < 1500 && ! p->licence.poll (message); ++i) juce::Thread::sleep (10);
+        expect (message.contains ("No answer") && p->licence.locked(), "riktig server: tystnad ska ge tydlig text");
+        std::cout << "licens mot riktig server: provad" << std::endl;
+    }
     testing().file.deleteFile();
     testing() = before;
     bad.removeDuplicates (false);

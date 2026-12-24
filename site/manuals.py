@@ -91,10 +91,10 @@ for f in ('menu.css','menu.js'): shutil.copy(ROOT+f,ROOT+'public/'+f)
 def head(M,up,man):
     nav=''.join(f'<a href="{up}#{m["id"]}" data-m="{m["id"]}" style="--i:{m["ink"]}">{m["n"]}<span>{m["kind"]}</span></a>' for m in M)+f'<a href="{up}manuals/"{" aria-current=page" if man else ""}>Manuals<span>To read here or as PDF</span></a>'
     return f'<header class="top0"><div class="in"><a class="b" href="{up or "#start"}"><img src="{up}i/logo.png" alt="">Falk Instruments</a><button class="mb" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Machines">{nav}</nav></div></header>'
-def shell(title,desc,path,main,M,cur,up):
+def shell(title,desc,path,main,M,cur,up,man=True):
     skin=cur if any(m['id']==cur for m in M) else 'mdl4'
     return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="https://falkinstruments.com/{path}"><link rel="icon" type="image/png" sizes="512x512" href="{up}i/icon-lit.png"><link rel="apple-touch-icon" href="{up}i/icon-lit.png"><meta name="theme-color" content="#121413"><link rel="stylesheet" href="{up}menu.css?v={V}"><link rel="stylesheet" href="{up}manuals/manual.css?v={V}"></head><body data-m="{skin}">
-{head(M,up,True)}
+{head(M,up,man)}
 <main>{main}</main><footer><div class="w"><span>Falk Instruments</span><a href="{up}manuals/">Manuals</a>{sc()}<span>VST3 for Mac and Windows, AU for Mac</span></div></footer><script src="{up}menu.js?v={V}"></script></body></html>'''
 def page(name,line,img,ver,groups,M,cur,pdf,bg,ink):
     toc=''.join(f'<div><b>{e(g)}</b>'+''.join(f'<a href="#{i}">{e(nice(t))}</a>' for i,t,_ in ts)+'</div>' for g,ts in groups)
