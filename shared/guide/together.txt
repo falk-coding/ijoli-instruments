@@ -97,7 +97,8 @@ This is a free beta. It works until 28 February 2027, and the date is printed un
 - After that date your projects open as usual with every setting in place. The machines are silent, and FX-1 lets the sound through untouched.
 - A machine that is already open is never stopped in the middle of a song. The date is only checked when the plugin loads.
 - **To unlock:** copy your licence, click the Falk logo, then **LICENCE** and **PASTE LICENCE**. One licence can open several machines, and you only paste it once per computer.
-- **Three computers:** a licence is for three computers. Each one is activated once, over the internet. After that the machines work offline for good.
-- **New computer?** Go to falkinstruments.com/licence, paste your licence and remove the old one. You can do that three times a year.
+- **Three computers:** a licence is for three computers. Each one is activated once, over the internet. After that the machines work offline.
+- **Once a month:** if there is internet, the machines ask if the licence still applies on this computer. Without internet nothing happens, and a machine that is playing is never stopped.
+- **New computer?** Go to falkinstruments.com/licence, paste your licence and remove the old one. You can do that three times a year. The machines on the old one lock within about a month.
 - **No internet in the studio?** Press **COPY REQUEST**, paste it at falkinstruments.com/licence on another computer or phone, and paste the answer back with **PASTE**.
-- When you activate, your licence, a code for this computer and the words Mac or Windows are sent to falkinstruments.com. The server keeps the code, Mac or Windows and the date, not your name or email. Nothing else is ever sent.
+- When you activate, and at the monthly check, your licence, a code for this computer and the words Mac or Windows are sent to falkinstruments.com. The server keeps the code, Mac or Windows and the date, not your name or email. Nothing else is ever sent.

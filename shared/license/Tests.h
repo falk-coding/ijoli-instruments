@@ -22,7 +22,7 @@ juce::StringArray verifyBeta (const juce::String& product)
     testing().key = testKey;
     testing().file = juce::File::createTempFile (".licence");
     testing().device = "studio";
-    testing().post = [] (juce::String) { return juce::String(); };   // inget test får prata med den riktiga servern
+    testing().post = testing().check = [] (juce::String) { return juce::String(); };   // inget test får prata med den riktiga servern
     const auto day = [] (int month, int d, int h, int m) { testing().now = juce::Time (2027, month - 1, d, h, m).toMilliseconds(); };
     const auto expect = [&bad] (bool ok, const char* what) { if (! ok) bad.add (what); };
 
@@ -130,6 +130,35 @@ juce::StringArray verifyBeta (const juce::String& product)
     testing().post = [] (juce::String) { jassertfalse; return juce::String(); };
     auto fresh = make();
     expect (! fresh->licence.locked() && ! fresh->licence.isAsking() && fresh->licence.owner().startsWith ("Test") && fresh->licence.owner().contains ("test@example.com"), "licensen ska finnas kvar nästa gång, utan internet");
+    {
+        // Månadskontrollen: frågar först efter 30 dagar, bara ett uttryckligt nej låser, och då först vid nästa laddning.
+        int asks = 0; juce::String reply;
+        testing().check = [&] (juce::String) { ++asks; return reply; };
+        const auto visit = [&] { auto p = make(); for (int i = 0; i < 300; ++i) { p->licence.keepChecked(); if (! p->licence.isChecking()) break; juce::Thread::sleep (5); } p->licence.keepChecked(); return p; };
+        const auto start = testing().now;
+        const auto after = [&] (double days) { testing().now = start + (juce::int64) (days * 24.0 * 3600.0 * 1000.0); };
+        after (29); visit(); expect (asks == 0, "månadskontrollen frågar för tidigt");
+        after (30.1); auto p = visit(); expect (asks == 1 && ! p->licence.locked() && ! make()->licence.locked(), "utan internet ska allt fungera");
+        after (30.5); visit(); expect (asks == 1, "månadskontrollen tjatar");
+        for (const auto* odd : { "<html>Log in to the hotel wifi</html>", R"({"ok":false,"message":"Licences are not open yet."})", R"({"active":"false"})", "[]" })
+        { reply = odd; testing().now += 2 * 24 * 3600 * (juce::int64) 1000; visit(); expect (! make()->licence.locked(), "ett konstigt svar låste en betald licens"); }
+        expect (asks == 5, "månadskontrollen ska försöka igen nästa dag");
+        reply = R"({"ok":true,"active":true})"; after (60); visit(); after (89); visit(); expect (asks == 6 && ! make()->licence.locked(), "ett ja ska gälla i 30 dagar");
+        const auto kept = testing().file.loadFileAsString();
+        reply = R"({"ok":true,"active":false})"; after (91); p = visit();
+        expect (asks == 7 && ! p->licence.locked() && play (*p) > 0.001f, "ett nej får aldrig tysta en synt som är igång");
+        auto next = make(); expect (next->licence.locked() && next->licence.isWaiting(), "en borttagen dator ska vara låst nästa gång");
+        visit(); expect (asks == 7, "en låst dator ska inte fråga");
+        testing().file.replaceWithText (kept);
+        {
+            std::unique_ptr<juce::AudioProcessorEditor> ed (fresh->createEditor());
+            auto* g = find (*ed);
+            for (int i = 0; g != nullptr && i < 300 && asks == 7; ++i) { g->poll(); juce::Thread::sleep (5); }
+            expect (asks == 8 && ! fresh->licence.locked(), "panelen sköter inte månadskontrollen");
+        }
+        fresh.reset();
+        testing().file.replaceWithText (kept); testing().now = start;
+    }
     testing().device = "laptop";
     auto copied = make();
     expect (copied->licence.locked() && copied->licence.isWaiting(), "en kopierad licensfil får inte låsa upp en annan dator");
@@ -138,7 +167,7 @@ juce::StringArray verifyBeta (const juce::String& product)
     // Hela vägen mot den riktiga serverkoden (site/licence.test.mjs beskriver hur den startas).
     if (const auto address = juce::SystemStats::getEnvironmentVariable ("FALK_LICENCE_SERVER", {}); address.isNotEmpty())
     {
-        testing().post = nullptr; testing().server = address;
+        testing().post = testing().check = nullptr; testing().server = address;
         juce::StringArray lines; lines.addLines (juce::SystemStats::getEnvironmentVariable ("FALK_LICENCE_TEXT", {}));
         for (int n = 1; n <= 4; ++n)
         {
@@ -149,6 +178,15 @@ juce::StringArray verifyBeta (const juce::String& product)
             for (int i = 0; i < 1500 && ! p->licence.poll (message); ++i) juce::Thread::sleep (10);
             expect (p->licence.isLicensed() == (n < 4), "riktig server: fel svar för en av datorerna");
             if (n == 4) expect (message.contains ("already used on 3 computers"), "riktig server: fel text");
+            else
+            {
+                testing().now += 31 * 24 * 3600 * (juce::int64) 1000;
+                p->licence.keepChecked();
+                expect (p->licence.isChecking(), "riktig server: månadskontrollen startade inte");
+                for (int i = 0; i < 1500 && p->licence.isChecking(); ++i) { juce::Thread::sleep (10); p->licence.keepChecked(); }
+                const auto lastLine = testing().file.loadFileAsString().trimEnd().fromLastOccurrenceOf (" ", false, false).getLargeIntValue();
+                expect (lastLine - testing().now / 1000 > 29 * 24 * 3600 && ! make()->licence.locked(), "riktig server: månadskontrollen fick inget ja");
+            }
         }
         testing().server = "http://127.0.0.1:9";   // ingen som svarar
         auto p = make(); juce::String message; p->licence.activate();

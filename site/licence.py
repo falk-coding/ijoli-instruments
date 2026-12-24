@@ -14,7 +14,7 @@ const ask=async(p,q)=>{try{const r=await fetch('../api/licence/'+p,{method:'POST
 const day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
 const show=r=>{const n=r.computers.length;$('pcs').replaceChildren(...r.computers.map(c=>{const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span'),x=document.createElement('button');
 b.textContent=c.code.slice(0,4).toUpperCase();s.textContent=c.system+', activated '+day(c.since);x.type='button';x.textContent='Remove';x.setAttribute('aria-label','Remove '+b.textContent);x.disabled=!r.removals;
-x.onclick=async()=>{if(!confirm('Remove '+b.textContent+'? Only remove a computer you have stopped using. You can remove '+r.removals+' more this year.'))return;x.disabled=true;const a=await ask('remove',{licence:lic,code:c.code});if(a.ok){show(a);say('Removed. '+left(a))}else{x.disabled=false;say(a.message,1)}};li.append(b,s,x);return li}))};
+x.onclick=async()=>{if(!confirm('Remove '+b.textContent+'? The machines on it lock within about a month. You can remove '+r.removals+' more this year.'))return;x.disabled=true;const a=await ask('remove',{licence:lic,code:c.code});if(a.ok){show(a);say('Removed. '+left(a))}else{x.disabled=false;say(a.message,1)}};li.append(b,s,x);return li}))};
 const left=r=>{const n=r.max-r.computers.length;return n?'There is room for '+n+' more computer'+(n>1?'s.':'.'):'All '+r.max+' computers are in use.'};
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('t').value.replace(/[\s"']/g,'');$('out').hidden=true;$('pcs').replaceChildren();if(!t)return say('Paste your licence first.',1);
 const [l,code,system]=t.split('.');lic=l;$('b').disabled=true;say('Checking ...');const r=await ask(code?'activate':'computers',code?{licence:l,code,system}:{licence:l});$('b').disabled=false;if(!r.ok)return say(r.message,1);
@@ -27,7 +27,7 @@ MAIN='''<div class="w head"><h1>Your computers</h1><p>A licence is for three com
 <div id="out" hidden><label for="a">Answer</label><textarea id="a" readonly></textarea><button class="go2" id="c" type="button">Copy the answer</button><p>In the plugin: click the Falk logo, then LICENCE and PASTE.</p></div></section>
 <section><h2>Which computer is which?</h2><p>Click the Falk logo in any machine, then LICENCE. The four characters after "This computer" are the same as in the list.</p></section>
 <section><h2>No internet in the studio?</h2><p>Paste your licence in the plugin and press COPY REQUEST. Bring the text here, paste it in the box above and take the answer back.</p></section>
-<section><h2>What is stored</h2><p>A code for each computer, whether it is a Mac or Windows, and the date. The code cannot be turned back into anything about you or your computer. Your name and email are in the licence itself and are not stored by this page.</p></section>
+<section><h2>What is stored</h2><p>A code for each computer, whether it is a Mac or Windows, and the date. About once a month a machine with internet asks if the licence still applies. The code cannot be turned back into anything about you or your computer. Your name and email are in the licence itself and are not stored by this page.</p></section>
 </div></div></div>'''
 def build(M):
     out=manuals.ROOT+'public/licence/'; os.makedirs(out,exist_ok=True)

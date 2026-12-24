@@ -329,6 +329,7 @@ public:
     // Anropas av timern (och testerna): vilken ratt vreds senast?
     void poll()
     {
+        if (gate != nullptr) gate->keepChecked();   // en gång i månaden: gäller licensen fortfarande?
         const auto& ps = proc.getParameters();
         int changed = 0, which = -1;
         for (int i = 0; i < juce::jmin (ps.size(), (int) seen.size()); ++i)

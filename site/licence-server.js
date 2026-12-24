@@ -1,11 +1,13 @@
-// The licence server: counts computers. Three per licence, checked once per computer, then the machines work offline.
+// The licence server: counts computers. Three per licence, activated once per computer, then the machines work offline.
+// About once a month a machine with internet asks if the licence still applies (check). Only a blocked licence or a computer the buyer
+// has removed gets a no. Anything unknown gets a yes, so a fault or lost data here can never lock out someone who has paid.
 //
 // Texts are base64url (text + Ed25519 signature), all signed with the same secret key (env.LICENCE_KEY, the PEM file only Hans has):
 //   FALK-   2|products|name|email|id     the licence the buyer gets (tools/licence.py)
 //   FALKA-  A|id|code                    the answer: this licence is activated on the computer with this code
 //   FALKX-  X|command|id|unix time       a command from tools/licence.py (show, block, unblock, clear), valid for five minutes
 // The code is a hash of the licence id and the computer's id, so it says nothing about the computer or the person.
-// Stored per licence id: codes, Mac/Windows, date, blocked or not. Name and email are never stored here.
+// Stored per licence id: codes, Mac/Windows, date, codes of removed computers, blocked or not. Name and email are never stored here.
 export const MAX = 3;        // computers per licence
 export const REMOVALS = 3;   // computers the buyer can remove per year, otherwise three would mean any number
 const YEAR = 365 * 864e5;
@@ -55,8 +57,10 @@ async function answer(path, q, env) {
   const code = String(q.code ?? "");
   if (!/^[0-9a-f]{32}$/.test(code)) return no("The computer code is missing. Copy the whole request.");
   if (path === "/api/licence/remove") return box.remove(code);
+  const system = ["Mac", "Windows"].includes(q.system) ? q.system : "Computer";
+  if (path === "/api/licence/check") return box.check(code, system);
   if (path === "/api/licence/activate") {
-    const r = await box.activate(code, ["Mac", "Windows"].includes(q.system) ? q.system : "Computer");
+    const r = await box.activate(code, system);
     return r.ok ? { ...r, activation: await seal(env, "FALKA-", `A|${id}|${code}`) } : r;
   }
   return no("Unknown address.");
@@ -78,7 +82,7 @@ export async function licenceApi(request, env) {
 
 // One object per licence. Cloudflare runs its calls in turn, so two computers can never take the same last place.
 export const licenceBox = Base => class LicenceBox extends Base {
-  async read() { return (await this.ctx.storage.get("licence")) ?? { computers: [], removed: [], blocked: false }; }
+  async read() { return (await this.ctx.storage.get("licence")) ?? { computers: [], removed: [], gone: [], blocked: false }; }
   write(s) { return this.ctx.storage.put("licence", s); }
   recent(s) { return s.removed.filter(t => Date.now() - t < YEAR); }
   view(s) { return { ok: true, computers: s.computers, max: MAX, removals: Math.max(0, REMOVALS - this.recent(s).length) }; }
@@ -89,9 +93,16 @@ export const licenceBox = Base => class LicenceBox extends Base {
     if (!s.computers.some(c => c.code === code)) {
       if (s.computers.length >= MAX) return no(`This licence is already used on ${MAX} computers. Remove one at falkinstruments.com/licence, then press ACTIVATE.`);
       s.computers.push({ code, system, since: Date.now() });
+      s.gone = s.gone.filter(c => c !== code);
       await this.write(s);
     }
     return this.view(s);
+  }
+  async check(code, system) {
+    const s = await this.read();
+    if (s.blocked || s.gone.includes(code)) return { ok: true, active: false };
+    if (!s.computers.some(c => c.code === code) && s.computers.length < MAX) await this.activate(code, system);   // after "clear": back in the list
+    return { ok: true, active: true };
   }
   async list() { const s = await this.read(); return s.blocked ? no(BLOCKED) : this.view(s); }
   async remove(code) {
@@ -102,13 +113,14 @@ export const licenceBox = Base => class LicenceBox extends Base {
     if (s.removed.length >= REMOVALS) return no(`You can remove ${REMOVALS} computers per year, and they are used up. Reply to the email your licence came in and we will sort it out.`);
     s.computers = s.computers.filter(c => c.code !== code);
     s.removed.push(Date.now());
+    s.gone = [...s.gone.filter(c => c !== code), code].slice(-100);
     await this.write(s);
     return this.view(s);
   }
   async admin(command) {
     let s = await this.read();
     if (command === "block" || command === "unblock") s.blocked = command === "block";
-    else if (command === "clear") s = { ...s, computers: [], removed: [] };
+    else if (command === "clear") s = { ...s, computers: [], removed: [], gone: [] };
     else if (command !== "show") return no("Unknown command.");
     if (command !== "show") await this.write(s);
     return { ...this.view(s), blocked: s.blocked };
