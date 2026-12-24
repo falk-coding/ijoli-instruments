@@ -133,6 +133,7 @@ juce::StringArray verifyBeta (const juce::String& product)
         // Filen går inte att läsa just nu (antivirus på Windows): då får inget skriva över den. Efteråt är allt som förut.
         const auto kept = testing().file.loadFileAsString();
         const bool covered = product == "ad-6" || product == "kl-27";
+        testing().post = [] (juce::String) { return juce::String(); };       // den förra svarsfunktionen pekar på variabler som inte finns längre
         testing().unreadable = true;
         auto p = make(); expect (p->licence.locked(), "oläsbar fil");
         p->licence.enter (covered ? some : all);
