@@ -1,5 +1,5 @@
 bpm 124
-beats 36.0
+beats 40.0
 tail 0.5
 track build/VST3/AD-6.vst3
 preset "Pinhole"
@@ -35,28 +35,32 @@ set "Tom low Mute" "Off"
 set "Tom mid Mute" "Off"
 set "Tom high Mute" "Off"
 set "Rumble Amount" "0 %"
+set "Rumble Decay" "45 %"
+set "Rumble Tone" "110 Hz"
+set "Rumble Drive" "0 %"
+set "Rumble Duck" "88 %"
 set "Humanize" "0 %"
 set "Evolve" "0 %"
 set "Fills" "0 %"
 set "Swing" "0 %"
-set "Master" "-3 dB"
-set "Kick Tune" "1.5 st"
-set "Kick Decay" "42 %"
-set "Kick Sweep" "44 %"
-set "Kick Click" "50 %"
-set "Kick Drive" "50 %"
+set "Master" "-16 dB"
+set "Kick Tune" "-0.5 st"
+set "Kick Decay" "74 %"
+set "Kick Sweep" "26 %"
+set "Kick Click" "10 %"
+set "Kick Drive" "0 %"
 set "Kick Cutoff" "20000 Hz"
 set "Kick Reso" "0 %"
-set "Kick Level" "66 %"
+set "Kick Level" "72 %"
 set "Kick Pan" "0 %"
-set "Snare Tune" "-6 st"
-set "Snare Decay" "34 %"
-set "Snare Tone" "28 %"
-set "Snare Snappy" "34 %"
-set "Snare Drive" "30 %"
-set "Snare Cutoff" "9000 Hz"
+set "Snare Tune" "-3 st"
+set "Snare Decay" "26 %"
+set "Snare Tone" "30 %"
+set "Snare Snappy" "46 %"
+set "Snare Drive" "0 %"
+set "Snare Cutoff" "14000 Hz"
 set "Snare Reso" "0 %"
-set "Snare Level" "83 %"
+set "Snare Level" "81 %"
 set "Snare Pan" "0 %"
 set "Closed hat Tune" "2 st"
 set "Closed hat Decay" "22 %"
@@ -80,152 +84,162 @@ set "Rim Tune" "-5 st"
 set "Rim Decay" "42 %"
 set "Rim Tone" "25 %"
 set "Rim Click" "20 %"
-set "Rim Drive" "20 %"
+set "Rim Drive" "0 %"
 set "Rim Cutoff" "8000 Hz"
 set "Rim Reso" "0 %"
 set "Rim Level" "78 %"
 set "Rim Pan" "22 %"
 set "Tom low Tune" "-2 st"
-set "Tom low Decay" "18 %"
-set "Tom low Sweep" "30 %"
-set "Tom low Noise" "16 %"
-set "Tom low Drive" "20 %"
-set "Tom low Cutoff" "7000 Hz"
+set "Tom low Decay" "42 %"
+set "Tom low Sweep" "40 %"
+set "Tom low Noise" "10 %"
+set "Tom low Drive" "0 %"
+set "Tom low Cutoff" "9000 Hz"
 set "Tom low Reso" "0 %"
-set "Tom low Level" "72 %"
+set "Tom low Level" "70 %"
 set "Tom low Pan" "-12 %"
-set "Tom mid Tune" "-2 st"
-set "Tom mid Decay" "18 %"
-set "Tom mid Sweep" "30 %"
-set "Tom mid Noise" "16 %"
-set "Tom mid Drive" "20 %"
-set "Tom mid Cutoff" "7000 Hz"
+set "Tom mid Tune" "-5.07 st"
+set "Tom mid Decay" "24 %"
+set "Tom mid Sweep" "45 %"
+set "Tom mid Noise" "0 %"
+set "Tom mid Drive" "0 %"
+set "Tom mid Cutoff" "1800 Hz"
 set "Tom mid Reso" "0 %"
-set "Tom mid Level" "68 %"
-set "Tom mid Pan" "10 %"
+set "Tom mid Level" "46 %"
+set "Tom mid Pan" "0 %"
 set "Tom high Tune" "-2 st"
-set "Tom high Decay" "18 %"
-set "Tom high Sweep" "30 %"
-set "Tom high Noise" "16 %"
-set "Tom high Drive" "20 %"
-set "Tom high Cutoff" "7000 Hz"
+set "Tom high Decay" "42 %"
+set "Tom high Sweep" "40 %"
+set "Tom high Noise" "10 %"
+set "Tom high Drive" "0 %"
+set "Tom high Cutoff" "9000 Hz"
 set "Tom high Reso" "0 %"
-set "Tom high Level" "68 %"
+set "Tom high Level" "66 %"
 set "Tom high Pan" "24 %"
-note 0.00000 0.05 1.000 36
-note 0.50000 0.05 0.754 42
-note 1.50000 0.05 0.778 42
-note 1.50000 0.05 1.000 36
-note 2.50000 0.05 0.778 42
-note 3.00000 0.05 1.000 36
-note 3.50000 0.05 0.684 42
 note 4.00000 0.05 1.000 36
-note 4.50000 0.05 0.778 42
+note 4.50000 0.05 0.754 42
 note 5.50000 0.05 0.778 42
 note 5.50000 0.05 1.000 36
-note 6.50000 0.05 0.684 42
+note 6.50000 0.05 0.778 42
 note 7.00000 0.05 1.000 36
-note 7.50000 0.05 0.723 42
+note 7.50000 0.05 0.684 42
 note 8.00000 0.05 1.000 36
 note 8.50000 0.05 0.778 42
-note 8.75000 0.05 0.667 37
-note 9.50000 0.05 0.684 42
+note 9.50000 0.05 0.778 42
 note 9.50000 0.05 1.000 36
-note 9.75000 0.05 0.667 37
-note 10.50000 0.05 0.620 37
-note 10.50000 0.05 0.723 42
-note 11.00000 0.05 0.889 38
+note 10.50000 0.05 0.684 42
 note 11.00000 0.05 1.000 36
-note 11.50000 0.05 0.754 42
+note 11.50000 0.05 0.723 42
 note 12.00000 0.05 1.000 36
-note 12.50000 0.05 0.684 42
+note 12.25000 0.05 0.778 41
+note 12.50000 0.05 0.778 42
 note 12.75000 0.05 0.667 37
-note 13.50000 0.05 0.723 42
+note 13.50000 0.05 0.684 42
 note 13.50000 0.05 1.000 36
-note 13.75000 0.05 0.587 37
-note 14.50000 0.05 0.647 37
-note 14.50000 0.05 0.754 42
+note 13.75000 0.05 0.667 41
+note 13.75000 0.05 0.667 37
+note 14.50000 0.05 0.620 37
+note 14.50000 0.05 0.723 42
 note 15.00000 0.05 0.889 38
-note 15.50000 0.05 0.778 42
+note 15.00000 0.05 1.000 36
+note 15.50000 0.05 0.754 42
+note 15.75000 0.05 0.556 41
 note 16.00000 0.05 1.000 36
 note 16.25000 0.05 0.778 41
-note 16.50000 0.05 0.723 42
-note 16.75000 0.05 0.587 37
-note 17.50000 0.05 0.754 42
+note 16.50000 0.05 0.684 42
+note 16.75000 0.05 0.667 37
+note 17.50000 0.05 0.723 42
 note 17.50000 0.05 1.000 36
-note 17.75000 0.05 0.620 37
+note 17.75000 0.05 0.587 37
 note 17.75000 0.05 0.667 41
-note 18.50000 0.05 0.667 37
-note 18.50000 0.05 0.778 42
+note 18.50000 0.05 0.647 37
+note 18.50000 0.05 0.754 42
 note 19.00000 0.05 0.889 38
-note 19.00000 0.05 1.000 36
 note 19.50000 0.05 0.778 42
 note 19.75000 0.05 0.556 41
 note 20.00000 0.05 1.000 36
 note 20.25000 0.05 0.778 41
-note 20.50000 0.05 0.754 42
-note 20.75000 0.05 0.620 37
-note 21.50000 0.05 0.778 42
+note 20.50000 0.05 0.723 42
+note 20.75000 0.05 0.587 37
+note 21.50000 0.05 0.754 42
 note 21.50000 0.05 1.000 36
-note 21.75000 0.05 0.647 37
+note 21.75000 0.05 0.620 37
 note 21.75000 0.05 0.667 41
 note 22.50000 0.05 0.667 37
 note 22.50000 0.05 0.778 42
 note 23.00000 0.05 0.889 38
 note 23.00000 0.05 1.000 36
-note 23.50000 0.05 0.684 42
+note 23.50000 0.05 0.778 42
 note 23.75000 0.05 0.556 41
 note 24.00000 0.05 1.000 36
 note 24.25000 0.05 0.778 41
-note 24.50000 0.05 0.778 42
-note 24.75000 0.05 0.647 37
+note 24.50000 0.05 0.754 42
+note 24.75000 0.05 0.620 37
 note 25.50000 0.05 0.778 42
 note 25.50000 0.05 1.000 36
+note 25.75000 0.05 0.647 37
 note 25.75000 0.05 0.667 41
-note 25.75000 0.05 0.667 37
-note 26.50000 0.05 0.587 37
-note 26.50000 0.05 0.684 42
+note 26.50000 0.05 0.667 37
+note 26.50000 0.05 0.778 42
 note 27.00000 0.05 0.889 38
 note 27.00000 0.05 1.000 36
-note 27.50000 0.05 0.723 42
+note 27.50000 0.05 0.684 42
 note 27.75000 0.05 0.556 41
 note 28.00000 0.05 1.000 36
 note 28.25000 0.05 0.778 41
 note 28.50000 0.05 0.778 42
-note 28.75000 0.05 0.667 37
-note 29.50000 0.05 0.684 42
+note 28.75000 0.05 0.647 37
+note 29.50000 0.05 0.778 42
 note 29.50000 0.05 1.000 36
 note 29.75000 0.05 0.667 41
 note 29.75000 0.05 0.667 37
-note 30.50000 0.05 0.620 37
-note 30.50000 0.05 0.723 42
+note 30.50000 0.05 0.587 37
+note 30.50000 0.05 0.684 42
 note 31.00000 0.05 0.889 38
 note 31.00000 0.05 1.000 36
-note 31.50000 0.05 0.754 42
+note 31.50000 0.05 0.723 42
 note 31.75000 0.05 0.556 41
 note 32.00000 0.05 1.000 36
 note 32.25000 0.05 0.778 41
-note 32.50000 0.05 0.684 42
+note 32.50000 0.05 0.778 42
 note 32.75000 0.05 0.667 37
-note 33.50000 0.05 0.723 42
+note 33.50000 0.05 0.684 42
 note 33.50000 0.05 1.000 36
-note 33.75000 0.05 0.587 37
 note 33.75000 0.05 0.667 41
-note 34.50000 0.05 0.647 37
-note 34.50000 0.05 0.754 42
+note 33.75000 0.05 0.667 37
+note 34.50000 0.05 0.620 37
+note 34.50000 0.05 0.723 42
 note 35.00000 0.05 0.889 38
-note 35.25000 0.05 0.550 38
-note 35.50000 0.05 0.670 38
-note 35.50000 0.05 0.778 42
+note 35.00000 0.05 1.000 36
+note 35.50000 0.05 0.754 42
 note 35.75000 0.05 0.556 41
+note 36.00000 0.05 1.000 36
+note 36.25000 0.05 0.778 41
+note 36.50000 0.05 0.684 42
+note 36.75000 0.05 0.667 37
+note 37.50000 0.05 0.723 42
+note 37.50000 0.05 1.000 36
+note 37.75000 0.05 0.587 37
+note 37.75000 0.05 0.667 41
+note 38.50000 0.05 0.647 37
+note 38.50000 0.05 0.754 42
+note 39.00000 0.05 0.889 38
+note 39.25000 0.05 0.550 38
+note 39.50000 0.05 0.670 38
+note 39.50000 0.05 0.778 42
+note 39.75000 0.05 0.556 41
 insert build/VST3/FX-1.vst3
 preset "Start - Clean"
-set "Drive On" "Off"
 set "Filter On" "Off"
 set "Chorus On" "Off"
 set "Echo On" "Off"
 set "Reverb On" "Off"
-set "Compressor On" "On"
+set "Drive On" "Off"
+set "Drive Type" "Tube"
+set "Drive" "0 %"
+set "Drive Tone" "50 %"
+set "Drive Mix" "60 %"
+set "Compressor On" "Off"
 set "Squeeze" "42 %"
 set "Attack" "2.5 ms"
 set "Release" "190 ms"
