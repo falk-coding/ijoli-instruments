@@ -30,7 +30,7 @@ p{margin:0;max-width:62ch}
 .st:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #ffab4a;outline-offset:3px}
 .deck{background:#1a1714;color:#efe8da;border:1px solid #000;border-radius:8px;box-shadow:inset 0 1px 0 #ffffff1f,0 2px 0 #0005,0 18px 34px #0006;overflow:hidden}
 .deck .now{display:grid;grid-template-columns:clamp(150px,24%,250px) minmax(0,1fr);gap:0 22px;padding:16px}
-.art{aspect-ratio:1;border-radius:4px;background-size:var(--z,330%);box-shadow:0 0 0 1px #000}
+.art{aspect-ratio:1;border-radius:4px;background-size:cover;box-shadow:0 0 0 1px #000}
 .deck .clip{grid-template-columns:60px minmax(0,1fr);grid-template-rows:auto 1fr;gap:14px 16px}
 .deck .clip button{width:60px;height:60px;grid-row:auto}.deck .ti b{display:block;font:clamp(21px,2.3vw,28px)/1.1 HerosCn,sans-serif}.deck .ti small{display:block;margin:4px 0 0;font-size:15px}
 .deck .st{grid-column:1/-1;height:100%;min-height:96px;position:relative;align-items:center;padding:8px}.deck .st i{min-height:2px}@media(max-width:560px){.deck .st{gap:1px}}
@@ -76,11 +76,10 @@ const D=/*DATA*/;
 const play='<svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg>',stop='<svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>';
 const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const clip=c=>`<div class="clip" data-f="${c.f}" data-s="${c.s}"><button aria-label="Play ${c.t}">${play}</button><b>${c.t}${c.b?`<small>${c.b} BPM</small>`:''}</b><time>${mm(c.s)}</time><div class="st" role="slider" tabindex="0" aria-label="Position in ${c.t}" aria-valuemin="0" aria-valuemax="${c.s}" aria-valuenow="0">${[...c.p].filter((h,i)=>i%2).map(h=>`<i style="height:${parseInt(h,16)/15*100}%"></i>`).join('')}</div></div>`;
-const art=(m,i,x)=>{const [a,b]=[[8,30],[92,20],[35,70],[70,55],[15,90],[55,12],[85,85],[40,40]][i%8];return `<${x||'div'} class="art" style="background-image:url(i/${m}.webp);background-position:${a}% ${b}%"></${x||'div'}>`;};
-const cover=(f,s,x)=>`<${x||'div'} class="art" style="background-image:url(i/c/${f}${s}.webp);--z:cover"></${x||'div'}>`;
+const cover=(f,s,x)=>`<${x||'div'} class="art" style="background-image:url(i/c/${f}${s}.webp)"></${x||'div'}>`;
 const bars=p=>[...p].map(h=>`<i style="height:${parseInt(h,16)/15*100}%"></i>`).join('');
-const now=(c,m,i)=>`${m==='all'?cover(c.f,''):art(m,i)}<div class="clip" data-f="${c.f}" data-s="${c.s}" data-n="${i}"><div class="hd"><button aria-label="Play ${c.t}">${play}</button><div class="ti"><b>${c.t}</b>${c.b?`<small>${c.b} BPM</small>`:''}</div></div><div class="st" role="slider" tabindex="0" aria-label="Position in ${c.t}" aria-valuemin="0" aria-valuemax="${c.s}" aria-valuenow="0">${bars(c.p)}<time>${mm(c.s)}</time></div></div>`;
-const deck=(id,l,dbl)=>`<div class="deck${dbl?' dbl':''}" data-d="${id}"><div class="now">${now(l[0],id,0)}</div><ol>${l.map((c,i)=>`<li${i?'':' aria-current="true"'}><button data-n="${i}">${id==='all'?cover(c.f,'-s','span'):art(id,i,'span')}<span>${c.t}</span><span>${c.b?c.b+' BPM':''}</span><span>${mm(c.s)}</span></button></li>`).join('')}</ol></div>`;
+const now=(c,m,i)=>`${cover(c.f,'')}<div class="clip" data-f="${c.f}" data-s="${c.s}" data-n="${i}"><div class="hd"><button aria-label="Play ${c.t}">${play}</button><div class="ti"><b>${c.t}</b>${c.b?`<small>${c.b} BPM</small>`:''}</div></div><div class="st" role="slider" tabindex="0" aria-label="Position in ${c.t}" aria-valuemin="0" aria-valuemax="${c.s}" aria-valuenow="0">${bars(c.p)}<time>${mm(c.s)}</time></div></div>`;
+const deck=(id,l,dbl)=>`<div class="deck${dbl?' dbl':''}" data-d="${id}"><div class="now">${now(l[0],id,0)}</div><ol>${l.map((c,i)=>`<li${i?'':' aria-current="true"'}><button data-n="${i}">${cover(c.f,'-s','span')}<span>${c.t}</span><span>${c.b?c.b+' BPM':''}</span><span>${mm(c.s)}</span></button></li>`).join('')}</ol></div>`;
 const tone=m=>`style="--c:${m.bg};--i:${m.ink}"`;
 const img=(m,f)=>`<img class="shot" src="i/${f||m.id}.webp" alt="The ${m.n} panel">`;
 const test=m=>m.test?'<span class="tst">Test version</span>':'';

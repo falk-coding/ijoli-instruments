@@ -1,4 +1,4 @@
-// Covers for the eight songs: our own panels, only the machines that play in each song (see demos/*.txt). Run: node covers.js
+// Covers for the eight songs: our own panels, only the machines that play in each song (see demos/*.txt). Run: node covers.js [id ...]
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const I=path.join(__dirname,'public/i'),R={'ad-6':1.34,'fx-1':1.577,'kl-27':1.506,'ls-40':1.724,'mdl4':1.724,'sh-812':2.066,'vo-84':1.429};
 const src={};for(const k in R)src[k]='data:image/webp;base64,'+fs.readFileSync(path.join(I,k+'.webp')).toString('base64');
@@ -26,9 +26,11 @@ const C={
  'pulse-9':['#8f9793','linear-gradient(#b9bfba,#7b837f 74%,#4d5451 74%,#6b726e)',()=>{const q=(m,x,y,a,d)=>{const w=300;return strip(m,x-w/2,y-70,w,140,'30% 20%','520px auto',d,`transform:rotate(${a}deg);box-shadow:10px 14px 24px #0008;`);};
   return q('ad-6',232,630,-66,0)+q('vo-84',372,630,66,.18)+q('mdl4',632,630,-66,0)+q('ls-40',772,630,66,.18)+q('fx-1',424,352,-59,0)+q('sh-812',582,352,60,.18);}]
 };
+for(const [k,[g,f]] of Object.entries(require('./covers-clips')({p,S:strip,R})))C[k]=['#111',g,f];
+const only=process.argv.slice(2); // node covers.js k-15 m-3 = just these
 (async()=>{const b=await chromium.launch(),g=await b.newPage({viewport:{width:1000,height:1000}}),T=require('os').tmpdir();
-for(const [k,[bg,grad,f]] of Object.entries(C)){
- await g.setContent(`<style>*{margin:0;box-sizing:border-box}body{width:1000px;height:1000px;overflow:hidden;background:${grad},${bg};position:relative}.p{position:absolute;border-radius:9px;background-size:100% 100%;background-repeat:no-repeat;box-shadow:0 3px 0 #0006,0 26px 44px #000a;overflow:hidden}.p i{position:absolute;inset:0;background:#000}${Object.keys(R).map(m=>`.${m}{background-image:url(${src[m]})}`).join('')}</style>${f()}`);
- await g.waitForTimeout(250);const t=path.join(T,k+'.png');await g.screenshot({path:t});
+for(const [k,[bg,grad,f]] of Object.entries(C)){ if(only.length&&!only.some(o=>k===o||(o.endsWith('*')&&k.startsWith(o.slice(0,-1)))))continue;
+ await g.setContent(`<style>*{margin:0;box-sizing:border-box}body{width:1000px;height:1000px;overflow:hidden;background:${grad.startsWith('#')?grad:grad+','+bg};position:relative}.p{position:absolute;border-radius:9px;background-size:100% 100%;background-repeat:no-repeat;box-shadow:0 3px 0 #0006,0 26px 44px #000a;overflow:hidden}.p i{position:absolute;inset:0;background:#000}${Object.keys(R).map(m=>`.${m}{background-image:url(${src[m]})}`).join('')}</style>${f()}`);
+ await g.waitForTimeout(120);const t=path.join(T,k+'.png');await g.screenshot({path:t});
  execFileSync('python3',['-c','import sys;from PIL import Image;i=Image.open(sys.argv[1]).convert("RGB");i.resize((640,640),3).save(sys.argv[2],quality=84);i.resize((96,96),3).save(sys.argv[3],quality=84)',t,path.join(I,'c',k+'.webp'),path.join(I,'c',k+'-s.webp')]);}
 await b.close()})();
