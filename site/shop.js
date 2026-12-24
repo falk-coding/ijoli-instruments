@@ -12,7 +12,7 @@ export const PRICE = 4900;                       // cents, tax included, the sam
 const NAME = "Falk Instruments Suite";
 const TAX_CODE = "txcd_10202000";                // downloadable software, personal use
 const STRIPE_VERSION = "2026-12-16.endive";
-const FROM = "Falk Instruments <licence@falkinstruments.com>", REPLY = "hello@falkinstruments.com", SITE = "https://falkinstruments.com";
+const FROM = "Falk Instruments <license@falkinstruments.com>", REPLY = "hello@falkinstruments.com", SITE = "https://falkinstruments.com";
 const SHOW_FOR = 48 * 3600;                      // the thanks page shows the licence for two days from the start of the purchase
 
 const enc = new TextEncoder(), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -65,15 +65,15 @@ async function licenceFor(env, s) {
 
 const html = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 async function mail(env, l, key) {
-  const steps = [`Download and install the machines from ${SITE}.`, "Open any of them in your DAW and click the Falk logo, then LICENCE.", "Copy the licence above and press PASTE LICENCE. All the machines are open."];
-  const more = [`It works on three computers. See or change them at ${SITE}/licence`, `Lost this email? Get it again at ${SITE}/lost`, "Something wrong? Just reply to this email."];
-  const text = `Hello ${l.name},\n\nThank you. This is your licence for all the machines:\n\n${l.text}\n\n${steps.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n\n${more.join("\n")}\n\nFalk Instruments\n`;
-  const body = `<div style="font:16px/1.5 Helvetica,Arial,sans-serif;color:#121413;max-width:560px"><p>Hello ${html(l.name)},</p><p>Thank you. This is your licence for all the machines:</p>`
+  const steps = [`Download and install the machines from ${SITE}.`, "Open any of them in your DAW and click the Falk logo, then LICENSE.", "Copy the license above and press PASTE LICENSE. All the machines are open."];
+  const more = [`It works on three computers. See or change them at ${SITE}/license`, `Lost this email? Get it again at ${SITE}/lost`, "Something wrong? Just reply to this email."];
+  const text = `Hello ${l.name},\n\nThank you. This is your license for all the machines:\n\n${l.text}\n\n${steps.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n\n${more.join("\n")}\n\nFalk Instruments\n`;
+  const body = `<div style="font:16px/1.5 Helvetica,Arial,sans-serif;color:#121413;max-width:560px"><p>Hello ${html(l.name)},</p><p>Thank you. This is your license for all the machines:</p>`
     + `<p style="font:14px/1.5 Menlo,Consolas,monospace;background:#1b0f05;color:#ffb257;padding:16px;border-radius:5px;word-break:break-all">${l.text}</p>`
     + `<ol>${steps.map(t => `<li>${html(t)}</li>`).join("")}</ol>${more.map(t => `<p>${html(t)}</p>`).join("")}<p>Falk Instruments</p></div>`;
   const r = await fetch((env.RESEND_API ?? "https://api.resend.com") + "/emails", {
     method: "POST", headers: { authorization: "Bearer " + env.RESEND_KEY, "content-type": "application/json", "idempotency-key": key },
-    body: JSON.stringify({ from: FROM, to: [l.email], reply_to: REPLY, subject: "Your Falk Instruments licence", text, html: body }),
+    body: JSON.stringify({ from: FROM, to: [l.email], reply_to: REPLY, subject: "Your Falk Instruments license", text, html: body }),
   });
   if (!r.ok) throw new Error("Resend " + r.status);
 }
@@ -105,19 +105,19 @@ async function event(env, e) {
 }
 
 async function order(env, id) {
-  if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(id ?? "")) return no("This page belongs to a purchase. Your licence is in your email.");
+  if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(id ?? "")) return no("This page belongs to a purchase. Your license is in your email.");
   let s;
-  try { s = await stripe(env, "checkout/sessions/" + id); } catch (e) { if (e.status === 404) return no("This purchase was not found. Your licence is in your email."); throw e; }
-  if (s.metadata?.shop !== "falk") return no("This purchase was not found. Your licence is in your email.");
+  try { s = await stripe(env, "checkout/sessions/" + id); } catch (e) { if (e.status === 404) return no("This purchase was not found. Your license is in your email."); throw e; }
+  if (s.metadata?.shop !== "falk") return no("This purchase was not found. Your license is in your email.");
   if (!paid(s)) return { ok: true, waiting: true };
-  if (Date.now() / 1000 - s.created > SHOW_FOR) return no("Your licence is in your email. If you cannot find it, get it again at falkinstruments.com/lost.");
+  if (Date.now() / 1000 - s.created > SHOW_FOR) return no("Your license is in your email. If you cannot find it, get it again at falkinstruments.com/lost.");
   const l = await licenceFor(env, s);
   if ((await box(env, l.id).order()).blocked) return no("This purchase has been refunded.");
   return { ok: true, licence: l.text, email: l.email, test: s.livemode !== true };
 }
 
 // Always the same answer, so nobody can find out who has bought. The mail goes only to the address in the purchase.
-const SENT = { ok: true, message: "If there is a licence for that address, it is in your inbox in a minute. Look in the spam folder too." };
+const SENT = { ok: true, message: "If there is a license for that address, it is in your inbox in a minute. Look in the spam folder too." };
 async function lost(env, email, ip) {
   email = String(email ?? "").trim();
   if (!/^[^\s@|]{1,64}@[^\s@|]{3,190}$/.test(email)) return no("That does not look like an email address.");

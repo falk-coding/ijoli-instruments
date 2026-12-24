@@ -40,7 +40,7 @@ def controls(mid):
     return g
 GROUP={'START HERE':'Start here','HOW DO I ...':'How do I ...','WHEN SOMETHING IS WRONG':'When something is wrong','SOMETHING IS WRONG':'When something is wrong','ALL FOUR TOGETHER':'Playing together'}
 TOG=topics(ROOT+'../shared/guide/together.txt')
-BETA=[t for t in TOG if t[1]=='Beta and licence']; assert BETA
+BETA=[t for t in TOG if t[1]=='Beta and license']; assert BETA
 INSTALL='''<section class="t" id="install"><h3>Install</h3>
 <p><b>Mac.</b> macOS 11 or later, Apple silicon or Intel. VST3 and AU.</p><ol><li>Unzip the file and double-click <b>Install.command</b>.</li><li>If macOS stops it, open System Settings, Privacy &amp; Security, and choose Open Anyway.</li><li>Restart your DAW and look under Falk Instruments.</li></ol>
 <p><b>Windows.</b> 64-bit Windows. VST3.</p><ol><li>Unzip everything and double-click <b>Install.bat</b>.</li><li>If Windows protects your PC, click More info and Run anyway. Then accept the administrator prompt.</li><li>Restart your DAW and look under Falk Instruments.</li></ol></section>'''
@@ -120,9 +120,9 @@ def build(M):
         G=[(g,sect(ts)) for g,ts in gs]; how=[(i,t) for g,ts in G if g.startswith('How') for i,t,_ in ts]
         G[0]=(G[0][0],[('install','Install',INSTALL)]+G[0][1])
         C=[(f'c-{slug(s)}',nice(s) ,f'<section class="t long" id="c-{slug(s)}"><h3>{e(nice(s))}</h3><dl>'+''.join(f'<div><dt>{e(nice(a))}</dt><dd>{rich(b)}</dd></div>' for a,b in r)+'</dl></section>') for s,r in controls(m['id']).items()]
-        wrong=[x for x in G if x[0].startswith('When')]; G=[x for x in G if x not in wrong]+[('Every control',C)]+wrong+[('Beta and licence',sect(BETA))]
+        wrong=[x for x in G if x[0].startswith('When')]; G=[x for x in G if x not in wrong]+[('Every control',C)]+wrong+[('Beta and license',sect(BETA))]
         write(m['id'],page(m['n'],m['line'],m.get('pic',m['id']),None,G,M,m['id'],m['n']+'-manual.pdf',m['bg'],m['ink'])); lk[m['id']]=how
-    tg=sect([t for t in TOG if t[1]!='Beta and licence'])
+    tg=sect([t for t in TOG if t[1]!='Beta and license'])
     write('together',page('Playing together','How to build a track with AD-6, SH-812, MDL4 and LS-40.',None,None,[('Playing together',tg)],M,'together','Playing-together.pdf','#121413','#eceae2'))
     row=lambda n,href,line,pdf,bg,ink,pics:f'<div class="it" data-m="{href}" style="--c:{bg};--i:{ink}"><div class="x"><a class="n" href="{href}/">{n}</a><p>{e(line)}</p><div class="two"><a class="go" href="{href}/" aria-label="Read the {n} manual">Read</a><a class="lk" href="{pdf}" aria-label="{n} manual as PDF">PDF</a></div></div><a class="v" href="{href}/" tabindex="-1" aria-hidden="true">'+''.join(f'<img src="../i/{p}.webp" alt="">' for p in pics)+'</a></div>'
     idx='<div class="w head"><h1>Manuals</h1><p>One for each machine, and one about using them together. The same help is built into every plugin: click the Falk logo at the top right of the panel.</p></div><div class="w list">'+''.join(row(m['n'],m['id'],m['line'],m['n']+'-manual.pdf',m['bg'],m['ink'],[m['id']]) for m in M)+row('Together','together','Same chords, same song form and one boss in the bass.','Playing-together.pdf','#121413','#eceae2',['sh-812','ad-6'])+'</div>'

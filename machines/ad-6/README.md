@@ -38,5 +38,5 @@ xvfb-run -a build/Ad6Tests_artefacts/Release/Ad6Tests --wav-dir samples --screen
 ```
 The tests check every sound (44.1/96 kHz), outputs, choke, sequencer export = playback, song form, sample layers and exact state restore. CI also runs `pluginval` (strictness 10) and `auval`.
 
-## Licences
-Fonts: TeX Gyre Heros (GUST Font License), Michroma (SIL Open Font License), DejaVu Sans Mono – see `fonts/`. JUCE is used under the JUCE 8 licence. VST is a trademark of Steinberg Media Technologies GmbH.
+## Licenses
+Fonts: TeX Gyre Heros (GUST Font License), Michroma (SIL Open Font License), DejaVu Sans Mono – see `fonts/`. JUCE is used under the JUCE 8 license. VST is a trademark of Steinberg Media Technologies GmbH.

@@ -217,7 +217,7 @@ public:
         closeKey.onClick = [this] { close(); };
         addAndMakeVisible (copyKey);
         addAndMakeVisible (closeKey);
-        licenceKey.text = "LICENCE";
+        licenceKey.text = "LICENSE";
         licenceKey.onClick = [this] { showLicence (! licencePage.isVisible()); };
         if (gate != nullptr) addAndMakeVisible (licenceKey);
         addChildComponent (licencePage);
@@ -383,7 +383,7 @@ private:
             request.onClick = [this]
             {
                 juce::SystemClipboard::copyTextToClipboard (owner.gate->request());
-                message = "Copied. Paste it at falkinstruments.com/licence on a computer or phone with internet. Copy the answer back here and press PASTE.";
+                message = "Copied. Paste it at falkinstruments.com/license on a computer or phone with internet. Copy the answer back here and press PASTE.";
                 repaint();
             };
             for (auto* k : { &paste, &activate, &request }) addChildComponent (*k);
@@ -402,7 +402,7 @@ private:
         void resized() override
         {
             const bool open = owner.gate == nullptr || owner.gate->isLicensed(), waiting = ! open && owner.gate->isWaiting();
-            paste.text = waiting ? "PASTE" : "PASTE LICENCE";
+            paste.text = waiting ? "PASTE" : "PASTE LICENSE";
             paste.setVisible (! open); activate.setVisible (waiting); request.setVisible (waiting);
             juce::Rectangle<int> row (24, juce::jmin (getHeight() - 90, 176), juce::jmax (0, getWidth() - 48), 34);
             if (waiting) { activate.setBounds (row.removeFromLeft (120)); row.removeFromLeft (10); request.setBounds (row.removeFromLeft (150)); row.removeFromLeft (10); }
@@ -423,18 +423,18 @@ private:
             g.drawText (gate.isLicensed() ? "LICENSED" : gate.isWaiting() ? "ONE STEP LEFT" : gate.betaEnded() ? "THE BETA HAS ENDED" : "FREE BETA", r.removeFromTop (30), juce::Justification::centredLeft, false);
             r.removeFromTop (6);
             juce::String s;
-            if (gate.isLicensed())      s = "Licensed to " + gate.owner() + ". Thank you!\n\nThis computer: " + gate.shortCode() + ". See and change your computers at falkinstruments.com/licence.";
-            else if (gate.isWaiting())  s = "Licence for " + gate.owner() + ".\n\nThis computer (" + gate.shortCode() + ") has to be activated once, over the internet. After that it works offline. A licence is for three computers.";
+            if (gate.isLicensed())      s = "Licensed to " + gate.owner() + ". Thank you!\n\nThis computer: " + gate.shortCode() + ". See and change your computers at falkinstruments.com/license.";
+            else if (gate.isWaiting())  s = "License for " + gate.owner() + ".\n\nThis computer (" + gate.shortCode() + ") has to be activated once, over the internet. After that it works offline. A license is for three computers.";
             else
             {
-                s = gate.betaEnded() ? "The beta worked until " + end + ". Your projects and settings are safe, but " + after + " until you enter a licence."
-                                     : "This beta works until " + end + ". After that your projects still open with every setting in place, but " + after + " until you enter a licence.";
-                s << "\n\nHave a licence? Copy it and press PASTE LICENCE. One licence can open several machines, on up to three computers.";
+                s = gate.betaEnded() ? "The beta worked until " + end + ". Your projects and settings are safe, but " + after + " until you enter a license."
+                                     : "This beta works until " + end + ". After that your projects still open with every setting in place, but " + after + " until you enter a license.";
+                s << "\n\nHave a license? Copy it and press PASTE LICENSE. One license can open several machines, on up to three computers.";
             }
             g.setFont (st.body (16.0f));
             g.drawFittedText (s, r.removeFromTop (116), juce::Justification::topLeft, 6, 1.0f);
             g.setFont (st.label (14.0f));
-            g.drawFittedText (message.isNotEmpty() ? message : juce::String (gate.isLicensed() ? "" : "Licences: falkinstruments.com"),
+            g.drawFittedText (message.isNotEmpty() ? message : juce::String (gate.isLicensed() ? "" : "Licenses: falkinstruments.com"),
                               24, paste.isVisible() ? paste.getBottom() + 10 : 160, r.getWidth(), 54, juce::Justification::topLeft, 3, 1.0f);
         }
         void mouseDown (const juce::MouseEvent&) override {}

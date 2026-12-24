@@ -230,18 +230,18 @@ public:
     // Licens eller svar från sidan. Tomt svar = upplåst. Annars texten som visas.
     juce::String enter (const juce::String& text)
     {
-        if (text.trim().isEmpty()) return "Copy your licence first, then press PASTE.";
+        if (text.trim().isEmpty()) return "Copy your license first, then press PASTE.";
         if (text.trim().startsWithIgnoreCase ("FALKA-"))
         {
             refresh();
             if (licensed.load()) return {};
-            if (! mine.valid()) return "Paste your licence first, then the answer.";
+            if (! mine.valid()) return "Paste your license first, then the answer.";
             return opens (text, mine) ? unlock (text) : juce::String ("This answer is for another computer, or not complete. Copy all of it.");
         }
         const auto l = read (text);
-        if (! l.valid()) return unseal ("FALK-", text)[0] == "1" ? "This is an old kind of licence that no longer works. Ask for a new one."
-                                                                 : "This is not a complete licence. Copy all of it, from FALK- to the last character.";
-        if (! covers (l)) return "This licence is for " + l.products.joinIntoString (", ").toUpperCase() + ", not for " + product.toUpperCase() + ".";
+        if (! l.valid()) return unseal ("FALK-", text)[0] == "1" ? "This is an old kind of license that no longer works. Ask for a new one."
+                                                                 : "This is not a complete license. Copy all of it, from FALK- to the last character.";
+        if (! covers (l)) return "This license is for " + l.products.joinIntoString (", ").toUpperCase() + ", not for " + product.toUpperCase() + ".";
         question.reset();
         mine = l;
         save (l.text);
@@ -267,7 +267,7 @@ public:
         const auto text = a["activation"].toString();
         if (opens (text, mine))                          message = unlock (text);
         else if (a["message"].toString().isNotEmpty())   message = a["message"].toString().substring (0, 300);
-        else message = "No answer from falkinstruments.com. Check the internet and press ACTIVATE again. No internet on this computer? Press COPY REQUEST and paste it at falkinstruments.com/licence on another one.";
+        else message = "No answer from falkinstruments.com. Check the internet and press ACTIVATE again. No internet on this computer? Press COPY REQUEST and paste it at falkinstruments.com/license on another one.";
         return true;
     }
 
@@ -341,7 +341,7 @@ private:
         const bool saved = save (mine.text) && save (answer);
         if (saved) setNextCheck (30 * 24 * 3600);
         licensed = true;
-        return saved ? juce::String() : juce::String ("Unlocked for now, but the licence could not be saved: ") + file().getFullPathName();
+        return saved ? juce::String() : juce::String ("Unlocked for now, but the license could not be saved: ") + file().getFullPathName();
     }
     juce::String product;
     Licence mine;
