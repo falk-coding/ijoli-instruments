@@ -1,4 +1,6 @@
 #include "PluginProcessor.h"
+#include "host/HostTime.h"
+#include "host/SafeState.h"
 #include "../ui/Editor.h"
 
 Mdl4Processor::Mdl4Processor()
@@ -53,10 +55,10 @@ void Mdl4Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     mdl4::Transport t;
     if (auto* ph = getPlayHead())
     {
-        if (auto pos = ph->getPosition())
+        if (auto pos = falk::host::position (*ph))
         {
             t.valid = true;
-            t.playing = pos->getIsPlaying();
+            t.playing = pos->getIsPlaying() && pos->getPpqPosition().hasValue();
             t.bpm = pos->getBpm().orFallback (70.0);
             t.ppq = pos->getPpqPosition().orFallback (0.0);
             if (auto sig = pos->getTimeSignature())
@@ -201,7 +203,7 @@ bool Mdl4Processor::saveUserPreset (const juce::File& file)
 
 bool Mdl4Processor::loadUserPreset (const juce::File& file)
 {
-    const auto xml = juce::parseXML (file);
+    const auto xml = falk::host::readXml (file);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return false;
     const auto state = juce::ValueTree::fromXml (*xml);
     samples.fromState (state.getChildWithName ("Samples"));
@@ -221,7 +223,7 @@ void Mdl4Processor::getStateInformation (juce::MemoryBlock& destData)
 
 void Mdl4Processor::setStateInformation (const void* data, int sizeInBytes)
 {
-    if (auto xml = getXmlFromBinary (data, sizeInBytes))
+    if (auto xml = falk::host::readState (data, sizeInBytes))
         if (xml->hasTagName (apvts.state.getType()))
         {
             auto state = juce::ValueTree::fromXml (*xml);

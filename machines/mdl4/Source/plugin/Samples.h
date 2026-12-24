@@ -33,11 +33,13 @@ private:
     {
         juce::String name;
         juce::MemoryBlock fileData;               // originalfilen (inbäddas i projektet)
-        std::unique_ptr<SampleBuf> current, previous;
+        std::unique_ptr<SampleBuf> current;
     };
     Engine& engine;
     juce::AudioFormatManager formats;
     Entry slots[numSlots];
+    std::vector<std::pair<std::unique_ptr<SampleBuf>, uint32_t>> retired;     // bytta ljud och när de byttes
+    void retire (std::unique_ptr<SampleBuf>);
 
     bool decode (int slot, const juce::String& name, juce::MemoryBlock data, juce::String& error);
     void publish (int slot);

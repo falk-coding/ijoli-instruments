@@ -27,7 +27,7 @@ inline const char* const lastDay = "28 FEB 2027";
 inline const char* const lastDayLong = "28 February 2027";
 
 // Bara för testerna: låtsasklocka, egen fil, egen nyckel, låtsasdator och låtsasserver (eller en riktig på en annan adress).
-struct Testing { juce::int64 now = 0; juce::File file; const juce::uint8* key = nullptr; juce::String device, server; std::function<juce::String (juce::String)> post, check; };
+struct Testing { juce::int64 now = 0; juce::File file; const juce::uint8* key = nullptr; juce::String device, server; std::function<juce::String (juce::String)> post, check; bool unreadable = false; };
 inline Testing& testing() { static Testing t; return t; }
 inline void useTestClock()   // testerna ska ge samma svar även efter slutdatumet och aldrig läsa en riktig licens
 {
@@ -47,6 +47,38 @@ inline juce::File file()
     dir = dir.getChildFile ("Application Support");
    #endif
     return dir.getChildFile ("Falk Instruments").getChildFile ("Licences.txt");
+}
+
+// Läser licensfilen. false = den finns men går inte att läsa just nu (på Windows kan t.ex. ett antivirus hålla den en stund).
+// Då får ingen skriva om den: det skulle radera licensen.
+inline bool readFile (juce::StringArray& lines)
+{
+    const auto f = file();
+    for (int i = 0; i < 5; ++i)
+    {
+        if (i > 0) juce::Thread::sleep (20);
+        if (! f.existsAsFile()) return true;
+        if (testing().unreadable) continue;
+        juce::FileInputStream in (f);
+        if (in.failedToOpen()) continue;
+        lines.addLines (in.readEntireStreamAsString());
+        return in.getStatus().wasOk();
+    }
+    return false;
+}
+
+// Det som klistras in kan ha radbrytningar, osynliga tecken och annan text runt om. Ger kandidaterna att prova, den troligaste först.
+inline juce::StringArray candidates (const juce::String& prefix, const juce::String& text)
+{
+    static const juce::String ok ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");
+    const int at = text.indexOfIgnoreCase (prefix);
+    if (at < 0) return {};
+    const auto rest = text.substring (at, at + 4000);
+    juce::StringArray c { rest.retainCharacters (ok) };                                                       // allt från FALK- till slutet
+    auto lines = juce::StringArray::fromLines (rest);
+    for (int n = 1; n <= juce::jmin (12, lines.size()); ++n) c.addIfNotAlreadyThere (lines.joinIntoString ("", 0, n).retainCharacters (ok));   // text efteråt på egna rader
+    c.addIfNotAlreadyThere (rest.initialSectionContainingOnly (ok));                                          // text efteråt på samma rad
+    return c;
 }
 
 // SHA-512 (FIPS 180-4), behövs för Ed25519.
@@ -98,11 +130,11 @@ inline void sha512 (const juce::uint8* data, size_t size, juce::uint8 out[64])
 }
 
 // Kontrollerar signaturen och ger delarna i texten, eller en tom lista.
-inline juce::StringArray unseal (const juce::String& prefix, const juce::String& text)
+inline juce::StringArray unsealOne (const juce::String& prefix, const juce::String& text)
 {
     static constexpr juce::uint8 real[32] { 0xd9,0xf4,0x97,0x31,0x3f,0x2c,0xb8,0x8a,0x37,0x81,0xaf,0x46,0x48,0xf8,0xe6,0xdd,0x14,0xe3,0xc9,0x91,0x0e,0x27,0x2f,0xad,0x93,0x00,0x8a,0x18,0x19,0xe2,0x18,0xe6, };
     const auto* key = testing().key != nullptr ? testing().key : real;
-    auto s = text.removeCharacters (" \t\r\n\"'");
+    auto s = text;
     if (s.length() > 2000 || ! s.startsWithIgnoreCase (prefix)) return {};
     s = s.substring (prefix.length()).replaceCharacters ("-_", "+/");
     while (s.length() % 4 != 0) s << "=";
@@ -121,13 +153,22 @@ inline juce::StringArray unseal (const juce::String& prefix, const juce::String&
     return juce::StringArray::fromTokens (juce::String::fromUTF8 (reinterpret_cast<const char*> (d), (int) n), "|", "");
 }
 
+// Som ovan, för inklistrad text. clean får den rena licensen utan det som stod runt om.
+inline juce::StringArray unseal (const juce::String& prefix, const juce::String& text, juce::String* clean = nullptr)
+{
+    for (const auto& c : candidates (prefix, text))
+        if (auto f = unsealOne (prefix, c); ! f.isEmpty()) { if (clean != nullptr) *clean = c; return f; }
+    return {};
+}
+
 struct Licence { juce::StringArray products; juce::String name, email, id, text; bool valid() const { return id.isNotEmpty(); } };
 
 inline Licence read (const juce::String& text)
 {
-    const auto f = unseal ("FALK-", text);
+    juce::String clean;
+    const auto f = unseal ("FALK-", text, &clean);
     if (f.size() != 5 || f[0] != "2") return {};
-    return { juce::StringArray::fromTokens (f[1], ",", ""), f[2], f[3], f[4], text.removeCharacters (" \t\r\n\"'") };
+    return { juce::StringArray::fromTokens (f[1], ",", ""), f[2], f[3], f[4], clean };
 }
 
 // Den här datorns kod för en viss licens.
@@ -194,7 +235,7 @@ private:
 };
 
 // En per plugininstans. locked() får läsas från ljudtråden, resten hör till panelen.
-class Gate
+class Gate : private juce::Timer
 {
 public:
     explicit Gate (const char* productName) : product (juce::String (productName).toLowerCase())
@@ -202,6 +243,15 @@ public:
         refresh();
         const auto now = testing().now != 0 ? testing().now : juce::Time::currentTimeMillis();
         ended = now >= juce::Time (endYear, endMonth - 1, endDay, 0, 0).toMilliseconds() + 24 * 3600 * (juce::int64) 1000;
+        if (locked()) startTimer (2000);
+    }
+    ~Gate() override { stopTimer(); }
+    // En låst maskin ser själv när licensen har lagts in i en annan, även om dess panel aldrig öppnas. Annars står resten av låten tyst.
+    void follow()
+    {
+        if (locked() && question == nullptr)
+            if (const auto t = file().getLastModificationTime(); t != seenFile) { seenFile = t; refresh(); }
+        if (! locked()) stopTimer();
     }
     bool locked() const noexcept { return ended && ! licensed.load (std::memory_order_relaxed); }
     bool isLicensed() const noexcept { return licensed.load(); }
@@ -217,7 +267,7 @@ public:
     {
         if (licensed.load()) return true;
         juce::StringArray lines;
-        if (file().existsAsFile()) file().readLines (lines);
+        readFile (lines);
         for (const auto& l : lines)
             if (const auto found = read (l); found.valid() && covers (found))
             {
@@ -231,7 +281,7 @@ public:
     juce::String enter (const juce::String& text)
     {
         if (text.trim().isEmpty()) return "Copy your license first, then press PASTE.";
-        if (text.trim().startsWithIgnoreCase ("FALKA-"))
+        if (text.containsIgnoreCase ("FALKA-"))
         {
             refresh();
             if (licensed.load()) return {};
@@ -286,7 +336,7 @@ public:
         }
         if (asked || ! licensed.load()) return;
         asked = true;                                      // högst en gång per öppnad instans
-        juce::StringArray lines; if (file().existsAsFile()) file().readLines (lines);
+        juce::StringArray lines; if (! readFile (lines)) return;
         for (const auto& l : lines)
             if (l.startsWith (checkMark())) { const auto left = l.fromLastOccurrenceOf (" ", false, false).getLargeIntValue() - seconds(); if (left > 0 && left <= 31 * day) return; }
         setNextCheck (day);
@@ -302,6 +352,7 @@ public:
     }
 
 private:
+    void timerCallback() override { follow(); }
     bool covers (const Licence& l) const { return l.products.contains ("all") || l.products.contains (product); }
     static bool opens (const juce::String& answer, const Licence& l)
     {
@@ -310,10 +361,12 @@ private:
     }
     static bool save (const juce::String& text)
     {
-        const auto f = file();
-        const auto old = f.existsAsFile() ? f.loadFileAsString() : juce::String();
-        const auto line = text.removeCharacters (" \t\r\n\"'");
-        return old.contains (line) || (f.getParentDirectory().createDirectory().wasOk() && f.replaceWithText (old.trimEnd() + (old.isEmpty() ? "" : "\n") + line + "\n"));
+        juce::StringArray lines;
+        if (! readFile (lines)) return false;
+        lines.removeEmptyStrings();
+        if (lines.contains (text)) return true;
+        lines.add (text);
+        return file().getParentDirectory().createDirectory().wasOk() && file().replaceWithText (lines.joinIntoString ("\n") + "\n");
     }
     juce::String facts() const
     {
@@ -329,7 +382,8 @@ private:
     // Skriver om filen utan vissa rader.
     static void rewrite (const std::function<bool (const juce::String&)>& drop, const juce::String& add)
     {
-        juce::StringArray lines, keep; if (file().existsAsFile()) file().readLines (lines);
+        juce::StringArray lines, keep;
+        if (! readFile (lines) || lines.isEmpty()) return;
         for (const auto& l : lines) if (l.trim().isNotEmpty() && ! drop (l)) keep.add (l);
         if (add.isNotEmpty()) keep.add (add);
         file().replaceWithText (keep.joinIntoString ("\n") + "\n");
@@ -338,12 +392,14 @@ private:
     void forget() const { rewrite ([this] (const juce::String& l) { return l.startsWith (checkMark()) || opens (l, mine); }, {}); }
     juce::String unlock (const juce::String& answer)
     {
-        const bool saved = save (mine.text) && save (answer);
+        juce::String clean; unseal ("FALKA-", answer, &clean);
+        const bool saved = save (mine.text) && save (clean);
         if (saved) setNextCheck (30 * 24 * 3600);
         licensed = true;
         return saved ? juce::String() : juce::String ("Unlocked for now, but the license could not be saved: ") + file().getFullPathName();
     }
     juce::String product;
+    juce::Time seenFile;
     Licence mine;
     bool ended = false;
     std::atomic<bool> licensed { false };

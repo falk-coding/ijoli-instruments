@@ -1,5 +1,6 @@
 // Tester och skärmdumpar, lika för alla nya maskiner.
 // Kör: <Shot> --test [--quick] | --levels | --wav <mapp> | <fil.png> [--2x] [--help[=fråga]] [--preset N] [noter ...]
+#include "stress/Stress.h"
 #include "license/Tests.h"
 #include "kit/Panel.h"
 #include "kit/Dsp.h"
@@ -453,6 +454,7 @@ int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
     falk::license::useTestClock();
+    if (falk::stress::wanted()) return falk::stress::run<Machine>();
     juce::StringArray args; for (int i = 1; i < argc; ++i) args.add (juce::String::fromUTF8 (argv[i]));
     if (args.isEmpty()) return 1;
     if (args[0] == "--test") return run (args.contains ("--quick"));

@@ -126,7 +126,27 @@ juce::StringArray verifyBeta (const juce::String& product)
     }
     expect (! late->licence.locked() && play (*late) > 0.001f, "upplåst men tyst");
     expect (late->licence.tagline ("X") == "X", "betaraden finns kvar efter licens");
-    expect (other->licence.locked() && other->licence.refresh() && ! other->licence.locked(), "en andra instans ska låsas upp av filen");
+    expect (other->licence.locked(), "den andra instansen ska vara låst än så länge");
+    other->licence.follow();
+    expect (! other->licence.locked() && play (*other) > 0.001f, "en andra instans ska låsas upp av filen utan att panelen öppnas");
+    {
+        // Filen går inte att läsa just nu (antivirus på Windows): då får inget skriva över den. Efteråt är allt som förut.
+        const auto kept = testing().file.loadFileAsString();
+        const bool covered = product == "ad-6" || product == "kl-27";
+        testing().unreadable = true;
+        auto p = make(); expect (p->licence.locked(), "oläsbar fil");
+        p->licence.enter (covered ? some : all);
+        for (int i = 0; i < 500 && p->licence.isAsking(); ++i) { juce::String m; p->licence.poll (m); juce::Thread::sleep (5); }
+        testing().now += 40 * 24 * 3600 * (juce::int64) 1000; other->licence.keepChecked(); testing().now -= 40 * 24 * 3600 * (juce::int64) 1000;
+        testing().unreadable = false;
+        expect (testing().file.loadFileAsString() == kept && ! make()->licence.locked(), "en oläsbar licensfil skrevs över");
+
+        // Inklistrat från ett mejl: osynliga tecken, hårda blanksteg, radbrytningar och text runt om.
+        const auto& l = covered ? some : all;
+        const juce::String nbsp (juce::CharPointer_UTF8 ("\xc2\xa0")), zero (juce::CharPointer_UTF8 ("\xe2\x80\x8b")), bom (juce::CharPointer_UTF8 ("\xef\xbb\xbf"));
+        for (const auto& t : { bom + l, nbsp + l + zero, l.substring (0, 60) + zero + l.substring (60), "This is your license:\r\n\r\n" + l + "\r\n\r\n1. Install the machines", l.substring (0, 70) + "\n" + l.substring (70) + "\nHello Hans", l + " Good luck!", "> " + l.substring (0, 50) + "\n> " + l.substring (50) })
+            expect (read (t).valid() && read (t).text == l, "en licens inklistrad från ett mejl godkändes inte");
+    }
     testing().post = [] (juce::String) { jassertfalse; return juce::String(); };
     auto fresh = make();
     expect (! fresh->licence.locked() && ! fresh->licence.isAsking() && fresh->licence.owner().startsWith ("Test") && fresh->licence.owner().contains ("test@example.com"), "licensen ska finnas kvar nästa gång, utan internet");

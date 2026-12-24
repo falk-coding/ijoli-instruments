@@ -219,7 +219,7 @@ public:
         addAndMakeVisible (closeKey);
         licenceKey.text = "LICENSE";
         licenceKey.onClick = [this] { showLicence (! licencePage.isVisible()); };
-        if (gate != nullptr) addAndMakeVisible (licenceKey);
+        if (gate != nullptr) { addAndMakeVisible (licenceKey); wasOpen = gate->isLicensed(); }
         addChildComponent (licencePage);
         for (auto* prm : proc.getParameters()) seen.push_back (prm->getValue());
         rebuild();
@@ -239,6 +239,7 @@ public:
         if (on) licencePage.toFront (false);
         repaint();
     }
+    bool wasOpen = false;
     bool licenceVisible() const { return licencePage.isVisible(); }
     // Det PASTE gör (och testerna): läser in en licens och frågar servern, eller läser in svaret från sidan.
     bool enterLicence (const juce::String& text)
@@ -329,7 +330,16 @@ public:
     // Anropas av timern (och testerna): vilken ratt vreds senast?
     void poll()
     {
-        if (gate != nullptr) gate->keepChecked();   // en gång i månaden: gäller licensen fortfarande?
+        if (gate != nullptr)
+        {
+            gate->keepChecked();   // en gång i månaden: gäller licensen fortfarande?
+            if (const bool open = gate->isLicensed(); open != wasOpen)   // upplåst i en annan maskin medan panelen är framme
+            {
+                wasOpen = open;
+                licencePage.message.clear(); licencePage.resized(); licencePage.repaint();
+                if (onUnlocked) onUnlocked();
+            }
+        }
         const auto& ps = proc.getParameters();
         int changed = 0, which = -1;
         for (int i = 0; i < juce::jmin (ps.size(), (int) seen.size()); ++i)

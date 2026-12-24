@@ -2,6 +2,7 @@
 //   Ad6Tests [--wav-dir DIR] [--screenshot FILE]
 //   AD6_LOOK=1 kör bara utseendet (och skärmdumparna).
 //   AD6_PART=K/N kör var N:te kit från K (0..N-1); övriga tester körs bara i del 0.
+#include "stress/Stress.h"
 #include "license/Tests.h"
 #include "kit/tests/TypedTests.h"
 #include "../Source/PluginProcessor.h"
@@ -1631,6 +1632,7 @@ int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
     falk::license::useTestClock();
+    if (falk::stress::wanted()) return falk::stress::run<Ad6Processor>();
     juce::File wavDir, shot;
     for (int i = 1; i + 1 < argc; ++i)
     {

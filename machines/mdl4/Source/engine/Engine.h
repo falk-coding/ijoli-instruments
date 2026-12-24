@@ -59,6 +59,7 @@ public:
     void allNotesOff();
     void setSustain (bool down);           // pedal (CC64): släppta toner ligger kvar tills pedalen går upp
     // Byt ljud i luckorna (trådsäkert; pekaren måste leva tills nästa byte + ett block).
+    uint32_t sampleChecks() const { return checks.load (std::memory_order_acquire); }      // två fler sedan bytet = det gamla ljudet används inte
     void setFieldSample (const SampleBuf* s) { fieldNext.store (s, std::memory_order_release); }
     void setPulseSample (const SampleBuf* s) { pulseNext.store (s, std::memory_order_release); }
     void setTransport (const Transport& t);
@@ -154,6 +155,7 @@ private:
 
     // ljudluckor
     std::atomic<const SampleBuf*> fieldNext { nullptr }, pulseNext { nullptr };
+    std::atomic<uint32_t> checks { 0 };
     const SampleBuf* fieldBuf = nullptr;
     const SampleBuf* pulseBuf = nullptr;
     double fieldPos = 0.0;

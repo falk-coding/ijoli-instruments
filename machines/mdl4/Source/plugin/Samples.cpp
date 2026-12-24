@@ -13,6 +13,14 @@ void SampleSlots::publish (int slot)
     if (slot == field) engine.setFieldSample (p); else engine.setPulseSample (p);
 }
 
+// Motorn kan fortfarande läsa det gamla ljudet. Det frigörs först när den bytt på riktigt, hur snabbt bytena än kommer.
+void SampleSlots::retire (std::unique_ptr<SampleBuf> old)
+{
+    const auto now = engine.sampleChecks();
+    if (old != nullptr) retired.push_back ({ std::move (old), now });
+    retired.erase (std::remove_if (retired.begin(), retired.end(), [now] (const auto& r) { return now - r.second >= 2u && now != r.second; }), retired.end());
+}
+
 bool SampleSlots::decode (int slot, const juce::String& name, juce::MemoryBlock data, juce::String& error)
 {
     std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (std::make_unique<juce::MemoryInputStream> (data, false)));
@@ -43,11 +51,12 @@ bool SampleSlots::decode (int slot, const juce::String& name, juce::MemoryBlock 
     }
 
     auto& s = slots[slot];
-    s.previous = std::move (s.current);       // den gamla lever kvar tills nästa byte (motorn kan läsa den ett block till)
+    auto old = std::move (s.current);
     s.current = std::move (buf);
     s.name = name;
     s.fileData = std::move (data);
     publish (slot);
+    retire (std::move (old));
     return true;
 }
 
@@ -65,10 +74,11 @@ void SampleSlots::clear (int slot)
 {
     if (slot < 0 || slot >= numSlots) return;
     auto& s = slots[slot];
-    s.previous = std::move (s.current);
+    auto old = std::move (s.current);
     s.name = {};
     s.fileData.reset();
     publish (slot);
+    retire (std::move (old));
 }
 
 juce::ValueTree SampleSlots::toState() const
@@ -97,8 +107,9 @@ void SampleSlots::fromState (const juce::ValueTree& t)
         if (data.fromBase64Encoding (c.getProperty ("data").toString()))
         {
             juce::String err;
-            decode (i, c.getProperty ("name").toString(), std::move (data), err);
+            if (decode (i, c.getProperty ("name").toString(), std::move (data), err)) continue;
         }
+        clear (i);     // skadat ljud i projektet: tom lucka, inte förra projektets ljud
     }
 }
 } // namespace mdl4

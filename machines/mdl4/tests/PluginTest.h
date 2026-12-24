@@ -170,6 +170,28 @@ inline int run()
         }
         juce::String err;
         a.getSamples().load (0, wav, err);
+        {
+            // Flera ljudbyten mellan två block: motorn får aldrig läsa ett ljud som redan är borta (kör med minneskontroll för att se det).
+            Mdl4Processor q; q.setRateAndBufferSizeDetails (48000.0, 512); q.prepareToPlay (48000.0, 512);
+            using Slots = std::decay_t<decltype (q.getSamples())>;
+            for (auto* p : q.getParameters())
+                if (auto* w = dynamic_cast<juce::AudioProcessorParameterWithID*> (p); w != nullptr && (w->paramID.endsWith ("src") || w->paramID.endsWith ("Src") || w->paramID == "fieldSmp" || w->paramID == "pulseLvl"))
+                    p->setValueNotifyingHost (1.0f);
+            float peak = 0; bool finite = true;
+            for (int k = 0; k < 60; ++k)
+            {
+                for (int again = 0; again < 1 + k % 4; ++again)
+                    for (int i = 0; i < Slots::numSlots; ++i) if ((k + again) % 7 == 3) q.getSamples().clear (i); else q.getSamples().load (i, wav, err);
+                for (int n = 0; n < k % 5; ++n)
+                {
+                    juce::AudioBuffer<float> buf (juce::jmax (2, q.getTotalNumOutputChannels()), 512); buf.clear(); juce::MidiBuffer m;
+                    if (n == 0) m.addEvent (juce::MidiMessage::noteOn (1, 48 + k % 12, (juce::uint8) 100), 0);
+                    q.processBlock (buf, m);
+                    for (int i = 0; i < 512; ++i) { const float v = buf.getSample (0, i); finite = finite && std::isfinite (v); peak = juce::jmax (peak, std::abs (v)); }
+                }
+            }
+            check (finite && peak > 0.001f && peak < 4.0f, "egna ljud: många snabba byten under spelning");
+        }
         const auto file = dir.getChildFile (juce::String ("My sound") + Mdl4Processor::presetExtension);
         check (a.saveUserPreset (file) && a.isUserPreset() && a.getPresetName() == "My sound", "egen preset: sparas");
         const auto before = values (a);

@@ -3,6 +3,7 @@
 // - Renderar varje preset (ackord + melodi + pitchbend + modhjul) i 44.1 och 96 kHz
 // - Fel om: NaN/Inf, klipp över 1.0, tyst preset, röster som aldrig släpps, för hög CPU
 // - Testar mono/legato, sustainpedal, all-notes-off och att sparat läge laddas tillbaka exakt
+#include "stress/Stress.h"
 #include "license/Tests.h"
 #include "kit/tests/TypedTests.h"
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -1631,6 +1632,7 @@ int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
     falk::license::useTestClock();
+    if (falk::stress::wanted()) return falk::stress::run<Sh812Processor>();
     juce::File wavDir, shot;
 
     for (int i = 1; i + 1 < argc; ++i)

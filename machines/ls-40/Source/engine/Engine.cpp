@@ -374,6 +374,7 @@ void Engine::control()
         L.hpC = onePole (20.0f + 220.0f * d * d, sr);
         meter[(size_t) i].store (std::sqrt (L.ms), std::memory_order_relaxed);
     }
+    checks.fetch_add (1, std::memory_order_release);
     // samexistens: när ett lager tar plats backar de andra
     for (int i = 0; i < kLayers; ++i)
     {

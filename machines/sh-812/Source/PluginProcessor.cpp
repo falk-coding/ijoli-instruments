@@ -1,4 +1,6 @@
 #include "PluginProcessor.h"
+#include "host/HostTime.h"
+#include "host/SafeState.h"
 #include "PluginEditor.h"
 
 Sh812Processor::Sh812Processor()
@@ -347,7 +349,7 @@ void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     hostPpq = {};
     if (auto* ph = getPlayHead())
     {
-        if (auto pos = ph->getPosition())
+        if (auto pos = falk::host::position (*ph))
         {
             hostPlaying = pos->getIsPlaying();
             hostPpq = pos->getPpqPosition();
@@ -365,7 +367,7 @@ void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
             }
         }
     }
-    hostBpm = juce::jlimit (20.0, 999.0, hostBpm);
+    hostBpm = juce::jlimit (1.0, 999.0, hostBpm);
     hostBpmAtomic = hostBpm;
 
     const int seqMode = effectiveSeqMode();
@@ -558,7 +560,7 @@ void Sh812Processor::getStateInformation (juce::MemoryBlock& destData)
 
 void Sh812Processor::setStateInformation (const void* data, int sizeInBytes)
 {
-    if (auto xml = getXmlFromBinary (data, sizeInBytes))
+    if (auto xml = falk::host::readState (data, sizeInBytes))
     {
         if (xml->hasTagName (apvts.state.getType()))
         {
@@ -665,7 +667,7 @@ juce::File Sh812Processor::saveUserPreset (const juce::String& rawName)
 
 bool Sh812Processor::loadUserPreset (const juce::File& file)
 {
-    auto xml = juce::XmlDocument::parse (file);
+    auto xml = falk::host::readXml (file);
     if (xml == nullptr || ! xml->hasTagName ("SH812Preset"))
         return false;
 

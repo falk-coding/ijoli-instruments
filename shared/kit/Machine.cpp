@@ -1,4 +1,6 @@
 #include "Machine.h"
+#include "host/HostTime.h"
+#include "host/SafeState.h"
 #include "Panel.h"
 
 namespace falk::lab
@@ -93,10 +95,10 @@ void Machine::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer& mid
 
     Transport t;
     if (auto* ph = getPlayHead())
-        if (auto pos = ph->getPosition())
+        if (auto pos = falk::host::position (*ph))
         {
-            t.playing = pos->getIsPlaying();
-            t.bpm = juce::jlimit (20.0, 400.0, pos->getBpm().orFallback (120.0));
+            t.playing = pos->getIsPlaying() && pos->getPpqPosition().hasValue();
+            t.bpm = pos->getBpm().orFallback (120.0);
             t.ppq = pos->getPpqPosition().orFallback (0.0);
             if (auto sig = pos->getTimeSignature()) t.barPpq = juce::jmax (1, sig->numerator) * 4.0 / juce::jmax (1, sig->denominator);
             const auto loop = pos->getLoopPoints();
@@ -189,7 +191,7 @@ bool Machine::saveUserPreset (const juce::File& f)
 }
 bool Machine::loadUserPreset (const juce::File& f)
 {
-    const auto xml = juce::parseXML (f);
+    const auto xml = falk::host::readXml (f);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return false;
     const auto s = juce::ValueTree::fromXml (*xml);
     engine->loadExtra (s.getChildWithName ("Extra"));
@@ -208,7 +210,7 @@ void Machine::getStateInformation (juce::MemoryBlock& d)
 }
 void Machine::setStateInformation (const void* d, int size)
 {
-    auto xml = getXmlFromBinary (d, size);
+    auto xml = falk::host::readState (d, size);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return;
     auto s = juce::ValueTree::fromXml (*xml);
     const auto e = s.getChildWithName ("Extra");

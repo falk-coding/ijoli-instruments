@@ -735,5 +735,6 @@ void Engine::render (float* L, float* R, int n, float* const* stems)
         R[i] = clampf (outR * lg * sVol, -1.0f, 1.0f);
         ++sampleClock;
     }
+    checks.fetch_add (1, std::memory_order_release);
 }
 } // namespace mdl4

@@ -1,4 +1,6 @@
 #include "PluginProcessor.h"
+#include "host/HostTime.h"
+#include "host/SafeState.h"
 #include "PluginEditor.h"
 
 using namespace ad6;
@@ -267,7 +269,7 @@ void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
     double bpm = hostBpm.load();
     if (auto* ph = getPlayHead())
     {
-        if (auto pos = ph->getPosition())
+        if (auto pos = falk::host::position (*ph))
         {
             playing = pos->getIsPlaying();
             recording = pos->getIsRecording();
@@ -286,7 +288,7 @@ void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
             }
         }
     }
-    bpm = juce::jlimit (20.0, 999.0, bpm);
+    bpm = juce::jlimit (1.0, 999.0, bpm);
     hostBpm = bpm;
 
     // MIDI First: spelar klippet ett ljud som sekvensern också spelar vilar hela sekvensern från den takten och framåt,
@@ -550,7 +552,7 @@ juce::File Ad6Processor::saveUserKit (const juce::String& rawName)
 
 bool Ad6Processor::loadUserKit (const juce::File& file)
 {
-    const auto xml = juce::XmlDocument::parse (file);
+    const auto xml = falk::host::readXml (file);
     if (xml == nullptr || ! xml->hasTagName ("AD6Kit"))
         return false;
     const auto kit = juce::ValueTree::fromXml (*xml);
@@ -591,7 +593,7 @@ void Ad6Processor::getStateInformation (juce::MemoryBlock& destData)
 
 void Ad6Processor::setStateInformation (const void* data, int sizeInBytes)
 {
-    if (auto xml = getXmlFromBinary (data, sizeInBytes))
+    if (auto xml = falk::host::readState (data, sizeInBytes))
     {
         if (xml->hasTagName (apvts.state.getType()))
         {

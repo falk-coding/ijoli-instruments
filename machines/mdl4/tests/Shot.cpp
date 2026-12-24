@@ -1,5 +1,6 @@
 // Skärmdump av pluginets riktiga fönster (JUCE-rendering) – för granskning i CI.
 // Kör: <Shot> --test (tester av pluginlagret) eller <Shot> <fil.png> [--page] [--2x] [not1 not2 ...]   (spelar noterna en stund så att displayen visar dem)
+#include "stress/Stress.h"
 #include "../Source/plugin/PluginProcessor.h"
 #include "PluginTest.h"
 #include <iostream>
@@ -12,6 +13,7 @@ int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
     falk::license::useTestClock();
+    if (falk::stress::wanted()) return falk::stress::run<Mdl4Processor>();
     if (argc < 2) { std::cerr << "ange filnamn" << std::endl; return 1; }
     if (juce::String (argv[1]) == "--test") return plugintest::run();
     const auto file = juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]);
