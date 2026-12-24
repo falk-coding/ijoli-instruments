@@ -34,7 +34,7 @@ set "Cymbal Mute" "Off"
 set "Tom low Mute" "Off"
 set "Tom mid Mute" "Off"
 set "Tom high Mute" "Off"
-set "Rumble Amount" "26 %"
+set "Rumble Amount" "0 %"
 set "Rumble Decay" "45 %"
 set "Rumble Tone" "110 Hz"
 set "Rumble Drive" "0 %"
@@ -44,12 +44,12 @@ set "Evolve" "0 %"
 set "Fills" "0 %"
 set "Swing" "0 %"
 set "Master" "-16 dB"
-set "Kick Tune" "0 st"
-set "Kick Decay" "60 %"
-set "Kick Sweep" "30 %"
-set "Kick Click" "14 %"
+set "Kick Tune" "-0.5 st"
+set "Kick Decay" "74 %"
+set "Kick Sweep" "26 %"
+set "Kick Click" "10 %"
 set "Kick Drive" "0 %"
-set "Kick Cutoff" "16000 Hz"
+set "Kick Cutoff" "20000 Hz"
 set "Kick Reso" "0 %"
 set "Kick Level" "72 %"
 set "Kick Pan" "0 %"
@@ -272,27 +272,6 @@ note 31.50000 0.05 0.670 38
 note 31.50000 0.05 0.778 41
 note 31.75000 0.05 0.391 42
 note 31.75000 0.05 0.667 48
-note 4.00000 0.05 1.000 45
-note 5.50000 0.05 1.000 45
-note 6.25000 0.05 1.000 45
-note 8.00000 0.05 1.000 45
-note 9.50000 0.05 1.000 45
-note 10.25000 0.05 1.000 45
-note 12.00000 0.05 1.000 45
-note 13.50000 0.05 1.000 45
-note 14.25000 0.05 1.000 45
-note 16.00000 0.05 1.000 45
-note 17.50000 0.05 1.000 45
-note 18.25000 0.05 1.000 45
-note 20.00000 0.05 1.000 45
-note 21.50000 0.05 1.000 45
-note 22.25000 0.05 1.000 45
-note 24.00000 0.05 1.000 45
-note 25.50000 0.05 1.000 45
-note 26.25000 0.05 1.000 45
-note 28.00000 0.05 1.000 45
-note 29.50000 0.05 1.000 45
-note 30.25000 0.05 1.000 45
 insert build/VST3/FX-1.vst3
 preset "Start - Clean"
 set "Filter On" "Off"

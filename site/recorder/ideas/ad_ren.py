@@ -1,3 +1,4 @@
+# Bygger på djup.py:s mönster (d/*.txt).
 # Rena versioner: samma mönster, ingen dist, kicken på 44-50 Hz, kropp en oktav upp utan drive
 import re,sys,djup
 KT={'djup':-.5,'stor':-1,'mork':-1.5,'tung':0}

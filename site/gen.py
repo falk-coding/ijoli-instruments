@@ -52,7 +52,7 @@ dict(id='fx-1',n='FX-1',v='0.2.2',bg='#3b4651',ink='#ebe6d8',kind='Six effects i
  ('Movement in bars','The filter sweeps in time with the song, from a fast wobble to a sixteen bar opening.'),
  ('Space first','Send the echo and reverb into the distortion. Dirty and huge.')])]
 # hur klippen är inspelade (står under klippen på maskinens sida)
-REC={'ad-6':'Only AD-6. Kick, drums and the Rumble inside it, with no drive and no effects.','fx-1':'Every clip starts dry. After a few seconds FX-1 comes in.',
+REC={'ad-6':'Only AD-6, with no drive and no effects.','fx-1':'Every clip starts dry. After a few seconds FX-1 comes in.',
  **{k:'Recorded straight from the plugin, no other processing than level.' for k in('mdl4','ls-40')},**{k:'Recorded from the plugin. Most clips also run through our own FX-1.' for k in('sh-812','kl-27','vo-84')}}
 for m in M:
     m['rec']=REC[m['id']]
