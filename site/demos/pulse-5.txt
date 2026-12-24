@@ -80,12 +80,12 @@ set "LFO > Pitch" "0"
 set "Glide" "0 ms"
 set "Delay Mix" "0 %"
 set "Resonance" "20 %"
-set "Filter Env" "28 %"
+set "Filter Env" "8 %"
 set "Drive" "45 %"
 set "Reverb Mix" "8 %"
-set "Filter Decay" "160 ms"
+set "Filter Decay" "500 ms"
 set "Amp Release" "90 ms"
-auto "Cutoff" 24 80 0.33 0.42
+auto "Cutoff" 24 80 0.42 0.50
 note 24.00000 0.17500 0.920 40
 note 24.75000 0.17500 0.640 40
 note 25.50000 0.17500 0.640 47
@@ -221,9 +221,9 @@ set "Tom low Sequencer" "Off"
 set "Tom mid Sequencer" "Off"
 set "Tom high Sequencer" "Off"
 set "Rumble Amount" "0 %"
-set "Kick Cutoff" "3000 Hz"
-set "Kick Decay" "55 %"
-set "Kick Click" "12 %"
+set "Kick Cutoff" "20000 Hz"
+set "Kick Decay" "74 %"
+set "Kick Click" "10 %"
 set "Closed hat Cutoff" "7000 Hz"
 set "Rim Cutoff" "5000 Hz"
 set "Tom low Cutoff" "2500 Hz"
@@ -233,162 +233,112 @@ set "Tom mid Decay" "55 %"
 set "Snare Cutoff" "4000 Hz"
 set "Clap Cutoff" "4000 Hz"
 set "Cymbal Cutoff" "6000 Hz"
-set "Kick Click" "22 %"
+set "Kick Click" "10 %"
 set "Kick Tune" "-2.64 st"
 set "Tom low Tune" "-0.54 st"
 set "Tom mid Tune" "-0.21 st"
 set "Tom high Tune" "-1.04 st"
-set "Rumble Amount" "35 %"
+set "Rumble Amount" "0 %"
 set "Rumble Decay" "62 %"
-set "Rumble Tone" "150 Hz"
-set "Rumble Drive" "45 %"
-set "Rumble Duck" "75 %"
+set "Rumble Tone" "110 Hz"
+set "Rumble Drive" "0 %"
+set "Rumble Duck" "88 %"
 set "Kick Tune" "-2.64 st"
-set "Kick Drive" "62 %"
-set "Kick Sweep" "38 %"
-set "Kick Cutoff" "6000 Hz"
-set "Kick Decay" "50 %"
-set "Kick Click" "22 %"
+set "Kick Drive" "0 %"
+set "Kick Sweep" "26 %"
+set "Kick Cutoff" "20000 Hz"
+set "Kick Decay" "74 %"
+set "Kick Click" "10 %"
 set "Tom high Tune" "-13.03 st"
-set "Tom high Decay" "30 %"
-set "Tom high Sweep" "42 %"
-set "Tom high Noise" "5 %"
-set "Tom high Drive" "85 %"
-set "Tom high Cutoff" "2800 Hz"
-set "Tom high Level" "78 %"
+set "Tom high Decay" "24 %"
+set "Tom high Sweep" "45 %"
+set "Tom high Noise" "0 %"
+set "Tom high Drive" "0 %"
+set "Tom high Cutoff" "1800 Hz"
+set "Tom high Level" "50 %"
 set "Tom high Pan" "0 %"
-set "Tom low Drive" "55 %"
-set "Tom mid Drive" "55 %"
-set "Clap Drive" "25 %"
-set "Rim Drive" "25 %"
+set "Tom low Drive" "0 %"
+set "Tom mid Drive" "0 %"
+set "Clap Drive" "0 %"
+set "Rim Drive" "0 %"
+set "Rumble Amount" "0 %"
+set "Kick Drive" "0 %"
+set "Snare Drive" "0 %"
+set "Clap Drive" "0 %"
+set "Rim Drive" "0 %"
+set "Tom low Drive" "0 %"
+set "Tom mid Drive" "0 %"
+set "Tom high Drive" "0 %"
+set "Closed hat Drive" "0 %"
+set "Open hat Drive" "0 %"
+set "Cymbal Drive" "0 %"
+set "Rumble Drive" "0 %"
+set "Kick Level" "72 %"
+set "Master" "-16 dB"
 note 16.00000 0.10000 0.750 36
-note 16.00000 0.10000 0.750 48
 note 17.00000 0.10000 0.660 36
-note 17.00000 0.10000 0.660 48
 note 18.00000 0.10000 0.660 36
-note 18.00000 0.10000 0.660 48
 note 19.00000 0.10000 0.660 36
-note 19.00000 0.10000 0.660 48
 note 20.00000 0.10000 0.750 36
-note 20.00000 0.10000 0.750 48
 note 21.00000 0.10000 0.660 36
-note 21.00000 0.10000 0.660 48
 note 22.00000 0.10000 0.660 36
-note 22.00000 0.10000 0.660 48
 note 23.00000 0.10000 0.660 36
-note 23.00000 0.10000 0.660 48
 note 24.00000 0.10000 0.750 36
-note 24.00000 0.10000 0.750 48
 note 25.00000 0.10000 0.660 36
-note 25.00000 0.10000 0.660 48
 note 26.00000 0.10000 0.660 36
-note 26.00000 0.10000 0.660 48
 note 27.00000 0.10000 0.660 36
-note 27.00000 0.10000 0.660 48
 note 28.00000 0.10000 0.750 36
-note 28.00000 0.10000 0.750 48
 note 29.00000 0.10000 0.660 36
-note 29.00000 0.10000 0.660 48
 note 30.00000 0.10000 0.660 36
-note 30.00000 0.10000 0.660 48
 note 31.00000 0.10000 0.660 36
-note 31.00000 0.10000 0.660 48
 note 32.00000 0.10000 0.750 36
-note 32.00000 0.10000 0.750 48
 note 33.00000 0.10000 0.660 36
-note 33.00000 0.10000 0.660 48
 note 34.00000 0.10000 0.660 36
-note 34.00000 0.10000 0.660 48
 note 35.00000 0.10000 0.660 36
-note 35.00000 0.10000 0.660 48
 note 36.00000 0.10000 0.750 36
-note 36.00000 0.10000 0.750 48
 note 37.00000 0.10000 0.660 36
-note 37.00000 0.10000 0.660 48
 note 38.00000 0.10000 0.660 36
-note 38.00000 0.10000 0.660 48
 note 39.00000 0.10000 0.660 36
-note 39.00000 0.10000 0.660 48
 note 40.00000 0.10000 0.750 36
-note 40.00000 0.10000 0.750 48
 note 41.00000 0.10000 0.660 36
-note 41.00000 0.10000 0.660 48
 note 42.00000 0.10000 0.660 36
-note 42.00000 0.10000 0.660 48
 note 43.00000 0.10000 0.660 36
-note 43.00000 0.10000 0.660 48
 note 44.00000 0.10000 0.750 36
-note 44.00000 0.10000 0.750 48
 note 45.00000 0.10000 0.660 36
-note 45.00000 0.10000 0.660 48
 note 46.00000 0.10000 0.660 36
-note 46.00000 0.10000 0.660 48
 note 47.00000 0.10000 0.660 36
-note 47.00000 0.10000 0.660 48
 note 48.00000 0.10000 0.750 36
-note 48.00000 0.10000 0.750 48
 note 49.00000 0.10000 0.660 36
-note 49.00000 0.10000 0.660 48
 note 50.00000 0.10000 0.660 36
-note 50.00000 0.10000 0.660 48
 note 51.00000 0.10000 0.660 36
-note 51.00000 0.10000 0.660 48
 note 52.00000 0.10000 0.750 36
-note 52.00000 0.10000 0.750 48
 note 53.00000 0.10000 0.660 36
-note 53.00000 0.10000 0.660 48
 note 54.00000 0.10000 0.660 36
-note 54.00000 0.10000 0.660 48
 note 55.00000 0.10000 0.660 36
-note 55.00000 0.10000 0.660 48
 note 56.00000 0.10000 0.750 36
-note 56.00000 0.10000 0.750 48
 note 57.00000 0.10000 0.660 36
-note 57.00000 0.10000 0.660 48
 note 58.00000 0.10000 0.660 36
-note 58.00000 0.10000 0.660 48
 note 59.00000 0.10000 0.660 36
-note 59.00000 0.10000 0.660 48
 note 60.00000 0.10000 0.750 36
-note 60.00000 0.10000 0.750 48
 note 61.00000 0.10000 0.660 36
-note 61.00000 0.10000 0.660 48
 note 62.00000 0.10000 0.660 36
-note 62.00000 0.10000 0.660 48
 note 63.00000 0.10000 0.660 36
-note 63.00000 0.10000 0.660 48
 note 64.00000 0.10000 0.750 36
-note 64.00000 0.10000 0.750 48
 note 65.00000 0.10000 0.660 36
-note 65.00000 0.10000 0.660 48
 note 66.00000 0.10000 0.660 36
-note 66.00000 0.10000 0.660 48
 note 67.00000 0.10000 0.660 36
-note 67.00000 0.10000 0.660 48
 note 68.00000 0.10000 0.750 36
-note 68.00000 0.10000 0.750 48
 note 69.00000 0.10000 0.660 36
-note 69.00000 0.10000 0.660 48
 note 70.00000 0.10000 0.660 36
-note 70.00000 0.10000 0.660 48
 note 71.00000 0.10000 0.660 36
-note 71.00000 0.10000 0.660 48
 note 72.00000 0.10000 0.750 36
-note 72.00000 0.10000 0.750 48
 note 73.00000 0.10000 0.660 36
-note 73.00000 0.10000 0.660 48
 note 74.00000 0.10000 0.660 36
-note 74.00000 0.10000 0.660 48
 note 75.00000 0.10000 0.660 36
-note 75.00000 0.10000 0.660 48
 note 76.00000 0.10000 0.750 36
-note 76.00000 0.10000 0.750 48
 note 77.00000 0.10000 0.660 36
-note 77.00000 0.10000 0.660 48
 note 78.00000 0.10000 0.660 36
-note 78.00000 0.10000 0.660 48
 note 79.00000 0.10000 0.660 36
-note 79.00000 0.10000 0.660 48
 note 33.50000 0.10000 0.260 37
 note 35.00000 0.10000 0.260 37
 note 37.50000 0.10000 0.260 37
@@ -438,7 +388,7 @@ set "Reverb Dark" "60 %"
 set "Reverb Mix" "72 %"
 master build/VST3/FX-1.vst3
 preset "Start - Clean"
-set "Drive On" "On"
+set "Drive On" "Off"
 set "Drive" "14 %"
 set "Filter On" "On"
 set "Cutoff" "5500"

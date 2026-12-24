@@ -173,9 +173,9 @@ set "Tom low Sequencer" "Off"
 set "Tom mid Sequencer" "Off"
 set "Tom high Sequencer" "Off"
 set "Rumble Amount" "0 %"
-set "Kick Cutoff" "3000 Hz"
-set "Kick Decay" "55 %"
-set "Kick Click" "12 %"
+set "Kick Cutoff" "20000 Hz"
+set "Kick Decay" "74 %"
+set "Kick Click" "10 %"
 set "Closed hat Cutoff" "7000 Hz"
 set "Rim Cutoff" "5000 Hz"
 set "Tom low Cutoff" "2500 Hz"
@@ -185,85 +185,71 @@ set "Tom mid Decay" "55 %"
 set "Snare Cutoff" "4000 Hz"
 set "Clap Cutoff" "4000 Hz"
 set "Cymbal Cutoff" "6000 Hz"
-set "Kick Click" "22 %"
+set "Kick Click" "10 %"
 set "Kick Tune" "-4.64 st"
 set "Tom low Tune" "-2.54 st"
 set "Tom mid Tune" "-2.21 st"
 set "Tom high Tune" "-0.04 st"
 set "Kick Tune" "-4.64 st"
-set "Kick Drive" "62 %"
-set "Kick Sweep" "38 %"
-set "Kick Cutoff" "6000 Hz"
-set "Kick Decay" "50 %"
-set "Kick Click" "22 %"
+set "Kick Drive" "0 %"
+set "Kick Sweep" "26 %"
+set "Kick Cutoff" "20000 Hz"
+set "Kick Decay" "74 %"
+set "Kick Click" "10 %"
 set "Tom high Tune" "-15.03 st"
-set "Tom high Decay" "30 %"
-set "Tom high Sweep" "42 %"
-set "Tom high Noise" "5 %"
-set "Tom high Drive" "85 %"
-set "Tom high Cutoff" "2800 Hz"
-set "Tom high Level" "78 %"
+set "Tom high Decay" "24 %"
+set "Tom high Sweep" "45 %"
+set "Tom high Noise" "0 %"
+set "Tom high Drive" "0 %"
+set "Tom high Cutoff" "1800 Hz"
+set "Tom high Level" "50 %"
 set "Tom high Pan" "0 %"
-set "Tom low Drive" "55 %"
-set "Tom mid Drive" "55 %"
-set "Clap Drive" "25 %"
-set "Rim Drive" "25 %"
+set "Tom low Drive" "0 %"
+set "Tom mid Drive" "0 %"
+set "Clap Drive" "0 %"
+set "Rim Drive" "0 %"
+set "Rumble Amount" "0 %"
+set "Kick Drive" "0 %"
+set "Snare Drive" "0 %"
+set "Clap Drive" "0 %"
+set "Rim Drive" "0 %"
+set "Tom low Drive" "0 %"
+set "Tom mid Drive" "0 %"
+set "Tom high Drive" "0 %"
+set "Closed hat Drive" "0 %"
+set "Open hat Drive" "0 %"
+set "Cymbal Drive" "0 %"
+set "Rumble Drive" "0 %"
+set "Kick Level" "72 %"
+set "Master" "-16 dB"
 note 16.00000 0.10000 0.800 36
-note 16.00000 0.10000 0.800 48
 note 18.00000 0.10000 0.704 36
-note 18.00000 0.10000 0.704 48
 note 20.00000 0.10000 0.800 36
-note 20.00000 0.10000 0.800 48
 note 22.00000 0.10000 0.704 36
-note 22.00000 0.10000 0.704 48
 note 24.00000 0.10000 0.800 36
-note 24.00000 0.10000 0.800 48
 note 26.00000 0.10000 0.704 36
-note 26.00000 0.10000 0.704 48
 note 28.00000 0.10000 0.800 36
-note 28.00000 0.10000 0.800 48
 note 30.00000 0.10000 0.704 36
-note 30.00000 0.10000 0.704 48
 note 32.00000 0.10000 0.800 36
-note 32.00000 0.10000 0.800 48
 note 34.00000 0.10000 0.704 36
-note 34.00000 0.10000 0.704 48
 note 36.00000 0.10000 0.800 36
-note 36.00000 0.10000 0.800 48
 note 38.00000 0.10000 0.704 36
-note 38.00000 0.10000 0.704 48
 note 40.00000 0.10000 0.800 36
-note 40.00000 0.10000 0.800 48
 note 42.00000 0.10000 0.704 36
-note 42.00000 0.10000 0.704 48
 note 44.00000 0.10000 0.800 36
-note 44.00000 0.10000 0.800 48
 note 46.00000 0.10000 0.704 36
-note 46.00000 0.10000 0.704 48
 note 48.00000 0.10000 0.800 36
-note 48.00000 0.10000 0.800 48
 note 50.00000 0.10000 0.704 36
-note 50.00000 0.10000 0.704 48
 note 52.00000 0.10000 0.800 36
-note 52.00000 0.10000 0.800 48
 note 54.00000 0.10000 0.704 36
-note 54.00000 0.10000 0.704 48
 note 56.00000 0.10000 0.800 36
-note 56.00000 0.10000 0.800 48
 note 58.00000 0.10000 0.704 36
-note 58.00000 0.10000 0.704 48
 note 60.00000 0.10000 0.800 36
-note 60.00000 0.10000 0.800 48
 note 62.00000 0.10000 0.704 36
-note 62.00000 0.10000 0.704 48
 note 64.00000 0.10000 0.800 36
-note 64.00000 0.10000 0.800 48
 note 66.00000 0.10000 0.704 36
-note 66.00000 0.10000 0.704 48
 note 68.00000 0.10000 0.800 36
-note 68.00000 0.10000 0.800 48
 note 70.00000 0.10000 0.704 36
-note 70.00000 0.10000 0.704 48
 note 32.50000 0.10000 0.194 42
 note 33.50000 0.10000 0.194 42
 note 34.50000 0.10000 0.194 42
@@ -334,7 +320,7 @@ set "Reverb Dark" "60 %"
 set "Reverb Mix" "72 %"
 master build/VST3/FX-1.vst3
 preset "Start - Clean"
-set "Drive On" "On"
+set "Drive On" "Off"
 set "Drive" "14 %"
 set "Filter On" "On"
 set "Cutoff" "5500"
