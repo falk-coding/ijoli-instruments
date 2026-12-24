@@ -16,3 +16,7 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 - Header, phone menu and lacquer: `menu.css` + `menu.js`, shared by the front page and the manuals (`gen.py` copies them and adds a version so browsers fetch the new one). Inline menu from 1001 px, drop-down below. The logo lights up only while the menu is open.
 - `tex.py` draws the seamless lacquer tiles in `public/i/t/`. An element gets a machine's lacquer with `data-m="ad-6"`. Hans chose this look (number 8, "machines first") 2026-12-23.
 - Manual pages: `.it` = screwed-on plate in the lacquer of the machine (overview), `.sheet` = the paper the manual text sits on. The PDFs stay white.
+
+## Player
+- `deck()` in `tpl.html`: one player with a playlist, on the front page and on each machine page. The covers are close-ups of our own panels (`art()`), so no extra pictures are needed. The next clip starts by itself and the time counts down (Hans). Each machine on the front page keeps one small clip.
+- `peaks.json`: length in seconds and 120 levels per clip.
