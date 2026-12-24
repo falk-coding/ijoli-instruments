@@ -26,7 +26,7 @@ async function getKeys(pem) {
   return (keys = { sign, verify });
 }
 async function open(env, prefix, text) {
-  const s = String(text ?? "").replace(/[\s"']/g, "");
+  const s = String(text ?? "").replace(/[^\w+/=-]/g, "");      // spaces, quotes and the invisible characters mail apps add
   if (s.length > 2000 || !s.toUpperCase().startsWith(prefix)) return null;
   try {
     const b = fromB64(s.slice(prefix.length)), body = b.slice(0, -64);

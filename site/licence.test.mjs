@@ -19,6 +19,7 @@ const a = lic(), act = (l, n, system = "Mac") => post("activate", { licence: l?.
 let r = await act(a, 1);
 check(r.ok && r.activation === seal("FALKA-", `A|${a.id}|${code(1)}`), "first computer, correctly signed answer");
 r = await act(a, 1); check(r.ok && r.computers.length === 1, "same computer again takes no new place");
+r = await act("\u201c" + a.text.slice(0, 20) + "\u200b\u00a0\r\n" + a.text.slice(20) + "\ufeff\u201d", 1); check(r.ok && r.computers.length === 1, "invisible characters and curly quotes from a mail app are ignored");
 await act(a, 2, "Windows"); r = await act(a, 3, "<b>"); check(r.ok && r.computers.length === 3 && r.computers[2].system === "Computer", "three computers");
 r = await act(a, 4); check(!r.ok && !r.activation && /3 computers/.test(r.message), "the fourth is refused");
 r = await act(a, 2); check(r.ok, "an old computer still works when the licence is full");

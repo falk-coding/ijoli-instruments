@@ -109,6 +109,18 @@ int main (int argc, char** argv)
     std::printf ("LS-40 motortester\n");
 
     // inbyggda ljud
+    if (part())      // läspositionen precis vid bufferns kant: allt i bufferten är 1, så allt annat ut är skräp
+    {
+        ls40::DelayLine d; bool ok = true;
+        for (int n : { 4096, 19200, 192000 })
+        {
+            d.init (n);
+            for (int i = 0; i < n; ++i) d.push (1.0f);
+            for (int w = 0; w < 400; ++w, d.push (1.0f))
+                for (float e = 1.0e-6f; e < 0.6f; e *= 1.7f) { ok = ok && d.read ((float) d.w + e) == 1.0f; ok = ok && d.read (std::nextafter ((float) d.w, 1.0e9f)) == 1.0f; }
+        }
+        check (ok, "fördröjningen läser aldrig utanför bufferten");
+    }
     if (part())
     {
         bool ok = true;

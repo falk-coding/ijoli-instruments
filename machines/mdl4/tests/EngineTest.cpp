@@ -227,6 +227,18 @@ void songTests()
         auto more = notes; more.push_back ({ end + 1.0, 57, true });
         check (stats (song (p, 0.0, end + 16.0, bpm, end, more).r, e0 + 4.0, e0 + 6.0).rms > last * 2.0, "låtform: en ny ton efter slutet hörs");
     }
+    // läspositionen precis vid bufferns kant: allt i bufferten är 1, så allt annat ut är skräp
+    {
+        mdl4::DelayLine d; bool ok = true;
+        for (int n : { 4096, 19200, 192000 })
+        {
+            d.init (n);
+            for (int i = 0; i < n; ++i) d.push (1.0f);
+            for (int w = 0; w < 400; ++w, d.push (1.0f))
+                for (float e = 1.0e-6f; e < 0.6f; e *= 1.7f) { ok = ok && d.read ((float) d.w + e) == 1.0f; ok = ok && d.read (std::nextafter ((float) d.w, 1.0e9f)) == 1.0f; }
+        }
+        check (ok, "fördröjningen läser aldrig utanför bufferten");
+    }
     // tempot sjunker 140 -> 100: med TRANSITION = Bar ska varje ackord ändå komma på sin takt
     {
         Engine e; e.p.byte = 2; e.p.oktav = 1; e.prepare (kSr);

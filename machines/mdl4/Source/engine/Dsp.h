@@ -102,6 +102,7 @@ struct DelayLine
         const int n = (int) buf.size();
         d = clampf (d, 1.0f, (float) (n - 2));
         float rp = (float) w - d; while (rp < 0) rp += (float) n;
+        if (rp >= (float) n) rp = 0.0f;      // w - d strax under noll avrundas till n: då läste vi förbi slutet
         const int i0 = (int) rp; const int i1 = (i0 + 1) % n; const float f = rp - (float) i0;
         return buf[(size_t) i0] + (buf[(size_t) i1] - buf[(size_t) i0]) * f;
     }

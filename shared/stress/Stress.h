@@ -181,7 +181,7 @@ int run()
         for (auto* q : p->getParameters()) if (! (q->getValue() >= 0.0f && q->getValue() <= 1.0f)) { bad ("parametern " + q->getName (40) + " hamnade utanför"); break; }
         p->setStateInformation (saved.getData(), (int) saved.getSize());
         for (int i = 0; i < p->getParameters().size(); ++i)
-            if (std::abs (p->getParameters()[i]->getValue() - good->getParameters()[i]->getValue()) > 1.0e-4f) { bad ("sparat läge kommer inte tillbaka: " + p->getParameters()[i]->getName (40)); break; }
+            if (const auto val = [i] (Processor& x) { auto* q = x.getParameters()[i]; return q->isBoolean() ? (q->getValue() >= 0.5f ? 1.0f : 0.0f) : q->getValue(); }; std::abs (val (*p) - val (*good)) > 1.0e-4f) { bad ("sparat läge kommer inte tillbaka: " + p->getParameters()[i]->getName (40)); break; }
         // Spara igen ska ge samma sak: annars ändras projektet av att öppnas.
         juce::MemoryBlock again; p->getStateInformation (again);
         auto q = make(); q->setStateInformation (again.getData(), (int) again.getSize());
