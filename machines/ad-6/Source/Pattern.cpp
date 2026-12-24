@@ -5,6 +5,9 @@
 #include <cmath>
 #include <functional>
 
+// "nan" eller "inf" i en skadad fil räknas som noll (jlimit släpper igenom dem).
+static float number (const juce::String& s) { const float f = s.getFloatValue(); return std::isfinite (f) ? f : 0.0f; }
+
 namespace ad6::seq
 {
 namespace
@@ -184,13 +187,13 @@ void Pattern::setVoiceFromString (int v, const juce::String& text)
         on[(size_t) v][idx] = true;
         velocity[(size_t) v][idx] = vel;
         if (const int q = t.indexOfChar ('?'); q >= 0)
-            probability[(size_t) v][idx] = juce::jlimit (0.0f, 1.0f, t.substring (q + 1).getFloatValue() / 100.0f);
+            probability[(size_t) v][idx] = juce::jlimit (0.0f, 1.0f, number (t.substring (q + 1)) / 100.0f);
         if (const int r = t.indexOfChar ('*'); r >= 0)
             ratchet[(size_t) v][idx] = juce::jlimit (1, maxRatchet, t.substring (r + 1).getIntValue());
         if (const int n = t.indexOfChar ('>'); n >= 0)
-            nudge[(size_t) v][idx] = juce::jlimit (-0.5f, 0.5f, t.substring (n + 1).getFloatValue() / 100.0f);
+            nudge[(size_t) v][idx] = juce::jlimit (-0.5f, 0.5f, number (t.substring (n + 1)) / 100.0f);
         if (const int n = t.indexOfChar ('<'); n >= 0)
-            nudge[(size_t) v][idx] = juce::jlimit (-0.5f, 0.5f, -t.substring (n + 1).getFloatValue() / 100.0f);
+            nudge[(size_t) v][idx] = juce::jlimit (-0.5f, 0.5f, -number (t.substring (n + 1)) / 100.0f);
         if (const int n = t.indexOfChar ('/'); n >= 0)
         {
             const auto want = t.substring (n + 1).upToFirstOccurrenceOf ("?", false, false).upToFirstOccurrenceOf ("*", false, false)
@@ -268,11 +271,11 @@ void Pattern::fromTree (const juce::ValueTree& t)
         {
             const auto idx = (size_t) i;
             if (i < sOn.length())    on[(size_t) v][idx] = sOn[i] == '1';
-            if (i < vels.size())     velocity[(size_t) v][idx] = juce::jlimit (0.05f, 1.0f, vels[i].getFloatValue() / 100.0f);
+            if (i < vels.size())     velocity[(size_t) v][idx] = juce::jlimit (0.05f, 1.0f, number (vels[i]) / 100.0f);
             // Saknas i sparat läge från v0.1 -> standardvärden (spelar alltid, ett slag, i takt).
-            if (i < probs.size())    probability[(size_t) v][idx] = juce::jlimit (0.0f, 1.0f, probs[i].getFloatValue() / 100.0f);
+            if (i < probs.size())    probability[(size_t) v][idx] = juce::jlimit (0.0f, 1.0f, number (probs[i]) / 100.0f);
             if (i < rats.size())     ratchet[(size_t) v][idx] = juce::jlimit (1, maxRatchet, rats[i].getIntValue());
-            if (i < nudges.size())   nudge[(size_t) v][idx] = juce::jlimit (-0.5f, 0.5f, nudges[i].getFloatValue() / 100.0f);
+            if (i < nudges.size())   nudge[(size_t) v][idx] = juce::jlimit (-0.5f, 0.5f, number (nudges[i]) / 100.0f);
         }
         auto pairs = [&vt] (const juce::String& key, auto&& set)
         {
@@ -285,7 +288,7 @@ void Pattern::fromTree (const juce::ValueTree& t)
         static constexpr float lo[numLocks] { -24, 0, 0, 0, 0, 40, 0 }, hi[numLocks] { 24, 1, 1, 1, 1, 20000, 1 };
         for (size_t l = 0; l < (size_t) numLocks; ++l)
             pairs ("lock" + juce::String (lockSuffix ((int) l)), [&] (size_t i, const juce::String& x)
-                   { lock[l][(size_t) v][i] = juce::jlimit (lo[l], hi[l], x.getFloatValue()); });
+                   { lock[l][(size_t) v][i] = juce::jlimit (lo[l], hi[l], number (x)); });
     }
 }
 

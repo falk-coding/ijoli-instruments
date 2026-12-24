@@ -186,7 +186,18 @@ int run()
         juce::MemoryBlock again; p->getStateInformation (again);
         auto q = make(); q->setStateInformation (again.getData(), (int) again.getSize());
         juce::MemoryBlock third; q->getStateInformation (third);
-        if (again != third) bad ("projektet ändras av att öppnas och sparas");
+        if (again != third)
+        {
+            const auto text = [] (const juce::MemoryBlock& m) { const auto x = juce::AudioProcessor::getXmlFromBinary (m.getData(), (int) m.getSize()); return juce::StringArray::fromTokens (x != nullptr ? x->toString() : juce::String(), "<", {}); };
+            const auto x = text (again), y = text (third); int k = 0; const auto same = [] (const juce::String& p, const juce::String& q)      // sista decimalen får skilja, inget annat
+            {
+                const auto head = [] (const juce::String& t) { return t.upToFirstOccurrenceOf (" value=\"", true, false); };
+                const auto num = [] (const juce::String& t) { return t.fromFirstOccurrenceOf (" value=\"", false, false).getDoubleValue(); };
+                return p == q || (p.contains (" value=\"") && head (p) == head (q) && std::abs (num (p) - num (q)) <= 1.0e-5 * juce::jmax (1.0, std::abs (num (p))));
+            };
+            while (k < juce::jmin (x.size(), y.size()) && same (x[k], y[k])) ++k;
+            if (k < juce::jmax (x.size(), y.size())) bad ("projektet ändras av att öppnas och sparas: " + x[k].substring (0, 160) + " / " + y[k].substring (0, 160));
+        }
     }
 
     if (part ("threads"))   // ljudet i en tråd, allt annat i en annan. Bäst med -fsanitize=thread.

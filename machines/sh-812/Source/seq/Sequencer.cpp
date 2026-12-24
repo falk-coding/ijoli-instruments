@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <cmath>
 
+// "nan" eller "inf" i en skadad fil räknas som noll (jlimit släpper igenom dem).
+static float number (const juce::String& s) { const float f = s.getFloatValue(); return std::isfinite (f) ? f : 0.0f; }
+
 namespace sh812::seq
 {
 namespace
@@ -203,7 +206,7 @@ void Pattern::fromString (const juce::String& text)
         gate[idx] = t.containsChar ('_') ? 0.95f : (t.containsChar ('\'') ? 0.2f : 0.5f);
 
         const auto q = t.indexOfChar ('?');
-        prob[idx] = q >= 0 ? juce::jlimit (0.0f, 1.0f, t.substring (q + 1).getFloatValue() / 100.0f) : 1.0f;
+        prob[idx] = q >= 0 ? juce::jlimit (0.0f, 1.0f, number (t.substring (q + 1)) / 100.0f) : 1.0f;
 
         const auto num = t.initialSectionContainingOnly ("-0123456789");
         pitch[idx] = juce::jlimit (-24, 24, num.getIntValue());
@@ -275,8 +278,8 @@ void Pattern::fromTree (const juce::ValueTree& t)
         if (i < sAcc.length()) accent[idx] = sAcc[i] == '1';
         if (i < sTie.length()) tie[idx] = sTie[i] == '1';
         if (i < pitches.size()) pitch[idx] = juce::jlimit (-24, 24, pitches[i].getIntValue());
-        if (i < probs.size())   prob[idx] = juce::jlimit (0.0f, 1.0f, probs[i].getFloatValue() / 100.0f);
-        if (i < gates.size())   gate[idx] = juce::jlimit (0.05f, 1.0f, gates[i].getFloatValue() / 100.0f);
+        if (i < probs.size())   prob[idx] = juce::jlimit (0.0f, 1.0f, number (probs[i]) / 100.0f);
+        if (i < gates.size())   gate[idx] = juce::jlimit (0.05f, 1.0f, number (gates[i]) / 100.0f);
     }
 
     // Sparat före v1.7 saknar spår -> nollor.
