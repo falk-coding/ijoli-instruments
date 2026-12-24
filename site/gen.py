@@ -65,6 +65,6 @@ if not OPEN:
 ALL=[dict(f=f,t=t,b=b,s=P[f][0],p=P[f][1]) for f,t,b in [('seven','Desolate and slow',75),('seven-1','Restless and melancholic',85),('seven-7','Dark and hypnotic',90),('seven-8','Mournful and drifting',80),
  ('pulse-1','Cold and vast',100),('pulse-3','Weightless and pulsing',108),('pulse-5','Deep and brooding',110),('pulse-9','Fragile and uneasy',108)]]
 import manuals
-D=dict(sc=manuals.SC,open=OPEN,m=M,all=ALL)
+D=dict(sc=manuals.SC,yt=manuals.YT,open=OPEN,m=M,all=ALL)
 for i,h in manuals.build(M).items(): next(m for m in M if m['id']==i)['how']=h
 open('public/index.html','w').write(open('tpl.html').read().replace('/*DATA*/',json.dumps(D)).replace('/*HEAD*/',manuals.head(M,'',False)).replace('/*V*/',manuals.V).replace('/*SC*/',manuals.sc()))
