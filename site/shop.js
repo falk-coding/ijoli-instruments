@@ -1,4 +1,4 @@
-// The shop: one package, all seven machines. Stripe takes the payment and is the seller towards the buyer (Managed Payments), so Stripe also
+// The shop: one package, all the machines. Stripe takes the payment and is the seller towards the buyer (Managed Payments), so Stripe also
 // handles VAT and sales tax. This file starts the purchase, makes the licence when it is paid, mails it, and blocks it after a refund.
 //
 // Nothing about the buyer is stored here. The licence id is worked out from the payment, so the same payment always gives the same licence,
@@ -9,7 +9,7 @@
 import { seal } from "./licence-server.js";
 
 export const PRICE = 4900;                       // cents, tax included, the same for everyone
-const NAME = "Falk Instruments, all seven machines";
+const NAME = "Falk Instruments Suite";
 const TAX_CODE = "txcd_10202000";                // downloadable software, personal use
 const STRIPE_VERSION = "2026-12-16.endive";
 const FROM = "Falk Instruments <licence@falkinstruments.com>", REPLY = "hello@falkinstruments.com", SITE = "https://falkinstruments.com";
@@ -41,7 +41,7 @@ async function buy(env, origin) {
     "line_items[0][price_data][unit_amount]": String(PRICE),
     "line_items[0][price_data][tax_behavior]": "inclusive",
     "line_items[0][price_data][product_data][name]": NAME,
-    "line_items[0][price_data][product_data][description]": "Six instruments and one effect. VST3 for Mac and Windows, AU for Mac. Three computers.",
+    "line_items[0][price_data][product_data][description]": "All our instruments and effects. VST3 for Mac and Windows, AU for Mac. Three computers.",
     "line_items[0][price_data][product_data][tax_code]": TAX_CODE,
     "metadata[shop]": "falk",
     integration_identifier: "falk_shop_kqzvtmwa",
@@ -65,10 +65,10 @@ async function licenceFor(env, s) {
 
 const html = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 async function mail(env, l, key) {
-  const steps = [`Download and install the machines from ${SITE}.`, "Open any of them in your DAW and click the Falk logo, then LICENCE.", "Copy the licence above and press PASTE LICENCE. All seven are open."];
+  const steps = [`Download and install the machines from ${SITE}.`, "Open any of them in your DAW and click the Falk logo, then LICENCE.", "Copy the licence above and press PASTE LICENCE. All the machines are open."];
   const more = [`It works on three computers. See or change them at ${SITE}/licence`, `Lost this email? Get it again at ${SITE}/lost`, "Something wrong? Just reply to this email."];
-  const text = `Hello ${l.name},\n\nThank you. This is your licence for all seven machines:\n\n${l.text}\n\n${steps.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n\n${more.join("\n")}\n\nFalk Instruments\n`;
-  const body = `<div style="font:16px/1.5 Helvetica,Arial,sans-serif;color:#121413;max-width:560px"><p>Hello ${html(l.name)},</p><p>Thank you. This is your licence for all seven machines:</p>`
+  const text = `Hello ${l.name},\n\nThank you. This is your licence for all the machines:\n\n${l.text}\n\n${steps.map((t, i) => `${i + 1}. ${t}`).join("\n")}\n\n${more.join("\n")}\n\nFalk Instruments\n`;
+  const body = `<div style="font:16px/1.5 Helvetica,Arial,sans-serif;color:#121413;max-width:560px"><p>Hello ${html(l.name)},</p><p>Thank you. This is your licence for all the machines:</p>`
     + `<p style="font:14px/1.5 Menlo,Consolas,monospace;background:#1b0f05;color:#ffb257;padding:16px;border-radius:5px;word-break:break-all">${l.text}</p>`
     + `<ol>${steps.map(t => `<li>${html(t)}</li>`).join("")}</ol>${more.map(t => `<p>${html(t)}</p>`).join("")}<p>Falk Instruments</p></div>`;
   const r = await fetch((env.RESEND_API ?? "https://api.resend.com") + "/emails", {
