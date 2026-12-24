@@ -34,20 +34,24 @@ set "Cymbal Mute" "Off"
 set "Tom low Mute" "Off"
 set "Tom mid Mute" "Off"
 set "Tom high Mute" "Off"
-set "Rumble Amount" "0 %"
+set "Rumble Amount" "58 %"
+set "Rumble Decay" "64 %"
+set "Rumble Tone" "260 Hz"
+set "Rumble Drive" "55 %"
+set "Rumble Duck" "80 %"
 set "Humanize" "0 %"
 set "Evolve" "0 %"
 set "Fills" "0 %"
 set "Swing" "0 %"
 set "Master" "-3 dB"
-set "Kick Tune" "-1.5 st"
-set "Kick Decay" "56 %"
-set "Kick Sweep" "7 %"
-set "Kick Click" "4 %"
-set "Kick Drive" "0 %"
-set "Kick Cutoff" "1400 Hz"
+set "Kick Tune" "2 st"
+set "Kick Decay" "44 %"
+set "Kick Sweep" "36 %"
+set "Kick Click" "14 %"
+set "Kick Drive" "55 %"
+set "Kick Cutoff" "7000 Hz"
 set "Kick Reso" "0 %"
-set "Kick Level" "75 %"
+set "Kick Level" "67 %"
 set "Kick Pan" "0 %"
 set "Snare Tune" "6 st"
 set "Snare Decay" "8 %"
@@ -66,7 +70,7 @@ set "Closed hat Drive" "0 %"
 set "Closed hat Cutoff" "20000 Hz"
 set "Closed hat Reso" "0 %"
 set "Closed hat Level" "88 %"
-set "Closed hat Pan" "8 %"
+set "Closed hat Pan" "-8 %"
 set "Open hat Tune" "0 st"
 set "Open hat Decay" "26 %"
 set "Open hat Tone" "50 %"
@@ -75,7 +79,7 @@ set "Open hat Drive" "0 %"
 set "Open hat Cutoff" "20000 Hz"
 set "Open hat Reso" "0 %"
 set "Open hat Level" "60 %"
-set "Open hat Pan" "8 %"
+set "Open hat Pan" "-8 %"
 set "Rim Tune" "5 st"
 set "Rim Decay" "20 %"
 set "Rim Tone" "75 %"
@@ -84,33 +88,33 @@ set "Rim Drive" "0 %"
 set "Rim Cutoff" "20000 Hz"
 set "Rim Reso" "0 %"
 set "Rim Level" "60 %"
-set "Rim Pan" "-22 %"
-set "Tom low Tune" "4 st"
-set "Tom low Decay" "24 %"
-set "Tom low Sweep" "14 %"
+set "Rim Pan" "22 %"
+set "Tom low Tune" "-4 st"
+set "Tom low Decay" "52 %"
+set "Tom low Sweep" "36 %"
 set "Tom low Noise" "6 %"
-set "Tom low Drive" "10 %"
-set "Tom low Cutoff" "16000 Hz"
+set "Tom low Drive" "70 %"
+set "Tom low Cutoff" "6000 Hz"
 set "Tom low Reso" "0 %"
-set "Tom low Level" "62 %"
+set "Tom low Level" "72 %"
 set "Tom low Pan" "-12 %"
-set "Tom mid Tune" "4 st"
-set "Tom mid Decay" "24 %"
-set "Tom mid Sweep" "14 %"
-set "Tom mid Noise" "6 %"
-set "Tom mid Drive" "10 %"
-set "Tom mid Cutoff" "16000 Hz"
+set "Tom mid Tune" "4.4 st"
+set "Tom mid Decay" "22 %"
+set "Tom mid Sweep" "55 %"
+set "Tom mid Noise" "4 %"
+set "Tom mid Drive" "85 %"
+set "Tom mid Cutoff" "3200 Hz"
 set "Tom mid Reso" "0 %"
-set "Tom mid Level" "59 %"
-set "Tom mid Pan" "10 %"
-set "Tom high Tune" "4 st"
-set "Tom high Decay" "24 %"
-set "Tom high Sweep" "14 %"
+set "Tom mid Level" "96 %"
+set "Tom mid Pan" "0 %"
+set "Tom high Tune" "-4 st"
+set "Tom high Decay" "52 %"
+set "Tom high Sweep" "36 %"
 set "Tom high Noise" "6 %"
-set "Tom high Drive" "10 %"
-set "Tom high Cutoff" "16000 Hz"
+set "Tom high Drive" "70 %"
+set "Tom high Cutoff" "6000 Hz"
 set "Tom high Reso" "0 %"
-set "Tom high Level" "59 %"
+set "Tom high Level" "68 %"
 set "Tom high Pan" "24 %"
 set "Clap Tune" "0 st"
 note 0.00000 0.05 1.000 36
@@ -120,43 +124,75 @@ note 6.50000 0.05 0.889 36
 note 8.00000 0.05 0.413 42
 note 8.00000 0.05 1.000 36
 note 9.25000 0.05 0.517 37
+note 9.50000 0.05 0.556 41
 note 9.75000 0.05 0.444 42
 note 10.50000 0.05 0.889 36
 note 10.75000 0.05 0.489 37
 note 11.50000 0.05 0.431 42
 note 12.00000 0.05 1.000 36
 note 12.25000 0.05 0.517 37
+note 12.75000 0.05 0.556 41
 note 13.25000 0.05 0.431 42
 note 13.75000 0.05 0.489 37
 note 15.00000 0.05 0.391 42
 note 15.25000 0.05 0.556 37
+note 16.00000 0.05 0.556 41
 note 16.00000 0.05 1.000 36
 note 16.75000 0.05 0.391 42
 note 16.75000 0.05 0.444 48
 note 16.75000 0.05 0.489 37
-note 17.50000 0.05 0.556 41
 note 18.25000 0.05 0.556 37
 note 18.50000 0.05 0.444 42
 note 18.50000 0.05 0.889 36
 note 19.00000 0.05 0.444 48
+note 19.25000 0.05 0.556 41
 note 19.75000 0.05 0.556 37
 note 20.00000 0.05 1.000 36
 note 20.25000 0.05 0.444 42
-note 20.75000 0.05 0.556 41
 note 21.25000 0.05 0.444 48
 note 21.25000 0.05 0.556 37
 note 22.00000 0.05 0.413 42
+note 22.50000 0.05 0.556 41
 note 22.50000 0.05 0.889 36
 note 22.75000 0.05 0.556 37
 note 23.50000 0.05 0.444 48
 note 23.75000 0.05 0.444 42
-note 24.00000 0.05 0.556 41
 note 24.00000 0.05 1.000 36
 note 24.25000 0.05 0.556 37
 note 25.50000 0.05 0.444 42
 note 25.75000 0.05 0.444 48
+note 25.75000 0.05 0.556 41
 note 25.75000 0.05 0.556 37
 note 26.50000 0.05 0.889 36
 note 27.25000 0.05 0.431 42
 note 27.25000 0.05 0.539 37
-note 27.25000 0.05 0.556 41
+note 0.00000 0.05 1.000 45
+note 2.50000 0.05 0.889 45
+note 4.00000 0.05 1.000 45
+note 6.50000 0.05 0.889 45
+note 8.00000 0.05 1.000 45
+note 10.50000 0.05 0.889 45
+note 12.00000 0.05 1.000 45
+note 16.00000 0.05 1.000 45
+note 18.50000 0.05 0.889 45
+note 20.00000 0.05 1.000 45
+note 22.50000 0.05 0.889 45
+note 24.00000 0.05 1.000 45
+note 26.50000 0.05 0.889 45
+insert build/VST3/FX-1.vst3
+preset "Start - Clean"
+set "Filter On" "Off"
+set "Chorus On" "Off"
+set "Echo On" "Off"
+set "Reverb On" "Off"
+set "Drive On" "On"
+set "Drive Type" "Tube"
+set "Drive" "52 %"
+set "Drive Tone" "50 %"
+set "Drive Mix" "60 %"
+set "Compressor On" "On"
+set "Squeeze" "42 %"
+set "Attack" "2.5 ms"
+set "Release" "190 ms"
+set "Pump" "0 %"
+set "Compressor Mix" "100 %"
