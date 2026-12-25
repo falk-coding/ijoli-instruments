@@ -84,7 +84,8 @@ a:focus-visible{outline:3px solid #ffab4a;outline-offset:3px}
 SC="https://on.soundcloud.com/myeSOHmXooA2dLzMg9"   # SoundCloud-adressen. Tom = ingen länk visas.
 YT="https://www.youtube.com/playlist?list=PLZaMiAygUngc"   # spellistan, under spelaren
 YTC="https://www.youtube.com/@ijoliinstruments"             # kanalen, i sidfoten
-def sc(): return (f'<a href="{SC}" rel="noopener">SoundCloud</a>' if SC else "")+(f'<a href="{YTC}" rel="me noopener">YouTube</a>' if YTC else "")
+MAIL='instruments@ijoli.se'   # tas emot av Cloudflare Email Routing, skickas via Resend
+def sc(): return f'<a href="mailto:{MAIL}">{MAIL}</a>'+(f'<a href="{SC}" rel="noopener">SoundCloud</a>' if SC else "")+(f'<a href="{YTC}" rel="me noopener">YouTube</a>' if YTC else "")
 # huvudet och menyn, samma på startsidan och i manualerna (menu.css, menu.js)
 V=hashlib.sha256(b''.join(open(ROOT+f,'rb').read() for f in ('menu.css','menu.js','manuals.py'))).hexdigest()[:8]
 for f in ('menu.css','menu.js'): shutil.copy(ROOT+f,ROOT+'public/'+f)

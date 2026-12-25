@@ -29,8 +29,8 @@ En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bil
 - [x] Gör de gamla 8 privata när de nya ligger uppe. Radera dem inte förrän allt fungerar
 
 ## Hans: mejl
-- [ ] Använd `hej@ijoli.se` överallt, även när licenser skickas. En adress räcker
-- [ ] Finns det en adress på falkinstruments.com: låt den vidarebefordra till hej@ijoli.se
+- [x] `instruments@ijoli.se` till allt som rör maskinerna (tas emot av Cloudflare Email Routing, skickas från Gmail via Resend, nyckel `gmail-smtp-ijoli`). `hej@ijoli.se` är för företaget
+- [ ] `hello@falkinstruments.com`: låt den vidarebefordra ett år
 - [ ] Byt avsändarnamn och signatur till ijoli instruments
 
 ## Hans och Claude tillsammans: Cloudflare, precis före släppet

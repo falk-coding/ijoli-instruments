@@ -28,6 +28,7 @@ MAIN='''<div class="w head"><h1>Your computers</h1><p>A license is for three com
 <section><h2>Which computer is which?</h2><p>Click the ijoli logo in any machine, then LICENSE. The four characters after "This computer" are the same as in the list.</p></section>
 <section><h2>No internet in the studio?</h2><p>Paste your license in the plugin and press COPY REQUEST. Bring the text here, paste it in the box above and take the answer back.</p></section>
 <section><h2>What is stored</h2><p>A code for each computer, whether it is a Mac or Windows, and the date. About once a month a machine with internet asks if the license still applies. The code cannot be turned back into anything about you or your computer. Your name and email are in the license itself and are not stored by this page.</p></section>
+<section><h2>Need help?</h2><p>Write to <a href="mailto:instruments@ijoli.se">instruments@ijoli.se</a>. Never send your whole license to anyone else.</p></section>
 </div></div></div>'''
 def build(M):
     out=manuals.ROOT+'public/license/'; os.makedirs(out,exist_ok=True)
