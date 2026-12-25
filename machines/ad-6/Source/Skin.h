@@ -6,7 +6,7 @@
 #include "look/Hardware.h"
 
 // Skin: AD-6 som provbänk i askgrå hammarlack med svart tryck. Material, ljus och rattar kommer från look/Hardware.h
-// (gemensam för Falk Instruments-familjen); här finns färgerna, typsnitten och kopplingen till JUCE.
+// (gemensam för ijoli instruments-familjen); här finns färgerna, typsnitten och kopplingen till JUCE.
 namespace ad6::ui
 {
 namespace colours
@@ -48,7 +48,7 @@ juce::Image logoMark();
 
 // Produktnamnet (Michroma) med undertitel spärrad till samma bredd, längst upp till vänster. Returnerar bredden.
 float drawBrandHeader (juce::Graphics&, juce::Rectangle<float> area, const juce::String& product, const juce::String& subtitle);
-// Falk-monogrammet längst upp till höger (h = höjd).
+// ijoli-märket längst upp till höger (h = höjd).
 void drawLogo (juce::Graphics&, juce::Point<float> topRight, float h);
 // Det av barnen som står still ritas i bakgrunden: rattarnas skala och skugga, och ljuset runt displayerna.
 void drawStaticParts (juce::Graphics&, juce::Component& root, juce::Component& parent, const juce::Component* skip);

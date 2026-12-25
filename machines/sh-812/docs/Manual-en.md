@@ -1,6 +1,6 @@
 # SH-812 – manual
 
-**Falk Instruments · version 2.3**
+**ijoli instruments · version 2.3**
 
 SH-812 is a polyphonic analog-style synthesizer with three oscillators, subharmonics, two filter types, a step sequencer, an arpeggiator and polyrhythms. This manual takes you from installation to your own sound in ten minutes.
 
@@ -14,7 +14,7 @@ All panel labels are in English.
 
 1. Unzip `sh-812-mac.zip`.
 2. Right-click **Install.command** → **Open** (first time only, as the app is not yet notarized).
-3. Restart your DAW. SH-812 appears under *Falk Instruments*.
+3. Restart your DAW. SH-812 appears under *ijoli instruments*.
 
 **Windows (VST3)**
 
@@ -22,7 +22,7 @@ All panel labels are in English.
 2. Double-click **Install.bat** and accept the administrator prompt.
 3. Restart your DAW.
 
-**Reason:** find SH-812 in the browser under *Instruments → Plugins → Falk Instruments*. Also works in Ableton, Logic (AU), Cubase, FL Studio, Bitwig, Studio One and Reaper.
+**Reason:** find SH-812 in the browser under *Instruments → Plugins → ijoli instruments*. Also works in Ableton, Logic (AU), Cubase, FL Studio, Bitwig, Studio One and Reaper.
 
 ---
 
@@ -39,7 +39,7 @@ All panel labels are in English.
 - Drag up/down on a knob to turn it. The value is shown while dragging.
 - Hover over a control for a short explanation.
 - Drag the bottom-right corner of the window to resize it.
-- **Click the Falk logo** at the top right for the built-in guide: recipes, every knob explained and how the four Falk Instruments machines work together. **COPY FOR AI** copies your question, your settings and the guide, so you can paste it into any AI chat.
+- **Click the ijoli logo** at the top right for the built-in guide: recipes, every knob explained and how the four ijoli instruments machines work together. **COPY FOR AI** copies your question, your settings and the guide, so you can paste it into any AI chat.
 - **SEQ** and **KEYS** fold out the sequencer and keyboard. The LED on SEQ lights when the sequencer is playing while folded in.
 
 ---
@@ -203,7 +203,7 @@ Four lanes, each with:
 - **SAVE** stores all knobs and patterns. Same name = overwrite (asks first).
 - **DELETE** removes the selected user sound.
 - User sounds are at the top of the list under **User**.
-- The files (`.sh812`) live in **Documents/Falk Instruments/SH-812/Presets** – copy the folder to back up or to move between Mac and Windows.
+- The files (`.sh812`) live in **Documents/ijoli instruments/SH-812/Presets** – copy the folder to back up or to move between Mac and Windows.
 - Your DAW project remembers everything, including patterns and folded-out panels.
 
 ---
@@ -220,4 +220,4 @@ Four lanes, each with:
 
 ---
 
-*SH-812 © Falk Instruments. VST is a trademark of Steinberg Media Technologies GmbH.*
+*SH-812 © ijoli instruments. VST is a trademark of Steinberg Media Technologies GmbH.*

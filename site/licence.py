@@ -24,13 +24,13 @@ MAIN='''<div class="w head"><h1>Your computers</h1><p>A license is for three com
 <div class="w sheet"><div class="doc one"><div class="lw">
 <section><form id="f"><label for="t">Your license</label><textarea id="t" placeholder="FALK-..." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="go2" id="b">Show my computers</button></form>
 <p id="say" role="status"></p><ul id="pcs"></ul>
-<div id="out" hidden><label for="a">Answer</label><textarea id="a" readonly></textarea><button class="go2" id="c" type="button">Copy the answer</button><p>In the plugin: click the Falk logo, then LICENSE and PASTE.</p></div></section>
-<section><h2>Which computer is which?</h2><p>Click the Falk logo in any machine, then LICENSE. The four characters after "This computer" are the same as in the list.</p></section>
+<div id="out" hidden><label for="a">Answer</label><textarea id="a" readonly></textarea><button class="go2" id="c" type="button">Copy the answer</button><p>In the plugin: click the ijoli logo, then LICENSE and PASTE.</p></div></section>
+<section><h2>Which computer is which?</h2><p>Click the ijoli logo in any machine, then LICENSE. The four characters after "This computer" are the same as in the list.</p></section>
 <section><h2>No internet in the studio?</h2><p>Paste your license in the plugin and press COPY REQUEST. Bring the text here, paste it in the box above and take the answer back.</p></section>
 <section><h2>What is stored</h2><p>A code for each computer, whether it is a Mac or Windows, and the date. About once a month a machine with internet asks if the license still applies. The code cannot be turned back into anything about you or your computer. Your name and email are in the license itself and are not stored by this page.</p></section>
 </div></div></div>'''
 def build(M):
     out=manuals.ROOT+'public/license/'; os.makedirs(out,exist_ok=True)
-    h=manuals.shell('Your computers - Falk Instruments','See and remove the computers your Falk Instruments license is used on.','license/',MAIN,M,None,'../',False)
+    h=manuals.shell('Your computers - ijoli instruments','See and remove the computers your ijoli instruments license is used on.','license/',MAIN,M,None,'../',False)
     h=h.replace('</head>','<meta name="robots" content="noindex"><style>'+CSS+'</style></head>').replace('</body>','<script>'+JS+'</script></body>')
     open(out+'index.html','w').write(h)

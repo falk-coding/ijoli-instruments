@@ -10,7 +10,7 @@
 // Ungefär en gång i månaden, när en panel öppnas, frågar maskinen om licensen fortfarande gäller (keepChecked). Bara ett uttryckligt nej
 // räknas: då tas aktiveringen bort ur filen och nästa laddning är låst. Den som spelar märker inget, och utan svar händer ingenting.
 // Datorkoden är en hash av licensens id och datorns id: den säger inget om datorn och är olika för varje licens.
-// Utan internet: COPY REQUEST ger "licens.datorkod.system", sidan falkinstruments.com/licence ger svaret som klistras in med PASTE.
+// Utan internet: COPY REQUEST ger "licens.datorkod.system", sidan instruments.ijoli.se/license ger svaret som klistras in med PASTE.
 // Den hemliga nyckeln finns ALDRIG i repot (Hans har den). Licenser skapas med tools/licence.py.
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <atomic>
@@ -18,10 +18,11 @@
 #include <functional>
 #include <memory>
 #include "monocypher.h"
+#include "../brand/Brand.h"
 
 namespace falk::license
 {
-inline const char* const serverAddress = "https://falkinstruments.com";
+inline const char* const serverAddress = "https://instruments.ijoli.se";   // ver.1.0.0 och äldre frågar den gamla adressen, samma server
 inline constexpr int endYear = 2027, endMonth = 2, endDay = 28;   // sista dagen betan fungerar
 inline const char* const lastDay = "28 FEB 2027";
 inline const char* const lastDayLong = "28 February 2027";
@@ -46,7 +47,7 @@ inline juce::File file()
    #if JUCE_MAC
     dir = dir.getChildFile ("Application Support");
    #endif
-    return dir.getChildFile ("Falk Instruments").getChildFile ("Licences.txt");
+    return brand::dataFolder (dir).getChildFile ("Licences.txt");
 }
 
 // Läser licensfilen. false = den finns men går inte att läsa just nu (på Windows kan t.ex. ett antivirus hålla den en stund).
@@ -317,7 +318,7 @@ public:
         const auto text = a["activation"].toString();
         if (opens (text, mine))                          message = unlock (text);
         else if (a["message"].toString().isNotEmpty())   message = a["message"].toString().substring (0, 300);
-        else message = "No answer from falkinstruments.com. Check the internet and press ACTIVATE again. No internet on this computer? Press COPY REQUEST and paste it at falkinstruments.com/license on another one.";
+        else message = "No answer from instruments.ijoli.se. Check the internet and press ACTIVATE again. No internet on this computer? Press COPY REQUEST and paste it at instruments.ijoli.se/license on another one.";
         return true;
     }
 

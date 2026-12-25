@@ -1,7 +1,7 @@
-# SH-812 (Falk Instruments) – arbetsanteckningar för Claude
+# SH-812 (ijoli instruments) – arbetsanteckningar för Claude
 
 Polyfon analog-inspirerad synth som VST3 (Mac + Windows) och AU (Mac), byggd med JUCE 8.0.10.
-Produkt: **SH-812**, tillverkare: **Falk Instruments** (en del av produktfamiljen med mdl4, LS-40 och AD-6).
+Produkt: **SH-812**, tillverkare: **ijoli instruments** (en del av produktfamiljen med mdl4, LS-40 och AD-6).
 Allmänna regler: `CLAUDE.md` i repots rot.
 
 ## Hårda regler
@@ -15,7 +15,7 @@ Allmänna regler: `CLAUDE.md` i repots rot.
 6. **All text i produkten är på engelska** (panel, knappar, tooltips, dialoger, installationsfiler, release-texter).
    Manualen finns på engelska och svenska. Svar till Hans skrivs på svenska. Inga andras varumärken i UI/presets.
 
-## Utseende (Falk Instruments-familjen, godkänt av Hans)
+## Utseende (ijoli instruments-familjen, godkänt av Hans)
 - **Varmgrå pulverlack** med graverade off-white rubriker inuti modulerna uppe till vänster. Cutoff, Reso och Volume har silvertopp.
 - Panelens rader delas efter antal kontroller, i signalens ordning (`place` i `resized()`): VCO 1–3 + Subharmonics, Mixer + VCF, Filter Env + Amp Env + LFO, Voice + Effects + Output. Översta raden har `setKnobLimit (52)`; krymp hellre innehållet per rad än rattarna.
 - Färger och typsnitt: `Source/UiCommon.h`; ritning: `Source/PluginEditor.cpp`, `SeqPanel.*`, `PolyPanel.*`. Flyttas en ratt: `invalidateBackground()`. `SH812_LOOK=1` kör bara utseendetestet.
@@ -41,7 +41,7 @@ Delkörning: `SH812_PART=K/N` (var N:te preset, K från 0), `SH812_FIRST=153` (b
 | Röster (3 osc, unison, 2x oversampling, feedback, warmth), MIDI, LFO | `Source/dsp/SynthEngine.*` |
 | Chorus, delay, reverb | `Source/dsp/Effects.*` |
 | Stegsekvenserare/arp/Polyrytm/låtform, MIDI-export | `Source/seq/*`, GUI `Source/SeqPanel.*`, `Source/PolyPanel.*` |
-| Egna förinställningar (`.sh812` i Dokument/Falk Instruments/SH-812/Presets), sparat läge, värdinfo | `Source/PluginProcessor.*` |
+| Egna förinställningar (`.sh812` i Dokument/ijoli instruments/SH-812/Presets), sparat läge, värdinfo | `Source/PluginProcessor.*` |
 | GUI: enheter, skin, rubriker | `Source/PluginEditor.*`, `Source/UiCommon.h` |
 | Installation | `packaging/mac`, `packaging/windows` |
 | Manual en/sv | `docs/Manual-*.md` → `tools/make_manual.sh` → `docs/Manual-*.pdf` (följer med i release-zipparna). Uppdatera vid nya funktioner! |
@@ -57,7 +57,7 @@ v2.3: nytt utseende, hjälpsida om Ableton. Ljud, presets och sekvenser orörda.
 v2.2: upp till 64 steg, Meet, fyra trior (12 presets). MIDI från alla 213 äldre presets är identisk med v2.1. Släppt 2026-12-22. Nästa idé: låtformen "Drift" i alla fyra.
 v2.1: ackordföljd i sekvenseraren, LFO 2 + matris med fyra platser (enheten MOD), aftertouch, synkat delay, 60 nya presets.
 De gamla ljuden är bit-identiska med v2.0.1. Låtformen gäller bara när DAW:n rullar (provspelning utan transport är inte tyst i introt).
-v2.0: ny produkt i Falk Instruments-familjen. Nya plugin-id:n (installeras som en ny plugin), engelska texter, nytt utseende
+v2.0: ny produkt i ijoli instruments-familjen. Nya plugin-id:n (installeras som en ny plugin), engelska texter, nytt utseende
 som mdl4 (grånad plåt), produktnamn + monogram i huvudet, inga rackfästen. Ljudmotor, presets och sekvenser oförändrade.
 
 ## Senaste release

@@ -83,7 +83,7 @@ public:
     bool isBypassedByExport() const noexcept { return bypassedByExport.load(); }
 
     //==============================================================================
-    // Egna förinställningar (filer i Dokument/Falk Instruments/SH-812/Presets, filändelse .sh812)
+    // Egna förinställningar (filer i Dokument/ijoli instruments/SH-812/Presets, filändelse .sh812)
     static juce::File getUserPresetFolder();
     static void setUserPresetFolder (const juce::File& folder);   // för tester
     static juce::Array<juce::File> getUserPresetFiles();

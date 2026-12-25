@@ -21,7 +21,7 @@ struct PanelLayout
     float refW, refH;
     float knobSmall, knobLarge, toggleSize, knobMini;
     float logoX, logoY;              // produktnamn + undertitel (vänster)
-    float markX, markY;              // falk-monogrammet (höger)
+    float markX, markY;              // ijoli-märket (höger)
     float midiLedX, midiLedY;
     Rect display;                     // försänkt bärnstensdisplay i topplisten
     std::array<Section, 7> sections;

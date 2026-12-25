@@ -1,6 +1,6 @@
 # LS-40 – regler för Claude
 
-Generativt sample-landskap som VST3/AU-plugin (JUCE). Produktnamn **LS-40**, tillverkare **Falk Instruments**.
+Generativt sample-landskap som VST3/AU-plugin (JUCE). Produktnamn **LS-40**, tillverkare **ijoli instruments**.
 Byggt med mdl4 som mall. Webbversionen (den ursprungliga ljudreferensen) är borttagen 2026-12-22 på Hans begäran; den finns kvar i git-historiken: `git show dc7ddcb:docs/index.html`.
 
 Allmänna regler: `CLAUDE.md` i repots rot.
@@ -27,7 +27,7 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 7. **All text i produkten är på engelska.** Svar till Hans skrivs på svenska.
 8. **Rapportera UI-ändringar:** beskriv kort i klartext vad som ändrades, utan att dumpa kod.
 
-## Utseende (Falk Instruments-familjen, godkänt av Hans)
+## Utseende (ijoli instruments-familjen, godkänt av Hans)
 - **Krackelerad, gulnad emalj**: solblekt mitt, smuts i fickornas hörn, nött ljusare runt rattarna. Bruna vingvred. Kartan är välvt glas i mässingsring.
 - **MASTER** (hette MACRO) är en egen, påskruvad, **skitig svart plåt**: damm, fett, rinningar, kanter nötta till metall. Inga rostfläckar längs panelens kant.
 - Rubriker graverade inuti modulerna uppe till vänster.

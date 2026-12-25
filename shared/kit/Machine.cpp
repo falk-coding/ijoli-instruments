@@ -1,6 +1,7 @@
 #include "Machine.h"
 #include "host/HostTime.h"
 #include "host/SafeState.h"
+#include "brand/Brand.h"
 #include "Panel.h"
 
 namespace falk::lab
@@ -174,7 +175,7 @@ void Machine::apply (const juce::ValueTree& s, const juce::StringArray& keep)
 
 juce::File Machine::presetFolder()
 {
-    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Falk Instruments").getChildFile (product().name).getChildFile ("Presets");
+    return falk::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)).getChildFile (product().name).getChildFile ("Presets");
 }
 juce::Array<juce::File> Machine::userPresets() const
 {

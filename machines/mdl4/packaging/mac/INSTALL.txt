@@ -1,4 +1,4 @@
-mdl4 (Falk Instruments) – installing on Mac
+mdl4 (ijoli instruments) – installing on Mac
 ===========================================
 
 Needs macOS 11 or later, Apple Silicon or Intel.
@@ -6,8 +6,8 @@ Needs macOS 11 or later, Apple Silicon or Intel.
 1. Double-click "Install.command".
    macOS says it can't be opened? System Settings → Privacy & Security → "Open Anyway".
    On older macOS: right-click the file → Open → Open.
-2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → mdl4.
-   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → ijoli instruments → mdl4.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → ijoli instruments.
 
 Manual install:
 1. Copy mdl4.vst3 to ~/Library/Audio/Plug-Ins/VST3/
@@ -19,7 +19,7 @@ Manual install:
 The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
 
 How to play:
-- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
+- Click the ijoli logo at the top right for help: getting started, recipes and every knob explained.
 - Put a MIDI clip with chords (every note written out) on the track and press play.
   mdl4 generates drone, pad and pulse from exactly the notes that are held.
 - LATCH: the last chord keeps sounding after you let go.

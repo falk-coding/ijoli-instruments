@@ -1,6 +1,7 @@
 #include "PluginProcessor.h"
 #include "host/HostTime.h"
 #include "host/SafeState.h"
+#include "brand/Brand.h"
 #include "PluginEditor.h"
 
 Sh812Processor::Sh812Processor()
@@ -604,7 +605,7 @@ juce::File Sh812Processor::getUserPresetFolder()
     if (userPresetFolderOverride() != juce::File())
         return userPresetFolderOverride();
     const auto docs = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory);
-    return docs.getChildFile ("Falk Instruments").getChildFile ("SH-812").getChildFile ("Presets");
+    return falk::brand::dataFolder (docs).getChildFile ("SH-812").getChildFile ("Presets");
 }
 
 void Sh812Processor::setUserPresetFolder (const juce::File& folder)

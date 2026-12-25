@@ -17,7 +17,7 @@ async def main(src, out):
         await pg.goto("file://" + src)
         await pg.pdf(path=out, format="A4", print_background=True, display_header_footer=True,
                      header_template="<span></span>",
-                     footer_template='<div style="font-size:8px;width:100%;text-align:center;color:#888">SH-812 · Falk Instruments · <span class=pageNumber></span></div>',
+                     footer_template='<div style="font-size:8px;width:100%;text-align:center;color:#888">SH-812 · ijoli instruments · <span class=pageNumber></span></div>',
                      margin={"top": "16mm", "bottom": "18mm", "left": "16mm", "right": "16mm"})
         await b.close()
 asyncio.run(main(sys.argv[1], sys.argv[2]))

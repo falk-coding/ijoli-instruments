@@ -1,6 +1,6 @@
 #pragma once
 // Färger, material och typsnitt. Krackelerad, gulnad emalj med mörkt, graverat tryck och en skitig, svart, påskruvad Master-plåt.
-// Ljus, rattar och displayer ritas av look/Hardware.h (gemensam för Falk Instruments-familjen).
+// Ljus, rattar och displayer ritas av look/Hardware.h (gemensam för ijoli instruments-familjen).
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "look/Hardware.h"
 

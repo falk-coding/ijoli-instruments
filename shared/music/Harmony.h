@@ -1,6 +1,6 @@
 #pragma once
 
-// Ackordföljder – GEMENSAM för Falk Instruments SH-812, mdl4 och LS-40 (samma fil i alla tre repona).
+// Ackordföljder – GEMENSAM för ijoli instruments SH-812, mdl4 och LS-40 (samma fil i alla tre repona).
 // Ändra den bara i alla tre samtidigt: med samma tonart, följd, takter per ackord och låtform ska synthen, ambienten
 // och landskapet byta ackord på exakt samma takter. Nya följder läggs ALLTID sist (index sparas i projekt).
 //

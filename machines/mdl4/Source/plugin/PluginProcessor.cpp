@@ -1,6 +1,7 @@
 #include "PluginProcessor.h"
 #include "host/HostTime.h"
 #include "host/SafeState.h"
+#include "brand/Brand.h"
 #include "../ui/Editor.h"
 
 Mdl4Processor::Mdl4Processor()
@@ -183,7 +184,7 @@ void Mdl4Processor::applyParameters (const juce::ValueTree& state, const juce::S
 
 juce::File Mdl4Processor::presetFolder()
 {
-    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Falk Instruments").getChildFile ("mdl4").getChildFile ("Presets");
+    return falk::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)).getChildFile ("mdl4").getChildFile ("Presets");
 }
 
 juce::Array<juce::File> Mdl4Processor::userPresets() const

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs AD-6 (Falk Instruments) – VST3 + AU – for the current user and removes the
+# Installs AD-6 (ijoli instruments) – VST3 + AU – for the current user and removes the
 # macOS quarantine flag so your DAW can load the plugin. No admin rights needed.
 set -e
 cd "$(dirname "$0")"
@@ -27,7 +27,7 @@ echo "Done!"
 echo "  VST3: $VST3_DIR/AD-6.vst3"
 echo "  AU:   $AU_DIR/AD-6.component"
 echo ""
-echo "Restart your DAW. AD-6 is under Instruments → Falk Instruments → AD-6."
+echo "Restart your DAW. AD-6 is under Instruments → ijoli instruments → AD-6."
 echo "Logic/GarageBand use AU; others (Reason, Ableton, Cubase …) use VST3."
 echo ""
 read -n 1 -s -r -p "Press any key to close."

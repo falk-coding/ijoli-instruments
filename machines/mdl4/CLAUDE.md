@@ -1,6 +1,6 @@
 # mdl4 – regler för Claude
 
-Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **mdl4** (endast gemener), tillverkare **Falk Instruments**.
+Generativ ambient-synt som VST3/AU-plugin (JUCE). Produktnamn **mdl4** (endast gemener), tillverkare **ijoli instruments**.
 Spec: `PLUGIN-SPEC.md`. Webbversionen (den ursprungliga ljudreferensen) är borttagen 2026-12-22 på Hans begäran; den finns kvar i git-historiken: `git show c6aae32:docs/index.html`.
 
 Allmänna regler: `CLAUDE.md` i repots rot.
@@ -27,7 +27,7 @@ Annars hittar DAW:arna inte sparade projekt och automation.
 7. **All text i produkten är på engelska:** panelens etiketter, parameternamn (syns i DAW:en), presets, displayen, ACKORD-sidan (CHORDS), installationsfiler och release-texter. Svar till Hans skrivs på svenska.
 8. **Rapportera UI-ändringar:** varje gång UI:t ändras, beskriv kort i klartext vad som ändrades (vad som flyttats, lagts till, bytt utseende) – utan att dumpa kod.
 
-## Utseende (Falk Instruments-familjen, godkänt av Hans)
+## Utseende (ijoli instruments-familjen, godkänt av Hans)
 - **Svartbrun skrynkellack**, vingvred, silverrattar på Cutoff/Resonance. **Macro är en egen, påskruvad, borstad brungrå plåt – ren** (Hans: "känns lappad", ska vara kvar).
 - Rubriker graverade inuti modulerna uppe till vänster.
 

@@ -1,4 +1,4 @@
-KL-27 (Falk Instruments) – installing on Mac
+KL-27 (ijoli instruments) – installing on Mac
 ============================================
 
 Needs macOS 11 or later, Apple Silicon or Intel.
@@ -6,8 +6,8 @@ Needs macOS 11 or later, Apple Silicon or Intel.
 1. Double-click "Install.command".
    macOS says it can't be opened? System Settings → Privacy & Security → "Open Anyway".
    On older macOS: right-click the file → Open → Open.
-2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → KL-27.
-   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → ijoli instruments → KL-27.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → ijoli instruments.
 
 Manual install:
 1. Copy KL-27.vst3 to ~/Library/Audio/Plug-Ins/VST3/
@@ -19,7 +19,7 @@ Manual install:
 The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
 
 How to play:
-- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
+- Click the ijoli logo at the top right for help: getting started, recipes and every knob explained.
 - Hold a note or a chord. With HANDS on, two hands play it in patterns of different lengths. Turn HANDS off to play it yourself.
 - MATERIAL and DECAY on the steel plate change the sound the most.
 - Drag DRAG MIDI TO DAW to a MIDI track to get the pattern as a clip.

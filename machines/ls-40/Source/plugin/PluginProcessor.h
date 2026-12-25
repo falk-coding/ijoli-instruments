@@ -44,7 +44,7 @@ public:
     const ls40::Engine& getEngine() const noexcept { return engine; }
     ls40::SampleSlots& getSamples() noexcept { return samples; }
 
-    // Egna presets (.ls40 i Dokument/Falk Instruments/LS-40/Presets), inklusive inlästa ljud. Anropas från UI-tråden.
+    // Egna presets (.ls40 i Dokument/ijoli instruments/LS-40/Presets), inklusive inlästa ljud. Anropas från UI-tråden.
     static constexpr const char* presetExtension = ".ls40";
     static juce::File presetFolder();
     juce::Array<juce::File> userPresets() const;

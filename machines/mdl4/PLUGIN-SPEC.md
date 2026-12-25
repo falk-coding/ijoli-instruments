@@ -4,7 +4,7 @@ Beslut från designdiskussion 2026-12-19. Webbversionen (borttagen 2026-12-22, f
 
 ## Format och bygge
 - Instrument-plugin, VST3 + AU, JUCE + CMake. Samma upplägg som `falk-coding/Bakelit` (mall, tester, pluginval, GitHub Actions, Releases med `Install.command`/`Install.bat`).
-- Produktnamn `mdl4` (endast gemener), tillverkare `Falk Instruments`.
+- Produktnamn `mdl4` (endast gemener), tillverkare `ijoli instruments`.
 - Tillverkarkod `Falk`. Pluginkod `Mdl4`. **Får aldrig ändras.**
 - Osignerat på Mac, som Bakelit.
 

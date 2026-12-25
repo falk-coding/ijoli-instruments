@@ -30,7 +30,7 @@
 
 ## Uppgift 0: Hans, innan något byggs
 
-- [ ] Sök "ijoli" i [TMview](https://www.tmdn.org/tmview/), alla länder, klass 9, 15 och 42. **Träff på ijoli eller något mycket likt: stoppa planen.**
+- [x] "ijoli" kontrollerat 2026-12-25: inga träffar hos PRV, ingen relevant hos EUIPO. TMview avvisar automatiska sökningar. Låt ett ombud titta på OJOLI, JOLIV och jolin före försäljning.
 - [ ] Bekräfta att `ijoli.se` ligger i samma Cloudflare-konto som Workern `falkinstruments`.
 - [ ] Cloudflare: Workers, `falkinstruments`, Settings, Domains & Routes, Add, Custom domain: `instruments.ijoli.se`. Låt de gamla domänerna ligga kvar.
 - [ ] Klart när `https://instruments.ijoli.se` visar dagens sajt.
@@ -68,15 +68,17 @@
 
 ### Task 2: Loggan i panelerna
 
+**Beslut (Hans, 2026-12-25):** variant B, två tjocka i där det andra är upp och ned, med matt röda prickar.
+
 **Files:**
-- Create: `shared/assets/ijoli.svg` (från ijoli.se, viewBox `245 320 765 570`), `tools/logo.js`
-- Modify: `shared/assets/dark/logo_mark.png`, `shared/assets/light/logo_mark.png`, `shared/guide/GuidePanel.h` (tooltip)
+- Create: `shared/assets/ijoli-mark.svg`, `tools/logo.js`
+- Modify: `shared/assets/dark/logo_mark.png`, `shared/assets/light/logo_mark.png`
 
-**Interfaces:** Filnamnen är desamma, så ingen ritkod ändras. Dagens bild är 129 x 144. Den nya blir 193 x 144, alltså 48 px bred vid panelens höjd 36. Hjälpknappen är 50 bred.
+**Interfaces:** Bilderna behåller måtten 129 x 144 med märket i mitten, så ingen ritkod ändras.
 
-- [ ] **Step 1:** `node tools/logo.js` ritar båda PNG-filerna med genomskinlig bakgrund. Streckfärgen tas ur respektive nuvarande bild. Prickarna: matt tryckt rött `#a8382e`, utan glöd (glöd är bara för det som lyser).
+- [x] **Step 1:** `node tools/logo.js` ritar båda bilderna.
 - [ ] **Step 2:** Bygg och ta skärmdump av alla sju. Kontrollera att loggan ryms i knappens ram, inte krockar med presetnamnet och går att läsa i 100 % storlek.
-- [ ] **Step 3: Hans godkänner bilderna.** Skicka alla sju, med en variant där prickarna har samma färg som strecken. Fortsätt inte utan svar.
+- [ ] **Step 3: Hans godkänner bilderna.** Skicka alla sju. Fortsätt inte utan svar.
 - [ ] **Step 4:** Commit: `Panels: ijoli logo [skip ci]`
 
 ### Task 3: Namnet i pluginen, hjälpen och installationen

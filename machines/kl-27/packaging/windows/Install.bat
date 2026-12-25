@@ -1,5 +1,5 @@
 @echo off
-rem Installs KL-27.vst3 (Falk Instruments) into the standard Windows VST3 folder.
+rem Installs KL-27.vst3 (ijoli instruments) into the standard Windows VST3 folder.
 rem Needs administrator rights (the folder is under Program Files).
 
 fltmc >nul 2>&1
@@ -49,6 +49,6 @@ echo.
 echo Done! KL-27 is installed in:
 echo   %DST%
 echo.
-echo Restart your DAW (Ableton Live, Reason ...). KL-27 is under Falk Instruments among the VST3 instruments.
+echo Restart your DAW (Ableton Live, Reason ...). KL-27 is under ijoli instruments among the VST3 instruments.
 echo.
 pause

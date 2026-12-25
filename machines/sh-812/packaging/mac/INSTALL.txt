@@ -1,4 +1,4 @@
-SH-812 (Falk Instruments) – installing on Mac
+SH-812 (ijoli instruments) – installing on Mac
 ===========================================
 
 Needs macOS 11 or later, Apple Silicon or Intel.
@@ -6,8 +6,8 @@ Needs macOS 11 or later, Apple Silicon or Intel.
 1. Double-click "Install.command".
    macOS says it can't be opened? System Settings → Privacy & Security → "Open Anyway".
    On older macOS: right-click the file → Open → Open.
-2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → SH-812.
-   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → Falk Instruments.
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → ijoli instruments → SH-812.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Instruments → ijoli instruments.
 
 Manual install:
 1. Copy SH-812.vst3 to ~/Library/Audio/Plug-Ins/VST3/
@@ -19,11 +19,12 @@ Manual install:
 The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
 
 How to play:
-- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
+- Click the ijoli logo at the top right for help: getting started, recipes and every knob explained.
 - Double-click a knob = back to its default value.
 - The mod wheel adds vibrato; pitch bend follows "Bend" in VOICE.
 - Mode: Poly (8 voices), Mono (retriggers every note), Legato (glides without retrigger - best for leads).
 - Step sequencer: fold out with SEQ, choose Mode Seq or Arp, hold a key and press play in your DAW.
   Drag the "DRAG MIDI TO DAW" box to a MIDI track to get the pattern as a clip - the sequencer then switches off.
-- User presets: press SAVE. The files are stored in Documents/Falk Instruments/SH-812/Presets.
+- User presets: press SAVE. The files are stored in Documents/ijoli instruments/SH-812/Presets
+  (or Documents/Falk Instruments if you used an earlier version).
 - The full manual (English and Swedish) is included as PDF files.

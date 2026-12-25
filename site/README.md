@@ -1,4 +1,4 @@
-# falkinstruments.com
+# instruments.ijoli.se
 Cloudflare publishes the folder `public/` when something in `site/` is pushed to main (settings in `wrangler.jsonc`).
 Do not write [skip ci] in the commit message when the site should be updated. The plugin builds ignore `site/` anyway.
 

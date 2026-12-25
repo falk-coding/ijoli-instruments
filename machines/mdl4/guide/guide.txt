@@ -24,7 +24,7 @@ tags: tips tricks default reset save habits tips knep
 - Double-click a knob to reset it. The display at the top shows the name and value while you turn.
 - Click the preset name to browse, save and delete your own sounds.
 - Play fewer notes. Two or three notes far apart often sound bigger than five close together.
-- Turn a knob, then click the Falk logo at the top right, and this guide explains that knob.
+- Turn a knob, then click the ijoli logo at the top right, and this guide explains that knob.
 
 = HOW DO I ...
 # Make it darker or calmer

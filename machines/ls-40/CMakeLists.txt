@@ -47,7 +47,7 @@ endif()
 
 juce_add_plugin(ls40
     # Tillverkar- och pluginkoden (Falk/Ls40) och BUNDLE_ID får ALDRIG ändras – DAW:ar känner igen pluginet på dem.
-    COMPANY_NAME "Falk Instruments"
+    COMPANY_NAME "ijoli instruments"
     BUNDLE_ID "com.falkinstruments.ls40"
     PLUGIN_MANUFACTURER_CODE Falk
     PLUGIN_CODE Ls40

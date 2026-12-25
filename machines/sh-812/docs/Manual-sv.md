@@ -1,6 +1,6 @@
 # SH-812 – manual
 
-**Falk Instruments · version 2.3**
+**ijoli instruments · version 2.3**
 
 SH-812 är en polyfon analog-inspirerad synt med tre oscillatorer, undertoner, två filtertyper, stegsekvenserare, arpeggiator och polyrytm. Den här manualen tar dig från installation till eget ljud på tio minuter.
 
@@ -12,7 +12,7 @@ SH-812 är en polyfon analog-inspirerad synt med tre oscillatorer, undertoner, t
 
 1. Packa upp `sh-812-mac.zip`.
 2. Högerklicka på **Install.command** → **Öppna** (första gången, eftersom programmet inte är notariserat än).
-3. Starta om din DAW. SH-812 finns under *Falk Instruments*.
+3. Starta om din DAW. SH-812 finns under *ijoli instruments*.
 
 **Windows (VST3)**
 
@@ -20,7 +20,7 @@ SH-812 är en polyfon analog-inspirerad synt med tre oscillatorer, undertoner, t
 2. Dubbelklicka på **Install.bat** och godkänn administratörsfrågan.
 3. Starta om din DAW.
 
-**Reason:** SH-812 finns i webbläsaren under *Instruments → Plugins → Falk Instruments*. Fungerar även i Ableton, Logic (AU), Cubase, FL Studio, Bitwig, Studio One och Reaper.
+**Reason:** SH-812 finns i webbläsaren under *Instruments → Plugins → ijoli instruments*. Fungerar även i Ableton, Logic (AU), Cubase, FL Studio, Bitwig, Studio One och Reaper.
 
 ---
 
@@ -37,7 +37,7 @@ SH-812 är en polyfon analog-inspirerad synt med tre oscillatorer, undertoner, t
 - Dra uppåt/nedåt på en ratt för att vrida. Värdet visas medan du drar.
 - Hovra över en kontroll för en kort förklaring.
 - Dra i fönstrets nedre högra hörn för att göra det större eller mindre.
-- **Klicka på Falk-loggan** längst upp till höger för den inbyggda guiden (på engelska, men sökningen förstår många svenska ord): recept, alla rattar förklarade och hur de fyra Falk Instruments-maskinerna används ihop. **COPY FOR AI** kopierar din fråga, dina inställningar och guiden, så att du kan klistra in allt i valfri AI-chatt.
+- **Klicka på ijoli-loggan** längst upp till höger för den inbyggda guiden (på engelska, men sökningen förstår många svenska ord): recept, alla rattar förklarade och hur de fyra ijoli instruments-maskinerna används ihop. **COPY FOR AI** kopierar din fråga, dina inställningar och guiden, så att du kan klistra in allt i valfri AI-chatt.
 - **SEQ** och **KEYS** fäller ut sekvenseraren och klaviaturen. Lampan på SEQ lyser när sekvenseraren spelar fast den är infälld.
 
 ---
@@ -201,7 +201,7 @@ Fyra spår, var och en med:
 - **SAVE** sparar alla rattar och mönster. Samma namn = skriv över (frågar först).
 - **DELETE** tar bort valt eget ljud.
 - Egna ljud ligger överst i listan under **User**.
-- Filerna (`.sh812`) finns i **Dokument/Falk Instruments/SH-812/Presets** – kopiera mappen för säkerhetskopia eller för att flytta mellan Mac och Windows.
+- Filerna (`.sh812`) finns i **Dokument/ijoli instruments/SH-812/Presets** – kopiera mappen för säkerhetskopia eller för att flytta mellan Mac och Windows.
 - DAW-projektet minns allt, även mönster och utfällda paneler.
 
 ---
@@ -218,4 +218,4 @@ Fyra spår, var och en med:
 
 ---
 
-*SH-812 © Falk Instruments. VST är ett varumärke som tillhör Steinberg Media Technologies GmbH.*
+*SH-812 © ijoli instruments. VST är ett varumärke som tillhör Steinberg Media Technologies GmbH.*

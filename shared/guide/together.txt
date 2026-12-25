@@ -77,7 +77,7 @@ Classic and Hypnotic have 32-bar breaks. Short has 16. The last 8 bars are alway
 
 # Use the machines in Ableton Live
 tags: ableton live daw setup install rescan find outputs automation configure drag installera hittar inte spår utgångar
-Find them: Browser, **Plug-Ins**, VST3, Falk Instruments. Missing? Open Settings, Plug-Ins, turn on the VST3 system folders, hold Alt/Option and click **Rescan**.
+Find them: Browser, **Plug-Ins**, VST3, ijoli instruments. Missing? Open Settings, Plug-Ins, turn on the VST3 system folders, hold Alt/Option and click **Rescan**.
 - **Drag a whole song:** drop it on the empty area below your tracks in the Arrangement. Every part gets its own MIDI track. If you drop it on an existing track, the other parts land on the tracks below, on the wrong machines.
 - **Separate outputs:** make an audio track, choose the machine's track in **Audio From**, choose the output in the menu below, and set Monitor to In.
 - **Automate a knob:** open the device in Live, click **Configure** and move the knob on the panel. It then shows up in Live.
@@ -96,9 +96,9 @@ tags: beta license licence end date expired unlock key paste slutdatum licens ny
 This is a free beta. It works until 28 February 2027, and the date is printed under the name on the panel.
 - After that date your projects open as usual with every setting in place. The machines are silent, and FX-1 lets the sound through untouched.
 - A machine that is already open is never stopped in the middle of a song. The date is only checked when the plugin loads.
-- **To unlock:** copy your license, click the Falk logo, then **LICENSE** and **PASTE LICENSE**. One license can open several machines, and you only paste it once per computer.
+- **To unlock:** copy your license, click the ijoli logo, then **LICENSE** and **PASTE LICENSE**. One license can open several machines, and you only paste it once per computer.
 - **Three computers:** a license is for three computers. Each one is activated once, over the internet. After that the machines work offline.
 - **Once a month:** if there is internet, the machines ask if the license still applies on this computer. Without internet nothing happens, and a machine that is playing is never stopped.
-- **New computer?** Go to falkinstruments.com/license, paste your license and remove the old one. You can do that three times a year. The machines on the old one lock within about a month.
-- **No internet in the studio?** Press **COPY REQUEST**, paste it at falkinstruments.com/license on another computer or phone, and paste the answer back with **PASTE**.
-- When you activate, and at the monthly check, your license, a code for this computer and the words Mac or Windows are sent to falkinstruments.com. The server keeps the code, Mac or Windows and the date, not your name or email. Nothing else is ever sent.
+- **New computer?** Go to instruments.ijoli.se/license, paste your license and remove the old one. You can do that three times a year. The machines on the old one lock within about a month.
+- **No internet in the studio?** Press **COPY REQUEST**, paste it at instruments.ijoli.se/license on another computer or phone, and paste the answer back with **PASTE**.
+- When you activate, and at the monthly check, your license, a code for this computer and the words Mac or Windows are sent to instruments.ijoli.se. The server keeps the code, Mac or Windows and the date, not your name or email. Nothing else is ever sent.

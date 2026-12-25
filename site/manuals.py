@@ -42,8 +42,8 @@ GROUP={'START HERE':'Start here','HOW DO I ...':'How do I ...','WHEN SOMETHING I
 TOG=topics(ROOT+'../shared/guide/together.txt')
 BETA=[t for t in TOG if t[1]=='Beta and license']; assert BETA
 INSTALL='''<section class="t" id="install"><h3>Install</h3>
-<p><b>Mac.</b> macOS 11 or later, Apple silicon or Intel. VST3 and AU.</p><ol><li>Unzip the file and double-click <b>Install.command</b>.</li><li>If macOS stops it, open System Settings, Privacy &amp; Security, and choose Open Anyway.</li><li>Restart your DAW and look under Falk Instruments.</li></ol>
-<p><b>Windows.</b> 64-bit Windows. VST3.</p><ol><li>Unzip everything and double-click <b>Install.bat</b>.</li><li>If Windows protects your PC, click More info and Run anyway. Then accept the administrator prompt.</li><li>Restart your DAW and look under Falk Instruments.</li></ol></section>'''
+<p><b>Mac.</b> macOS 11 or later, Apple silicon or Intel. VST3 and AU.</p><ol><li>Unzip the file and double-click <b>Install.command</b>.</li><li>If macOS stops it, open System Settings, Privacy &amp; Security, and choose Open Anyway.</li><li>Restart your DAW and look under ijoli instruments.</li></ol>
+<p><b>Windows.</b> 64-bit Windows. VST3.</p><ol><li>Unzip everything and double-click <b>Install.bat</b>.</li><li>If Windows protects your PC, click More info and Run anyway. Then accept the administrator prompt.</li><li>Restart your DAW and look under ijoli instruments.</li></ol></section>'''
 CSS='''@font-face{font-family:Mich;src:url(../f/Michroma-Regular.ttf);font-display:swap}
 @font-face{font-family:Heros;src:url(../f/texgyreheros-regular.otf);font-display:swap}
 @font-face{font-family:HerosCn;src:url(../f/texgyreheroscn-bold.otf);font-display:swap}
@@ -90,18 +90,18 @@ V=hashlib.sha256(b''.join(open(ROOT+f,'rb').read() for f in ('menu.css','menu.js
 for f in ('menu.css','menu.js'): shutil.copy(ROOT+f,ROOT+'public/'+f)
 def head(M,up,man):
     nav=''.join(f'<a href="{up}#{m["id"]}" data-m="{m["id"]}" style="--i:{m["ink"]}">{m["n"]}<span>{m["kind"]}</span></a>' for m in M)+f'<a href="{up}manuals/"{" aria-current=page" if man else ""}>Manuals<span>To read here or as PDF</span></a>'
-    return f'<header class="top0"><div class="in"><a class="b" href="{up or "#start"}"><img src="{up}i/logo.png" alt="">Falk Instruments</a><button class="mb" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Machines">{nav}</nav></div></header>'
+    return f'<header class="top0"><div class="in"><a class="b" href="{up or "#start"}"><img src="{up}i/logo.png" alt="">ijoli instruments</a><button class="mb" type="button" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Machines">{nav}</nav></div></header>'
 def shell(title,desc,path,main,M,cur,up,man=True):
     skin=cur if any(m['id']==cur for m in M) else 'mdl4'
-    return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="https://falkinstruments.com/{path}"><link rel="icon" type="image/png" sizes="512x512" href="{up}i/icon-lit.png"><link rel="apple-touch-icon" href="{up}i/icon-lit.png"><meta name="theme-color" content="#121413"><link rel="stylesheet" href="{up}menu.css?v={V}"><link rel="stylesheet" href="{up}manuals/manual.css?v={V}"></head><body data-m="{skin}">
+    return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="https://instruments.ijoli.se/{path}"><link rel="icon" type="image/png" sizes="512x512" href="{up}i/icon-lit.png"><link rel="apple-touch-icon" href="{up}i/icon-lit.png"><meta name="theme-color" content="#121413"><link rel="stylesheet" href="{up}menu.css?v={V}"><link rel="stylesheet" href="{up}manuals/manual.css?v={V}"></head><body data-m="{skin}">
 {head(M,up,man)}
-<main>{main}</main><footer><div class="w"><span>Falk Instruments</span><a href="{up}manuals/">Manuals</a>{sc()}<span>VST3 for Mac and Windows, AU for Mac</span></div></footer><script src="{up}menu.js?v={V}"></script></body></html>'''
+<main>{main}</main><footer><div class="w"><span>ijoli instruments</span><a href="{up}manuals/">Manuals</a>{sc()}<span>VST3 for Mac and Windows, AU for Mac</span></div></footer><script src="{up}menu.js?v={V}"></script></body></html>'''
 def page(name,line,img,ver,groups,M,cur,pdf,bg,ink):
     toc=''.join(f'<div><b>{e(g)}</b>'+''.join(f'<a href="#{i}">{e(nice(t))}</a>' for i,t,_ in ts)+'</div>' for g,ts in groups)
     txt=''.join(f'<h2>{e(g)}</h2>'+''.join(h for _,_,h in ts) for g,ts in groups)
     ids=[i for _,ts in groups for i,_,_ in ts]; assert len(ids)==len(set(ids)),ids
     pic=f'<img src="../../i/{img}.webp" alt="The {name} panel">' if img else ''
-    return shell(f'{name} manual - Falk Instruments',f'Manual for {name}. {line}',f'manuals/{cur}/',f'<div class="top" style="--c:{bg};--i:{ink}"><div class="w"><div><h1>{name}</h1><p>{e(line)}</p><div class="two"><a class="go" href="../{pdf}">Download as PDF</a>'+(f'<a class="lk" href="../../#{cur}">See and hear the {name}</a>' if img else '')+f'</div></div>{pic}</div></div><div class="w sheet"><div class="doc"><nav class="toc" aria-label="Contents">{toc}</nav><div class="txt">{txt}</div></div></div>',M,cur,'../../')
+    return shell(f'{name} manual - ijoli instruments',f'Manual for {name}. {line}',f'manuals/{cur}/',f'<div class="top" style="--c:{bg};--i:{ink}"><div class="w"><div><h1>{name}</h1><p>{e(line)}</p><div class="two"><a class="go" href="../{pdf}">Download as PDF</a>'+(f'<a class="lk" href="../../#{cur}">See and hear the {name}</a>' if img else '')+f'</div></div>{pic}</div></div><div class="w sheet"><div class="doc"><nav class="toc" aria-label="Contents">{toc}</nav><div class="txt">{txt}</div></div></div>',M,cur,'../../')
 def sect(ts): return [(slug(t),t,f'<section class="t" id="{slug(t)}"><h3>{e(nice(t))}</h3>{body(b)}</section>') for _,t,b in ts]
 def build(M):
     out=ROOT+'public/manuals/'; keep={f:open(out+f,'rb').read() for f in os.listdir(out) if f.endswith('.pdf')} if os.path.isdir(out) else {}
@@ -123,6 +123,6 @@ def build(M):
     tg=sect([t for t in TOG if t[1]!='Beta and license'])
     write('together',page('Playing together','How to build a track with AD-6, SH-812, MDL4 and LS-40.',None,None,[('Playing together',tg)],M,'together','Playing-together.pdf','#121413','#eceae2'))
     row=lambda n,href,line,pdf,bg,ink,pics:f'<div class="it" data-m="{href}" style="--c:{bg};--i:{ink}"><div class="x"><a class="n" href="{href}/">{n}</a><p>{e(line)}</p><div class="two"><a class="go" href="{href}/" aria-label="Read the {n} manual">Read</a><a class="lk" href="{pdf}" aria-label="{n} manual as PDF">PDF</a></div></div><a class="v" href="{href}/" tabindex="-1" aria-hidden="true">'+''.join(f'<img src="../i/{p}.webp" alt="">' for p in pics)+'</a></div>'
-    idx='<div class="w head"><h1>Manuals</h1><p>One for each machine, and one about using them together. The same help is built into every plugin: click the Falk logo at the top right of the panel.</p></div><div class="w list">'+''.join(row(m['n'],m['id'],m['line'],m['n']+'-manual.pdf',m['bg'],m['ink'],[m['id']]) for m in M)+row('Together','together','Same chords, same song form and one boss in the bass.','Playing-together.pdf','#121413','#eceae2',['sh-812','ad-6'])+'</div>'
-    open(out+'index.html','w').write(shell('Manuals - Falk Instruments','Manuals for the Falk Instruments plugins, to read here or as PDF.','manuals/',idx,M,None,'../'))
+    idx='<div class="w head"><h1>Manuals</h1><p>One for each machine, and one about using them together. The same help is built into every plugin: click the ijoli logo at the top right of the panel.</p></div><div class="w list">'+''.join(row(m['n'],m['id'],m['line'],m['n']+'-manual.pdf',m['bg'],m['ink'],[m['id']]) for m in M)+row('Together','together','Same chords, same song form and one boss in the bass.','Playing-together.pdf','#121413','#eceae2',['sh-812','ad-6'])+'</div>'
+    open(out+'index.html','w').write(shell('Manuals - ijoli instruments','Manuals for the ijoli instruments plugins, to read here or as PDF.','manuals/',idx,M,None,'../'))
     return lk

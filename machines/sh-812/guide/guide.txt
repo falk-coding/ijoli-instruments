@@ -25,7 +25,7 @@ tags: tips tricks save default habits tips knep spara
 - Double-click a knob to reset it.
 - Start from a preset close to what you want. Building from zero takes much longer.
 - Change one section at a time: first VCF, then AMP ENV, then the rest.
-- Turn a knob, then click the Falk logo at the top right, and this guide explains that knob.
+- Turn a knob, then click the ijoli logo at the top right, and this guide explains that knob.
 
 = HOW DO I ...
 # Make a bass

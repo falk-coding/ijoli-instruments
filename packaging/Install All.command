@@ -1,10 +1,10 @@
 #!/bin/bash
-# Installs every Falk Instruments plugin in the Plugins folder (VST3 + AU) for the current user. No admin rights needed.
+# Installs every ijoli instruments plugin in the Plugins folder (VST3 + AU) for the current user. No admin rights needed.
 cd "$(dirname "$0")" || exit 1
 VST3="${HOME:?}/Library/Audio/Plug-Ins/VST3"
 AU="${HOME:?}/Library/Audio/Plug-Ins/Components"
 mkdir -p "$VST3" "$AU"
-echo "Falk Instruments - installing"
+echo "ijoli instruments - installing"
 echo ""
 failed=0
 # Copy first, then swap: if something goes wrong the version you already have stays.
@@ -25,7 +25,7 @@ killall -9 AudioComponentRegistrar 2>/dev/null
 echo ""
 if [ $failed = 0 ]; then
     echo "Done! Restart your DAW."
-    echo "Ableton Live: Browser > Plug-Ins > VST3 > Falk Instruments."
+    echo "Ableton Live: Browser > Plug-Ins > VST3 > ijoli instruments."
     echo "Missing? Settings > Plug-Ins, hold Option and click Rescan."
 else
     echo "Something went wrong, see above. Check that the disk is not full, close your DAW and try again."

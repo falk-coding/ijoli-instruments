@@ -178,7 +178,7 @@ public:
     ad6::ui::SeqPanel& getSeqPanel() noexcept { return seqPanel; }
     void showSamplePages (bool sample) { for (auto& s : strips) s->showSamplePage (sample); }
 
-    static constexpr int earW = 0, innerW = 1120, baseWidth = innerW + 2 * earW;   // inga rackfästen (Falk Instruments-panel)
+    static constexpr int earW = 0, innerW = 1120, baseWidth = innerW + 2 * earW;   // inga rackfästen (ijoli instruments-panel)
     static constexpr int voicesH = 452, seqH = 378, unitGap = 6;
     static constexpr int baseHeight = voicesH + unitGap + seqH;
 
@@ -195,7 +195,7 @@ private:
     std::vector<std::unique_ptr<ad6::ui::Control>> globals, rumbleControls;
     juce::Rectangle<int> rumbleArea;
     ad6::ui::SeqPanel seqPanel;
-    std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med Falk-loggan
+    std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med ijoli-loggan
     std::unique_ptr<falk::guide::LogoButton> logoButton;
     void buildGuide();
     falk::look::BackgroundCache background;

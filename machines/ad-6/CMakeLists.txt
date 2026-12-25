@@ -34,9 +34,9 @@ if(APPLE)
 endif()
 
 juce_add_plugin(AD6
-    # Falk Instruments AD-6. Tillverkar- och pluginkoden (Falk/Ad6k) och BUNDLE_ID får ALDRIG ändras
+    # ijoli instruments AD-6. Tillverkar- och pluginkoden (Falk/Ad6k) och BUNDLE_ID får ALDRIG ändras
     # efter release – DAW:ar känner igen pluginet på dem.
-    COMPANY_NAME "Falk Instruments"
+    COMPANY_NAME "ijoli instruments"
     BUNDLE_ID "com.falkinstruments.ad6"
     PLUGIN_MANUFACTURER_CODE Falk
     PLUGIN_CODE Ad6k
@@ -63,7 +63,7 @@ set(AD6_SOURCES
 
 target_sources(AD6 PRIVATE ${AD6_SOURCES})
 
-# Inbäddade typsnitt (TeX Gyre Heros/GUST, Michroma/OFL, DejaVu – licenser i fonts/) och Falk-monogrammet.
+# Inbäddade typsnitt (TeX Gyre Heros/GUST, Michroma/OFL, DejaVu – licenser i fonts/) och ijoli-märket.
 juce_add_binary_data(Ad6Assets
     NAMESPACE Ad6Assets
     SOURCES

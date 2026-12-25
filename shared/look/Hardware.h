@@ -1,6 +1,6 @@
 #pragma once
 
-// Falk Instruments: gemensam grund för utseendet (material, ljus, rattar, bakgrundscache och klocka).
+// ijoli instruments: gemensam grund för utseendet (material, ljus, rattar, bakgrundscache och klocka).
 // IDENTISK i alla syntar som använder den – ändra alltid alla kopior samtidigt. Inget här känner till en viss synt:
 // färger och material kommer från Material, layouten från respektive editor.
 //

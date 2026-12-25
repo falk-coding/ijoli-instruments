@@ -91,7 +91,7 @@ export const licenceBox = Base => class LicenceBox extends Base {
     const s = await this.read();
     if (s.blocked) return no(BLOCKED);
     if (!s.computers.some(c => c.code === code)) {
-      if (s.computers.length >= MAX) return no(`This license is already used on ${MAX} computers. Remove one at falkinstruments.com/license, then press ACTIVATE.`);
+      if (s.computers.length >= MAX) return no(`This license is already used on ${MAX} computers. Remove one at instruments.ijoli.se/license, then press ACTIVATE.`);
       s.computers.push({ code, system, since: Date.now() });
       s.gone = s.gone.filter(c => c !== code);
       await this.write(s);

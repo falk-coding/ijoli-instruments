@@ -1,6 +1,6 @@
 # mdl4
 
-A generative ambient and drone synthesizer by **Falk Instruments**. Every sound is synthesized in real time – no samples, no AI.
+A generative ambient and drone synthesizer by **ijoli instruments**. Every sound is synthesized in real time – no samples, no AI.
 
 
 ## Plugin (VST3/AU)
@@ -14,8 +14,8 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 - **Your own sounds:** load or drag an audio file into **FIELD SAMPLE** (a looped field recording under the music) or **PULSE SAMPLE** (replaces the FM bells; pitched to the chord notes, TUNE if it isn't recorded at C). The audio is saved inside your project.
 - **FILTER:** resonant low-pass (CUTOFF, RESONANCE) on all layers before the reverb and echo.
 - **64 factory presets** in ten categories, from the preset display or the DAW's program list.
-- **Your own presets:** click the preset name to browse, save, load and delete. Files (.mdl4) live in Documents/Falk Instruments/mdl4/Presets and include your loaded samples.
-- **Built-in guide:** click the Falk logo at the top right. Get started, recipes, every knob explained, and how AD-6, SH-812, mdl4 and LS-40 work together. Works offline. **COPY FOR AI** copies your question, your settings and the guide, ready to paste into any AI chat.
+- **Your own presets:** click the preset name to browse, save, load and delete. Files (.mdl4) live in Documents/ijoli instruments/mdl4/Presets and include your loaded samples.
+- **Built-in guide:** click the ijoli logo at the top right. Get started, recipes, every knob explained, and how AD-6, SH-812, mdl4 and LS-40 work together. Works offline. **COPY FOR AI** copies your question, your settings and the guide, ready to paste into any AI chat.
 - **Seed:** the same seed gives the same result when bouncing and playing back.
 
 ## Layers

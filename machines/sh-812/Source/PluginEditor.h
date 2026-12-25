@@ -17,7 +17,7 @@ public:
     void resized() override;
 
     // Synthenheten + (utfällbara) sekvenser- och klaviaturenheter, var och en en egen plåt med skruvar i hörnen.
-    static constexpr int earW = 0;                          // inga rackfästen (Falk Instruments-panel)
+    static constexpr int earW = 0;                          // inga rackfästen (ijoli instruments-panel)
     static constexpr int innerW = 1120;                     // panelens bredd mellan fästena
     static constexpr int baseWidth = innerW + 2 * earW;
     static constexpr int synthH = 542, modH = 118, seqH = 376, keysH = 74, unitGap = 6;
@@ -86,7 +86,7 @@ private:
     juce::MidiKeyboardComponent keyboard;
     sh812::ui::SeqPanel seqPanel;
 
-    std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med Falk-loggan
+    std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med ijoli-loggan
     std::unique_ptr<falk::guide::LogoButton> logoButton;
     void buildGuide();
     falk::look::BackgroundCache background;

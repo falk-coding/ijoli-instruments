@@ -1,5 +1,5 @@
 #pragma once
-// Hjälpsidan (öppnas med Falk-loggan uppe till höger) – GEMENSAM för AD-6, SH-812, mdl4 och LS-40. Filen är identisk i alla fyra repona: ändra alla samtidigt.
+// Hjälpsidan (öppnas med ijoli-loggan uppe till höger) – GEMENSAM för AD-6, SH-812, mdl4 och LS-40. Filen är identisk i alla fyra repona: ändra alla samtidigt.
 //
 // Helt offline: texterna byggs in från guide/guide.txt (maskinen), guide/together.txt (alla fyra ihop, identisk i alla repon)
 // och guide/controls.txt (en rad per ratt). COPY FOR AI lägger frågan, inställningarna och guiden i urklipp –
@@ -106,7 +106,7 @@ public:
              "Only use controls and functions that are described in the guide below. If the plugin cannot do it, say so.\n\n"
           << "MY QUESTION: " << (question.trim().isNotEmpty() ? question.trim()
                                  : juce::String ("Look at my current settings. Give me three concrete things to try to get more out of this sound.")) << "\n\n"
-          << "PLUGIN: " << setup.product << " ver." << setup.version << " by Falk Instruments\n";
+          << "PLUGIN: " << setup.product << " ver." << setup.version << " by ijoli instruments\n";
         if (setup.presetName) s << "SELECTED SOUND: " << setup.presetName() << " (may have been edited)\n";
         s << "\n===== CURRENT SETTINGS =====\n";
         for (auto* p : proc.getParameters())
@@ -396,7 +396,7 @@ private:
             request.onClick = [this]
             {
                 juce::SystemClipboard::copyTextToClipboard (owner.gate->request());
-                message = "Copied. Paste it at falkinstruments.com/license on a computer or phone with internet. Copy the answer back here and press PASTE.";
+                message = "Copied. Paste it at instruments.ijoli.se/license on a computer or phone with internet. Copy the answer back here and press PASTE.";
                 repaint();
             };
             for (auto* k : { &paste, &activate, &request }) addChildComponent (*k);
@@ -436,7 +436,7 @@ private:
             g.drawText (gate.isLicensed() ? "LICENSED" : gate.isWaiting() ? "ONE STEP LEFT" : gate.betaEnded() ? "THE BETA HAS ENDED" : "FREE BETA", r.removeFromTop (30), juce::Justification::centredLeft, false);
             r.removeFromTop (6);
             juce::String s;
-            if (gate.isLicensed())      s = "Licensed to " + gate.owner() + ". Thank you!\n\nThis computer: " + gate.shortCode() + ". See and change your computers at falkinstruments.com/license.";
+            if (gate.isLicensed())      s = "Licensed to " + gate.owner() + ". Thank you!\n\nThis computer: " + gate.shortCode() + ". See and change your computers at instruments.ijoli.se/license.";
             else if (gate.isWaiting())  s = "License for " + gate.owner() + ".\n\nThis computer (" + gate.shortCode() + ") has to be activated once, over the internet. After that it works offline. A license is for three computers.";
             else
             {
@@ -447,7 +447,7 @@ private:
             g.setFont (st.body (16.0f));
             g.drawFittedText (s, r.removeFromTop (116), juce::Justification::topLeft, 6, 1.0f);
             g.setFont (st.label (14.0f));
-            g.drawFittedText (message.isNotEmpty() ? message : juce::String (gate.isLicensed() ? "" : "Licenses: falkinstruments.com"),
+            g.drawFittedText (message.isNotEmpty() ? message : juce::String (gate.isLicensed() ? "" : "Licenses: instruments.ijoli.se"),
                               24, paste.isVisible() ? paste.getBottom() + 10 : 160, r.getWidth(), 54, juce::Justification::topLeft, 3, 1.0f);
         }
         void mouseDown (const juce::MouseEvent&) override {}
@@ -605,7 +605,7 @@ private:
         if (knobShown)
         {
             if (turned == nullptr)
-                current.body = "Turn any knob on the panel, then click the Falk logo. This page explains it and shows its value.";
+                current.body = "Turn any knob on the panel, then click the ijoli logo. This page explains it and shows its value.";
             else
             {
                 current.title = turned->getName (64);
@@ -672,7 +672,7 @@ private:
 };
 
 //==============================================================================
-// Falk-loggan uppe till höger ÄR hjälpknappen i alla fyra. Loggan ritas av panelen; den här ligger ovanpå,
+// ijoli-loggan uppe till höger ÄR hjälpknappen i alla fyra. Loggan ritas av panelen; den här ligger ovanpå,
 // trycker HELP under den och ritar en tunn ram när man pekar på den eller guiden är öppen.
 class LogoButton : public juce::Component, public juce::SettableTooltipClient
 {

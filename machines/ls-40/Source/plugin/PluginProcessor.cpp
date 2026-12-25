@@ -1,6 +1,7 @@
 #include "PluginProcessor.h"
 #include "host/HostTime.h"
 #include "host/SafeState.h"
+#include "brand/Brand.h"
 #include "../ui/Editor.h"
 
 Ls40Processor::Ls40Processor()
@@ -183,7 +184,7 @@ void Ls40Processor::applyParameters (const juce::ValueTree& state, const juce::S
 
 juce::File Ls40Processor::presetFolder()
 {
-    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Falk Instruments").getChildFile ("LS-40").getChildFile ("Presets");
+    return falk::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)).getChildFile ("LS-40").getChildFile ("Presets");
 }
 
 juce::Array<juce::File> Ls40Processor::userPresets() const

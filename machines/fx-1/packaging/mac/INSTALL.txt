@@ -1,4 +1,4 @@
-FX-1 (Falk Instruments) – installing on Mac
+FX-1 (ijoli instruments) – installing on Mac
 ===========================================
 
 Needs macOS 11 or later, Apple Silicon or Intel.
@@ -6,8 +6,8 @@ Needs macOS 11 or later, Apple Silicon or Intel.
 1. Double-click "Install.command".
    macOS says it can't be opened? System Settings → Privacy & Security → "Open Anyway".
    On older macOS: right-click the file → Open → Open.
-2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → Falk Instruments → FX-1.
-   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Effects → Falk Instruments.
+2. Restart your DAW. In Ableton Live: Browser → Plug-Ins → VST3 → ijoli instruments → FX-1.
+   (Missing? Settings → Plug-Ins, hold Option and click Rescan.) In Reason: Effects → ijoli instruments.
 
 Manual install:
 1. Copy FX-1.vst3 to ~/Library/Audio/Plug-Ins/VST3/
@@ -19,6 +19,6 @@ Manual install:
 The plugin isn't signed with a paid Apple developer account, which is why step 2 is needed.
 
 How to play:
-- Click the Falk logo at the top right for help: getting started, recipes and every knob explained.
+- Click the ijoli logo at the top right for help: getting started, recipes and every knob explained.
 - FX-1 is an effect: put it on a track, a group or the master.
 - Press ON in a box to use it. With everything off the sound passes through untouched.

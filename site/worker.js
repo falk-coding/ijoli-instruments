@@ -1,11 +1,15 @@
 import { DurableObject } from "cloudflare:workers";
+import { moved } from "./redirect.js";
 import { licenceApi, licenceBox } from "./licence-server.js";
 export class LicenceBox extends licenceBox(DurableObject) {}
 
 // /api/licence/* is the licence server. The rest answers byte ranges for the sound files: Cloudflare's static files ignore them, and Safari needs them to play and to jump in the sound.
 export default {
   async fetch(request, env) {
+    const elsewhere = moved(request);
+    if (elsewhere) return elsewhere;
     if (new URL(request.url).pathname.startsWith("/api/")) return licenceApi(request, env);
+    if (!new URL(request.url).pathname.startsWith("/audio/")) return env.ASSETS.fetch(request);
     const range = request.headers.get("range");
     const clean = new Request(request.url, { method: "GET" });
     const res = await env.ASSETS.fetch(clean);

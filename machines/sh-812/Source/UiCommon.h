@@ -6,7 +6,7 @@
 #include "look/Hardware.h"
 
 // Skin: SH-812 i varmgrå pulverlack med off-white, graverat tryck och svarta cylindrar i aluminiumkrage.
-// Material, ljus och rattar kommer från look/Hardware.h (gemensam för Falk Instruments-familjen);
+// Material, ljus och rattar kommer från look/Hardware.h (gemensam för ijoli instruments-familjen);
 // här finns färgerna, typsnitten och kopplingen till JUCE.
 namespace sh812::ui
 {
@@ -51,7 +51,7 @@ juce::Image logoMark();
 void drawModule (juce::Graphics&, juce::Rectangle<float> r, const juce::String& title, float depth = 0.07f, float lit = 0.14f);
 // Produktnamnet (Michroma) med undertitel spärrad till samma bredd, längst upp till vänster. Returnerar bredden.
 float drawBrandHeader (juce::Graphics&, juce::Rectangle<float> area, const juce::String& product, const juce::String& subtitle);
-// Falk-monogrammet längst upp till höger (h = höjd).
+// ijoli-märket längst upp till höger (h = höjd).
 void drawLogo (juce::Graphics&, juce::Point<float> topRight, float h);
 // Det av barnen som står still ritas i bakgrunden: rattarnas skala och skugga, ljuset runt displayerna och modulernas fickor.
 void drawStaticParts (juce::Graphics&, juce::Component& root, juce::Component& parent, const juce::Component* skip);

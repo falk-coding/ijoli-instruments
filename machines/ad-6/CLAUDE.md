@@ -1,7 +1,7 @@
-# AD-6 (Falk Instruments) – arbetsanteckningar för Claude
+# AD-6 (ijoli instruments) – arbetsanteckningar för Claude
 
 Analog-inspirerad trummaskin för mörk techno som VST3 (Mac + Windows) och AU (Mac), byggd med JUCE 8.0.10.
-Produkt: **AD-6**, tillverkare: **Falk Instruments** (produktfamilj med mdl4, LS-40 och SH-812 – skin, byggflöde och
+Produkt: **AD-6**, tillverkare: **ijoli instruments** (produktfamilj med mdl4, LS-40 och SH-812 – skin, byggflöde och
 sekvenserarprinciper delas med SH-812). Allmänna regler: `CLAUDE.md` i repots rot.
 
 ## Hårda regler
@@ -18,7 +18,7 @@ sekvenserarprinciper delas med SH-812). Allmänna regler: `CLAUDE.md` i repots r
    och varje ljud ska kunna gå till **egen utgång**. Sedan v1.3 även ett enda klipp med alla ljud (stora rutan), att släppa på AD-6-spåret.
 8. MIDI First (`midiFirst`, v1.3): sekvensern vilar när spåret har ett klipp. På i nya projekt, av i projekt utan parametern. Följer inte med kit.
 
-## Utseende (Falk Instruments-familjen, godkänt av Hans)
+## Utseende (ijoli instruments-familjen, godkänt av Hans)
 - Askgrå hammarlack med svart tryck.
 - Färger, typsnitt och JUCE-koppling: `Source/Skin.*`.
 - Allt som står still ritas en gång i bakgrunden (`paintBackground`, `paintStatic`, `drawStaticParts`). Flyttas eller byts en ratt:
@@ -55,7 +55,7 @@ skärmdumpar (`ad-6.png`, `-kit`, `-cond`, `-lock`, `-sample`). Delkörning para
 - Ordningen i `seq::Cond` och `seq::Lock` sparas i projekt – nya sist. Allt räknas ur positionen i låten (uppspelning = export).
 - Kedjan läser alltid A:s frö; Reroll sätter samma frö på alla fyra.
 - Lås kan inte skrivas i MIDI-filer. `locksForMidi` hämtar dem ur mönstret när sekvensern är av för ljudet och DAW:en spelar noten.
-- Egna kit: `.ad6kit` i Dokument/Falk Instruments/AD-6/Kits. Out och Seq följer inte med.
+- Egna kit: `.ad6kit` i Dokument/ijoli instruments/AD-6/Kits. Out och Seq följer inte med.
 
 ## Status (2026-12, v1.5.0)
 v1.3: ett klipp med alla ljud, MIDI First, Section map av som standard. Ljudet orört.

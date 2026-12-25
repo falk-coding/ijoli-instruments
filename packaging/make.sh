@@ -12,7 +12,7 @@ for s in "$@"; do
     versions="${versions:+$versions, }$n ver.$v"
 done
 for os in mac windows; do
-    top="Falk Instruments - $os"; w="$out/work-$os"; mkdir -p "$w/$top/Plugins"
+    top="ijoli instruments - $os"; w="$out/work-$os"; mkdir -p "$w/$top/Plugins"
     for s in "$@"; do
         mkdir "$w/$s"; unzip -q "$in/$s-$os.zip" -d "$w/$s"
         find "$w/$s" -name __MACOSX -prune -o \( -name '*.vst3' -o -name '*.component' \) -type d -print -prune | while read -r p; do cp -R "$p" "$w/$top/Plugins/"; done

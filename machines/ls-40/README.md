@@ -1,6 +1,6 @@
 # LS-40
 
-A generative sample landscape by **Falk Instruments**. Four layers of slowly stretched sound placed at different distances in one shared space – far away, a little mysterious, everything living together.
+A generative sample landscape by **ijoli instruments**. Four layers of slowly stretched sound placed at different distances in one shared space – far away, a little mysterious, everything living together.
 
 
 ## Plugin (VST3/AU)
@@ -17,8 +17,8 @@ Download the latest version under **Releases**. Installation: see `INSTALL.txt` 
 - **CHORDS page:** pick key and mode, then drag chords or progressions to your sequencer as MIDI clips – every note written out. Nine progressions, or double-click chords to build your own.
 - **SONG:** pick a song form (Classic, Long break, Hypnotic, Short), a length (your DAW locators or a fixed number of bars) and drag the whole song as one MIDI file with separate tracks: Chords and Bass. **SECTION MAP** adds a track with one note per part, a map of the song. The same form in AD-6 and SH-812 puts breaks and drops on the same bars. With a form selected the sound follows the song while your DAW plays: a thin intro, atmosphere that grows in the breaks, and an outro that fades.
 - **59 factory presets** in ten categories, from the preset display or the DAW's program list. Same seed = same result when bouncing.
-- **Built-in guide:** click the Falk logo at the top right. Get started, recipes, every knob explained, and how AD-6, SH-812, mdl4 and LS-40 work together. Works offline. **COPY FOR AI** copies your question, your settings and the guide, ready to paste into any AI chat.
-- **Your own presets:** click the preset name to browse, save, load and delete. Files (.ls40) live in Documents/Falk Instruments/LS-40/Presets and include your loaded samples.
+- **Built-in guide:** click the ijoli logo at the top right. Get started, recipes, every knob explained, and how AD-6, SH-812, mdl4 and LS-40 work together. Works offline. **COPY FOR AI** copies your question, your settings and the guide, ready to paste into any AI chat.
+- **Your own presets:** click the preset name to browse, save, load and delete. Files (.ls40) live in Documents/ijoli instruments/LS-40/Presets and include your loaded samples.
 
 All built-in sounds are synthesized in code – no borrowed recordings.
 

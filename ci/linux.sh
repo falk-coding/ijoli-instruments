@@ -1,6 +1,7 @@
 #!/bin/bash
 # Bygger och testar en maskin på Linux: ci/linux.sh <maskin> [extra cmake-flaggor, t.ex. -DJUCE_DIR=...]
 source "$(dirname "$0")/lib.sh" "$1"; shift
+ci/check-name.sh
 cmake -S "machines/$m" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release "$@"
 cmake --build "$build" --parallel
 out="$PWD/out/$m"; mkdir -p "$out"

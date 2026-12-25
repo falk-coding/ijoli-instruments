@@ -535,7 +535,7 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
     keyboard.setWantsKeyboardFocus (false);
     content.addAndMakeVisible (keyboard);
     content.addAndMakeVisible (seqPanel);
-    brandHotspot.setTooltip (juce::String::fromUTF8 ("Falk Instruments  \xc2\xb7  SH-812 ver.") + SH812_VERSION);
+    brandHotspot.setTooltip (juce::String::fromUTF8 ("ijoli instruments  \xc2\xb7  SH-812 ver.") + SH812_VERSION);
     content.addAndMakeVisible (brandHotspot);
     buildGuide();
     // Panelerna skapades före setLookAndFeel: låt alla barn (t.ex. sifferrutor) byggas om med vårt skin.
@@ -569,7 +569,7 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
     if (processor.licence.locked()) { logoButton->onClick(); guide->showLicence (true); }
 }
 
-// Hjälpsidan bakom Falk-loggan.
+// Hjälpsidan bakom ijoli-loggan.
 void Sh812Editor::buildGuide()
 {
     using namespace sh812::ui;
@@ -682,7 +682,7 @@ void Sh812Editor::paintBackground (juce::Graphics& g, float pixelScale)
     if (showSeq)  { y += unitGap; drawUnit (y, seqH);  y += seqH; }
     if (showKeys) { y += unitGap; drawUnit (y, keysH); y += keysH; }
 
-    // Produktnamn uppe till vänster, Falk-monogrammet uppe till höger. Versionen svagt nere i hörnet.
+    // Produktnamn uppe till vänster, ijoli-märket uppe till höger. Versionen svagt nere i hörnet.
     drawBrandHeader (g, juce::Rectangle<float> ((float) earW + 28.0f, 16.0f, 400.0f, 44.0f), "SH-812", processor.licence.tagline ("POLYPHONIC SYNTHESIZER"));
     drawLogo (g, { (float) (earW + innerW) - 28.0f, 14.0f }, 36.0f);
     g.setFont (panelFont (9.0f, false));
@@ -714,7 +714,7 @@ void Sh812Editor::resized()
     guide->setBounds (earW + 12, 66, innerW - 24, currentBaseHeight() - 78);
     auto header = r.removeFromTop (50);
     header.removeFromLeft (190);
-    header.removeFromRight (58);   // plats för Falk-monogrammet
+    header.removeFromRight (58);   // plats för ijoli-märket
     nextButton.setBounds (header.removeFromRight (34).reduced (0, 8));
     header.removeFromRight (4);
     presetBox.setBounds (header.removeFromRight (206).reduced (0, 8));

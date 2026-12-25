@@ -1454,7 +1454,7 @@ Ad6Editor::Ad6Editor (Ad6Processor& p) : AudioProcessorEditor (&p), processor (p
         content.addAndMakeVisible (*c);
     }
     content.addAndMakeVisible (seqPanel);
-    brandHotspot.setTooltip (juce::String::fromUTF8 ("Falk Instruments  \xc2\xb7  AD-6 ver.") + AD6_VERSION);
+    brandHotspot.setTooltip (juce::String::fromUTF8 ("ijoli instruments  \xc2\xb7  AD-6 ver.") + AD6_VERSION);
     content.addAndMakeVisible (brandHotspot);
     buildGuide();
     addAndMakeVisible (content);
@@ -1472,7 +1472,7 @@ Ad6Editor::Ad6Editor (Ad6Processor& p) : AudioProcessorEditor (&p), processor (p
     if (processor.licence.locked()) { logoButton->onClick(); guide->showLicence (true); }
 }
 
-// Hjälpsidan bakom Falk-loggan.
+// Hjälpsidan bakom ijoli-loggan.
 void Ad6Editor::buildGuide()
 {
     using namespace ad6::ui;
@@ -1551,7 +1551,7 @@ void Ad6Editor::paintBackground (juce::Graphics& g, float pixelScale)
     unit (0, voicesH);
     unit (voicesH + unitGap, seqH);
 
-    // Produktnamn uppe till vänster, Falk-monogrammet uppe till höger. Versionen svagt nere i hörnet.
+    // Produktnamn uppe till vänster, ijoli-märket uppe till höger. Versionen svagt nere i hörnet.
     drawBrandHeader (g, juce::Rectangle<float> ((float) earW + 28.0f, 16.0f, 400.0f, 44.0f), "AD-6", processor.licence.tagline ("ANALOG DRUM MACHINE"));
     drawLogo (g, { (float) (earW + innerW) - 28.0f, 14.0f }, 36.0f);
     g.setFont (panelFont (9.0f, false));
@@ -1589,7 +1589,7 @@ void Ad6Editor::resized()
     auto top = juce::Rectangle<int> (earW, 0, innerW, voicesH).reduced (12, 6);
     auto header = top.removeFromTop (56);
     header.removeFromLeft (300);
-    header.removeFromRight (58);   // plats för Falk-monogrammet
+    header.removeFromRight (58);   // plats för ijoli-märket
     for (auto it = globals.rbegin(); it != globals.rend(); ++it)
         (*it)->setBounds (header.removeFromRight (70));
     header.removeFromRight (24);

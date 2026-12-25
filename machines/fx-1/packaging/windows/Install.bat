@@ -1,5 +1,5 @@
 @echo off
-rem Installs FX-1.vst3 (Falk Instruments) into the standard Windows VST3 folder.
+rem Installs FX-1.vst3 (ijoli instruments) into the standard Windows VST3 folder.
 rem Needs administrator rights (the folder is under Program Files).
 
 fltmc >nul 2>&1
@@ -49,6 +49,6 @@ echo.
 echo Done! FX-1 is installed in:
 echo   %DST%
 echo.
-echo Restart your DAW (Ableton Live, Reason ...). FX-1 is under Falk Instruments among the VST3 effects.
+echo Restart your DAW (Ableton Live, Reason ...). FX-1 is under ijoli instruments among the VST3 effects.
 echo.
 pause

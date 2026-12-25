@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs LS-40 (Falk Instruments) – VST3 + AU – for the current user and removes the
+# Installs LS-40 (ijoli instruments) – VST3 + AU – for the current user and removes the
 # macOS quarantine flag so your DAW can load the plugin. No admin rights needed.
 set -e
 cd "$(dirname "$0")"
@@ -27,7 +27,7 @@ echo "Done!"
 echo "  VST3: $VST3_DIR/LS-40.vst3"
 echo "  AU:   $AU_DIR/LS-40.component"
 echo ""
-echo "Restart your DAW. LS-40 is under Instruments → Falk Instruments → LS-40."
+echo "Restart your DAW. LS-40 is under Instruments → ijoli instruments → LS-40."
 echo "Logic/GarageBand use AU; others (Reason, Ableton, Cubase …) use VST3."
 echo ""
 read -n 1 -s -r -p "Press any key to close."

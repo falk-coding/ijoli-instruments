@@ -1,6 +1,6 @@
 # SH-812
 
-A polyphonic analog-style synthesizer by **Falk Instruments** – three oscillators with subharmonics, two filter types, a step sequencer, an arpeggiator and polyrhythms. VST3 (Mac and Windows) and AU (Mac), built with [JUCE](https://juce.com).
+A polyphonic analog-style synthesizer by **ijoli instruments** – three oscillators with subharmonics, two filter types, a step sequencer, an arpeggiator and polyrhythms. VST3 (Mac and Windows) and AU (Mac), built with [JUCE](https://juce.com).
 
 ## Download and install
 Get the latest version under **Releases**.
@@ -8,7 +8,7 @@ Get the latest version under **Releases**.
 - **Mac:** `sh-812-mac.zip` → unzip → double-click `Install.command` (first time: right-click → Open).
 - **Windows:** `sh-812-windows.zip` → unzip → double-click `Install.bat` (accept the administrator prompt).
 
-Restart your DAW. SH-812 is under **Instruments → Falk Instruments**.
+Restart your DAW. SH-812 is under **Instruments → ijoli instruments**.
 The full manual (English and Swedish) is included as PDF in both zip files and in `docs/`.
 
 ## Features
@@ -23,8 +23,8 @@ The full manual (English and Swedish) is included as PDF in both zip files and i
 - Chord progressions in the sequencer: hold one key, get a four-chord song (same rules as mdl4 and LS-40)
 - Chorus, stereo delay and reverb
 - **225 factory presets** in Bass, Lead, Keys, Pad, Brass, Pluck, FX, Sequence, Polyrhythm, Subharmonic, Song, Progression, Motion, Expression, Techno, Ambient and Trio – level calibrated
-- **Built-in guide:** click the Falk logo at the top right. Get started, recipes, every knob explained, and how AD-6, SH-812, mdl4 and LS-40 work together. Works offline. **COPY FOR AI** copies your question, your settings and the guide, ready to paste into any AI chat.
-- **User presets:** SAVE / DELETE, stored as `.sh812` files in `Documents/Falk Instruments/SH-812/Presets`
+- **Built-in guide:** click the ijoli logo at the top right. Get started, recipes, every knob explained, and how AD-6, SH-812, mdl4 and LS-40 work together. Works offline. **COPY FOR AI** copies your question, your settings and the guide, ready to paste into any AI chat.
+- **User presets:** SAVE / DELETE, stored as `.sh812` files in `Documents/ijoli instruments/SH-812/Presets`
 
 ## Step sequencer and arpeggiator
 - Fold out with **SEQ**. **Seq** plays the steps relative to the key you hold; **Arp** plays the chord you hold (Up, Down, Up/Down, Random, As Played, 1–4 octaves). **Latch** keeps it playing.

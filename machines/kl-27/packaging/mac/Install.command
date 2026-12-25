@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs KL-27 (Falk Instruments) – VST3 + AU – for the current user and removes the
+# Installs KL-27 (ijoli instruments) – VST3 + AU – for the current user and removes the
 # macOS quarantine flag so your DAW can load the plugin. No admin rights needed.
 set -e
 cd "$(dirname "$0")"
@@ -27,7 +27,7 @@ echo "Done!"
 echo "  VST3: $VST3_DIR/KL-27.vst3"
 echo "  AU:   $AU_DIR/KL-27.component"
 echo ""
-echo "Restart your DAW. KL-27 is under Instruments → Falk Instruments → KL-27."
+echo "Restart your DAW. KL-27 is under Instruments → ijoli instruments → KL-27."
 echo "Logic/GarageBand use AU; others (Reason, Ableton, Cubase …) use VST3."
 echo ""
 read -n 1 -s -r -p "Press any key to close."

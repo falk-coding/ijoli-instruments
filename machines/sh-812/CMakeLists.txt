@@ -37,9 +37,9 @@ if(APPLE)
 endif()
 
 juce_add_plugin(SH812
-    # Falk Instruments SH-812. Tillverkar- och pluginkoden (Falk/S812) och BUNDLE_ID får ALDRIG ändras
+    # ijoli instruments SH-812. Tillverkar- och pluginkoden (Falk/S812) och BUNDLE_ID får ALDRIG ändras
     # efter release – DAW:ar känner igen pluginet på dem.
-    COMPANY_NAME "Falk Instruments"
+    COMPANY_NAME "ijoli instruments"
     BUNDLE_ID "com.falkinstruments.sh812"
     PLUGIN_MANUFACTURER_CODE Falk
     PLUGIN_CODE S812

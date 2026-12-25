@@ -44,7 +44,7 @@ public:
     const mdl4::Engine& getEngine() const noexcept { return engine; }
     mdl4::SampleSlots& getSamples() noexcept { return samples; }
 
-    // Egna presets (.mdl4 i Dokument/Falk Instruments/mdl4/Presets), inklusive inlästa ljud. Anropas från UI-tråden.
+    // Egna presets (.mdl4 i Dokument/ijoli instruments/mdl4/Presets), inklusive inlästa ljud. Anropas från UI-tråden.
     static constexpr const char* presetExtension = ".mdl4";
     static juce::File presetFolder();
     juce::Array<juce::File> userPresets() const;

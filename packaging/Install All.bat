@@ -1,5 +1,5 @@
 @echo off
-rem Installs every Falk Instruments plugin in the Plugins folder (VST3) into the standard Windows VST3 folder.
+rem Installs every ijoli instruments plugin in the Plugins folder (VST3) into the standard Windows VST3 folder.
 rem Needs administrator rights (the folder is under Program Files).
 setlocal
 
@@ -20,7 +20,7 @@ set "DIR=%CommonProgramFiles%\VST3"
 set "FAILED="
 if not exist "%DIR%" mkdir "%DIR%"
 
-echo Falk Instruments - installing
+echo ijoli instruments - installing
 echo.
 if not exist "%~dp0Plugins\*.vst3" (
     echo   No plugins found. Unzip the whole archive first.
@@ -32,7 +32,7 @@ if defined FAILED (
     echo Something went wrong, see above. Close your DAW and try again.
 ) else (
     echo Done! The plugins are in %DIR%
-    echo Restart your DAW. They are under Falk Instruments among your VST3 plugins.
+    echo Restart your DAW. They are under ijoli instruments among your VST3 plugins.
 )
 echo.
 pause

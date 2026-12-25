@@ -1,5 +1,5 @@
 #pragma once
-// Bilder från assets/ (inbyggda via BinaryData). I dag bara logo_mark.png (falk-monogrammet); allt annat ritas i kod.
+// Bilder från assets/ (inbyggda via BinaryData). I dag bara logo_mark.png (ijoli-märket); allt annat ritas i kod.
 #include <juce_gui_basics/juce_gui_basics.h>
 
 namespace mdl4::ui::assets

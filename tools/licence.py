@@ -12,7 +12,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
 KNOWN = {"all", "ad-6", "sh-812", "mdl4", "ls-40", "kl-27", "vo-84", "fx-1"}
-SERVER = os.environ.get("FALK_LICENCE_SERVER", "https://falkinstruments.com")
+SERVER = os.environ.get("FALK_LICENCE_SERVER", "https://instruments.ijoli.se")
 
 def seal(key, prefix, text):
     b = text.encode()

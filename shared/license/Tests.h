@@ -1,4 +1,5 @@
 #pragma once
+#include "../brand/BrandTests.h"
 // Gemensam kontroll av slutdatum och licens. Tomt svar = allt stämmer. Nycklarna här gäller bara i testerna.
 #include "guide/GuidePanel.h"
 #include <iostream>
@@ -24,6 +25,7 @@ juce::StringArray verifyBeta (const juce::String& product)
     testing().device = "studio";
     testing().post = testing().check = [] (juce::String) { return juce::String(); };   // inget test får prata med den riktiga servern
     const auto day = [] (int month, int d, int h, int m) { testing().now = juce::Time (2027, month - 1, d, h, m).toMilliseconds(); };
+    bad.addArray (brand::verify());
     const auto expect = [&bad] (bool ok, const char* what) { if (! ok) bad.add (what); };
 
     const auto make = [] { auto p = std::make_unique<Processor>(); p->setNonRealtime (true); p->setRateAndBufferSizeDetails (48000.0, 512); p->prepareToPlay (48000.0, 512); return p; };

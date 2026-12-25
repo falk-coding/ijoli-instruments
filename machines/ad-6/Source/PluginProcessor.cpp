@@ -1,6 +1,7 @@
 #include "PluginProcessor.h"
 #include "host/HostTime.h"
 #include "host/SafeState.h"
+#include "brand/Brand.h"
 #include "PluginEditor.h"
 
 using namespace ad6;
@@ -504,8 +505,8 @@ juce::File Ad6Processor::getUserKitFolder()
 {
     if (userKitFolderOverride() != juce::File())
         return userKitFolderOverride();
-    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
-               .getChildFile ("Falk Instruments").getChildFile ("AD-6").getChildFile ("Kits");
+    return falk::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory))
+               .getChildFile ("AD-6").getChildFile ("Kits");
 }
 
 void Ad6Processor::setUserKitFolder (const juce::File& folder) { userKitFolderOverride() = folder; }

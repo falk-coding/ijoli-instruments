@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs FX-1 (Falk Instruments) – VST3 + AU – for the current user and removes the
+# Installs FX-1 (ijoli instruments) – VST3 + AU – for the current user and removes the
 # macOS quarantine flag so your DAW can load the plugin. No admin rights needed.
 set -e
 cd "$(dirname "$0")"
@@ -27,7 +27,7 @@ echo "Done!"
 echo "  VST3: $VST3_DIR/FX-1.vst3"
 echo "  AU:   $AU_DIR/FX-1.component"
 echo ""
-echo "Restart your DAW. FX-1 is in the browser under Plug-Ins → Falk Instruments. Put it after an instrument or on an audio track."
+echo "Restart your DAW. FX-1 is in the browser under Plug-Ins → ijoli instruments. Put it after an instrument or on an audio track."
 echo "Logic/GarageBand use AU; others (Reason, Ableton, Cubase …) use VST3."
 echo ""
 read -n 1 -s -r -p "Press any key to close."

@@ -24,7 +24,7 @@ tags: tips tricks save default tooltips habits tips knep spara
 - Hover over a control for a short explanation.
 - Start with only kick and hat. Add one sound at a time, and stop earlier than you think.
 - Save your own kit with **Save kit...** at the bottom of the kit list.
-- Turn a knob, then click the Falk logo at the top right, and this guide explains that knob.
+- Turn a knob, then click the ijoli logo at the top right, and this guide explains that knob.
 
 = HOW DO I ...
 # Make a heavy, dark kick

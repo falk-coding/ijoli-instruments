@@ -47,7 +47,7 @@ endif()
 
 juce_add_plugin(mdl4
     # Tillverkar- och pluginkoden (Falk/Mdl4) och BUNDLE_ID får ALDRIG ändras – DAW:ar känner igen pluginet på dem.
-    COMPANY_NAME "Falk Instruments"
+    COMPANY_NAME "ijoli instruments"
     BUNDLE_ID "com.falkinstruments.mdl4"
     PLUGIN_MANUFACTURER_CODE Falk
     PLUGIN_CODE Mdl4
