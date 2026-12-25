@@ -15,6 +15,7 @@ Repot skapades 2026-12-23 ur ad-6, sh-812, mdl4 och ls-40 (historiken är med, g
 
 ## Namnet (Hans, 2026-12-25)
 - Vi heter **ijoli instruments**, alltid gemener, på **instruments.ijoli.se**. Hette Falk Instruments till och med 1.0.0 (upptaget varumärke i klass 9).
+  Skriv det alltid med gemener. Syncopate på sajten och i filmerna ritar det som versaler, och det är okej (Hans, 2026-12-25). Filmerna följer sajtens typsnitt (`site/brand/video.py`), panelerna har kvar Michroma.
 - **INGET får kopplas till det gamla namnet, varken i kod, koder, licenser, sajt eller texter (Hans krav).** Från ver.1.1.0: tillverkarkod `Ijol`, BUNDLE_ID `se.ijoli.instruments.*`, namnrymd `ijoli::`. `ci/check-name.sh` stoppar allt annat.
   Enda undantaget är GitHub-kontots namn i länkar. Projekt gjorda med äldre versioner hittar därför inte maskinerna. Det är medvetet.
 - Egna ljud ligger i `ijoli instruments` i Dokument (`shared/brand/Brand.h`). Den gamla mappen används aldrig (Hans, 2026-12-25).
