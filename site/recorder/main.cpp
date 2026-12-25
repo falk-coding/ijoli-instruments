@@ -1,6 +1,19 @@
 // Spelar in ljudexempel från våra egna plugins. demo <manus> <ut.wav>
 #include <JuceHeader.h>
 #include <iostream>
+bool grabOpen(int,int,const char*); bool grabFrame(); void grabClose(); void grabQuiet();
+// FILM_PROP=uiShowKeys=1 sätter en egenskap i pluginens sparade läge, FILM_SCALE=1.5 förstorar panelen.
+// FILM=<ut.mkv> FILM_TRACK=<nr, master räknas efter spåren> FILM_FROM/FILM_TO=<sekunder>: filmar den maskinens panel medan den spelar, 30 rutor/s.
+static void prop(juce::AudioPluginInstance&p,const juce::String&name,const juce::String&value){ juce::MemoryBlock mb; p.getStateInformation(mb); auto st=juce::AudioProcessor::getXmlFromBinary(mb.getData(),(int)mb.getSize()); auto*ic=st?st->getChildByName("IComponent"):nullptr; if(!ic) return;
+  juce::MemoryBlock pb; pb.fromBase64Encoding(ic->getAllSubText()); auto x=juce::AudioProcessor::getXmlFromBinary(pb.getData(),(int)pb.getSize()); if(!x) return; const size_t used=juce::jmin(pb.getSize(),(size_t)juce::ByteOrder::littleEndianInt((const char*)pb.getData()+4)+9);
+  x->setAttribute(name,value); juce::MemoryBlock nb,o; juce::AudioProcessor::copyXmlToBinary(*x,nb); nb.append((const char*)pb.getData()+used,pb.getSize()-used); ic->deleteAllTextElements(); ic->addTextElement(nb.toBase64Encoding()); juce::AudioProcessor::copyXmlToBinary(*st,o); p.setStateInformation(o.getData(),(int)o.getSize()); }
+struct Film { int track=-1; double from=0,to=0; juce::String file; std::unique_ptr<juce::AudioProcessorEditor> ed; juce::Component win; int n=0;
+  Film(){ auto v=[](const char*k){ return juce::SystemStats::getEnvironmentVariable(k,{}); }; file=v("FILM"); if(file.isNotEmpty()){ track=v("FILM_TRACK").getIntValue(); from=v("FILM_FROM").getDoubleValue(); to=v("FILM_TO").getDoubleValue(); } }
+  void at(int k,juce::AudioPluginInstance&p,double sec){ if(k!=track||sec<from||n<0) return; auto*mm=juce::MessageManager::getInstance();
+    if(!ed){ grabQuiet(); const auto pr=juce::SystemStats::getEnvironmentVariable("FILM_PROP",{}); if(pr.isNotEmpty()) prop(p,pr.upToFirstOccurrenceOf("=",false,false),pr.fromFirstOccurrenceOf("=",false,false)); ed.reset(p.createEditorIfNeeded()); if(!ed){ std::cerr<<"SAKNAS panel\n"; exit(5);} win.setOpaque(true); win.setSize(ed->getWidth(),ed->getHeight()); win.addAndMakeVisible(*ed); win.addToDesktop(0); win.setTopLeftPosition(0,0); win.setVisible(true); mm->runDispatchLoopUntil(1500); const double sc=juce::SystemStats::getEnvironmentVariable("FILM_SCALE","1").getDoubleValue(); if(sc!=1){ ed->setSize(juce::roundToInt(ed->getWidth()*sc),juce::roundToInt(ed->getHeight()*sc)); win.setSize(ed->getWidth(),ed->getHeight()); } mm->runDispatchLoopUntil(2500);
+      std::cout<<"panel "<<ed->getWidth()<<" x "<<ed->getHeight()<<"\n"; if(!grabOpen(ed->getWidth(),ed->getHeight(),file.toRawUTF8())) exit(6); }
+    while(from+n/30.0<=sec){ if(from+n/30.0>=to){ n=-1; grabClose(); ed.reset(); return; } mm->runDispatchLoopUntil(33); grabFrame(); ++n; } }
+};
 struct Head : juce::AudioPlayHead { bool rolling=false;
   double ppq=0,bpm=120,end=0;
   juce::Optional<PositionInfo> getPosition() const override { PositionInfo p; p.setIsPlaying(rolling); p.setBpm(bpm); p.setPpqPosition(ppq); p.setTimeSignature(TimeSignature{4,4}); if(end>0) p.setLoopPoints(LoopPoints{0,end}); p.setTimeInSamples((juce::int64)(ppq*60/bpm*48000)); p.setTimeInSeconds(ppq*60/bpm); return p; } };
@@ -43,19 +56,20 @@ int main(int argc,char**argv){
   if(argc<3) return 0;
   for(auto*v:{&t,&fx}) for(auto&x:*v) std::stable_sort(x.n.begin(),x.n.end(),[](const N&a,const N&b){return a.at<b.at||(a.at==b.at&&!a.on&&b.on);});
   if(argc<3) return 0;
-  h.rolling=true;
+  h.rolling=true; Film film;
   juce::MessageManager::getInstance()->runDispatchLoopUntil(800);
   const double per=h.bpm/60/sr; const int total=(int)(beats/per+tail*sr); juce::AudioBuffer<float> out(2,total); out.clear(); std::vector<size_t> at(t.size(),0);
   auto autos=[&](Track&x,double rel){ for(auto&a:x.au) if(rel>=a.a-1e-9&&rel<=a.b+bl*per){ const float f=(float)juce::jlimit(0.0,1.0,(rel-a.a)/juce::jmax(1e-6,a.b-a.a)); if(auto*q=par(*x.p,a.name)) q->setValue(a.x+(a.y-a.x)*f); } };
   for(size_t k=0;k<t.size();++k){ auto&x=t[k]; x.stem.setSize(2,total+bl); x.stem.clear();
+    if(film.track>=0&&film.track<(int)t.size()&&(int)k!=film.track) continue;   // vid filmning spelar bara den maskin som syns
     for(int i=0;i<total;i+=bl){ h.ppq=start+i*per; const double rel=i*per; juce::AudioBuffer<float> b(juce::jmax(2,x.p->getTotalNumOutputChannels()),bl); b.clear(); juce::MidiBuffer m;
       while(at[k]<x.n.size()&&x.n[at[k]].at<rel+bl*per){ auto&e=x.n[at[k]++]; const int sm=juce::jlimit(0,bl-1,(int)((e.at-rel)/per)); m.addEvent(e.on?juce::MidiMessage::noteOn(1,e.note,e.vel):juce::MidiMessage::noteOff(1,e.note),sm); }
-      autos(x,rel); x.p->processBlock(b,m); juce::AudioBuffer<float> d(2,bl); for(int ch=0;ch<2;++ch) d.copyFrom(ch,0,b,ch,0,bl);
+      autos(x,rel); x.p->processBlock(b,m); film.at((int)k,*x.p,i/sr); if(film.track==(int)k&&(i/bl)%64==0) juce::MessageManager::getInstance()->runDispatchLoopUntil(2); if(film.track==(int)k&&film.n<0) return 0; juce::AudioBuffer<float> d(2,bl); for(int ch=0;ch<2;++ch) d.copyFrom(ch,0,b,ch,0,bl);
       for(auto&f:x.ins){ juce::MidiBuffer mm; autos(*f,rel); f->p->processBlock(d,mm); }
       if(rel>=x.from&&rel<x.to) for(int ch=0;ch<2;++ch) x.stem.copyFrom(ch,i,d,ch,0,bl); }
     if(argc>3){ juce::File sf=juce::File::getCurrentWorkingDirectory().getChildFile(juce::String(argv[3])+"-"+juce::String((int)k)+".wav"); sf.deleteFile(); juce::WavAudioFormat wv; std::unique_ptr<juce::AudioFormatWriter> ww(wv.createWriterFor(new juce::FileOutputStream(sf),sr,2,24,{},0)); juce::AudioBuffer<float> sc; sc.makeCopyOf(x.stem); const float q=sc.getMagnitude(0,total); if(q>0) sc.applyGain(0.7f/q); ww->writeFromAudioSampleBuffer(sc,0,total); }
     const double l=loud(x.stem); if(x.lufs<0) x.gain=(float)juce::Decibels::decibelsToGain(x.lufs-l); std::cout<<x.p->getName()<<" "<<x.p->getProgramName(x.p->getCurrentProgram())<<" loud "<<l<<" gain "<<juce::Decibels::gainToDecibels(x.gain)<<" peak "<<juce::Decibels::gainToDecibels(x.stem.getMagnitude(0,total)*x.gain)<<"\n"; }
   for(int i=0;i<total;i+=bl){ h.ppq=start+i*per; const int n=juce::jmin(bl,total-i); juce::AudioBuffer<float> mix(2,bl); mix.clear(); for(auto&x:t) for(int ch=0;ch<2;++ch) mix.addFrom(ch,0,x.stem,ch,i,bl,x.gain);
-    for(auto&x:fx){ juce::MidiBuffer m; autos(x,i*per); x.p->processBlock(mix,m); mix.applyGain(x.gain);} for(int ch=0;ch<2;++ch) out.copyFrom(ch,i,mix,ch,0,n); }
+    for(auto&x:fx){ juce::MidiBuffer m; autos(x,i*per); x.p->processBlock(mix,m); film.at((int)t.size()+(int)(&x-fx.data()),*x.p,i/sr); mix.applyGain(x.gain);} for(int ch=0;ch<2;++ch) out.copyFrom(ch,i,mix,ch,0,n); }
   const float pk=out.getMagnitude(0,total); std::cout<<"topp "<<juce::Decibels::gainToDecibels(pk)<<" rms "<<juce::Decibels::gainToDecibels(out.getRMSLevel(0,0,total))<<"\n";
   juce::File f=juce::File::getCurrentWorkingDirectory().getChildFile(argv[2]); f.deleteFile(); juce::WavAudioFormat wf; std::unique_ptr<juce::AudioFormatWriter> w(wf.createWriterFor(new juce::FileOutputStream(f),sr,2,24,{},0)); if(pk>0) out.applyGain(0.89f/pk); w->writeFromAudioSampleBuffer(out,0,total); return 0; }
