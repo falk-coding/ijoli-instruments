@@ -4,13 +4,15 @@ Ordning: godkända paneler → nya bilder → filmer → kontona. Byt kontona **
 
 ## Claude tar fram
 - [x] Logga som vektor, profilbild och ikoner
-- [ ] Panelbilder av alla sju med nya loggan
-- [ ] Banner till YouTube (2560 x 1440) och SoundCloud (2480 x 520)
-- [ ] 64 omslag till sajten, 8 stora omslag till SoundCloud
-- [ ] 8 filmer till YouTube
-- [ ] Delningsbild, manualer och PDF:er
+- [x] Panelbilder av alla sju med nya loggan
+- [x] Banner till YouTube (2560 x 1440) och SoundCloud (2480 x 520)
+- [x] 64 omslag till sajten, 8 stora omslag till SoundCloud
+- [x] 8 filmer till YouTube
+- [x] Delningsbild, manualer och PDF:er
 - [ ] Nya kanallänkar i sajtens sidfot, när adresserna är klara
 - [ ] ijoli.se: menyn och projektsidan
+
+Göra om filmerna: `site/recorder/songs.sh` spelar in låtarna från noterna, sedan `site/brand/video.py`.
 
 ## Hans: SoundCloud
 Låtarna behöver inte laddas upp igen. Byt bara omslag, så blir lyssningar och länkar kvar.
