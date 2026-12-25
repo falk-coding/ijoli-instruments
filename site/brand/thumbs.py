@@ -8,7 +8,11 @@ b=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 T={'Desolate and slow':(['DESOLATE','AND SLOW'],.84,.36,2500,-5),'Restless and melancholic':(['RESTLESS AND','MELANCHOLIC'],.79,.34,2700,6),
 'Dark and hypnotic':(['DARK AND','HYPNOTIC'],.39,.79,3200,-6),'Mournful and drifting':(['MOURNFUL','AND DRIFTING'],.84,.36,2700,5),
 'Cold and vast':(['COLD','AND VAST'],.82,.46,2500,6),'Weightless and pulsing':(['WEIGHTLESS','AND PULSING'],.42,.86,3400,-7),
-'Deep and brooding':(['DEEP AND','BROODING'],.24,.42,2500,-5),'Fragile and uneasy':(['FRAGILE','AND UNEASY'],.17,.74,3000,5)}
+'Deep and brooding':(['DEEP AND','BROODING'],.24,.42,2500,-5),'Fragile and uneasy':(['FRAGILE','AND UNEASY'],.17,.74,3000,5),
+# page 2, techno
+'Rolling sixteenths':(['ROLLING','SIXTEENTHS'],.45,.79,2900,7),'Pumping reese':(['PUMPING','REESE'],.66,.78,3300,-6),'Acid grinder':(['ACID','GRINDER'],.45,.38,4600,-9),
+'Octave engine':(['OCTAVE','ENGINE'],.30,.42,2900,-6),'Sub and iron':(['SUB AND','IRON'],.17,.42,3200,6),'Dirty half step':(['DIRTY','HALF STEP'],.24,.66,3000,9),
+'Growling triplets':(['GROWLING','TRIPLETS'],.42,.56,3000,-7),'Full machine':(['FULL','MACHINE'],.55,.45,1750,-8)}
 def page(src,t):
     L,x,y,w,a=T[t]; cx,cy=1400,470
     return f'''<style>@font-face{{font-family:S;src:url(data:font/woff2;base64,{b(P+"/f/syncopate.woff2")})}}
@@ -20,6 +24,6 @@ h1{{position:absolute;left:88px;bottom:96px;margin:0;font:700 136px/1.08 S;lette
 h1 span{{display:block;width:max-content}}</style>
 <div class=p><img src="data:image/png;base64,{b(f"{src}/{t.split()[0]}.png")}"></div><div class=d></div><div class=i>{open(H+'/logo.svg').read()}</div><h1>{"".join(f"<span>{l}</span>" for l in L)}</h1>'''
 if __name__=='__main__':
-    src,out=sys.argv[1:3]; os.makedirs(out,exist_ok=True)
+    src,out=sys.argv[1:3]; T={k:v for k,v in T.items() if os.path.exists(f'{src}/{k.split()[0]}.png')}; os.makedirs(out,exist_ok=True)
     for t in T: open(f'{out}/{t}.html','w').write('<!doctype html><meta charset=utf8>'+page(src,t))
     subprocess.run(['node','-e',"""const {chromium}=require('playwright'),fs=require('fs');(async()=>{const o=process.argv[1],b=await chromium.launch();await Promise.all(fs.readdirSync(o).filter(f=>f.endsWith('.html')).map(async f=>{const p=await b.newPage({viewport:{width:1920,height:1080}});await p.goto('file://'+o+'/'+encodeURIComponent(f));await p.evaluate(()=>document.fonts.ready);const r=await p.evaluate(()=>Math.max(...[...document.querySelectorAll('h1 span')].map(e=>e.getBoundingClientRect().right)));console.log(f,Math.round(r));await p.screenshot({path:o+'/'+f.replace('.html','.jpg'),type:'jpeg',quality:93});fs.unlinkSync(o+'/'+f)}));await b.close()})()""",os.path.abspath(out)],check=True)
