@@ -2,7 +2,7 @@
 #include "kit/Product.h"
 #include "kit/Dsp.h"
 
-namespace falk::lab
+namespace ijoli::lab
 {
 namespace
 {
@@ -272,4 +272,4 @@ const Product& product()
     }();
     return p;
 }
-} // namespace falk::lab
+} // namespace ijoli::lab

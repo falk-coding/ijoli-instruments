@@ -2,7 +2,7 @@
 # Up and running in two minutes
 tags: start begin first quick intro kom igång börja komma igång första
 1. Play a few notes.
-2. Browse sounds with **<** and **>** at the top right, or click the name to see them by category. Try {Fat Bass}, {Warm Pad} and {Falk Lead}.
+2. Browse sounds with **<** and **>** at the top right, or click the name to see them by category. Try {Fat Bass}, {Warm Pad} and {Midnight Lead}.
 3. Pick a sound that plays by itself: {Midnight Changes} or {Four Against Three}. Hold one key and press play in your DAW.
 4. Turn **Cutoff** in VCF while it plays. That is the most important knob on the synth.
 5. Like it? Press **SAVE**.
@@ -46,7 +46,7 @@ tags: pad strings soft warm slow ambient matta stråkar mjuk varm
 
 # Make a lead or a stab
 tags: lead stab solo melody rave melodi
-- **Lead:** Mode Legato, a little **Glide**, delay on. Start from {Falk Lead}.
+- **Lead:** Mode Legato, a little **Glide**, delay on. Start from {Midnight Lead}.
 - **Stab:** Mode Poly, **Sustain** at 0 and short **Decay** in AMP ENV. Start from {Warehouse Stab}.
 
 # Make it darker or brighter

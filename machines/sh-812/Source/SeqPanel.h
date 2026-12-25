@@ -130,7 +130,7 @@ private:
     // Låt (song): Evolve, Fills, Phrase – gör långa exporter levande.
     std::vector<std::unique_ptr<Control>> songControls;
     juce::Rectangle<int> songArea;
-    // Ackordföljd (falk::harm): Progression, Scale, Bars.
+    // Ackordföljd (ijoli::harm): Progression, Scale, Bars.
     std::vector<std::unique_ptr<Control>> chordControls;
     juce::Rectangle<int> chordArea;
 

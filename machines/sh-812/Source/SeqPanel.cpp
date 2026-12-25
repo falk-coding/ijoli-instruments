@@ -87,7 +87,7 @@ namespace
     void drawLitPad (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour lit, float alpha)
     {
         const auto top = r.reduced (0.6f, 0.0f).withTrimmedTop (0.5f).withTrimmedBottom (2.5f);
-        auto q = juce::ColourGradient::vertical (falk::look::shade (lit, 0.3f).withAlpha (alpha), top.getY(), falk::look::shade (lit, -0.24f).withAlpha (alpha), top.getBottom());
+        auto q = juce::ColourGradient::vertical (ijoli::look::shade (lit, 0.3f).withAlpha (alpha), top.getY(), ijoli::look::shade (lit, -0.24f).withAlpha (alpha), top.getBottom());
         q.addColour (0.25, lit.withAlpha (alpha));
         g.setGradientFill (q);
         g.fillRoundedRectangle (top, 1.8f);
@@ -97,7 +97,7 @@ namespace
 void StepGrid::paintBed (juce::Graphics& g) const
 {
     const auto last = cell (numRows - 1, 0);
-    falk::look::drawRecess (g, juce::Rectangle<float>::leftTopRightBottom ((float) labelWidth, 0.0f, (float) getWidth(), last.getBottom()).expanded (3.0f, 2.0f), 4.0f, 0.74f, 0.2f);
+    ijoli::look::drawRecess (g, juce::Rectangle<float>::leftTopRightBottom ((float) labelWidth, 0.0f, (float) getWidth(), last.getBottom()).expanded (3.0f, 2.0f), 4.0f, 0.74f, 0.2f);
     g.setFont (panelFont (12.0f).withExtraKerningFactor (0.08f));
     for (int row = 0; row < numRows; ++row)
     {
@@ -109,13 +109,13 @@ void StepGrid::paintBed (juce::Graphics& g) const
             const auto r = padIn (cell (row, col));
             if (row <= rowTie)
             {
-                falk::look::drawPad (g, r, falk::look::padColour (col));
+                ijoli::look::drawPad (g, r, ijoli::look::padColour (col));
                 continue;
             }
             // Värderaderna är smala skenor att dra i: försänkta, var fjärde steg lite ljusare.
-            g.setColour (falk::look::padColour (col).withMultipliedBrightness (0.62f));
+            g.setColour (ijoli::look::padColour (col).withMultipliedBrightness (0.62f));
             g.fillRoundedRectangle (r, 1.5f);
-            g.setGradientFill (juce::ColourGradient::vertical (falk::look::black (0.5f), r.getY(), falk::look::black (0.0f), r.getY() + 5.0f));
+            g.setGradientFill (juce::ColourGradient::vertical (ijoli::look::black (0.5f), r.getY(), ijoli::look::black (0.0f), r.getY() + 5.0f));
             g.fillRect (r.withHeight (5.0f));
         }
     }
@@ -152,7 +152,7 @@ void StepGrid::paint (juce::Graphics& g)
             const float rad = now ? stepGlowPlaying : stepGlow;
             const auto c = cell (row, col).getCentre();
             if (dirty (juce::Rectangle<float> (rad * 2.0f, rad * 2.0f).withCentre (c)))
-                falk::look::blot (g, c, rad, falk::look::amberLight.withAlpha (now ? 0.45f : 0.2f));
+                ijoli::look::blot (g, c, rad, ijoli::look::amberLight.withAlpha (now ? 0.45f : 0.2f));
         }
 
     for (int row = 0; row < numRows; ++row)
@@ -199,7 +199,7 @@ void StepGrid::paint (juce::Graphics& g)
                     {
                         g.setColour (colours::text.withAlpha (0.5f * alpha));
                         g.fillRect (juce::Rectangle<float>::leftTopRightBottom (r.getX() + 3.0f, std::min (mid, y2), r.getRight() - 3.0f, std::max (mid, y2)));
-                        g.setColour (falk::look::shade (falk::look::amberText, 0.25f).withAlpha (alpha));
+                        g.setColour (ijoli::look::shade (ijoli::look::amberText, 0.25f).withAlpha (alpha));
                         g.setFont (panelFont (11.5f));
                         g.drawText ((p > 0 ? "+" : "") + juce::String (p), r, juce::Justification::centred);
                     }
@@ -379,7 +379,7 @@ DragBox::DragBox (Sh812Processor& p) : processor (p)
 void DragBox::paint (juce::Graphics& g)
 {
     auto r = getLocalBounds().toFloat().reduced (2.0f);
-    falk::look::drawRecess (g, r, 4.0f, 0.2f, 0.2f);
+    ijoli::look::drawRecess (g, r, 4.0f, 0.2f, 0.2f);
     if (dragging)
     {
         g.setColour (colours::lampAmber.withAlpha (0.2f));
@@ -671,8 +671,8 @@ void SeqPanel::paintStatic (juce::Graphics& g)
     for (const auto& [area, title] : { std::pair { songArea, "SONG" }, std::pair { chordArea, "CHORDS" } })
     {
         const auto a = area.toFloat().reduced (1.0f);
-        falk::look::drawRecess (g, a, 4.0f, 0.12f, 0.16f);
-        falk::look::drawEngraved (g, title, { a.getX() + 8.0f, a.getY() + 13.0f }, headFont (11.0f), colours::metal, colours::text);
+        ijoli::look::drawRecess (g, a, 4.0f, 0.12f, 0.16f);
+        ijoli::look::drawEngraved (g, title, { a.getX() + 8.0f, a.getY() + 13.0f }, headFont (11.0f), colours::metal, colours::text);
     }
     if (! polyVisible)
     {

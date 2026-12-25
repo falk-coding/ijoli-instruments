@@ -19,11 +19,11 @@ inline const juce::Colour ledOn      { 0xffd67c26 };
 inline const juce::Colour dispGlass  { 0xff160f0a };
 inline const juce::Colour dispOn     { 0xffe79a3e };
 inline const juce::Colour wingBody   { 0xff1f1c19 }, wingFin { 0xff38332d };
-inline const falk::look::MacroColours macroKnob {};
+inline const ijoli::look::MacroColours macroKnob {};
 
 //                                         plåt   tryck knapp knapptext  ljus  fall   vinjett kant  rattskugga
-inline const falk::look::Material lacquer    { plate, silk, key, keyInk, 0.09f, 0.26f, 0.34f, 0.2f, 0.72f };
-inline const falk::look::Material macroPlate { juce::Colour (0xff5b5145), silk, key, keyInk, 0.16f, 0.24f, 0.18f, 0.34f, 0.72f };
+inline const ijoli::look::Material lacquer    { plate, silk, key, keyInk, 0.09f, 0.26f, 0.34f, 0.2f, 0.72f };
+inline const ijoli::look::Material macroPlate { juce::Colour (0xff5b5145), silk, key, keyInk, 0.16f, 0.24f, 0.18f, 0.34f, 0.72f };
 constexpr bool darkScrews = true;
 constexpr float recessLight = 0.12f, tileDepth = 0.2f;   // CHORDS-sidans rutor: ljuset i underkanten och djupet
 

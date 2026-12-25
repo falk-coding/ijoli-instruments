@@ -6,7 +6,7 @@
 namespace mdl4::ui
 {
 using namespace layout;
-namespace look = falk::look;
+namespace look = ijoli::look;
 constexpr const ChordLayout& C = kChord;
 
 namespace
@@ -78,7 +78,7 @@ void ChordPage::stepForm (int dir)
 {
     auto* p = proc.apvts.getParameter (params::id::arrForm);
     p->beginChangeGesture();
-    p->setValueNotifyingHost (p->convertTo0to1 ((float) ((form() + dir + falk::arr::numForms) % falk::arr::numForms)));
+    p->setValueNotifyingHost (p->convertTo0to1 ((float) ((form() + dir + ijoli::arr::numForms) % ijoli::arr::numForms)));
     p->endChangeGesture();
     repaint();
 }
@@ -361,7 +361,7 @@ void ChordPage::paint (juce::Graphics& g)
 // SONG: låtform, längd och takter per ackord, en karta över delarna och en ruta att dra hela låten från
 void ChordPage::paintSong (juce::Graphics& g)
 {
-    using namespace falk;
+    using namespace ijoli;
     const auto r = proc.songRange();
     const int f = form(), bars = juce::roundToInt ((r.end - r.start) / r.barPpq);
     paintSelector (g, local (C.formSel.x, C.formSel.y, C.formSel.w, C.formSel.h), "SONG FORM", proc.apvts.getParameter (params::id::arrForm)->getCurrentValueAsText().toUpperCase());

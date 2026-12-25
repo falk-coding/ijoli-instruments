@@ -258,7 +258,7 @@ SamplePtr Ad6Processor::getSample (int v) const
 //==============================================================================
 void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
-    const falk::license::Silence whenEnded { licence, buffer, midi };
+    const ijoli::license::Silence whenEnded { licence, buffer, midi };
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
     buffer.clear();
@@ -270,7 +270,7 @@ void Ad6Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
     double bpm = hostBpm.load();
     if (auto* ph = getPlayHead())
     {
-        if (auto pos = falk::host::position (*ph))
+        if (auto pos = ijoli::host::position (*ph))
         {
             playing = pos->getIsPlaying();
             recording = pos->getIsRecording();
@@ -505,7 +505,7 @@ juce::File Ad6Processor::getUserKitFolder()
 {
     if (userKitFolderOverride() != juce::File())
         return userKitFolderOverride();
-    return falk::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory))
+    return ijoli::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory))
                .getChildFile ("AD-6").getChildFile ("Kits");
 }
 
@@ -553,7 +553,7 @@ juce::File Ad6Processor::saveUserKit (const juce::String& rawName)
 
 bool Ad6Processor::loadUserKit (const juce::File& file)
 {
-    const auto xml = falk::host::readXml (file);
+    const auto xml = ijoli::host::readXml (file);
     if (xml == nullptr || ! xml->hasTagName ("AD6Kit"))
         return false;
     const auto kit = juce::ValueTree::fromXml (*xml);
@@ -594,7 +594,7 @@ void Ad6Processor::getStateInformation (juce::MemoryBlock& destData)
 
 void Ad6Processor::setStateInformation (const void* data, int sizeInBytes)
 {
-    if (auto xml = falk::host::readState (data, sizeInBytes))
+    if (auto xml = ijoli::host::readState (data, sizeInBytes))
     {
         if (xml->hasTagName (apvts.state.getType()))
         {

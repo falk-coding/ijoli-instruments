@@ -2,7 +2,7 @@
 //   node licence.test.mjs key > /tmp/dev.vars && npx wrangler dev --port 8787 --env-file /tmp/dev.vars &   then   node licence.test.mjs
 // The test key is made from a fixed text, so it opens nothing real. The same key is used by shared/license/Tests.h.
 import crypto from "node:crypto";
-const seed = crypto.createHash("sha256").update("falk instruments licence test").digest();
+const seed = crypto.createHash("sha256").update("ijoli instruments licence test").digest();
 const der = Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), seed]);
 const key = crypto.createPrivateKey({ key: der, format: "der", type: "pkcs8" });
 if (process.argv[2] === "key") { console.log(`LICENCE_KEY="${key.export({ format: "pem", type: "pkcs8" }).trim().replace(/\n/g, "\\n")}"`); process.exit(); }

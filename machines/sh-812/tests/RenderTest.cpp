@@ -940,7 +940,7 @@ void testArrangement()
     for (int i = 0; i < proc->getNumPrograms(); ++i)
         if (proc->getProgramName (i) == "Song - Acid Night") song = i;
     proc->setCurrentProgram (song);
-    if (auto* p = proc->apvts.getParameter (sh812::pid::arrForm))      p->setValueNotifyingHost (p->convertTo0to1 ((float) falk::arr::classic));
+    if (auto* p = proc->apvts.getParameter (sh812::pid::arrForm))      p->setValueNotifyingHost (p->convertTo0to1 ((float) ijoli::arr::classic));
     if (auto* p = proc->apvts.getParameter (sh812::pid::seqMidiOut))   p->setValueNotifyingHost (1.0f);
 
     // Klassisk form över 160 takter: intro 0–15, uppbyggnad 16–31, huvuddel 32–63, break 64–87, buildup 88–95, drop 96.
@@ -1177,7 +1177,7 @@ void testMeet()
 void testChords()
 {
     std::cout << "Ackordföljd:" << std::endl;
-    namespace harm = falk::harm;
+    namespace harm = ijoli::harm;
     check (sh812::chordProgNames.size() == harm::numProgressions + 1, "namnlistan över ackordföljder stämmer inte");
     std::unique_ptr<Sh812Processor> proc (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     auto setParam = [&] (const char* id, float value)
@@ -1466,7 +1466,7 @@ void testGuide()
     std::unique_ptr<Sh812Processor> p (dynamic_cast<Sh812Processor*> (createPluginFilter()));
     std::unique_ptr<juce::AudioProcessorEditor> ed (p->createEditor());
     auto& panel = dynamic_cast<Sh812Editor&> (*ed).getGuide();
-    for (const auto& b : falk::guide::verify (panel, *p)) check (false, "hjälpsidan: " + b);
+    for (const auto& b : ijoli::guide::verify (panel, *p)) check (false, "hjälpsidan: " + b);
     std::cout << "  " << panel.getBook().topics.size() << " sidor" << std::endl;
 }
 
@@ -1631,8 +1631,8 @@ void screenshot (const juce::File& file)
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
-    falk::license::useTestClock();
-    if (falk::stress::wanted()) return falk::stress::run<Sh812Processor>();
+    ijoli::license::useTestClock();
+    if (ijoli::stress::wanted()) return ijoli::stress::run<Sh812Processor>();
     juce::File wavDir, shot;
 
     for (int i = 1; i + 1 < argc; ++i)
@@ -1684,10 +1684,10 @@ int main (int argc, char** argv)
     testGuide();
     {
         Sh812Processor typed;
-        const auto bad = falk::typed::verify (typed.apvts, { { "cutoff", "1.5 kHz", "1.5 kHz" }, { "cutoff", "800", "800 Hz" } });
+        const auto bad = ijoli::typed::verify (typed.apvts, { { "cutoff", "1.5 kHz", "1.5 kHz" }, { "cutoff", "800", "800 Hz" } });
         check (bad.isEmpty(), "inskrivet i DAW:en: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
-    for (const auto& b : falk::license::verifyBeta<Sh812Processor> ("sh-812")) check (false, "beta och licens: " + b);
+    for (const auto& b : ijoli::license::verifyBeta<Sh812Processor> ("sh-812")) check (false, "beta och licens: " + b);
     testLook();
     testStress();
     testUserPresets();

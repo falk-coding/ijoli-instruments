@@ -31,6 +31,6 @@ public:
     static void drawArrow (juce::Graphics&, juce::Point<float> tip, bool right, juce::Colour, float size = 3.0f);
 
 private:
-    falk::look::BrushedDiscs metal;
+    ijoli::look::BrushedDiscs metal;
 };
 } // namespace ls40::ui

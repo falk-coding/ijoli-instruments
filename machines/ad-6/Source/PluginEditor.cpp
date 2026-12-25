@@ -94,10 +94,10 @@ void VoiceStrip::paint (juce::Graphics& g)
 {
     // Fickan i plåten ligger i bakgrunden. Här: rubrik och lampor.
     const auto lamp = lampCentre();
-    falk::look::drawLamp (g, lamp, 4.4f, flash);
+    ijoli::look::drawLamp (g, lamp, 4.4f, flash);
     // Liten lampa till vänster om slaglampan: sample laddat (tänd = hörs, Blend > 0).
     if (shownSample != nullptr)
-        falk::look::drawLamp (g, lamp.translated (-16.0f, 0.0f), 2.8f, lastBlend > 0.0f ? 1.0f : 0.0f);
+        ijoli::look::drawLamp (g, lamp.translated (-16.0f, 0.0f), 2.8f, lastBlend > 0.0f ? 1.0f : 0.0f);
 
     const juce::Rectangle<int> head (10, 10, getWidth() - (shownSample != nullptr ? 50 : 34), 20);
     if (g.clipRegionIntersects (head))
@@ -126,8 +126,8 @@ void VoiceStrip::paint (juce::Graphics& g)
 void VoiceStrip::drawSampleBox (juce::Graphics& g, juce::Rectangle<float> box)
 {
     const bool loaded = shownSample != nullptr;
-    if (loaded) falk::look::drawGlass (g, box.reduced (2.5f), true);
-    else        falk::look::drawRecess (g, box.reduced (1.0f), 4.0f, 0.14f, 0.4f);
+    if (loaded) ijoli::look::drawGlass (g, box.reduced (2.5f), true);
+    else        ijoli::look::drawRecess (g, box.reduced (1.0f), 4.0f, 0.14f, 0.4f);
     auto r = box.reduced (loaded ? 6.0f : 4.0f, loaded ? 5.0f : 3.0f);
 
     if (shownSample == nullptr)
@@ -354,7 +354,7 @@ void MidiDragSource::paint (juce::Graphics& g)
     {
         // Knapp med pil: dra ljudet till ett eget spår.
         const auto k = getLocalBounds().toFloat().reduced (1.0f);
-        falk::look::drawKey (g, k, hammer.key, dragging);
+        ijoli::look::drawKey (g, k, hammer.key, dragging);
         const auto c = k.getCentre().translated (0.0f, dragging ? 0.6f : -1.0f);
         juce::Path arrow;
         arrow.startNewSubPath (c.x - 5.0f, c.y); arrow.lineTo (c.x + 4.5f, c.y);
@@ -365,7 +365,7 @@ void MidiDragSource::paint (juce::Graphics& g)
     }
 
     const auto r = getLocalBounds().toFloat().reduced (2.0f);
-    falk::look::drawRecess (g, r, 4.0f, 0.16f, 0.5f);
+    ijoli::look::drawRecess (g, r, 4.0f, 0.16f, 0.5f);
     if (dragging)
     {
         g.setColour (colours::lampAmber.withAlpha (0.2f));
@@ -497,10 +497,10 @@ namespace
 void StepGrid::paintBed (juce::Graphics& g, juce::Rectangle<float> grid)
 {
     const float w = grid.getWidth() / (float) seq::maxSteps, h = std::floor (grid.getHeight() / (float) dsp::numVoices);
-    falk::look::drawRecess (g, grid.withHeight (h * (float) dsp::numVoices).expanded (3.0f), 4.0f, 0.74f, 0.5f);
+    ijoli::look::drawRecess (g, grid.withHeight (h * (float) dsp::numVoices).expanded (3.0f), 4.0f, 0.74f, 0.5f);
     for (int v = 0; v < dsp::numVoices; ++v)
         for (int i = 0; i < seq::maxSteps; ++i)
-            falk::look::drawPad (g, padIn ({ grid.getX() + (float) i * w, grid.getY() + (float) v * h, w, h }), falk::look::padColour (i));
+            ijoli::look::drawPad (g, padIn ({ grid.getX() + (float) i * w, grid.getY() + (float) v * h, w, h }), ijoli::look::padColour (i));
 }
 
 std::array<int, dsp::numVoices> StepGrid::playSteps() const
@@ -532,7 +532,7 @@ void StepGrid::paint (juce::Graphics& g)
                 const float rad = now ? padGlowPlaying : padGlow;
                 const auto c = cell (v, i).getCentre();
                 if (dirty (juce::Rectangle<float> (rad * 2.0f, rad * 2.0f).withCentre (c)))
-                    falk::look::blot (g, c, rad, falk::look::amberLight.withAlpha ((now ? 0.5f : 0.26f) * (0.35f + 0.65f * pat.velocity[(size_t) v][(size_t) i].load())));
+                    ijoli::look::blot (g, c, rad, ijoli::look::amberLight.withAlpha ((now ? 0.5f : 0.26f) * (0.35f + 0.65f * pat.velocity[(size_t) v][(size_t) i].load())));
             }
 
     for (int v = 0; v < dsp::numVoices; ++v)
@@ -632,8 +632,8 @@ void StepGrid::paint (juce::Graphics& g)
                         g.setColour (lit.withAlpha (0.36f * alpha * probAlpha));
                         g.fillRoundedRectangle (bar, 1.5f);
                         const auto on = bar.withTrimmedTop (bar.getHeight() * (1.0f - vel));
-                        auto q = juce::ColourGradient::vertical (falk::look::shade (lit, 0.3f).withAlpha (alpha * probAlpha), on.getY(),
-                                                                 falk::look::shade (lit, -0.24f).withAlpha (alpha * probAlpha), bar.getBottom());
+                        auto q = juce::ColourGradient::vertical (ijoli::look::shade (lit, 0.3f).withAlpha (alpha * probAlpha), on.getY(),
+                                                                 ijoli::look::shade (lit, -0.24f).withAlpha (alpha * probAlpha), bar.getBottom());
                         q.addColour (0.25, lit.withAlpha (alpha * probAlpha));
                         g.setGradientFill (q);
                         g.fillRoundedRectangle (on, 1.5f);
@@ -1278,7 +1278,7 @@ void SeqPanel::paintStatic (juce::Graphics& g)
         g.drawText ("SEQUENCER", juce::Rectangle<float> (tw, 18.0f).withCentre ({ r.getCentreX(), r.getY() }), juce::Justification::centred, false);
     }
 
-    falk::look::drawRecess (g, songArea.toFloat().reduced (1.0f), 4.0f, 0.055f, 0.5f);
+    ijoli::look::drawRecess (g, songArea.toFloat().reduced (1.0f), 4.0f, 0.055f, 0.5f);
     g.setFont (headFont (12.0f));
     g.setColour (colours::text);
     g.drawText ("SONG", songArea.withWidth (100).withTrimmedLeft (11), juce::Justification::centredLeft, false);
@@ -1468,7 +1468,7 @@ Ad6Editor::Ad6Editor (Ad6Processor& p) : AudioProcessorEditor (&p), processor (p
     setResizeLimits (baseWidth / 2, baseHeight / 2, baseWidth * 2, baseHeight * 2);
     setSize (baseWidth, baseHeight);
     setOpaque (true);
-    clock = std::make_unique<falk::look::Clock> (*this, [this] (bool visible) { return tick (visible); });
+    clock = std::make_unique<ijoli::look::Clock> (*this, [this] (bool visible) { return tick (visible); });
     if (processor.licence.locked()) { logoButton->onClick(); guide->showLicence (true); }
 }
 
@@ -1477,7 +1477,7 @@ void Ad6Editor::buildGuide()
 {
     using namespace ad6::ui;
     auto text = [] (const char* d, int n) { return juce::String::fromUTF8 (d, n); };
-    falk::guide::Setup setup { "AD-6", AD6_VERSION, text (Ad6Assets::guide_txt, Ad6Assets::guide_txtSize), text (Ad6Assets::together_txt, Ad6Assets::together_txtSize),
+    ijoli::guide::Setup setup { "AD-6", AD6_VERSION, text (Ad6Assets::guide_txt, Ad6Assets::guide_txtSize), text (Ad6Assets::together_txt, Ad6Assets::together_txtSize),
                                text (Ad6Assets::controls_txt, Ad6Assets::controls_txtSize), {}, {} };
     setup.licence = &processor.licence;
     setup.presetName = [this] { const auto u = processor.getUserKitName(); return u.isNotEmpty() ? u : processor.getProgramName (processor.getCurrentProgram()); };
@@ -1499,10 +1499,10 @@ void Ad6Editor::buildGuide()
         }
         return s;
     };
-    falk::guide::Style style { colours::metal, colours::text, colours::dimText, colours::hairline, colours::dispGlass, colours::dispOn, colours::blackPlastic,
+    ijoli::guide::Style style { colours::metal, colours::text, colours::dimText, colours::hairline, colours::dispGlass, colours::dispOn, colours::blackPlastic,
                                juce::Colour (0xffebe5d4), [] (float h) { return panelFont (h, false); }, [] (float h) { return panelFont (h, true); }, headFont, monoFont };
-    guide = std::make_unique<falk::guide::Panel> (processor, std::move (setup), std::move (style));
-    logoButton = std::make_unique<falk::guide::LogoButton> (colours::text);
+    guide = std::make_unique<ijoli::guide::Panel> (processor, std::move (setup), std::move (style));
+    logoButton = std::make_unique<ijoli::guide::LogoButton> (colours::text);
     guide->onClose = [this] { logoButton->setOpen (false); };
     guide->onUnlocked = [this] { background.invalidate(); repaint(); };
     logoButton->onClick = [this]
@@ -1536,17 +1536,17 @@ void Ad6Editor::paintBackground (juce::Graphics& g, float pixelScale)
     g.fillRect (0, 0, baseWidth, baseHeight);
     if (plateTile.isNull() || ! juce::approximatelyEqual (plateTileScale, px))
     {
-        plateTile = falk::look::makeTile (falk::look::Texture::hammer, px);
+        plateTile = ijoli::look::makeTile (ijoli::look::Texture::hammer, px);
         plateTileScale = px;
     }
 
     auto unit = [&] (int y, int h)
     {
         const auto r = juce::Rectangle<int> (earW, y, innerW, h).toFloat();
-        falk::look::drawPlate (g, r, hammer, plateTile, px);
+        ijoli::look::drawPlate (g, r, hammer, plateTile, px);
         for (auto p : { r.getTopLeft().translated (8.0f, 9.0f), r.getTopRight().translated (-9.0f, 9.0f),
                         r.getBottomLeft().translated (8.0f, -9.0f), r.getBottomRight().translated (-9.0f, -9.0f) })
-            falk::look::drawScrew (g, p, 4.4f, 0.4f + p.x * 0.01f + p.y * 0.013f);
+            ijoli::look::drawScrew (g, p, 4.4f, 0.4f + p.x * 0.01f + p.y * 0.013f);
     };
     unit (0, voicesH);
     unit (voicesH + unitGap, seqH);
@@ -1560,12 +1560,12 @@ void Ad6Editor::paintBackground (juce::Graphics& g, float pixelScale)
                 juce::Justification::centredRight);
 
     // RUMBLE: fräst ficka med rubriken till vänster. En ficka per ljud.
-    falk::look::drawRecess (g, rumbleArea.toFloat().reduced (1.0f, 1.5f), 4.0f, 0.055f, 0.5f);
+    ijoli::look::drawRecess (g, rumbleArea.toFloat().reduced (1.0f, 1.5f), 4.0f, 0.055f, 0.5f);
     g.setFont (headFont (12.0f));
     g.setColour (colours::text);
     g.drawText ("RUMBLE", rumbleArea.withWidth (96).withTrimmedLeft (11), juce::Justification::centredLeft, false);
     for (auto& s : strips)
-        falk::look::drawRecess (g, s->getBounds().toFloat().reduced (2.5f, 0.0f).withTrimmedTop (4.0f).withTrimmedBottom (2.0f), 4.0f, 0.055f, 0.5f);
+        ijoli::look::drawRecess (g, s->getBounds().toFloat().reduced (2.5f, 0.0f).withTrimmedTop (4.0f).withTrimmedBottom (2.0f), 4.0f, 0.055f, 0.5f);
 
     {
         juce::Graphics::ScopedSaveState save (g);

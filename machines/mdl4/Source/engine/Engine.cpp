@@ -331,31 +331,31 @@ void Engine::pulseStep (long long e)
     if (pulseLog != nullptr) pulseLog->push_back ({ e, h });
 }
 
-falk::arr::Section Engine::section (double ppq) const
+ijoli::arr::Section Engine::section (double ppq) const
 {
-    if (p.arrForm <= falk::arr::off || ! tr.valid || ! tr.playing) return {};
-    return falk::arr::sectionAt (p.arrForm, ppq, tr.arrStart, tr.arrEnd, tr.barPpq);
+    if (p.arrForm <= ijoli::arr::off || ! tr.valid || ! tr.playing) return {};
+    return ijoli::arr::sectionAt (p.arrForm, ppq, tr.arrStart, tr.arrEnd, tr.barPpq);
 }
 
 // Introt öppnar långsamt, breaken byter sub och puls mot rum, fält och ljus, dropet är rattarnas egna värden.
-Engine::SongMix Engine::songTarget (const falk::arr::Section& s)
+Engine::SongMix Engine::songTarget (const ijoli::arr::Section& s)
 {
     const auto x = (float) s.progress;
     auto mix = [x] (float a, float b) { return a + (b - a) * x; };
     SongMix m;
     switch (s.part)
     {
-        case falk::arr::Part::intro:
+        case ijoli::arr::Part::intro:
             m.drone = mix (0.7f, 1.0f); m.sub = mix (0.3f, 0.8f); m.pad = mix (0.0f, 0.6f); m.bright = mix (-1.0f, -0.4f); break;
-        case falk::arr::Part::build:
+        case ijoli::arr::Part::build:
             m.sub = mix (0.8f, 1.0f); m.pad = mix (0.6f, 1.0f); m.bright = mix (-0.4f, 0.0f); break;
-        case falk::arr::Part::breakdown:
+        case ijoli::arr::Part::breakdown:
             m.drone = mix (0.8f, 0.5f); m.sub = mix (0.4f, 0.1f); m.pad = mix (1.0f, 1.2f);
             m.field = mix (1.2f, 1.9f); m.room = mix (1.05f, 1.25f); m.bright = mix (0.0f, 0.5f); break;
-        case falk::arr::Part::buildup:
+        case ijoli::arr::Part::buildup:
             m.drone = mix (0.5f, 0.7f); m.sub = mix (0.1f, 0.0f); m.pad = mix (1.2f, 1.1f);
             m.field = mix (1.9f, 1.3f); m.room = 1.25f; m.bright = mix (0.5f, 1.1f); break;
-        case falk::arr::Part::outro:
+        case ijoli::arr::Part::outro:
             m.sub = mix (0.8f, 0.2f); m.pad = mix (1.0f, 0.4f); m.drone = mix (1.0f, 0.8f); m.bright = mix (0.0f, -1.0f);
             m.vol = x < 0.5f ? 1.0f : std::cos ((x - 0.5f) * kPi); break;
         default: break;
@@ -389,13 +389,13 @@ void Engine::control()
         const auto sec = section (eighthPos * 0.5);
         auto t = songTarget (sec);
         // Efter outrot: tyst tills en ny ton spelas, så att svansen inte hoppar upp igen när låten är slut.
-        const bool past = p.arrForm > falk::arr::off && tr.valid && tr.playing && tr.arrEnd > tr.arrStart && eighthPos * 0.5 >= tr.arrEnd;
+        const bool past = p.arrForm > ijoli::arr::off && tr.valid && tr.playing && tr.arrEnd > tr.arrStart && eighthPos * 0.5 >= tr.arrEnd;
         if (! past) songEnded = false;
         else if (wasOutro) songEnded = true;
-        wasOutro = sec.part == falk::arr::Part::outro;
+        wasOutro = sec.part == ijoli::arr::Part::outro;
         if (songEnded) t.vol = 0.0f;
-        const bool on = sec.part != falk::arr::Part::none;
-        const float k = ! on || ! songOn || sec.part == falk::arr::Part::main ? 1.0f : tcCoef (0.8f, sr / (float) kCtl);
+        const bool on = sec.part != ijoli::arr::Part::none;
+        const float k = ! on || ! songOn || sec.part == ijoli::arr::Part::main ? 1.0f : tcCoef (0.8f, sr / (float) kCtl);
         songOn = on;
         auto to = [k] (float& v, float target) { v = k >= 1.0f ? target : v + (target - v) * k; };
         to (sm.drone, t.drone); to (sm.sub, t.sub); to (sm.pad, t.pad); to (sm.field, t.field);

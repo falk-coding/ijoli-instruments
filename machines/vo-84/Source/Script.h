@@ -2,7 +2,7 @@
 // Skriver påhittade repliker i 80-talsfilmens anda. Allt är egna mallar – inga citat ur riktiga filmer.
 #include <juce_core/juce_core.h>
 
-namespace falk::vo
+namespace ijoli::vo
 {
 inline const char* const genres[] { "Trailer", "Cop", "Sci-fi", "Horror", "Action", "Noir" };
 
@@ -106,4 +106,4 @@ inline juce::String safeForSpeech (const juce::String& in)
     }
     return s;
 }
-} // namespace falk::vo
+} // namespace ijoli::vo

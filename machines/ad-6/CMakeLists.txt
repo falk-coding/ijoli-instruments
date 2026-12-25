@@ -6,12 +6,12 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
-project(AD6 VERSION 1.0.1 LANGUAGES C CXX)
+project(AD6 VERSION 1.1.0 LANGUAGES C CXX)
 
 # Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
-get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
-include_directories(${FALK_SHARED})
-include(${FALK_SHARED}/license/license.cmake)
+get_filename_component(IJOLI_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
+include_directories(${IJOLI_SHARED})
+include(${IJOLI_SHARED}/license/license.cmake)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -34,11 +34,11 @@ if(APPLE)
 endif()
 
 juce_add_plugin(AD6
-    # ijoli instruments AD-6. Tillverkar- och pluginkoden (Falk/Ad6k) och BUNDLE_ID får ALDRIG ändras
+    # ijoli instruments AD-6. Tillverkar- och pluginkoden (Ijol/Ad6k) och BUNDLE_ID får ALDRIG ändras
     # efter release – DAW:ar känner igen pluginet på dem.
     COMPANY_NAME "ijoli instruments"
-    BUNDLE_ID "com.falkinstruments.ad6"
-    PLUGIN_MANUFACTURER_CODE Falk
+    BUNDLE_ID "se.ijoli.instruments.ad6"
+    PLUGIN_MANUFACTURER_CODE Ijol
     PLUGIN_CODE Ad6k
     FORMATS ${AD6_FORMATS}
     PRODUCT_NAME "AD-6"
@@ -67,14 +67,14 @@ target_sources(AD6 PRIVATE ${AD6_SOURCES})
 juce_add_binary_data(Ad6Assets
     NAMESPACE Ad6Assets
     SOURCES
-        ${FALK_SHARED}/fonts/texgyreheroscn-bold.otf
-        ${FALK_SHARED}/fonts/texgyreheroscn-regular.otf
-        ${FALK_SHARED}/fonts/texgyreheros-bold.otf
-        ${FALK_SHARED}/fonts/Michroma-Regular.ttf
-        ${FALK_SHARED}/fonts/DejaVuSansMono-Bold.ttf
-        ${FALK_SHARED}/assets/dark/logo_mark.png
+        ${IJOLI_SHARED}/fonts/texgyreheroscn-bold.otf
+        ${IJOLI_SHARED}/fonts/texgyreheroscn-regular.otf
+        ${IJOLI_SHARED}/fonts/texgyreheros-bold.otf
+        ${IJOLI_SHARED}/fonts/Michroma-Regular.ttf
+        ${IJOLI_SHARED}/fonts/DejaVuSansMono-Bold.ttf
+        ${IJOLI_SHARED}/assets/dark/logo_mark.png
         guide/guide.txt
-        ${FALK_SHARED}/guide/together.txt
+        ${IJOLI_SHARED}/guide/together.txt
         guide/controls.txt)
 set_target_properties(Ad6Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -89,22 +89,22 @@ target_compile_definitions(AD6 PUBLIC ${AD6_DEFINES})
 target_link_libraries(AD6
     PRIVATE
         Ad6Assets
-        falk_license
+        ijoli_license
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
 
-option(FALK_TESTS "Bygg testprogrammet" ON)
-if(FALK_TESTS)
+option(IJOLI_TESTS "Bygg testprogrammet" ON)
+if(IJOLI_TESTS)
     juce_add_console_app(Ad6Tests PRODUCT_NAME "Ad6Tests")
     target_sources(Ad6Tests PRIVATE tests/Ad6Tests.cpp ${AD6_SOURCES})
     target_compile_definitions(Ad6Tests PRIVATE ${AD6_DEFINES})
     target_link_libraries(Ad6Tests
         PRIVATE
             Ad6Assets
-            falk_license
+            ijoli_license
             juce::juce_audio_utils
         PUBLIC
             juce::juce_recommended_config_flags

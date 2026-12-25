@@ -100,7 +100,7 @@ inline void look()
 
 inline int run()
 {
-    using namespace falk;
+    using namespace ijoli;
     Mdl4Processor a, b;
     a.setPlayConfigDetails (0, 2, 48000.0, 512); a.prepareToPlay (48000.0, 512);
 
@@ -117,29 +117,29 @@ inline int run()
     // hjälpsidan: text till varje ratt, inga döda ljudnamn, allt går att söka fram
     {
         std::unique_ptr<juce::AudioProcessorEditor> ed (b.createEditor());
-        falk::guide::Panel* panel = nullptr;
+        ijoli::guide::Panel* panel = nullptr;
         std::function<void (juce::Component*)> look = [&] (juce::Component* c)
         {
-            if (auto* p = dynamic_cast<falk::guide::Panel*> (c)) panel = p;
+            if (auto* p = dynamic_cast<ijoli::guide::Panel*> (c)) panel = p;
             for (auto* k : c->getChildren()) look (k);
         };
         look (ed.get());
         check (panel != nullptr, "hjälpsidan finns");
         if (panel != nullptr)
         {
-            const auto bad = falk::guide::verify (*panel, b);
+            const auto bad = ijoli::guide::verify (*panel, b);
             check (bad.isEmpty(), "hjälpsidan: " + (bad.isEmpty() ? juce::String ((int) panel->getBook().topics.size()) + " sidor" : bad.joinIntoString ("; ")));
         }
     }
 
     {
-        const auto bad = falk::typed::verify (b.apvts, { { "padLvl", "40", "40" }, { "padLvl", "40 %", "40" }, { "fb", "50", "50" }, { "pulseTune", "+7 st", "+7 st" }, { "pulseTune", "-5", "-5 st" }, { "change", "20 s", "20 s" },
+        const auto bad = ijoli::typed::verify (b.apvts, { { "padLvl", "40", "40" }, { "padLvl", "40 %", "40" }, { "fb", "50", "50" }, { "pulseTune", "+7 st", "+7 st" }, { "pulseTune", "-5", "-5 st" }, { "change", "20 s", "20 s" },
             { "cutoff", "1.5 kHz", "1.5 kHz" }, { "cutoff", "1.5k", "1.5 kHz" }, { "cutoff", "800", "800 Hz" } });
         check (bad.isEmpty(), "inskrivet i DAW:en: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
 
     {
-        const auto bad = falk::license::verifyBeta<Mdl4Processor> ("mdl4");
+        const auto bad = ijoli::license::verifyBeta<Mdl4Processor> ("mdl4");
         check (bad.isEmpty(), "beta och licens: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
     look();

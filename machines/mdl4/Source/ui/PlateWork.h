@@ -4,7 +4,7 @@
 
 namespace mdl4::ui::plate
 {
-namespace look = falk::look;
+namespace look = ijoli::look;
 
 inline void panel (juce::Graphics& g, float w, float h, float pixelScale)
 {

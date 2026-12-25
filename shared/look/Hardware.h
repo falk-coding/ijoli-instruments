@@ -9,7 +9,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace falk::look
+namespace ijoli::look
 {
 struct Material
 {
@@ -658,4 +658,4 @@ private:
     std::function<bool (bool)> tick;
     int quietMs = 0;
 };
-} // namespace falk::look
+} // namespace ijoli::look

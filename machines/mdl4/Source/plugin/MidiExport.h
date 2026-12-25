@@ -13,7 +13,7 @@ struct Song
 {
     int key = 9, mode = 0;
     std::vector<int> degrees { 0 };          // ackordföljden, skalsteg 0..6
-    int barsPerChord = 2, form = 0;          // form = falk::arr::Form
+    int barsPerChord = 2, form = 0;          // form = ijoli::arr::Form
     bool sectionMap = false;                  // extra spår "Sections": en ton där varje del börjar
     double start = 0, end = 512, barPpq = 4, bpm = 120;
     int sigNum = 4, sigDen = 4;

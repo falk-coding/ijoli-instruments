@@ -29,7 +29,7 @@ public:
 
 private:
     Ls40Processor& proc;
-    falk::look::BackgroundCache background;     // plåt, fickor, tryck, skalor och skuggor – ritas bara om när storleken ändras
+    ijoli::look::BackgroundCache background;     // plåt, fickor, tryck, skalor och skuggor – ritas bara om när storleken ändras
     juce::Image logoImg;
     std::vector<std::unique_ptr<juce::Slider>> sliders;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderAtt;
@@ -45,8 +45,8 @@ private:
     juce::ToggleButton pageBtn;                 // ACKORD-sidan av/på
     std::unique_ptr<ChordPage> chordPage;
     std::unique_ptr<PresetBar> presetBar;
-    std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med loggan
-    std::unique_ptr<falk::guide::LogoButton> logoBtn;
+    std::unique_ptr<ijoli::guide::Panel> guide;            // hjälpsidan, öppnas med loggan
+    std::unique_ptr<ijoli::guide::LogoButton> logoBtn;
     std::vector<std::unique_ptr<LayerSlot>> slots;
     std::unique_ptr<FieldMap> fieldMap;
     std::array<bool, 4> sigLed {};
@@ -74,6 +74,6 @@ public:
 private:
     LookAndFeel lnf;
     Panel panel;
-    std::unique_ptr<falk::look::Clock> clock;    // sist: stoppas först
+    std::unique_ptr<ijoli::look::Clock> clock;    // sist: stoppas först
 };
 } // namespace ls40::ui

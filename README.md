@@ -1,4 +1,4 @@
-# Falk Instruments
+# ijoli instruments
 
 Seven music machines as VST3 (Mac and Windows) and AU (Mac), built with [JUCE](https://juce.com).
 

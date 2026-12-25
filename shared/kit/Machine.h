@@ -3,7 +3,7 @@
 #include "Product.h"
 #include "license/License.h"
 
-namespace falk::lab
+namespace ijoli::lab
 {
 class Machine : public juce::AudioProcessor
 {
@@ -48,7 +48,7 @@ public:
     Range dragRange() const;          // DAW:ens loop, eller antalet takter i valet "dragBars"
 
     std::unique_ptr<Engine> engine;
-    falk::license::Gate licence { product().name };   // betans slutdatum
+    ijoli::license::Gate licence { product().name };   // betans slutdatum
     juce::AudioProcessorValueTreeState apvts;
 
 private:
@@ -67,4 +67,4 @@ private:
     void apply (const juce::ValueTree&, const juce::StringArray& keep);
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Machine)
 };
-} // namespace falk::lab
+} // namespace ijoli::lab

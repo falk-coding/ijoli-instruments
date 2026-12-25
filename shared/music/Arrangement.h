@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-namespace falk::arr
+namespace ijoli::arr
 {
 enum Form { off = 0, classic, longBreak, hypnotic, shortForm };
 inline constexpr int numForms = 5;
@@ -142,4 +142,4 @@ inline std::vector<std::pair<double, const char*>> markers (int form, double sta
     }
     return out;
 }
-} // namespace falk::arr
+} // namespace ijoli::arr

@@ -29,7 +29,7 @@ struct Params
     float attack = 0.8f, release = 4.0f;                                   // tonernas ton-/avklingning (sekunder)
     float far = 0.5f, time = 0.5f, vol = 0.8f;                             // makro
     float cutoff = 20000.0f, reso = 0.0f;                                  // makro: lågpass på hela ljudet. 20 kHz = filtret är helt bortkopplat
-    int arrForm = 0;                                                       // låtform (falk::arr), 0 = av. Gäller bara när DAW:en spelar.
+    int arrForm = 0;                                                       // låtform (ijoli::arr), 0 = av. Gäller bara när DAW:en spelar.
     float bend = 0.0f;                                                     // pitch-hjul (halvtoner), ingen parameter
 };
 
@@ -151,7 +151,7 @@ private:
     bool songEnded = false, wasOutro = false;   // låten har tonat ut
     bool songOn = false;
     double songPpq = 0.0;
-    static SongMix songTarget (const falk::arr::Section&);
+    static SongMix songTarget (const ijoli::arr::Section&);
 
     void resetGenerative();
     void control();

@@ -20,9 +20,9 @@ namespace
         s.addEvent (juce::MidiMessage::noteOn (1, n, (juce::uint8) juce::jlimit (1, 127, vel)).withTimeStamp (on));
         s.addEvent (juce::MidiMessage::noteOff (1, n, (juce::uint8) 0).withTimeStamp (off));
     }
-    int chordVelocity (falk::arr::Part p)
+    int chordVelocity (ijoli::arr::Part p)
     {
-        using falk::arr::Part;
+        using ijoli::arr::Part;
         switch (p)
         {
             case Part::intro: case Part::outro: return 64;
@@ -49,7 +49,7 @@ juce::MidiFile chordFile (const juce::String& name, const std::vector<std::vecto
 
 juce::MidiFile songFile (const Song& s)
 {
-    using namespace falk;
+    using namespace ijoli;
     juce::MidiMessageSequence conductor;
     conductor.addEvent (juce::MidiMessage::tempoMetaEvent (juce::roundToInt (60000000.0 / juce::jmax (1.0, s.bpm))).withTimeStamp (0));
     conductor.addEvent (juce::MidiMessage::timeSignatureMetaEvent (s.sigNum, s.sigDen).withTimeStamp (0));

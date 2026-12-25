@@ -4,7 +4,7 @@
 #include "brand/Brand.h"
 #include "Panel.h"
 
-namespace falk::lab
+namespace ijoli::lab
 {
 namespace
 {
@@ -96,7 +96,7 @@ void Machine::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer& mid
 
     Transport t;
     if (auto* ph = getPlayHead())
-        if (auto pos = falk::host::position (*ph))
+        if (auto pos = ijoli::host::position (*ph))
         {
             t.playing = pos->getIsPlaying() && pos->getPpqPosition().hasValue();
             t.bpm = pos->getBpm().orFallback (120.0);
@@ -175,7 +175,7 @@ void Machine::apply (const juce::ValueTree& s, const juce::StringArray& keep)
 
 juce::File Machine::presetFolder()
 {
-    return falk::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)).getChildFile (product().name).getChildFile ("Presets");
+    return ijoli::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)).getChildFile (product().name).getChildFile ("Presets");
 }
 juce::Array<juce::File> Machine::userPresets() const
 {
@@ -192,7 +192,7 @@ bool Machine::saveUserPreset (const juce::File& f)
 }
 bool Machine::loadUserPreset (const juce::File& f)
 {
-    const auto xml = falk::host::readXml (f);
+    const auto xml = ijoli::host::readXml (f);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return false;
     const auto s = juce::ValueTree::fromXml (*xml);
     engine->loadExtra (s.getChildWithName ("Extra"));
@@ -211,7 +211,7 @@ void Machine::getStateInformation (juce::MemoryBlock& d)
 }
 void Machine::setStateInformation (const void* d, int size)
 {
-    auto xml = falk::host::readState (d, size);
+    auto xml = ijoli::host::readState (d, size);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return;
     auto s = juce::ValueTree::fromXml (*xml);
     const auto e = s.getChildWithName ("Extra");
@@ -222,6 +222,6 @@ void Machine::setStateInformation (const void* d, int size)
     current = juce::jlimit (0, getNumPrograms() - 1, (int) s.getProperty ("program", 0));
     setName (s.getProperty ("presetName", juce::String()).toString(), (bool) s.getProperty ("userPreset", false));
 }
-} // namespace falk::lab
+} // namespace ijoli::lab
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new falk::lab::Machine(); }
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new ijoli::lab::Machine(); }

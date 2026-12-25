@@ -12,8 +12,8 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
-    falk::license::useTestClock();
-    if (falk::stress::wanted()) return falk::stress::run<Mdl4Processor>();
+    ijoli::license::useTestClock();
+    if (ijoli::stress::wanted()) return ijoli::stress::run<Mdl4Processor>();
     if (argc < 2) { std::cerr << "ange filnamn" << std::endl; return 1; }
     if (juce::String (argv[1]) == "--test") return plugintest::run();
     const auto file = juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]);
@@ -39,8 +39,8 @@ int main (int argc, char** argv)
     {
         std::function<void (juce::Component*)> openHelp = [&] (juce::Component* c)
         {
-            if (auto* b = dynamic_cast<falk::guide::LogoButton*> (c)) b->onClick();
-            if (auto* p = dynamic_cast<falk::guide::Panel*> (c)) if (ask.isNotEmpty()) p->setQuestion (ask);
+            if (auto* b = dynamic_cast<ijoli::guide::LogoButton*> (c)) b->onClick();
+            if (auto* p = dynamic_cast<ijoli::guide::Panel*> (c)) if (ask.isNotEmpty()) p->setQuestion (ask);
             for (auto* k : c->getChildren()) openHelp (k);
         };
         openHelp (ed.get());

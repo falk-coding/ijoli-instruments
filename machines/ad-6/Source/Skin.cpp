@@ -83,11 +83,11 @@ void drawStaticParts (juce::Graphics& g, juce::Component& root, juce::Component&
         if (auto* s = dynamic_cast<juce::Slider*> (c); s != nullptr && s->isRotary())
         {
             const auto r = s->getRotaryParameters();
-            falk::look::drawKnobBed (g, area, hammer, r.startAngleRadians, r.endAngleRadians, falk::look::skirtRadius);
+            ijoli::look::drawKnobBed (g, area, hammer, r.startAngleRadians, r.endAngleRadians, ijoli::look::skirtRadius);
         }
         else if (dynamic_cast<juce::ComboBox*> (c) != nullptr
                  || (dynamic_cast<juce::Label*> (c) != nullptr && dynamic_cast<juce::Slider*> (&parent) != nullptr))
-            falk::look::drawGlassSpill (g, area.reduced (2.5f));
+            ijoli::look::drawGlassSpill (g, area.reduced (2.5f));
         else
             drawStaticParts (g, root, *c, skip);
         if (dynamic_cast<juce::Slider*> (c) != nullptr)
@@ -137,14 +137,14 @@ void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, 
     // Skalan och skuggan ligger i bakgrunden (drawStaticParts).
     const auto id = slider.getName();
     const bool capped = id.endsWith (pid::sLevel) || id == pid::master;
-    falk::look::drawSkirtKnob (g, juce::Rectangle<int> (x, y, width, height).toFloat(), startAngle + pos * (endAngle - startAngle),
+    ijoli::look::drawSkirtKnob (g, juce::Rectangle<int> (x, y, width, height).toFloat(), startAngle + pos * (endAngle - startAngle),
                                capped ? colours::knobCap : juce::Colour());
 }
 
 void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool, int, int, int, int, juce::ComboBox&)
 {
     // Väljare = liten försänkt bärnstensdisplay.
-    falk::look::drawGlass (g, juce::Rectangle<float> ((float) width, (float) height).reduced (2.5f), true);
+    ijoli::look::drawGlass (g, juce::Rectangle<float> ((float) width, (float) height).reduced (2.5f), true);
     if (width >= 56)   // smala väljare: ingen pil, så att texten får plats
     {
         juce::Path arrow;
@@ -183,14 +183,14 @@ void LookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b, cons
 {
     const auto r = b.getLocalBounds().toFloat().reduced (1.0f);
     const bool pressed = down || (b.getClickingTogglesState() && b.getToggleState());
-    falk::look::drawKey (g, r, hammer.key, pressed, highlighted);
+    ijoli::look::drawKey (g, r, hammer.key, pressed, highlighted);
 
     // Växlingsknappar har en LED till vänster. "active" = något pågår (t.ex. sekvensern spelar).
     if (b.getClickingTogglesState())
     {
         const bool lit = b.getToggleState() || (bool) b.getProperties().getWithDefault ("active", false);
         const bool small = b.getWidth() < 62;
-        falk::look::drawLamp (g, { small ? 9.0f : 12.0f, r.getCentreY() + (pressed ? 0.6f : -0.8f) }, small ? 2.6f : 3.2f, lit ? 1.0f : 0.0f);
+        ijoli::look::drawLamp (g, { small ? 9.0f : 12.0f, r.getCentreY() + (pressed ? 0.6f : -0.8f) }, small ? 2.6f : 3.2f, lit ? 1.0f : 0.0f);
     }
 }
 
@@ -225,18 +225,18 @@ void LookAndFeel::drawLabel (juce::Graphics& g, juce::Label& label)
 {
     if (dynamic_cast<juce::Slider*> (label.getParentComponent()) != nullptr)
     {
-        falk::look::drawGlass (g, label.getLocalBounds().toFloat().reduced (2.0f), false);
+        ijoli::look::drawGlass (g, label.getLocalBounds().toFloat().reduced (2.0f), false);
         if (! label.isBeingEdited())
         {
             g.setFont (monoFont (12.0f));
-            falk::look::drawAmberText (g, label.getText(), label.getLocalBounds().toFloat(), juce::Justification::centred, label.isEnabled() ? 1.0f : 0.4f);
+            ijoli::look::drawAmberText (g, label.getText(), label.getLocalBounds().toFloat(), juce::Justification::centred, label.isEnabled() ? 1.0f : 0.4f);
         }
         return;
     }
     if (dynamic_cast<juce::ComboBox*> (label.getParentComponent()) != nullptr)
     {
         g.setFont (label.getFont());
-        falk::look::drawAmberText (g, label.getText(), label.getLocalBounds().toFloat().withTrimmedLeft (label.getJustificationType().testFlags (juce::Justification::left) ? 3.0f : 0.0f), label.getJustificationType(), label.isEnabled() ? 1.0f : 0.5f);
+        ijoli::look::drawAmberText (g, label.getText(), label.getLocalBounds().toFloat().withTrimmedLeft (label.getJustificationType().testFlags (juce::Justification::left) ? 3.0f : 0.0f), label.getJustificationType(), label.isEnabled() ? 1.0f : 0.5f);
         return;
     }
     LookAndFeel_V4::drawLabel (g, label);

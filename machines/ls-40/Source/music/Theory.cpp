@@ -91,7 +91,7 @@ Chord diatonic (int keyPc, int mode, int degree)
 
 Progression progression (int keyPc, int mode, int index)
 {
-    const auto& p = falk::harm::progressions[std::clamp (index, 0, falk::harm::numProgressions - 1)];
+    const auto& p = ijoli::harm::progressions[std::clamp (index, 0, ijoli::harm::numProgressions - 1)];
     return progression (keyPc, mode, std::vector<int> (p.degree.begin(), p.degree.begin() + p.count));
 }
 

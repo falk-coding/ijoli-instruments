@@ -37,7 +37,7 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
-    falk::license::Gate licence { "mdl4" };   // betans slutdatum
+    ijoli::license::Gate licence { "mdl4" };   // betans slutdatum
     juce::AudioProcessorValueTreeState apvts;
 
     // Läsbart från UI-tråden (atomiska flaggor per MIDI-not).

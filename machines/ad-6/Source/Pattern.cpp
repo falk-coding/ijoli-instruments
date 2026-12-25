@@ -477,10 +477,10 @@ void generate (const Pattern& base, const Settings& s, double fromPpq, double to
     }
 
     // Låtform: vilka ljud som får spela i varje del, virvelrullning i buildup och cymbal på drop.
-    if (s.arrForm > falk::arr::off)
+    if (s.arrForm > ijoli::arr::off)
     {
-        using falk::arr::Part;
-        const auto arrAt = [&s] (double t) { return falk::arr::sectionAt (s.arrForm, t, s.arrStart, s.arrEnd, s.barPpq); };
+        using ijoli::arr::Part;
+        const auto arrAt = [&s] (double t) { return ijoli::arr::sectionAt (s.arrForm, t, s.arrStart, s.arrEnd, s.barPpq); };
         size_t kept = start;   // sållas på plats: inget minne får begäras i ljudtråden
         for (size_t k = start; k < out.size(); ++k)
         {
@@ -575,8 +575,8 @@ juce::MidiFile renderMidiFile (const Pattern& p, const Settings& s, double fromP
     sig.setTimeStamp (0);
     conductor.addEvent (sig);
     // Låtformens delar som markörer (Intro, Build, Break, Buildup, Drop, Outro).
-    if (s.arrForm > falk::arr::off)
-        for (const auto& [ppq, name] : falk::arr::markers (s.arrForm, s.arrStart, s.arrEnd, s.barPpq))
+    if (s.arrForm > ijoli::arr::off)
+        for (const auto& [ppq, name] : ijoli::arr::markers (s.arrForm, s.arrStart, s.arrEnd, s.barPpq))
             if (ppq >= fromPpq && ppq < toPpq)
             {
                 auto m = juce::MidiMessage::textMetaEvent (6, name);
@@ -652,9 +652,9 @@ juce::MidiFile renderMidiFile (const Pattern& p, const Settings& s, double fromP
 
     // "Dra alla" med låtform: två extra spår att lägga egna ljud på – Riser (en lång ton genom varje buildup)
     // och Impact (ett slag på varje drop). Not C3 (60) så att de går att spela på vilket instrument som helst.
-    if (s.arrForm > falk::arr::off && voiceMask == 0xFFFFFFFFu)
+    if (s.arrForm > ijoli::arr::off && voiceMask == 0xFFFFFFFFu)
     {
-        using falk::arr::Part;
+        using ijoli::arr::Part;
         juce::MidiMessageSequence riser, impact;
         auto nameTrack = [] (juce::MidiMessageSequence& t, const char* n)
         {
@@ -668,7 +668,7 @@ juce::MidiFile renderMidiFile (const Pattern& p, const Settings& s, double fromP
         double riserStart = -1.0;
         for (double t = s.arrStart; t < toPpq + bp; t += bp)
         {
-            const auto sec = falk::arr::sectionAt (s.arrForm, t, s.arrStart, s.arrEnd, bp);
+            const auto sec = ijoli::arr::sectionAt (s.arrForm, t, s.arrStart, s.arrEnd, bp);
             if (sec.part == Part::buildup && sec.barInPart == 0)
                 riserStart = t;
             if (sec.drop || (riserStart >= 0.0 && sec.part != Part::buildup))
@@ -694,15 +694,15 @@ juce::MidiFile renderMidiFile (const Pattern& p, const Settings& s, double fromP
                 }
             }
         }
-        // Sektioner: en ton i början av varje del (karta över låten, se falk::arr::sectionNote).
+        // Sektioner: en ton i början av varje del (karta över låten, se ijoli::arr::sectionNote).
         juce::MidiMessageSequence sections;
         nameTrack (sections, "Sections");
         if (sectionMap)
-            for (const auto& [ppq, name] : falk::arr::markers (s.arrForm, s.arrStart, s.arrEnd, bp))
+            for (const auto& [ppq, name] : ijoli::arr::markers (s.arrForm, s.arrStart, s.arrEnd, bp))
         {
             if (ppq < fromPpq || ppq >= toPpq)
                 continue;
-            const int note = falk::arr::sectionNote (name);
+            const int note = ijoli::arr::sectionNote (name);
             auto on = juce::MidiMessage::noteOn (1, note, 0.8f);  on.setTimeStamp (ticks (ppq));
             auto off = juce::MidiMessage::noteOff (1, note);      off.setTimeStamp (ticks (std::min (ppq + 1.0, toPpq)));
             sections.addEvent (on);

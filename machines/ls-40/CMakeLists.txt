@@ -6,20 +6,20 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
-project(ls40 VERSION 1.0.1 LANGUAGES C CXX)
+project(ls40 VERSION 1.1.0 LANGUAGES C CXX)
 
 # Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
-get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
-include_directories(${FALK_SHARED})
-include(${FALK_SHARED}/license/license.cmake)
+get_filename_component(IJOLI_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
+include_directories(${IJOLI_SHARED})
+include(${IJOLI_SHARED}/license/license.cmake)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 # Motortester utan JUCE (körs först, snabbt).
-option(FALK_TESTS "Bygg motortesterna" ON)
-if(FALK_TESTS)
+option(IJOLI_TESTS "Bygg motortesterna" ON)
+if(IJOLI_TESTS)
     add_executable(EngineTest tests/EngineTest.cpp Source/engine/Engine.cpp Source/engine/Sounds.cpp)
 endif()
 
@@ -46,10 +46,10 @@ if(APPLE)
 endif()
 
 juce_add_plugin(ls40
-    # Tillverkar- och pluginkoden (Falk/Ls40) och BUNDLE_ID får ALDRIG ändras – DAW:ar känner igen pluginet på dem.
+    # Tillverkar- och pluginkoden (Ijol/Ls40) och BUNDLE_ID får ALDRIG ändras – DAW:ar känner igen pluginet på dem.
     COMPANY_NAME "ijoli instruments"
-    BUNDLE_ID "com.falkinstruments.ls40"
-    PLUGIN_MANUFACTURER_CODE Falk
+    BUNDLE_ID "se.ijoli.instruments.ls40"
+    PLUGIN_MANUFACTURER_CODE Ijol
     PLUGIN_CODE Ls40
     FORMATS ${LS40_FORMATS}
     PRODUCT_NAME "LS-40"
@@ -85,15 +85,15 @@ juce_add_binary_data(ls40Assets
     NAMESPACE Ls40Assets
     HEADER_NAME BinaryData.h
     SOURCES
-        ${FALK_SHARED}/fonts/DejaVuSansMono-Bold.ttf
-        ${FALK_SHARED}/fonts/texgyreheroscn-bold.otf
-        ${FALK_SHARED}/fonts/texgyreheroscn-regular.otf
-        ${FALK_SHARED}/fonts/texgyreheros-bold.otf
-        ${FALK_SHARED}/fonts/Michroma-Regular.ttf
+        ${IJOLI_SHARED}/fonts/DejaVuSansMono-Bold.ttf
+        ${IJOLI_SHARED}/fonts/texgyreheroscn-bold.otf
+        ${IJOLI_SHARED}/fonts/texgyreheroscn-regular.otf
+        ${IJOLI_SHARED}/fonts/texgyreheros-bold.otf
+        ${IJOLI_SHARED}/fonts/Michroma-Regular.ttf
         guide/guide.txt
-        ${FALK_SHARED}/guide/together.txt
+        ${IJOLI_SHARED}/guide/together.txt
         guide/controls.txt
-        ${FALK_SHARED}/assets/dark/logo_mark.png)
+        ${IJOLI_SHARED}/assets/dark/logo_mark.png)
 set_target_properties(ls40Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 target_compile_definitions(ls40 PUBLIC
@@ -106,7 +106,7 @@ target_compile_definitions(ls40 PUBLIC
 target_link_libraries(ls40
     PRIVATE
         ls40Assets
-        falk_license
+        ijoli_license
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags
@@ -114,8 +114,8 @@ target_link_libraries(ls40
         juce::juce_recommended_warning_flags)
 
 # Skärmdump av det riktiga fönstret (granskas i CI-loggen).
-option(FALK_TESTS "Bygg skärmdumpsprogrammet" ON)
-if(FALK_TESTS)
+option(IJOLI_TESTS "Bygg skärmdumpsprogrammet" ON)
+if(IJOLI_TESTS)
     juce_add_console_app(Ls40Shot PRODUCT_NAME "Ls40Shot")
     target_sources(Ls40Shot PRIVATE tests/Shot.cpp ${LS40_SOURCES})
     target_compile_definitions(Ls40Shot PRIVATE
@@ -128,7 +128,7 @@ if(FALK_TESTS)
     target_link_libraries(Ls40Shot
         PRIVATE
             ls40Assets
-            falk_license
+            ijoli_license
             juce::juce_audio_utils
         PUBLIC
             juce::juce_recommended_config_flags

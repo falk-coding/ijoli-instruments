@@ -2,7 +2,7 @@
 
 namespace mdl4::ui
 {
-namespace look = falk::look;
+namespace look = ijoli::look;
 
 LookAndFeel::LookAndFeel()
 {

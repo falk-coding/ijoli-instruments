@@ -6,7 +6,7 @@ Byggt med mdl4 som mall. Webbversionen (den ursprungliga ljudreferensen) är bor
 Allmänna regler: `CLAUDE.md` i repots rot.
 
 ## Låsta id:n – får aldrig ändras
-- Tillverkarkod `Falk`, pluginkod `Ls40`, BUNDLE_ID `com.falkinstruments.ls40`.
+- Tillverkarkod `Ijol`, pluginkod `Ls40`, BUNDLE_ID `se.ijoli.instruments.ls40`.
 - Parameter-id:n i `Source/plugin/Parameters.h`. Nya parametrar får läggas till, befintliga får inte byta id eller betydelse.
 Annars hittar DAW:arna inte sparade projekt och automation.
 

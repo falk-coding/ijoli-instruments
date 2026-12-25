@@ -4,20 +4,20 @@
 #include "guide/GuidePanel.h"
 #include <iostream>
 
-namespace falk::license
+namespace ijoli::license
 {
 template <class Processor>
 juce::StringArray verifyBeta (const juce::String& product)
 {
     // Nyckeln görs av en fast text (site/licence.test.mjs använder samma) och öppnar ingenting på riktigt. Datorn heter "studio" i testerna.
-    static constexpr juce::uint8 testKey[32] { 0xf6,0x89,0x52,0x9b,0xc2,0x7a,0x90,0x8c,0x00,0xf0,0x79,0x14,0xb0,0xeb,0xb4,0x07,0x1c,0x0c,0x6e,0xbb,0xbb,0xda,0x99,0x99,0x4a,0x61,0xe2,0x9e,0xb7,0x4a,0xda,0x90 };
-    const juce::String all ("IJOLI-MnxhbGx8VGVzdCDDhXx0ZXN0QGV4YW1wbGUuY29tfHRlc3RhbGwwMDAwMDAwMDGQbTt0gVvCUbZJeD5mPMj8tkxK8B3Y4YTkO0EakTuKLb6WJR2fYchjmK913TQ0AczPHepK5qqCQxn6paPBUCYL");
-    const juce::String some ("IJOLI-MnxhZC02LGtsLTI3fFRlc3R8dGVzdEBleGFtcGxlLmNvbXx0ZXN0c29tZTAwMDAwMDAxCWDszt4i2DP8bYG3TA7v143hODyBp2v9wkeBknBhd5xDBTW-coTYkRDWYEycsV_fdQD6dJfDCz2BKEAEJEQmBw");   // ad-6, kl-27
+    static constexpr juce::uint8 testKey[32] { 0x9f,0x00,0x2e,0x86,0xb8,0x6c,0x4c,0xc9,0x95,0x5a,0x8d,0x9f,0x34,0xe9,0xac,0x0c,0x43,0x0a,0x9a,0xc3,0x54,0x14,0x1c,0x53,0x80,0x18,0x3b,0xa6,0x55,0xb8,0x0a,0xae };
+    const juce::String all ("IJOLI-MnxhbGx8VGVzdCDDhXx0ZXN0QGV4YW1wbGUuY29tfHRlc3RhbGwwMDAwMDAwMDH5qB3Yi5_nOHbpyKnWEf-pc-MLKfVGpepO57QMOugDCq1uPYimlWKJ-9wU8WpVlEMDf6i6G78GusFN4hfdQrwE");
+    const juce::String some ("IJOLI-MnxhZC02LGtsLTI3fFRlc3R8dGVzdEBleGFtcGxlLmNvbXx0ZXN0c29tZTAwMDAwMDAxehs_6sB8qbOFj5WTIwifYfHU_ECSDGZPPISHYpQqT0e5HWDhi13VGWvEcs9N1CjfivVkJYIdt-NEOp588g6SBA");   // ad-6, kl-27
     const juce::String foreign ("IJOLI-MnxhbGx8VGVzdHx0ZXN0QGV4YW1wbGUuY29tfHRlc3RhbGwwMDAwMDAwMDElmPyVGlXmMmsfhaadXNGI7Hkb6ARiHUQtciga57kEGX0TRo7ZUfPuMxFi6wmmNsLVO1lc_qWecbwNjpVfYiUM");   // annan nyckel
-    const juce::String old ("IJOLI-MXxhbGx8VGVzdHwxctUGrvV68EFJw64oSfc1IWSInLjDC7LbI5i91baTgxZFsjLlaSJ3EqRlU_oL9mifyke3ac8UldGE24hocybtDQ");   // utan datorgräns, gäller inte längre
-    const juce::String allHere ("IJOLIA-QXx0ZXN0YWxsMDAwMDAwMDAxfGRmMjBiNjk2NzdjNjYzYmQ0ZTU2M2E0ODExMWFhZTYzQ8R97aT7c0_1F5ALaP7Tpj_bc_A9u0as79HV0lO78nAD65p_gG0EIGQtxfXoGpdw7YrOtIzMcjEpOv3LMyA6Ag");
-    const juce::String someHere ("IJOLIA-QXx0ZXN0c29tZTAwMDAwMDAxfGFhYmEzYjY4NDY1Mzg0YmE0MGJhZDYzNmVhODk0M2Ez8_UMeJUVOGFstoLsPqZ_XeNCYkuk1CRxn2oPstQwEeLqTHsmsUUs0sEIzg1EN_TfOyRMGwUl5USlO8p_K5qSBA");
-    const juce::String allLaptop ("IJOLIA-QXx0ZXN0YWxsMDAwMDAwMDAxfDA4NWM2MThlZGU1NzQ2NzU4OTYwMjkwMGU4NWU4MDJmLOZKYOmWxGyG8zk9nLY6lr_Z97lWFpfAF__1d0Yq-o4bzTmGhfV4by84_2SxtPtZVaciahJk03KUo9u3suZbAg");
+    const juce::String old ("IJOLI-MXxhbGx8VGVzdHwxid1IZ3fgzugqe45EtPZijcqpricFXUKgKuLaPlEkjN2a-lMmYu0yRzHWvrj4J-avSIGhUVz1mW47Bu3G_jA_DA");   // utan datorgräns, gäller inte längre
+    const juce::String allHere ("IJOLIA-QXx0ZXN0YWxsMDAwMDAwMDAxfGRmMjBiNjk2NzdjNjYzYmQ0ZTU2M2E0ODExMWFhZTYzyomx-JUMCmyw5QUm2EIqKkxeqf_Yjj8Shu37T7rVKMGr8TY-K3rGMW19DsRZnZH_RAxgIIoe1uVbCsqcmThuCw");
+    const juce::String someHere ("IJOLIA-QXx0ZXN0c29tZTAwMDAwMDAxfGFhYmEzYjY4NDY1Mzg0YmE0MGJhZDYzNmVhODk0M2Ezvd3AxF8u1oPpEG_FzleVwDfsLgmVxHKHtaOfwceG6Xt-KRsWa_RgaVaIUwyaVQexaypV0fhCpyqWvBxrpdy8Cg");
+    const juce::String allLaptop ("IJOLIA-QXx0ZXN0YWxsMDAwMDAwMDAxfDA4NWM2MThlZGU1NzQ2NzU4OTYwMjkwMGU4NWU4MDJmoSLRQkjt7oD_g77EVLUqrevSzT6RgOjrctDB4pNuA9crDGvE-ay97SBZvl3M-y8ai9ASUv4cpG6RGVjr7Pq3Cg");
     juce::StringArray bad;
     const auto before = testing();
     testing().key = testKey;
@@ -222,4 +222,4 @@ juce::StringArray verifyBeta (const juce::String& product)
     bad.removeDuplicates (false);
     return bad;
 }
-} // namespace falk::license
+} // namespace ijoli::license

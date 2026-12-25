@@ -41,7 +41,7 @@ void PolyRings::paint (juce::Graphics& g)
     auto area = getLocalBounds().toFloat().reduced (4.0f);
     const float size = std::min (area.getWidth(), area.getHeight());
     area = area.withSizeKeepingCentre (size, size);
-    falk::look::drawRecess (g, area, size * 0.5f, 0.5f, 0.0f);
+    ijoli::look::drawRecess (g, area, size * 0.5f, 0.5f, 0.0f);
 
     const auto centre = area.getCentre();
     const float outer = size * 0.5f - 7.0f;
@@ -92,7 +92,7 @@ void PolyRings::paint (juce::Graphics& g)
             {
                 const bool lit = ppq >= t && ppq < t + std::min (0.25, interval * 0.6);
                 const float d = lit ? 11.0f : 8.0f;
-                falk::look::drawLamp (g, p, d * 0.5f, lit ? 1.0f : 0.42f, col);
+                ijoli::look::drawLamp (g, p, d * 0.5f, lit ? 1.0f : 0.42f, col);
             }
             else
             {
@@ -165,7 +165,7 @@ void LaneSteps::paint (juce::Graphics& g)
         const bool inLane = i < steps;
         const float alpha = (inLane ? 1.0f : 0.28f) * (L.on ? 1.0f : 0.5f);
 
-        falk::look::drawRecess (g, r, 2.0f, 0.62f, 0.16f);
+        ijoli::look::drawRecess (g, r, 2.0f, 0.62f, 0.16f);
 
         const int p = pat.lanePitch[(size_t) lane][(size_t) i].load();
         const float mid = r.getCentreY();

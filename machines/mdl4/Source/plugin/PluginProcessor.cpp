@@ -43,7 +43,7 @@ void Mdl4Processor::applyMidiControls (float base)
 
 void Mdl4Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
-    const falk::license::Silence whenEnded { licence, buffer, midi };
+    const ijoli::license::Silence whenEnded { licence, buffer, midi };
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
     buffer.clear();
@@ -56,7 +56,7 @@ void Mdl4Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     mdl4::Transport t;
     if (auto* ph = getPlayHead())
     {
-        if (auto pos = falk::host::position (*ph))
+        if (auto pos = ijoli::host::position (*ph))
         {
             t.valid = true;
             t.playing = pos->getIsPlaying() && pos->getPpqPosition().hasValue();
@@ -184,7 +184,7 @@ void Mdl4Processor::applyParameters (const juce::ValueTree& state, const juce::S
 
 juce::File Mdl4Processor::presetFolder()
 {
-    return falk::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)).getChildFile ("mdl4").getChildFile ("Presets");
+    return ijoli::brand::dataFolder (juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)).getChildFile ("mdl4").getChildFile ("Presets");
 }
 
 juce::Array<juce::File> Mdl4Processor::userPresets() const
@@ -204,7 +204,7 @@ bool Mdl4Processor::saveUserPreset (const juce::File& file)
 
 bool Mdl4Processor::loadUserPreset (const juce::File& file)
 {
-    const auto xml = falk::host::readXml (file);
+    const auto xml = ijoli::host::readXml (file);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return false;
     const auto state = juce::ValueTree::fromXml (*xml);
     samples.fromState (state.getChildWithName ("Samples"));
@@ -224,7 +224,7 @@ void Mdl4Processor::getStateInformation (juce::MemoryBlock& destData)
 
 void Mdl4Processor::setStateInformation (const void* data, int sizeInBytes)
 {
-    if (auto xml = falk::host::readState (data, sizeInBytes))
+    if (auto xml = ijoli::host::readState (data, sizeInBytes))
         if (xml->hasTagName (apvts.state.getType()))
         {
             auto state = juce::ValueTree::fromXml (*xml);

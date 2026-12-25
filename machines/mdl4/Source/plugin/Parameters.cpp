@@ -17,7 +17,7 @@ namespace
     std::unique_ptr<APF> knob (const char* pid, const char* name, float def)
     {
         return std::make_unique<APF> (juce::ParameterID { pid, 1 }, S (name), juce::NormalisableRange<float> (0.0f, 1.0f), def,
-                                      juce::AudioParameterFloatAttributes().withStringFromValueFunction (pct).withValueFromStringFunction (falk::typed::percent));
+                                      juce::AudioParameterFloatAttributes().withStringFromValueFunction (pct).withValueFromStringFunction (ijoli::typed::percent));
     }
 
     // Ordningen här = ordningen i Cache::read().
@@ -58,7 +58,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     l.add (std::make_unique<APC> (juce::ParameterID { id::ekoTid, 1 }, S ("Echo time"), juce::StringArray { "1/8", "3/16", "1/4", "3/8", "1/2" }, d.ekoTid));
     l.add (std::make_unique<APF> (juce::ParameterID { id::fb, 1 }, S ("Feedback"), juce::NormalisableRange<float> (0.0f, 0.9f), d.fb,
                                   juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v / 0.9f * 100.0f)); })
-                                                                      .withValueFromStringFunction ([] (const juce::String& s) { return falk::typed::percent (s) * 0.9f; })));
+                                                                      .withValueFromStringFunction ([] (const juce::String& s) { return ijoli::typed::percent (s) * 0.9f; })));
 
     l.add (knob (id::warm, "Warmth", d.warm), knob (id::ljus, "Bright", d.ljus), knob (id::rorelse, "Motion", d.rorelse), knob (id::vol, "Volume", d.vol));
 
@@ -73,7 +73,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
                                   juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return (v > 0 ? "+" : "") + juce::String (v) + " st"; })));
     l.add (std::make_unique<APF> (juce::ParameterID { id::cutoff, 1 }, S ("Cutoff"), juce::NormalisableRange<float> (20.0f, 20000.0f, 0.0f, 0.25f), d.cutoff,
                                   juce::AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) {
-                                      return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz"; }).withValueFromStringFunction (falk::typed::hertz)));
+                                      return v >= 1000.0f ? juce::String (v / 1000.0f, 1) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz"; }).withValueFromStringFunction (ijoli::typed::hertz)));
     l.add (knob (id::reso, "Resonance", d.reso));
     l.add (std::make_unique<APC> (juce::ParameterID { id::arrForm, 2 }, S ("Song form"), juce::StringArray { "Off", "Classic", "Long break", "Hypnotic", "Short" }, 0));
     return l;

@@ -1,14 +1,13 @@
 #pragma once
 // Varumärket – GEMENSAMT för alla maskiner. Namnet skrivs alltid med gemener.
-// Till och med ver.1.0.0 hette vi Falk Instruments. Tillverkarkoden (Falk) och BUNDLE_ID ligger kvar för alltid:
-// DAW:ar hittar gamla projekt på dem.
+// Tillverkarkoden (Ijol) och BUNDLE_ID (se.ijoli.instruments.*) gäller från ver.1.1.0 och får aldrig ändras: DAW:ar hittar projekten på dem.
 #include <juce_core/juce_core.h>
 
-namespace falk::brand
+namespace ijoli::brand
 {
 inline const char* const name = "ijoli instruments";
 inline const char* const site = "instruments.ijoli.se";
 
-// Mappen för egna ljud (i Dokument). Den från tiden som Falk Instruments används inte längre (Hans, 2026-12-25): inget var släppt då.
+// Mappen för egna ljud (i Dokument).
 inline juce::File dataFolder (const juce::File& parent) { return parent.getChildFile (name); }
-} // namespace falk::brand
+} // namespace ijoli::brand

@@ -23,7 +23,7 @@ bool PresetBar::refresh()
 void PresetBar::paint (juce::Graphics& g)
 {
     const auto r = getLocalBounds().toFloat().reduced (3.0f);
-    falk::look::drawGlass (g, r, true);
+    ijoli::look::drawGlass (g, r, true);
     LookAndFeel::drawArrow (g, { r.getX() + 8.0f, r.getCentreY() }, false, theme::dispOn);
     LookAndFeel::drawArrow (g, { r.getRight() - 8.0f, r.getCentreY() }, true, theme::dispOn);
     // kategorin syns i listan – displayen visar bara namnet
@@ -35,7 +35,7 @@ void PresetBar::paint (juce::Graphics& g)
     const float w = juce::GlyphArrangement::getStringWidth (f, text);
     if (w > area.getWidth()) f = f.withHorizontalScale (juce::jmax (0.7f, area.getWidth() / w));
     g.setFont (f);
-    falk::look::drawAmberText (g, text, area, juce::Justification::centred);
+    ijoli::look::drawAmberText (g, text, area, juce::Justification::centred);
 }
 
 void PresetBar::mouseDown (const juce::MouseEvent& e)

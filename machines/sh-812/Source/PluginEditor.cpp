@@ -45,8 +45,8 @@ juce::Image logoMark()
 
 void drawModule (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& title, float depth, float lit)
 {
-    falk::look::drawRecess (g, r, 5.0f, depth, lit);
-    falk::look::drawEngraved (g, title, { r.getX() + 11.0f, r.getY() + 13.0f }, headFont (12.5f), colours::metal, colours::text);
+    ijoli::look::drawRecess (g, r, 5.0f, depth, lit);
+    ijoli::look::drawEngraved (g, title, { r.getX() + 11.0f, r.getY() + 13.0f }, headFont (12.5f), colours::metal, colours::text);
 }
 
 void invalidateBackground (juce::Component& c)
@@ -70,11 +70,11 @@ void drawStaticParts (juce::Graphics& g, juce::Component& root, juce::Component&
         if (auto* s = dynamic_cast<juce::Slider*> (c); s != nullptr && s->isRotary())
         {
             const auto p = s->getRotaryParameters();
-            falk::look::drawKnobBed (g, area, powder, p.startAngleRadians, p.endAngleRadians, falk::look::collarRadius);
+            ijoli::look::drawKnobBed (g, area, powder, p.startAngleRadians, p.endAngleRadians, ijoli::look::collarRadius);
         }
         else if (dynamic_cast<juce::ComboBox*> (c) != nullptr || c->getProperties().contains ("glass")
                  || (dynamic_cast<juce::Label*> (c) != nullptr && dynamic_cast<juce::Slider*> (&parent) != nullptr))
-            falk::look::drawGlassSpill (g, area.reduced (2.5f));
+            ijoli::look::drawGlassSpill (g, area.reduced (2.5f));
         else
             drawStaticParts (g, root, *c, skip);
     }
@@ -151,13 +151,13 @@ void LookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, 
     // Skalan och skuggan ligger i bakgrunden (drawStaticParts).
     const auto id = slider.getName();
     const bool silver = id == pid::cutoff || id == pid::resonance || id == pid::master;
-    falk::look::drawCollarKnob (g, juce::Rectangle<int> (x, y, width, height).toFloat(), startAngle + pos * (endAngle - startAngle), metal, silver);
+    ijoli::look::drawCollarKnob (g, juce::Rectangle<int> (x, y, width, height).toFloat(), startAngle + pos * (endAngle - startAngle), metal, silver);
 }
 
 void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool, int, int, int, int, juce::ComboBox&)
 {
     // Väljare = liten försänkt bärnstensdisplay.
-    falk::look::drawGlass (g, juce::Rectangle<float> ((float) width, (float) height).reduced (2.5f), true);
+    ijoli::look::drawGlass (g, juce::Rectangle<float> ((float) width, (float) height).reduced (2.5f), true);
     if (width >= 62)   // smala väljare: ingen pil, så att texten får plats
     {
         juce::Path arrow;
@@ -196,15 +196,15 @@ void LookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b, cons
 {
     const auto r = b.getLocalBounds().toFloat().reduced (1.0f);
     const bool pressed = down || (b.getClickingTogglesState() && b.getToggleState());
-    falk::look::drawKey (g, r, powder.key, pressed, highlighted);
+    ijoli::look::drawKey (g, r, powder.key, pressed, highlighted);
 
     // Växlingsknappar har en LED till vänster. "active" = något pågår (t.ex. sekvensern spelar).
     if (b.getClickingTogglesState())
     {
         const bool lit = b.getToggleState() || (bool) b.getProperties().getWithDefault ("active", false);
         const bool small = b.getWidth() < 62;
-        falk::look::drawLamp (g, { small ? 9.0f : 12.0f, r.getCentreY() + (pressed ? 0.6f : -0.8f) }, small ? 2.6f : 3.2f, lit ? 1.0f : 0.0f,
-                              b.isColourSpecified (juce::TextButton::buttonOnColourId) ? b.findColour (juce::TextButton::buttonOnColourId) : falk::look::amberLight);
+        ijoli::look::drawLamp (g, { small ? 9.0f : 12.0f, r.getCentreY() + (pressed ? 0.6f : -0.8f) }, small ? 2.6f : 3.2f, lit ? 1.0f : 0.0f,
+                              b.isColourSpecified (juce::TextButton::buttonOnColourId) ? b.findColour (juce::TextButton::buttonOnColourId) : ijoli::look::amberLight);
     }
 }
 
@@ -240,11 +240,11 @@ void LookAndFeel::drawLabel (juce::Graphics& g, juce::Label& label)
     const bool number = dynamic_cast<juce::Slider*> (label.getParentComponent()) != nullptr;
     if (number || label.getProperties().contains ("glass"))
     {
-        falk::look::drawGlass (g, label.getLocalBounds().toFloat().reduced (2.0f), ! number);
+        ijoli::look::drawGlass (g, label.getLocalBounds().toFloat().reduced (2.0f), ! number);
         if (! label.isBeingEdited())
         {
             g.setFont (number ? monoFont (12.0f) : label.getFont());
-            falk::look::drawAmberText (g, label.getText(), label.getLocalBounds().toFloat().reduced (number ? 0.0f : 8.0f, 0.0f),
+            ijoli::look::drawAmberText (g, label.getText(), label.getLocalBounds().toFloat().reduced (number ? 0.0f : 8.0f, 0.0f),
                                        number ? juce::Justification::centred : juce::Justification::centredLeft, label.isEnabled() ? 1.0f : 0.4f);
         }
         return;
@@ -253,7 +253,7 @@ void LookAndFeel::drawLabel (juce::Graphics& g, juce::Label& label)
     {
         const bool left = label.getJustificationType().testFlags (juce::Justification::left);
         g.setFont (label.getFont());
-        falk::look::drawAmberText (g, label.getText(), label.getLocalBounds().toFloat().withTrimmedLeft (left ? 3.0f : 0.0f), label.getJustificationType(),
+        ijoli::look::drawAmberText (g, label.getText(), label.getLocalBounds().toFloat().withTrimmedLeft (left ? 3.0f : 0.0f), label.getJustificationType(),
                                    label.isEnabled() ? 1.0f : 0.5f);
         return;
     }
@@ -565,7 +565,7 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
     applyPanelSize (1.0f);
 
     refreshPresetBox();
-    clock = std::make_unique<falk::look::Clock> (*this, [this] (bool visible) { return tick (visible); });
+    clock = std::make_unique<ijoli::look::Clock> (*this, [this] (bool visible) { return tick (visible); });
     if (processor.licence.locked()) { logoButton->onClick(); guide->showLicence (true); }
 }
 
@@ -574,7 +574,7 @@ void Sh812Editor::buildGuide()
 {
     using namespace sh812::ui;
     auto text = [] (const char* d, int n) { return juce::String::fromUTF8 (d, n); };
-    falk::guide::Setup setup { "SH-812", SH812_VERSION, text (Sh812Assets::guide_txt, Sh812Assets::guide_txtSize), text (Sh812Assets::together_txt, Sh812Assets::together_txtSize),
+    ijoli::guide::Setup setup { "SH-812", SH812_VERSION, text (Sh812Assets::guide_txt, Sh812Assets::guide_txtSize), text (Sh812Assets::together_txt, Sh812Assets::together_txtSize),
                                text (Sh812Assets::controls_txt, Sh812Assets::controls_txtSize), {}, {} };
     setup.licence = &processor.licence;
     setup.presetName = [this] { const auto u = processor.getUserPresetName(); return u.isNotEmpty() ? u : processor.getProgramName (processor.getCurrentProgram()); };
@@ -588,10 +588,10 @@ void Sh812Editor::buildGuide()
             s << (pat.on[(size_t) i].load() ? juce::String (pat.pitch[(size_t) i].load()) + (pat.accent[(size_t) i].load() ? "!" : "") : juce::String (".")) << " ";
         return s + "\n";
     };
-    falk::guide::Style style { colours::metal, colours::text, colours::dimText, colours::hairline, colours::dispGlass, colours::dispOn, colours::blackPlastic,
+    ijoli::guide::Style style { colours::metal, colours::text, colours::dimText, colours::hairline, colours::dispGlass, colours::dispOn, colours::blackPlastic,
                                juce::Colour (0xffebe5d4), [] (float h) { return panelFont (h, false); }, [] (float h) { return panelFont (h, true); }, headFont, monoFont };
-    guide = std::make_unique<falk::guide::Panel> (processor, std::move (setup), std::move (style));
-    logoButton = std::make_unique<falk::guide::LogoButton> (colours::text);
+    guide = std::make_unique<ijoli::guide::Panel> (processor, std::move (setup), std::move (style));
+    logoButton = std::make_unique<ijoli::guide::LogoButton> (colours::text);
     guide->onClose = [this] { logoButton->setOpen (false); };
     guide->onUnlocked = [this] { background.invalidate(); repaint(); };
     logoButton->onClick = [this]
@@ -661,7 +661,7 @@ void Sh812Editor::paintBackground (juce::Graphics& g, float pixelScale)
     g.fillRect (0, 0, baseWidth, currentBaseHeight());
     if (plateTile.isNull() || ! juce::approximatelyEqual (plateTileScale, px))
     {
-        plateTile = falk::look::makeTile (falk::look::Texture::powder, px);
+        plateTile = ijoli::look::makeTile (ijoli::look::Texture::powder, px);
         plateTileScale = px;
     }
 
@@ -669,10 +669,10 @@ void Sh812Editor::paintBackground (juce::Graphics& g, float pixelScale)
     auto drawUnit = [&] (int y, int h)
     {
         const auto r = juce::Rectangle<int> (earW, y, innerW, h).toFloat();
-        falk::look::drawPlate (g, r, powder, plateTile, px);
+        ijoli::look::drawPlate (g, r, powder, plateTile, px);
         for (auto p : { r.getTopLeft().translated (8.0f, 9.0f), r.getTopRight().translated (-9.0f, 9.0f),
                         r.getBottomLeft().translated (8.0f, -9.0f), r.getBottomRight().translated (-9.0f, -9.0f) })
-            falk::look::drawScrew (g, p, 4.4f, 0.4f + p.x * 0.01f + p.y * 0.013f);
+            ijoli::look::drawScrew (g, p, 4.4f, 0.4f + p.x * 0.01f + p.y * 0.013f);
     };
 
     int y = 0;
@@ -697,7 +697,7 @@ void Sh812Editor::paintBackground (juce::Graphics& g, float pixelScale)
         seqPanel.paintStatic (g);
     }
     if (showKeys)
-        falk::look::drawRecess (g, keyboard.getBounds().toFloat().expanded (2.0f), 3.0f, 0.7f, 0.2f);
+        ijoli::look::drawRecess (g, keyboard.getBounds().toFloat().expanded (2.0f), 3.0f, 0.7f, 0.2f);
     drawStaticParts (g, content, content, guide.get());
 }
 

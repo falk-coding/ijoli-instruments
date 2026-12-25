@@ -1,15 +1,15 @@
 #pragma once
 // Gemensamt hårdprov för alla maskiner: det som riktiga DAW:ar, trasiga filer och andra plugins kan hitta på.
-// Kör: FALK_STRESS=1 <testprogrammet> --test   (FALK_STRESS=transport|blocks|midi|input|state|threads kör bara en del)
+// Kör: IJOLI_STRESS=1 <testprogrammet> --test   (IJOLI_STRESS=transport|blocks|midi|input|state|threads kör bara en del)
 // Regeln är enkel: ljudet ska alltid vara ändligt och rimligt starkt, maskinen ska hämta sig och inget får krascha.
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <iostream>
 #include <limits>
 #include <thread>
 
-namespace falk::stress
+namespace ijoli::stress
 {
-inline bool wanted() { return juce::SystemStats::getEnvironmentVariable ("FALK_STRESS", {}).isNotEmpty(); }
+inline bool wanted() { return juce::SystemStats::getEnvironmentVariable ("IJOLI_STRESS", {}).isNotEmpty(); }
 
 struct Host : juce::AudioPlayHead
 {
@@ -21,7 +21,7 @@ template <class Processor>
 int run()
 {
     using P = std::unique_ptr<Processor>;
-    const auto only = juce::SystemStats::getEnvironmentVariable ("FALK_STRESS", {});
+    const auto only = juce::SystemStats::getEnvironmentVariable ("IJOLI_STRESS", {});
     int fails = 0;
     juce::String what;
     const auto bad = [&] (const juce::String& s) { ++fails; std::cout << "FEL  " << what << ": " << s << std::endl; };
@@ -244,4 +244,4 @@ int run()
     std::cout << (fails == 0 ? "HÅRDPROV OK" : juce::String (fails) + " FEL I HÅRDPROVET") << std::endl;
     return fails == 0 ? 0 : 1;
 }
-} // namespace falk::stress
+} // namespace ijoli::stress

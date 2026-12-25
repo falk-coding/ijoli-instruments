@@ -2,7 +2,7 @@
 // Värden som skrivs in i DAW:en ska betyda samma sak som det DAW:en visar.
 #include <juce_audio_processors/juce_audio_processors.h>
 
-namespace falk::typed
+namespace ijoli::typed
 {
 struct Case { const char* id; const char* text; const char* shows; };
 

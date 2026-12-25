@@ -5,7 +5,7 @@ Produkt: **AD-6**, tillverkare: **ijoli instruments** (produktfamilj med mdl4, L
 sekvenserarprinciper delas med SH-812). Allmänna regler: `CLAUDE.md` i repots rot.
 
 ## Hårda regler
-1. **Ändra aldrig** `PLUGIN_MANUFACTURER_CODE Falk` / `PLUGIN_CODE Ad6k`, `BUNDLE_ID com.falkinstruments.ad6` eller
+1. **Ändra aldrig** `PLUGIN_MANUFACTURER_CODE Ijol` / `PLUGIN_CODE Ad6k`, `BUNDLE_ID se.ijoli.instruments.ad6` eller
    ValueTree-typen `"AD6"` (apvts) efter release – då hittar DAW:arna inte gamla projekt.
 2. **Ändra aldrig ett parameter-ID** (`Source/Parameters.h`, prefix per ljud + suffix). Nya parametrar: standardvärde
    som inte ändrar ljudet. Ändra aldrig ordningen på ljuden (index används i mönster, utgångar och bitmasker).

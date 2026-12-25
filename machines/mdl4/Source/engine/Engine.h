@@ -37,7 +37,7 @@ struct Params
     int byte = 0;      // 0 glid, 1 direkt, 2 nästa takt
     bool latch = false;   // av som standard: tyst när inga tangenter hålls
     int oktav = 0;     // 0 fri, 1 strikt
-    int arrForm = 0;   // låtform (falk::arr), 0 = av. Gäller bara när DAW:en spelar.
+    int arrForm = 0;   // låtform (ijoli::arr), 0 = av. Gäller bara när DAW:en spelar.
 };
 
 struct Transport
@@ -106,8 +106,8 @@ private:
     bool songEnded = false, wasOutro = false;   // låten har tonat ut
     int lastStrict = 0;
     bool songOn = false;
-    falk::arr::Section section (double ppq) const;
-    static SongMix songTarget (const falk::arr::Section&);
+    ijoli::arr::Section section (double ppq) const;
+    static SongMix songTarget (const ijoli::arr::Section&);
 
     float gate = 0.0f;           // mjuk till/från när tonmaterial finns
 

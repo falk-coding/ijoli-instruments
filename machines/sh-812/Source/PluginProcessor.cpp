@@ -307,7 +307,7 @@ void Sh812Processor::runSequencer (int numSamples, juce::MidiBuffer& toEngine, j
     auto settings = currentSeqSettings();
     // Provspelning utan transport: ingen låtform, annars är det tyst i flera takter (introt).
     if (freeRunning)
-        settings.arrForm = falk::arr::off;
+        settings.arrForm = ijoli::arr::off;
     const sh812::seq::Chord& chord = physical.count > 0 ? physical
                                    : ((latch && hostPlaying) ? latched : sh812::seq::Chord {});
 
@@ -336,7 +336,7 @@ void Sh812Processor::runSequencer (int numSamples, juce::MidiBuffer& toEngine, j
 //==============================================================================
 void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
-    const falk::license::Silence whenEnded { licence, buffer, midi };
+    const ijoli::license::Silence whenEnded { licence, buffer, midi };
     juce::ScopedNoDenormals noDenormals;
     const int numSamples = buffer.getNumSamples();
     const int numChannels = buffer.getNumChannels();
@@ -350,7 +350,7 @@ void Sh812Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiB
     hostPpq = {};
     if (auto* ph = getPlayHead())
     {
-        if (auto pos = falk::host::position (*ph))
+        if (auto pos = ijoli::host::position (*ph))
         {
             hostPlaying = pos->getIsPlaying();
             hostPpq = pos->getPpqPosition();
@@ -561,7 +561,7 @@ void Sh812Processor::getStateInformation (juce::MemoryBlock& destData)
 
 void Sh812Processor::setStateInformation (const void* data, int sizeInBytes)
 {
-    if (auto xml = falk::host::readState (data, sizeInBytes))
+    if (auto xml = ijoli::host::readState (data, sizeInBytes))
     {
         if (xml->hasTagName (apvts.state.getType()))
         {
@@ -605,7 +605,7 @@ juce::File Sh812Processor::getUserPresetFolder()
     if (userPresetFolderOverride() != juce::File())
         return userPresetFolderOverride();
     const auto docs = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory);
-    return falk::brand::dataFolder (docs).getChildFile ("SH-812").getChildFile ("Presets");
+    return ijoli::brand::dataFolder (docs).getChildFile ("SH-812").getChildFile ("Presets");
 }
 
 void Sh812Processor::setUserPresetFolder (const juce::File& folder)
@@ -668,7 +668,7 @@ juce::File Sh812Processor::saveUserPreset (const juce::String& rawName)
 
 bool Sh812Processor::loadUserPreset (const juce::File& file)
 {
-    auto xml = falk::host::readXml (file);
+    auto xml = ijoli::host::readXml (file);
     if (xml == nullptr || ! xml->hasTagName ("SH812Preset"))
         return false;
 

@@ -2,7 +2,7 @@
 // Tolkar värden som skrivs in i DAW:en ("30 %", "1.5 kHz", "250 ms"). Utan detta läser JUCE bara talet, och "30 %" blir 100 %.
 #include <juce_audio_processors/juce_audio_processors.h>
 
-namespace falk::typed
+namespace ijoli::typed
 {
 inline juce::String clean (const juce::String& s) { return s.trim().toLowerCase().replaceCharacter (',', '.'); }
 inline float number (const juce::String& s) { return clean (s).getFloatValue(); }

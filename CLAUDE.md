@@ -14,17 +14,18 @@
 Repot skapades 2026-12-23 ur ad-6, sh-812, mdl4 och ls-40 (historiken är med, gamla commit-nummer gäller). De gamla repona används inte längre (Hans raderar dem när allt är testat).
 
 ## Namnet (Hans, 2026-12-25)
-- Vi heter **ijoli instruments**, alltid gemener, på **instruments.ijoli.se**. Bytt från Falk Instruments i ver.1.0.1 (Falk är upptaget varumärke i klass 9). `ci/check-name.sh` stoppar gamla namnet.
-- **Kvar som Falk för alltid, syns inte:** tillverkarkoden `Falk`, BUNDLE_ID `com.falkinstruments.*`, namnrymden `falk::`. Annars hittar DAW:arna inte gamla projekt. Presetet "Falk Lead" heter också så.
+- Vi heter **ijoli instruments**, alltid gemener, på **instruments.ijoli.se**. Hette Falk Instruments till och med 1.0.0 (upptaget varumärke i klass 9).
+- **INGET får kopplas till det gamla namnet, varken i kod, koder, licenser, sajt eller texter (Hans krav).** Från ver.1.1.0: tillverkarkod `Ijol`, BUNDLE_ID `se.ijoli.instruments.*`, namnrymd `ijoli::`. `ci/check-name.sh` stoppar allt annat.
+  Enda undantaget är GitHub-kontots namn i länkar. Projekt gjorda med äldre versioner hittar därför inte maskinerna. Det är medvetet.
 - Egna ljud ligger i `ijoli instruments` i Dokument (`shared/brand/Brand.h`). Den gamla mappen används aldrig (Hans, 2026-12-25).
-- Licensdelen har ingen koppling till det gamla: prefix `IJOLI-`, `IJOLIA-`, `IJOLIX-`. falkinstruments.com skickar bara vidare. Kanaler, filmer och mejl: `docs/brand/kanaler.md`.
+- Licensdelen har ingen koppling till det gamla: prefix `IJOLI-`, `IJOLIA-`, `IJOLIX-`. Kanaler, filmer och mejl: `docs/brand/kanaler.md`.
 
 ## Användaren
 Hans: tekniskt kunnig men inte utvecklare. Svara på svenska, kort och skumbart (ADHD), komplett lösning direkt, dumpa inte kod.
 Kör Ableton på Mac (bytte från Reason 2026-12-22). Kostnadsmedveten. Säg emot om något är en dålig idé. Beskriv UI-ändringar i klartext.
 
 ## Hårda regler
-1. **Ändra aldrig** tillverkarkod (`Falk`), pluginkoder, BUNDLE_ID, ValueTree-typer eller parameter-id/områden på en släppt maskin. Då hittar DAW:arna inte gamla projekt.
+1. **Ändra aldrig** tillverkarkod (`Ijol`), pluginkoder, BUNDLE_ID, ValueTree-typer eller parameter-id/områden på en släppt maskin. Då hittar DAW:arna inte gamla projekt.
 2. Nya parametrar: standardvärde som inte ändrar ljudet. Nya presets och kit läggs **alltid sist**.
 3. Säg aldrig att något är klart förrän testerna och CI (pluginval/auval) är gröna.
 4. **All text i produkterna är på engelska.** Inga andras varumärken.
@@ -67,9 +68,9 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 - Helt offline. COPY FOR AI kopierar fråga + inställningar + guide till urklipp. Bygg aldrig in en API-nyckel.
 
 ## Gemensam musik
-- `shared/music/Arrangement.h` (`falk::arr`, låtform): parametern heter `arrForm` överallt (Off/Classic/Long break/Hypnotic/Short). Break 32 takter (Short: 16), sista 8 = buildup;
+- `shared/music/Arrangement.h` (`ijoli::arr`, låtform): parametern heter `arrForm` överallt (Off/Classic/Long break/Hypnotic/Short). Break 32 takter (Short: 16), sista 8 = buildup;
   första takten efter break = drop. Spåret "Sections" (`sectionNote`): en ton per del, C3 intro … B3 outro. **Av som standard** (SECTION MAP, sparas som `sectionMap`): i Ableton hamnar extra spår på maskinerna under.
-- `shared/music/Harmony.h` (`falk::harm`, ackordföljder): SH-812, mdl4 och LS-40. Nya följder sist.
+- `shared/music/Harmony.h` (`ijoli::harm`, ackordföljder): SH-812, mdl4 och LS-40. Nya följder sist.
 
 ## Buggjakten 2026-12-23 (släppt med betan 2026-12-23: ad-6 1.4.0, sh-812 2.4.0, mdl4 0.6.0, ls-40 0.4.0, kl-27/vo-84/fx-1 0.2.0)
 - Alla sju granskade. Varje rättning har ett test. Fabriksljud och SH-812:s MIDI är oförändrade.
@@ -95,7 +96,7 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 
 ## Inskrivna värden (`shared/kit/TypedValue.h`)
 - Varje parameter som visar en enhet (%, Hz, kHz, ms, L/R) måste också kunna läsa den: `withStringFromValueFunction` och `withValueFromStringFunction` hör alltid ihop. Annars blir "30 %" till 100 % när man skriver i DAW:en.
-- `falk::typed::verify` i `shared/kit/tests/TypedTests.h` vaktar det i AD-6, SH-812, mdl4 och LS-40. KL-27, VO-84 och FX-1 har samma test i `Shot.cpp`.
+- `ijoli::typed::verify` i `shared/kit/tests/TypedTests.h` vaktar det i AD-6, SH-812, mdl4 och LS-40. KL-27, VO-84 och FX-1 har samma test i `Shot.cpp`.
 
 ## Kvar innan försäljning
 1. Hans lyssnar och testar i Ableton.

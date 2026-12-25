@@ -20,7 +20,7 @@
 #include "monocypher.h"
 #include "../brand/Brand.h"
 
-namespace falk::license
+namespace ijoli::license
 {
 inline const char* const serverAddress = "https://instruments.ijoli.se";
 inline constexpr int endYear = 2027, endMonth = 2, endDay = 28;   // sista dagen betan fungerar
@@ -416,4 +416,4 @@ struct Silence
     const Gate& gate; juce::AudioBuffer<float>& audio; juce::MidiBuffer& midi;
     ~Silence() { if (gate.locked()) { audio.clear(); midi.clear(); } }
 };
-} // namespace falk::license
+} // namespace ijoli::license

@@ -30,11 +30,10 @@ En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bil
 
 ## Hans: mejl
 - [x] `instruments@ijoli.se` till allt som rör maskinerna (tas emot av Cloudflare Email Routing, skickas från Gmail via Resend, nyckel `gmail-smtp-ijoli`). `hej@ijoli.se` är för företaget
-- [ ] `hello@falkinstruments.com`: låt den vidarebefordra ett år
 - [ ] Byt avsändarnamn och signatur till ijoli instruments
 
 ## Hans och Claude tillsammans: Cloudflare, precis före släppet
-- [x] Workern byter namn från `falkinstruments` till `ijoli-instruments`
+- [x] Workern heter `ijoli-instruments`
 - [x] GitHub-repot byter namn till `ijoli-instruments` (sajtens nerladdningslänkar pekar redan dit, så det måste ske före släppet)
 - [x] Kontrollera att `LICENCE_KEY`, GitHub-kopplingen och domänerna finns på den
 
@@ -45,7 +44,6 @@ En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bil
     Machines for dark electronic music.
     Plugins that live in symbiosis. Each one has its own job, and together they sound like one big machine.
     Seven plugins for Mac and Windows: AD-6, SH-812, MDL4, LS-40, KL-27, VO-84 and FX-1.
-    Formerly Falk Instruments.
     https://instruments.ijoli.se
 
 **Under varje film**
@@ -53,7 +51,7 @@ En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bil
     Everything you hear is played by our own plugins.
     https://instruments.ijoli.se
 
-    ijoli instruments, formerly Falk Instruments.
+    ijoli instruments
 
 **Signatur**
 
@@ -61,4 +59,3 @@ En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bil
     Machines for dark electronic music
     instruments.ijoli.se
 
-"Formerly Falk Instruments" är till för dem som redan följer. Ta bort raden före försäljningsstart: hela poängen med bytet är att inte använda Falk som varumärke.

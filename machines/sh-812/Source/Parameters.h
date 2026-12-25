@@ -95,9 +95,9 @@ namespace pid
     inline constexpr const char* songEvolve  = "songEvolve";
     inline constexpr const char* songFills   = "songFills";
     inline constexpr const char* songPhrase  = "songPhrase";
-    inline constexpr const char* arrForm     = "arrForm";     // låtform (falk::arr), Off som standard
+    inline constexpr const char* arrForm     = "arrForm";     // låtform (ijoli::arr), Off som standard
 
-    // v2.1 Ackordföljd (falk::harm), LFO 2, modulationsmatris och temposynkat delay: allt av som standard.
+    // v2.1 Ackordföljd (ijoli::harm), LFO 2, modulationsmatris och temposynkat delay: allt av som standard.
     inline constexpr const char* chordProg   = "chordProg";
     inline constexpr const char* chordMode   = "chordMode";
     inline constexpr const char* chordBars   = "chordBars";
@@ -132,12 +132,12 @@ namespace pid
     inline const char* polyLaneSteps (int lane)  { return polyStepsIds[lane & 3]; }
 } // namespace pid
 
-// Samma ordning som falk::arr::Form (seq/Arrangement.h, gemensam med AD-6).
+// Samma ordning som ijoli::arr::Form (seq/Arrangement.h, gemensam med AD-6).
 inline const juce::StringArray arrFormNames { "Off", "Classic", "Long break", "Hypnotic", "Short" };
 inline const juce::StringArray songPhraseNames { "4 bars", "8 bars", "16 bars", "32 bars" };
 inline int songPhraseBars (int index) { static constexpr int b[] { 4, 8, 16, 32 }; return b[juce::jlimit (0, 3, index)]; }
 
-// Ordningen = falk::harm::progressions (seq/Harmony.h) med Off först. Nya läggs sist.
+// Ordningen = ijoli::harm::progressions (seq/Harmony.h) med Off först. Nya läggs sist.
 inline const juce::StringArray chordProgNames { "Off", "I VI III VII", "I IV VI V", "I VII VI VII", "VI IV I V", "I VI",
                                                 "I II", "I I IV VI", "I III VI IV", "I VI III VII V" };
 inline const juce::StringArray chordModeNames { "Minor", "Dorian", "Phrygian", "Lydian", "Mixolyd.", "Major" };

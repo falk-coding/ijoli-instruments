@@ -100,7 +100,7 @@ inline void look()
 
 inline int run()
 {
-    using namespace falk;
+    using namespace ijoli;
     Ls40Processor a, b;
     a.setPlayConfigDetails (0, 2, 48000.0, 512); a.prepareToPlay (48000.0, 512);
 
@@ -117,29 +117,29 @@ inline int run()
     // hjälpsidan: text till varje ratt, inga döda ljudnamn, allt går att söka fram
     {
         std::unique_ptr<juce::AudioProcessorEditor> ed (b.createEditor());
-        falk::guide::Panel* panel = nullptr;
+        ijoli::guide::Panel* panel = nullptr;
         std::function<void (juce::Component*)> look = [&] (juce::Component* c)
         {
-            if (auto* p = dynamic_cast<falk::guide::Panel*> (c)) panel = p;
+            if (auto* p = dynamic_cast<ijoli::guide::Panel*> (c)) panel = p;
             for (auto* k : c->getChildren()) look (k);
         };
         look (ed.get());
         check (panel != nullptr, "hjälpsidan finns");
         if (panel != nullptr)
         {
-            const auto bad = falk::guide::verify (*panel, b);
+            const auto bad = ijoli::guide::verify (*panel, b);
             check (bad.isEmpty(), "hjälpsidan: " + (bad.isEmpty() ? juce::String ((int) panel->getBook().topics.size()) + " sidor" : bad.joinIntoString ("; ")));
         }
     }
 
     {
-        const auto bad = falk::typed::verify (b.apvts, { { "l1lvl", "40", "40" }, { "l1lvl", "40 %", "40" }, { "l1pan", "L30", "L30" }, { "l1pan", "-30", "L30" }, { "l1pan", "R55", "R55" }, { "l1pan", "C", "C" }, { "l1tone", "dark 40", "dark 40" }, { "l1tone", "bright 20", "bright 20" }, { "l1tone", "neutral", "neutral" }, { "l1pitch", "+12 st", "+12 st" }, { "l1fine", "-7", "-7 ct" }, { "attack", "500 ms", "500 ms" }, { "attack", "0.5", "500 ms" }, { "attack", "250", "250 ms" }, { "release", "2 s", "2.0 s" }, { "size", "14", "14.0 s" },
+        const auto bad = ijoli::typed::verify (b.apvts, { { "l1lvl", "40", "40" }, { "l1lvl", "40 %", "40" }, { "l1pan", "L30", "L30" }, { "l1pan", "-30", "L30" }, { "l1pan", "R55", "R55" }, { "l1pan", "C", "C" }, { "l1tone", "dark 40", "dark 40" }, { "l1tone", "bright 20", "bright 20" }, { "l1tone", "neutral", "neutral" }, { "l1pitch", "+12 st", "+12 st" }, { "l1fine", "-7", "-7 ct" }, { "attack", "500 ms", "500 ms" }, { "attack", "0.5", "500 ms" }, { "attack", "250", "250 ms" }, { "release", "2 s", "2.0 s" }, { "size", "14", "14.0 s" },
             { "cutoff", "1.5 kHz", "1.5 kHz" }, { "cutoff", "1.5k", "1.5 kHz" }, { "cutoff", "800", "800 Hz" } });
         check (bad.isEmpty(), "inskrivet i DAW:en: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
 
     {
-        const auto bad = falk::license::verifyBeta<Ls40Processor> ("ls-40");
+        const auto bad = ijoli::license::verifyBeta<Ls40Processor> ("ls-40");
         check (bad.isEmpty(), "beta och licens: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
     look();

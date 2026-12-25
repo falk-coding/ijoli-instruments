@@ -36,7 +36,7 @@ namespace colours
     inline const juce::Colour knobCap    { 0xffcfcabd };   // ljus topp på Level och Volume
 }
 
-inline const falk::look::Material hammer { colours::metal, colours::text, juce::Colour (0xff3a3530), colours::keyText };
+inline const ijoli::look::Material hammer { colours::metal, colours::text, juce::Colour (0xff3a3530), colours::keyText };
 
 // Typsnitt som riktiga paneler: etiketter i smal grotesk (TeX Gyre Heros Cn), rubriker i Heros Bold,
 // produktnamnet i Michroma (Eurostile-stil), monospace bara i displayer.

@@ -18,13 +18,13 @@ namespace
     {
         return juce::AudioParameterFloatAttributes().withStringFromValueFunction (
             [] (float v, int) { return juce::String (juce::roundToInt (v * 100.0f)) + " %"; })
-            .withValueFromStringFunction (falk::typed::percent);
+            .withValueFromStringFunction (ijoli::typed::percent);
     }
     juce::AudioParameterFloatAttributes unit (const juce::String& u, int decimals = 0)
     {
         return juce::AudioParameterFloatAttributes().withStringFromValueFunction (
             [u, decimals] (float v, int) { return juce::String (v, decimals) + " " + u; })
-            .withValueFromStringFunction ([u] (const juce::String& s) { return u == "Hz" ? falk::typed::hertz (s) : falk::typed::number (s); });
+            .withValueFromStringFunction ([u] (const juce::String& s) { return u == "Hz" ? ijoli::typed::hertz (s) : ijoli::typed::number (s); });
     }
     // Av/på som val: AudioParameterBool återställs inte exakt från sparat läge (pluginval).
     const juce::StringArray offOn { "Off", "On" };

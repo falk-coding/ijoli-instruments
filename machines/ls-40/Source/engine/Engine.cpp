@@ -172,7 +172,7 @@ void Engine::setTransport (const Transport& t)
 }
 
 // Introt väcker ett lager i taget på avstånd, breaken växer och kommer närmare, dropet är rattarnas egna värden.
-Engine::SongMix Engine::songTarget (const falk::arr::Section& s)
+Engine::SongMix Engine::songTarget (const ijoli::arr::Section& s)
 {
     const auto x = (float) s.progress;
     auto mix = [x] (float a, float b) { return a + (b - a) * x; };
@@ -180,11 +180,11 @@ Engine::SongMix Engine::songTarget (const falk::arr::Section& s)
     auto layers = [&m] (float t) { for (int i = 1; i < kLayers; ++i) m.layer[i] = clampf ((t - 0.2f * (float) i) / 0.3f, 0.0f, 1.0f); };
     switch (s.part)
     {
-        case falk::arr::Part::intro:     layers (x); m.far = mix (0.35f, 0.15f); m.drone = mix (0.2f, 0.8f); break;
-        case falk::arr::Part::build:     m.far = mix (0.15f, 0.0f); m.drone = mix (0.8f, 1.0f); break;
-        case falk::arr::Part::breakdown: m.far = mix (0.0f, -0.3f); m.drone = mix (1.0f, 1.4f); m.mystery = mix (1.2f, 1.8f); m.weather = mix (1.0f, 1.5f); break;
-        case falk::arr::Part::buildup:   m.far = mix (-0.3f, -0.45f); m.drone = mix (1.4f, 1.1f); m.mystery = 1.8f; m.weather = mix (1.5f, 2.0f); break;
-        case falk::arr::Part::outro:     layers (1.0f - x); m.far = mix (0.0f, 0.45f); m.drone = mix (1.0f, 0.5f);
+        case ijoli::arr::Part::intro:     layers (x); m.far = mix (0.35f, 0.15f); m.drone = mix (0.2f, 0.8f); break;
+        case ijoli::arr::Part::build:     m.far = mix (0.15f, 0.0f); m.drone = mix (0.8f, 1.0f); break;
+        case ijoli::arr::Part::breakdown: m.far = mix (0.0f, -0.3f); m.drone = mix (1.0f, 1.4f); m.mystery = mix (1.2f, 1.8f); m.weather = mix (1.0f, 1.5f); break;
+        case ijoli::arr::Part::buildup:   m.far = mix (-0.3f, -0.45f); m.drone = mix (1.4f, 1.1f); m.mystery = 1.8f; m.weather = mix (1.5f, 2.0f); break;
+        case ijoli::arr::Part::outro:     layers (1.0f - x); m.far = mix (0.0f, 0.45f); m.drone = mix (1.0f, 0.5f);
                                          m.vol = x < 0.5f ? 1.0f : std::cos ((x - 0.5f) * kPi); break;
         default: break;
     }
@@ -297,17 +297,17 @@ void Engine::control()
 
     // låtform: drop och uppstart tar rattarnas värden direkt, övriga delar glider över på någon sekund
     {
-        falk::arr::Section sec;
-        if (p.arrForm > falk::arr::off && tr.valid && tr.playing) sec = falk::arr::sectionAt (p.arrForm, songPpq, tr.arrStart, tr.arrEnd, tr.barPpq);
+        ijoli::arr::Section sec;
+        if (p.arrForm > ijoli::arr::off && tr.valid && tr.playing) sec = ijoli::arr::sectionAt (p.arrForm, songPpq, tr.arrStart, tr.arrEnd, tr.barPpq);
         auto t = songTarget (sec);
         // Efter outrot: tyst tills en ny ton spelas, så att svansen inte hoppar upp igen när låten är slut.
-        const bool past = p.arrForm > falk::arr::off && tr.valid && tr.playing && tr.arrEnd > tr.arrStart && songPpq >= tr.arrEnd;
+        const bool past = p.arrForm > ijoli::arr::off && tr.valid && tr.playing && tr.arrEnd > tr.arrStart && songPpq >= tr.arrEnd;
         if (! past) songEnded = false;
         else if (wasOutro) songEnded = true;
-        wasOutro = sec.part == falk::arr::Part::outro;
+        wasOutro = sec.part == ijoli::arr::Part::outro;
         if (songEnded) t.vol = 0.0f;
-        const bool on = sec.part != falk::arr::Part::none;
-        const float k = ! on || ! songOn || sec.part == falk::arr::Part::main ? 1.0f : tcCoef (0.8f, rate);
+        const bool on = sec.part != ijoli::arr::Part::none;
+        const float k = ! on || ! songOn || sec.part == ijoli::arr::Part::main ? 1.0f : tcCoef (0.8f, rate);
         songOn = on;
         auto to = [k] (float& v, float target) { v = k >= 1.0f ? target : v + (target - v) * k; };
         for (int i = 0; i < kLayers; ++i) to (sm.layer[i], t.layer[i]);

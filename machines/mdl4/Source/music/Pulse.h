@@ -29,16 +29,16 @@ inline void candidates (IsOn&& on, bool strict, std::vector<int>& pad, std::vect
 
 // Låtdelens täthet och styrka (1, 1 när låtformen är av).
 struct Shape { float dens = 1, vel = 1; };
-inline Shape shape (const falk::arr::Section& s)
+inline Shape shape (const ijoli::arr::Section& s)
 {
     const auto p = (float) s.progress;
     switch (s.part)
     {
-        case falk::arr::Part::intro:     return { 0.0f, 1.0f };
-        case falk::arr::Part::build:     return { 0.35f + 0.65f * p, 0.6f + 0.4f * p };
-        case falk::arr::Part::breakdown: return { 0.45f * (1.0f - 0.5f * p), 0.8f };
-        case falk::arr::Part::buildup:   return { 0.4f + 1.0f * p, 0.7f + 0.6f * p };
-        case falk::arr::Part::outro:     return { 1.0f - p, 1.0f - 0.5f * p };
+        case ijoli::arr::Part::intro:     return { 0.0f, 1.0f };
+        case ijoli::arr::Part::build:     return { 0.35f + 0.65f * p, 0.6f + 0.4f * p };
+        case ijoli::arr::Part::breakdown: return { 0.45f * (1.0f - 0.5f * p), 0.8f };
+        case ijoli::arr::Part::buildup:   return { 0.4f + 1.0f * p, 0.7f + 0.6f * p };
+        case ijoli::arr::Part::outro:     return { 1.0f - p, 1.0f - 0.5f * p };
         default:                         return {};
     }
 }

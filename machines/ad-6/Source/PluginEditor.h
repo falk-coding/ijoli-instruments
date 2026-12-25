@@ -173,7 +173,7 @@ public:
     void refreshNow() { tick (true); }
     void invalidateBackground() { background.invalidate(); repaint(); }   // något som ritas i bakgrunden bytte plats
     int getBackgroundBuilds() const noexcept { return background.getBuildCount(); }
-    falk::guide::Panel& getGuide() noexcept { return *guide; }
+    ijoli::guide::Panel& getGuide() noexcept { return *guide; }
     void clickLogo() { logoButton->onClick(); }
     ad6::ui::SeqPanel& getSeqPanel() noexcept { return seqPanel; }
     void showSamplePages (bool sample) { for (auto& s : strips) s->showSamplePage (sample); }
@@ -195,13 +195,13 @@ private:
     std::vector<std::unique_ptr<ad6::ui::Control>> globals, rumbleControls;
     juce::Rectangle<int> rumbleArea;
     ad6::ui::SeqPanel seqPanel;
-    std::unique_ptr<falk::guide::Panel> guide;            // hjälpsidan, öppnas med ijoli-loggan
-    std::unique_ptr<falk::guide::LogoButton> logoButton;
+    std::unique_ptr<ijoli::guide::Panel> guide;            // hjälpsidan, öppnas med ijoli-loggan
+    std::unique_ptr<ijoli::guide::LogoButton> logoButton;
     void buildGuide();
-    falk::look::BackgroundCache background;
+    ijoli::look::BackgroundCache background;
     juce::Image plateTile;
     float plateTileScale = 0.0f;
-    std::unique_ptr<falk::look::Clock> clock;   // sist: stoppas först
+    std::unique_ptr<ijoli::look::Clock> clock;   // sist: stoppas först
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Ad6Editor)
 };

@@ -3,7 +3,7 @@
 #include "Machine.h"
 #include "guide/GuidePanel.h"
 
-namespace falk::lab
+namespace ijoli::lab
 {
 namespace font
 {
@@ -56,7 +56,7 @@ public:
     bool tick (bool visible);
     void windowResized() { background.windowResized(); }
     int builds() const { return background.getBuildCount(); }
-    falk::guide::Panel& getGuide() { return *guide; }
+    ijoli::guide::Panel& getGuide() { return *guide; }
     void toggleGuide();
 
 private:
@@ -68,8 +68,8 @@ private:
     std::vector<std::unique_ptr<juce::Component>> owned;
     std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> attachments;
     std::vector<Ticking*> ticking;
-    std::unique_ptr<falk::guide::Panel> guide;
-    std::unique_ptr<falk::guide::LogoButton> logoButton;
+    std::unique_ptr<ijoli::guide::Panel> guide;
+    std::unique_ptr<ijoli::guide::LogoButton> logoButton;
     juce::String left, right;
     std::vector<float> last;
     int turned = -1;
@@ -95,4 +95,4 @@ private:
     juce::TooltipWindow tips { this, 700 };
     look::Clock clock;
 };
-} // namespace falk::lab
+} // namespace ijoli::lab

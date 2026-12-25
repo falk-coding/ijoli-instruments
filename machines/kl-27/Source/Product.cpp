@@ -2,7 +2,7 @@
 // förhållanden glider mellan sträng, stav, plåt, klocka, skinn och rör. Två händer spelar ackordet du håller i olika långa mönster.
 #include "kit/SynthBase.h"
 
-namespace falk::lab
+namespace ijoli::lab
 {
 namespace
 {
@@ -321,4 +321,4 @@ const Product& product()
     }();
     return p;
 }
-} // namespace falk::lab
+} // namespace ijoli::lab

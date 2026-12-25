@@ -5,7 +5,7 @@ Produkt: **SH-812**, tillverkare: **ijoli instruments** (en del av produktfamilj
 Allmänna regler: `CLAUDE.md` i repots rot.
 
 ## Hårda regler
-1. **Ändra aldrig** `PLUGIN_MANUFACTURER_CODE Falk` / `PLUGIN_CODE S812`, `BUNDLE_ID com.falkinstruments.sh812` eller
+1. **Ändra aldrig** `PLUGIN_MANUFACTURER_CODE Ijol` / `PLUGIN_CODE S812`, `BUNDLE_ID se.ijoli.instruments.sh812` eller
    ValueTree-typen `"SH812"` i `PluginProcessor.cpp` (apvts) – då hittar DAW:arna inte gamla projekt/sparat läge.
 2. **Ändra aldrig ett parameter-ID** i `Parameters.h`. Nya parametrar: standardvärde som stänger av funktionen så
    att gamla projekt/presets låter som förut.

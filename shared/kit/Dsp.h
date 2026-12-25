@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace falk::dsp2
+namespace ijoli::dsp2
 {
 constexpr float pi = 3.14159265358979f;
 inline float clamp (float x, float a, float b) { return std::min (b, std::max (a, x)); }
@@ -219,4 +219,4 @@ struct Guard
 
 // Notvärden i fjärdedelar, gemensam lista för eko, mönster och LFO.
 struct Division { const char* name; double beats; };
-} // namespace falk::dsp2
+} // namespace ijoli::dsp2

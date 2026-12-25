@@ -7,7 +7,7 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <functional>
 #include <iostream>
-using namespace falk::lab;
+using namespace ijoli::lab;
 
 namespace
 {
@@ -37,7 +37,7 @@ juce::AudioBuffer<float> render (Machine& m, double sr, double seconds, double h
     if (freshPrepare) { m.setRateAndBufferSizeDetails (sr, block); m.prepareToPlay (sr, block); }
     const int total = (int) (seconds * sr), off = (int) (hold * sr);
     juce::AudioBuffer<float> out (2, total), b (2, block);
-    falk::dsp2::Rng rng (3);
+    ijoli::dsp2::Rng rng (3);
     for (int i = 0; i < total; i += block)
     {
         const int n = juce::jmin (block, total - i);
@@ -172,11 +172,11 @@ int run (bool quick)
     }
     {
         std::unique_ptr<juce::AudioProcessorEditor> ed (b.createEditor());
-        const auto bad = falk::guide::verify (dynamic_cast<Editor&> (*ed).getPanel().getGuide(), b);
+        const auto bad = ijoli::guide::verify (dynamic_cast<Editor&> (*ed).getPanel().getGuide(), b);
         check (bad.isEmpty(), u ("hjälpsidan: ") + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
     {
-        const auto bad = falk::license::verifyBeta<Machine> (juce::String (product().name).toLowerCase());
+        const auto bad = ijoli::license::verifyBeta<Machine> (juce::String (product().name).toLowerCase());
         check (bad.isEmpty(), "beta och licens: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
     look();
@@ -453,8 +453,8 @@ void wav (const juce::File& f, const juce::AudioBuffer<float>& b, double sr)
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
-    falk::license::useTestClock();
-    if (falk::stress::wanted()) return falk::stress::run<Machine>();
+    ijoli::license::useTestClock();
+    if (ijoli::stress::wanted()) return ijoli::stress::run<Machine>();
     juce::StringArray args; for (int i = 1; i < argc; ++i) args.add (juce::String::fromUTF8 (argv[i]));
     if (args.isEmpty()) return 1;
     if (args[0] == "--test") return run (args.contains ("--quick"));

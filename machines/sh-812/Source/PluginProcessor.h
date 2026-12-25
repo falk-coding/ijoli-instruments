@@ -41,7 +41,7 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
-    falk::license::Gate licence { "sh-812" };   // betans slutdatum
+    ijoli::license::Gate licence { "sh-812" };   // betans slutdatum
     juce::AudioProcessorValueTreeState apvts;
 
     // Lås-fritt klaviatur-tillstånd som GUI:t visar och spelar på.

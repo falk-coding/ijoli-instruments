@@ -3,7 +3,7 @@
 // aldrig når sekvensrarna eller ekona. Det som inte går att lita på räknas som "vet inte", precis som när DAW:en låter bli att svara.
 #include <juce_audio_processors/juce_audio_processors.h>
 
-namespace falk::host
+namespace ijoli::host
 {
 inline juce::Optional<juce::AudioPlayHead::PositionInfo> position (juce::AudioPlayHead& ph)
 {
@@ -17,4 +17,4 @@ inline juce::Optional<juce::AudioPlayHead::PositionInfo> position (juce::AudioPl
     if (const auto l = p->getLoopPoints(); l.hasValue() && ! (sane (l->ppqStart) && sane (l->ppqEnd))) p->setLoopPoints (juce::nullopt);
     return p;
 }
-} // namespace falk::host
+} // namespace ijoli::host

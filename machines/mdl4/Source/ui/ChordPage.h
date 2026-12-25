@@ -22,9 +22,9 @@ public:
 
 private:
     Mdl4Processor& proc;
-    falk::look::BackgroundCache background;      // plåt, fickor och rubriker
+    ijoli::look::BackgroundCache background;      // plåt, fickor och rubriker
     // det som sparas/dras: 0..6 = ackord, 7..15 = fabriksföljder, 16 = egen följd, 17 = hela låten
-    static constexpr int kProg = 7, kOwn = kProg + falk::harm::numProgressions, kSong = kOwn + 1, kProgTiles = falk::harm::numProgressions + 1;
+    static constexpr int kProg = 7, kOwn = kProg + ijoli::harm::numProgressions, kSong = kOwn + 1, kProgTiles = ijoli::harm::numProgressions + 1;
     int selected = 0;
     juce::String seen, seenChoices;           // senast ritade värden utifrån
     bool dragStarted = false;

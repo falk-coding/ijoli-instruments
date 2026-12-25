@@ -633,13 +633,13 @@ namespace
     // (tätare, starkare, rullningar), extra styrka på dropet, outro som tunnas ut.
     void applyArrangement (const Settings& s, std::vector<NoteEvent>& events)
     {
-        using falk::arr::Part;
+        using ijoli::arr::Part;
         static thread_local std::vector<NoteEvent> result;   // återanvänds: ljudtråden ska inte allokera i varje block
         result.clear();
         for (const auto& src : events)
         {
             auto e = src;
-            const auto sec = falk::arr::sectionAt (s.arrForm, e.ppqOn, s.arrStart, s.arrEnd, s.barPpq);
+            const auto sec = ijoli::arr::sectionAt (s.arrForm, e.ppqOn, s.arrStart, s.arrEnd, s.barPpq);
             const auto tick = (int64_t) std::llround (e.ppqOn * 960.0);
             const double r = hash01 (tick, 0x41525241ull);
             double keep = 1.0, gain = 1.0;
@@ -710,7 +710,7 @@ namespace
     // Körs sist, på färdiga toner -> fungerar likadant för Seq, Arp, Polyrytm och fills.
     void applyChords (const Settings& s, const Chord& chord, std::vector<NoteEvent>& events, size_t first)
     {
-        namespace harm = falk::harm;
+        namespace harm = ijoli::harm;
         const auto& prog = harm::progressions[(size_t) std::clamp (s.chordProg - 1, 0, harm::numProgressions - 1)];
         const int key = *std::min_element (chord.notes.begin(), chord.notes.begin() + chord.count) % 12;
         size_t w = first;
@@ -734,7 +734,7 @@ namespace
 static void generateNotes (const Pattern& pattern, const Settings& s, const Chord& chord,
                            double fromPpq, double toPpq, std::vector<NoteEvent>& out)
 {
-    if (s.evolve <= 0.0f && s.fills <= 0.0f && s.arrForm <= falk::arr::off)
+    if (s.evolve <= 0.0f && s.fills <= 0.0f && s.arrForm <= ijoli::arr::off)
     {
         generateBase (pattern, s, chord, fromPpq, toPpq, out);
         return;
@@ -745,7 +745,7 @@ static void generateNotes (const Pattern& pattern, const Settings& s, const Chor
     tmp.clear();
     generateBase (pattern, s, chord, fromPpq - 2.0 * std::max (0.125, s.stepPpq), toPpq, tmp);
     applySong (s, tmp);
-    if (s.arrForm > falk::arr::off)
+    if (s.arrForm > ijoli::arr::off)
         applyArrangement (s, tmp);
     // Nästan sorterat redan. Sorteras på plats och stabilt (std::stable_sort allokerar).
     for (size_t i = 1; i < tmp.size(); ++i)
@@ -794,8 +794,8 @@ juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings,
     sig.setTimeStamp (0);
     track.addEvent (sig);
     // Låtformens delar som markörer (Intro, Build, Break, Buildup, Drop, Outro) – samma takter som i AD-6.
-    if (settings.arrForm > falk::arr::off)
-        for (const auto& [ppq, name] : falk::arr::markers (settings.arrForm, settings.arrStart, settings.arrEnd, settings.barPpq))
+    if (settings.arrForm > ijoli::arr::off)
+        for (const auto& [ppq, name] : ijoli::arr::markers (settings.arrForm, settings.arrStart, settings.arrEnd, settings.barPpq))
             if (ppq >= fromPpq && ppq < toPpq)
             {
                 auto m = juce::MidiMessage::textMetaEvent (6, name);
@@ -822,17 +822,17 @@ juce::MidiFile renderMidiFile (const Pattern& pattern, const Settings& settings,
     file.addTrack (track);
 
     // Med låtform och SECTION MAP på: ett andra spår – en ton i början av varje del (karta över låten, syns även i Reason).
-    if (sectionMap && settings.arrForm > falk::arr::off)
+    if (sectionMap && settings.arrForm > ijoli::arr::off)
     {
         juce::MidiMessageSequence sections;
         auto name = juce::MidiMessage::textMetaEvent (3, "Sections");
         name.setTimeStamp (0);
         sections.addEvent (name);
-        for (const auto& [ppq, part] : falk::arr::markers (settings.arrForm, settings.arrStart, settings.arrEnd, settings.barPpq))
+        for (const auto& [ppq, part] : ijoli::arr::markers (settings.arrForm, settings.arrStart, settings.arrEnd, settings.barPpq))
         {
             if (ppq < fromPpq || ppq >= toPpq)
                 continue;
-            const int note = falk::arr::sectionNote (part);
+            const int note = ijoli::arr::sectionNote (part);
             auto on = juce::MidiMessage::noteOn (2, note, 0.8f);
             on.setTimeStamp (std::round ((ppq - fromPpq) * ticksPerQuarter));
             auto off = juce::MidiMessage::noteOff (2, note);

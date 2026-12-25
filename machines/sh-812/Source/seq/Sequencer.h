@@ -101,10 +101,10 @@ struct Settings
     float evolve = 0.0f;       // 0..1: tätheten andas per fras, styrkan byggs upp genom frasen, oktavlyft mot slutet
     float fills = 0.0f;        // 0..1: chans till fill (rullningar som stiger) i frasens sista taktslag
     int phraseBars = 8;        // frasens längd i takter
-    // Låtform (falk::arr, samma som AD-6): intro, uppbyggnad, huvuddel, break 32 takter med buildup, drop, outro.
+    // Låtform (ijoli::arr, samma som AD-6): intro, uppbyggnad, huvuddel, break 32 takter med buildup, drop, outro.
     int arrForm = 0;
-    // Ackordföljd (falk::harm, samma som mdl4 och LS-40): flyttar tonerna i tonarten för den lägsta hållna tangenten.
-    int chordProg = 0;                     // 0 = av, annars falk::harm::progressions[chordProg - 1]
+    // Ackordföljd (ijoli::harm, samma som mdl4 och LS-40): flyttar tonerna i tonarten för den lägsta hållna tangenten.
+    int chordProg = 0;                     // 0 = av, annars ijoli::harm::progressions[chordProg - 1]
     int chordMode = 0;
     int chordBars = 2;
     double arrStart = 0.0, arrEnd = 0.0;   // arrangemangets gränser (markörerna / exportområdet)

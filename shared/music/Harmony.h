@@ -8,7 +8,7 @@
 #include "music/Arrangement.h"
 #include <array>
 
-namespace falk::harm
+namespace ijoli::harm
 {
 inline constexpr int numModes = 6;
 inline constexpr const char* modeNames[numModes] { "Minor", "Dorian", "Phrygian", "Lydian", "Mixolydian", "Major" };
@@ -96,4 +96,4 @@ inline std::vector<Chord> chords (int count, int barsPerChord, int form, double 
     }
     return out;
 }
-} // namespace falk::harm
+} // namespace ijoli::harm

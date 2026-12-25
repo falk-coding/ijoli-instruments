@@ -79,7 +79,7 @@ void SampleSlot::paint (juce::Graphics& g)
     }
 
     const auto d = glass();
-    falk::look::drawGlass (g, d, false);
+    ijoli::look::drawGlass (g, d, false);
     if (dragOver)
     {
         g.setColour (theme::dispOn.withAlpha (0.8f));
@@ -87,12 +87,12 @@ void SampleSlot::paint (juce::Graphics& g)
     }
     g.setFont (theme::em (theme::monoFont (11.0f), 10.5f));
     const auto txt = d.reduced (7.0f, 0.0f);
-    if (message.isNotEmpty()) falk::look::drawAmberText (g, message, txt, juce::Justification::centredLeft);
-    else if (shown.isEmpty()) falk::look::drawAmberText (g, dragOver ? "DROP TO LOAD" : "NO SAMPLE", txt, juce::Justification::centredLeft, 0.55f);
+    if (message.isNotEmpty()) ijoli::look::drawAmberText (g, message, txt, juce::Justification::centredLeft);
+    else if (shown.isEmpty()) ijoli::look::drawAmberText (g, dragOver ? "DROP TO LOAD" : "NO SAMPLE", txt, juce::Justification::centredLeft, 0.55f);
     else
     {
-        falk::look::drawAmberText (g, shown.toUpperCase(), txt.withTrimmedRight (12.0f), juce::Justification::centredLeft);
-        falk::look::drawAmberText (g, juce::String::fromUTF8 ("\xc3\x97"), clearArea(), juce::Justification::centred);
+        ijoli::look::drawAmberText (g, shown.toUpperCase(), txt.withTrimmedRight (12.0f), juce::Justification::centredLeft);
+        ijoli::look::drawAmberText (g, juce::String::fromUTF8 ("\xc3\x97"), clearArea(), juce::Justification::centred);
     }
 }
 } // namespace mdl4::ui

@@ -6,7 +6,7 @@
 #include <mutex>
 #include <map>
 
-namespace falk::lab
+namespace ijoli::lab
 {
 namespace
 {
@@ -544,4 +544,4 @@ const Product& product()
     }();
     return p;
 }
-} // namespace falk::lab
+} // namespace ijoli::lab

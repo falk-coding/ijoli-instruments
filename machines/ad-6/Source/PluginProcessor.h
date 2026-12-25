@@ -39,7 +39,7 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
-    falk::license::Gate licence { "ad-6" };   // betans slutdatum
+    ijoli::license::Gate licence { "ad-6" };   // betans slutdatum
     juce::AudioProcessorValueTreeState apvts;
 
     //==============================================================================

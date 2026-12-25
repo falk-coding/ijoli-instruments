@@ -3,7 +3,7 @@
 // så vi kontrollerar först att varje tagg är hel. Parametrar med "nan" eller "inf" faller tillbaka på standardvärdet.
 #include <juce_audio_processors/juce_audio_processors.h>
 
-namespace falk::host
+namespace ijoli::host
 {
 inline bool wholeXml (const juce::String& t)
 {
@@ -45,4 +45,4 @@ inline std::unique_ptr<juce::XmlElement> readState (const void* data, int size)
     const auto length = (int) juce::ByteOrder::littleEndianInt (c + 4);
     return length <= 0 ? nullptr : readXml (juce::String::fromUTF8 (c + 8, juce::jmin (size - 8, length)));
 }
-} // namespace falk::host
+} // namespace ijoli::host

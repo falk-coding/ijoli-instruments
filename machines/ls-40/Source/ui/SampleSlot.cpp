@@ -91,23 +91,23 @@ void LayerSlot::paint (juce::Graphics& g)
     for (bool right : { false, true })
     {
         const auto a = (right ? nextArea() : prevArea()).withTrimmedTop (1.0f);
-        falk::look::drawKey (g, a, theme::key, false);
+        ijoli::look::drawKey (g, a, theme::key, false);
         LookAndFeel::drawArrow (g, a.getCentre().translated (0.0f, -0.8f), right, theme::keyInk, 4.0f);
     }
 
     const auto d = glass();
-    falk::look::drawGlass (g, d, true);
+    ijoli::look::drawGlass (g, d, true);
     if (dragOver) { g.setColour (theme::dispOn.withAlpha (0.8f)); g.drawRect (d, 1.0f); }
     g.setFont (theme::em (theme::monoFont (10.5f), 10.5f));
     const auto txt = d.reduced (7.0f, 0.0f);
-    if (message.isNotEmpty()) falk::look::drawAmberText (g, message, txt, juce::Justification::centredLeft);
-    else if (dragOver)        falk::look::drawAmberText (g, "DROP TO LOAD", txt, juce::Justification::centredLeft, 0.7f);
+    if (message.isNotEmpty()) ijoli::look::drawAmberText (g, message, txt, juce::Justification::centredLeft);
+    else if (dragOver)        ijoli::look::drawAmberText (g, "DROP TO LOAD", txt, juce::Justification::centredLeft, 0.7f);
     else
     {
         const bool userLoaded = src == Engine::kUserSrc && userName.isNotEmpty();
-        falk::look::drawAmberText (g, shownName(), txt.withTrimmedRight (userLoaded ? 12.0f : 0.0f), juce::Justification::centredLeft,
+        ijoli::look::drawAmberText (g, shownName(), txt.withTrimmedRight (userLoaded ? 12.0f : 0.0f), juce::Justification::centredLeft,
                                    src == Engine::kUserSrc && ! userLoaded ? 0.55f : 1.0f);
-        if (userLoaded) falk::look::drawAmberText (g, juce::String::fromUTF8 ("\xc3\x97"), clearArea(), juce::Justification::centred);
+        if (userLoaded) ijoli::look::drawAmberText (g, juce::String::fromUTF8 ("\xc3\x97"), clearArea(), juce::Justification::centred);
     }
 
     LookAndFeel::drawTextKey (g, loadArea(), "LOAD", false);

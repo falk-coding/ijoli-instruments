@@ -36,7 +36,7 @@ namespace colours
     inline const juce::Colour keyText    { 0xffefe8d6 };
 }
 
-inline const falk::look::Material powder { colours::metal, colours::text, juce::Colour (0xff35312c), colours::keyText,
+inline const ijoli::look::Material powder { colours::metal, colours::text, juce::Colour (0xff35312c), colours::keyText,
                                            0.1f, 0.2f, 0.26f, 0.26f, 0.55f };
 
 // Typsnitt som riktiga paneler: etiketter i smal grotesk (TeX Gyre Heros Cn), rubriker i Heros Bold,
@@ -79,7 +79,7 @@ public:
     void drawLabel (juce::Graphics&, juce::Label&) override;
 
 private:
-    falk::look::BrushedDiscs metal;
+    ijoli::look::BrushedDiscs metal;
 };
 
 // En ratt eller en väljare med namn under.

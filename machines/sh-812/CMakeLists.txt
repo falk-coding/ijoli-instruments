@@ -6,12 +6,12 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
-project(SH812 VERSION 1.0.1 LANGUAGES C CXX)
+project(SH812 VERSION 1.1.0 LANGUAGES C CXX)
 
 # Allt som maskinerna delar: utseende, hjälpsida, låtform, ackord, typsnitt och logga.
-get_filename_component(FALK_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
-include_directories(${FALK_SHARED})
-include(${FALK_SHARED}/license/license.cmake)
+get_filename_component(IJOLI_SHARED "${CMAKE_CURRENT_SOURCE_DIR}/../../shared" ABSOLUTE)
+include_directories(${IJOLI_SHARED})
+include(${IJOLI_SHARED}/license/license.cmake)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -37,11 +37,11 @@ if(APPLE)
 endif()
 
 juce_add_plugin(SH812
-    # ijoli instruments SH-812. Tillverkar- och pluginkoden (Falk/S812) och BUNDLE_ID får ALDRIG ändras
+    # ijoli instruments SH-812. Tillverkar- och pluginkoden (Ijol/S812) och BUNDLE_ID får ALDRIG ändras
     # efter release – DAW:ar känner igen pluginet på dem.
     COMPANY_NAME "ijoli instruments"
-    BUNDLE_ID "com.falkinstruments.sh812"
-    PLUGIN_MANUFACTURER_CODE Falk
+    BUNDLE_ID "se.ijoli.instruments.sh812"
+    PLUGIN_MANUFACTURER_CODE Ijol
     PLUGIN_CODE S812
     FORMATS ${SH812_FORMATS}
     PRODUCT_NAME "SH-812"
@@ -72,14 +72,14 @@ target_sources(SH812 PRIVATE ${SH812_SOURCES})
 juce_add_binary_data(Sh812Assets
     NAMESPACE Sh812Assets
     SOURCES
-        ${FALK_SHARED}/fonts/texgyreheroscn-bold.otf
-        ${FALK_SHARED}/fonts/texgyreheroscn-regular.otf
-        ${FALK_SHARED}/fonts/texgyreheros-bold.otf
-        ${FALK_SHARED}/fonts/Michroma-Regular.ttf
-        ${FALK_SHARED}/fonts/DejaVuSansMono-Bold.ttf
-        ${FALK_SHARED}/assets/light/logo_mark.png
+        ${IJOLI_SHARED}/fonts/texgyreheroscn-bold.otf
+        ${IJOLI_SHARED}/fonts/texgyreheroscn-regular.otf
+        ${IJOLI_SHARED}/fonts/texgyreheros-bold.otf
+        ${IJOLI_SHARED}/fonts/Michroma-Regular.ttf
+        ${IJOLI_SHARED}/fonts/DejaVuSansMono-Bold.ttf
+        ${IJOLI_SHARED}/assets/light/logo_mark.png
         guide/guide.txt
-        ${FALK_SHARED}/guide/together.txt
+        ${IJOLI_SHARED}/guide/together.txt
         guide/controls.txt)
 set_target_properties(Sh812Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -95,7 +95,7 @@ target_compile_definitions(SH812 PUBLIC ${SH812_DEFINES})
 target_link_libraries(SH812
     PRIVATE
         Sh812Assets
-        falk_license
+        ijoli_license
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -104,15 +104,15 @@ target_link_libraries(SH812
         juce::juce_recommended_warning_flags)
 
 # Tester: renderar alla presets, kollar NaN/klipp/CPU/röster, sparar WAV + skärmdump.
-option(FALK_TESTS "Bygg testprogrammet" ON)
-if(FALK_TESTS)
+option(IJOLI_TESTS "Bygg testprogrammet" ON)
+if(IJOLI_TESTS)
     juce_add_console_app(Sh812Tests PRODUCT_NAME "Sh812Tests")
     target_sources(Sh812Tests PRIVATE tests/RenderTest.cpp ${SH812_SOURCES})
     target_compile_definitions(Sh812Tests PRIVATE ${SH812_DEFINES} SH812_TESTS=1)
     target_link_libraries(Sh812Tests
         PRIVATE
             Sh812Assets
-            falk_license
+            ijoli_license
             juce::juce_audio_utils
             juce::juce_dsp
         PUBLIC

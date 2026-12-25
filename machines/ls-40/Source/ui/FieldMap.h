@@ -27,7 +27,7 @@ private:
     std::vector<Flash> flashes;
     struct Dot { int x = 0, y = 0, lit = -1; bool operator== (const Dot& o) const { return x == o.x && y == o.y && lit == o.lit; } };
     Dot shown[Engine::kLayers];               // senast ritade läge och ljus (avrundat)
-    falk::look::BrushedDiscs brass;
+    ijoli::look::BrushedDiscs brass;
     juce::Point<float> dotPos (int layer) const;
     float level (int layer) const;            // 0..1
     float glassRadius() const { return (float) juce::jmin (getWidth(), getHeight()) * 0.5f - 6.0f; }

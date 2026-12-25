@@ -16,7 +16,7 @@
 #include <vector>
 #include "license/License.h"
 
-namespace falk::guide
+namespace ijoli::guide
 {
 struct Topic   { juce::String group, title, tags, body; };
 struct Control { juce::String pattern, label, section, text; };
@@ -34,7 +34,7 @@ struct Setup
     juce::String product, version, guideText, togetherText, controlsText;
     std::function<juce::String()> presetName;    // valt ljud
     std::function<juce::String()> extra;         // t.ex. mönstret som text (får saknas)
-    falk::license::Gate* licence = nullptr;      // betans slutdatum och licensen
+    ijoli::license::Gate* licence = nullptr;      // betans slutdatum och licensen
 };
 
 //==============================================================================
@@ -431,7 +431,7 @@ private:
             auto r = getLocalBounds().reduced (24, 20).withWidth (juce::jmin (getWidth() - 48, 640));
             g.setColour (st.text);
             g.setFont (st.head (20.0f));
-            const juce::String end (falk::license::lastDayLong), what = owner.product;
+            const juce::String end (ijoli::license::lastDayLong), what = owner.product;
             const juce::String after = what + (owner.proc.acceptsMidi() ? " is silent" : " lets the sound through untouched");
             g.drawText (gate.isLicensed() ? "LICENSED" : gate.isWaiting() ? "ONE STEP LEFT" : gate.betaEnded() ? "THE BETA HAS ENDED" : "FREE BETA", r.removeFromTop (30), juce::Justification::centredLeft, false);
             r.removeFromTop (6);
@@ -529,7 +529,7 @@ private:
     Book book;
     Style style;
     juce::String product, version;
-    falk::license::Gate* gate;
+    ijoli::license::Gate* gate;
     juce::TextEditor search;
     List list { *this };
     Page page { *this };
@@ -761,4 +761,4 @@ inline juce::StringArray verify (Panel& panel, juce::AudioProcessor& proc)
     if (panel.currentTitle() != last->getName (64)) bad.add ("senaste ratten visas inte: " + panel.currentTitle());
     return bad;
 }
-} // namespace falk::guide
+} // namespace ijoli::guide

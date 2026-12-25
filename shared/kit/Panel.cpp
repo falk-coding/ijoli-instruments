@@ -1,7 +1,7 @@
 #include "Panel.h"
 #include <BinaryData.h>
 
-namespace falk::lab
+namespace ijoli::lab
 {
 namespace
 {
@@ -327,15 +327,15 @@ Panel::Panel (Machine& m) : mc (m)
     owned.push_back (std::move (bar));
 
     auto text = [] (const char* d, int n) { return juce::String::fromUTF8 (d, n); };
-    falk::guide::Setup setup { P().name, P().version, text (LabAssets::guide_txt, LabAssets::guide_txtSize), text (LabAssets::together_txt, LabAssets::together_txtSize),
+    ijoli::guide::Setup setup { P().name, P().version, text (LabAssets::guide_txt, LabAssets::guide_txtSize), text (LabAssets::together_txt, LabAssets::together_txtSize),
                                text (LabAssets::controls_txt, LabAssets::controls_txtSize), [this] { return mc.getPresetName(); }, {} };
     setup.licence = &mc.licence;
     const auto& mat = P().lacquer;
-    falk::guide::Style style { mat.plate, mat.ink, mat.ink.withAlpha (0.8f), mat.ink.withAlpha (0.7f), glassColour, look::amberText, mat.key, mat.keyInk,
+    ijoli::guide::Style style { mat.plate, mat.ink, mat.ink.withAlpha (0.8f), mat.ink.withAlpha (0.7f), glassColour, look::amberText, mat.key, mat.keyInk,
                                [] (float h) { return font::label (h * 0.8f, false); }, [] (float h) { return font::label (h * 0.8f, true); }, [] (float h) { return font::head (h * 0.8f); }, [] (float h) { return font::mono (h * 0.8f); } };
-    guide = std::make_unique<falk::guide::Panel> (mc, std::move (setup), std::move (style));
+    guide = std::make_unique<ijoli::guide::Panel> (mc, std::move (setup), std::move (style));
     guide->setBounds (20, 66, (int) P().width - 40, (int) P().height - 78);
-    logoButton = std::make_unique<falk::guide::LogoButton> (mat.ink);
+    logoButton = std::make_unique<ijoli::guide::LogoButton> (mat.ink);
     logoButton->setTooltip ("Help: tips, recipes and every knob explained");
     logoButton->setBounds ((int) P().width - 79, 11, 50, 46);
     guide->onClose = [this] { logoButton->setOpen (false); background.invalidate(); repaint(); };
@@ -593,4 +593,4 @@ void Editor::resized()
     panel.setBounds (0, 0, (int) P().width, (int) P().height);
     panel.windowResized();
 }
-} // namespace falk::lab
+} // namespace ijoli::lab

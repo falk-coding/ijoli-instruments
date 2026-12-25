@@ -83,7 +83,7 @@ namespace pid
     inline juce::String id (int voice, const char* suffix) { return juce::String (voiceInfo[(size_t) voice].prefix) + suffix; }
 }
 
-// Samma ordning som falk::arr::Form (Arrangement.h).
+// Samma ordning som ijoli::arr::Form (Arrangement.h).
 inline const juce::StringArray arrFormNames { "Off", "Classic", "Long break", "Hypnotic", "Short" };
 inline const juce::StringArray patternNames { "A", "B", "C", "D" };
 inline const juce::StringArray phraseNames { "4 bars", "8 bars", "16 bars", "32 bars" };

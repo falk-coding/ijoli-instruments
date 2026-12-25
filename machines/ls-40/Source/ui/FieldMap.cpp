@@ -63,7 +63,7 @@ bool FieldMap::tick()
 // Mässingsring, välvt mörkt glas och skala.
 void FieldMap::paintStatic (juce::Graphics& g)
 {
-    namespace look = falk::look;
+    namespace look = ijoli::look;
     const auto c = getLocalBounds().toFloat().getCentre();
     const float r = glassRadius(), R = scaleRadius();
     auto disc = [&] (float rad) { return juce::Rectangle<float> (rad * 2.0f, rad * 2.0f).withCentre (c); };
@@ -94,7 +94,7 @@ void FieldMap::paintStatic (juce::Graphics& g)
 
 void FieldMap::paint (juce::Graphics& g)
 {
-    namespace look = falk::look;
+    namespace look = ijoli::look;
     const auto c = getLocalBounds().toFloat().getCentre();
     const float r = glassRadius(), R = scaleRadius();
     juce::Path glass;

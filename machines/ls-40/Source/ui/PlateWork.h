@@ -5,7 +5,7 @@
 
 namespace ls40::ui::plate
 {
-namespace look = falk::look;
+namespace look = ijoli::look;
 
 inline juce::Colour tint (int r, int g, int b, float a) { return juce::Colour ((juce::uint8) r, (juce::uint8) g, (juce::uint8) b).withAlpha (a); }
 

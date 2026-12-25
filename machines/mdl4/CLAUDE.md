@@ -6,7 +6,7 @@ Spec: `PLUGIN-SPEC.md`. Webbversionen (den ursprungliga ljudreferensen) är bort
 Allmänna regler: `CLAUDE.md` i repots rot.
 
 ## Låsta id:n – får aldrig ändras
-- Tillverkarkod `Falk`, pluginkod `Mdl4`, BUNDLE_ID `com.falkinstruments.mdl4`.
+- Tillverkarkod `Ijol`, pluginkod `Mdl4`, BUNDLE_ID `se.ijoli.instruments.mdl4`.
 - Parameter-id:n i `Source/plugin/Parameters.h`. Nya parametrar får läggas till, befintliga får inte byta id eller betydelse.
 Annars hittar DAW:arna inte sparade projekt och automation.
 

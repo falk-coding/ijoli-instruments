@@ -50,7 +50,7 @@ const std::vector<Preset>& getFactoryPresets()
     std::vector<Preset> list {
         { "Init Poly", "Basic", {} },
 
-        { "Falk Lead", "Lead", {
+        { "Midnight Lead", "Lead", {
             { voiceMode, LEGATO }, { osc2Wave, SQUARE }, { osc2Fine, 9 }, { mixOsc2, 0.55f }, { mixSub, 0.3f },
             { cutoff, 1800 }, { resonance, 0.35f }, { drive, 0.45f }, { filterEnv, 0.45f },
             { fDecay, 0.4f }, { fSustain, 0.45f }, { aAttack, 0.002f }, { aSustain, 0.9f }, { aRelease, 0.25f },

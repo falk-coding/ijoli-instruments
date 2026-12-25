@@ -5,7 +5,7 @@
 namespace ls40::ui
 {
 using namespace layout;
-namespace look = falk::look;
+namespace look = ijoli::look;
 constexpr const PanelLayout& L = kLayout;
 
 namespace
@@ -67,13 +67,13 @@ Panel::Panel (Ls40Processor& p)
     // Hjälpsidan bakom loggan
     {
         auto text = [] (const char* d, int n) { return juce::String::fromUTF8 (d, n); };
-        falk::guide::Setup setup { "LS-40", LS40_VERSION, text (Ls40Assets::guide_txt, Ls40Assets::guide_txtSize), text (Ls40Assets::together_txt, Ls40Assets::together_txtSize),
+        ijoli::guide::Setup setup { "LS-40", LS40_VERSION, text (Ls40Assets::guide_txt, Ls40Assets::guide_txtSize), text (Ls40Assets::together_txt, Ls40Assets::together_txtSize),
                                    text (Ls40Assets::controls_txt, Ls40Assets::controls_txtSize), [this] { return proc.getPresetName(); }, {} };
         setup.licence = &proc.licence;
-        falk::guide::Style style { theme::plate, theme::silk, theme::silkDim, theme::silkDim, theme::dispGlass, theme::dispOn, theme::knobBody, theme::knobMark,
+        ijoli::guide::Style style { theme::plate, theme::silk, theme::silkDim, theme::silkDim, theme::dispGlass, theme::dispOn, theme::knobBody, theme::knobMark,
                                    [] (float h) { return theme::labelFont (h, false); }, [] (float h) { return theme::labelFont (h, true); }, theme::headFont, theme::monoFont };
-        guide = std::make_unique<falk::guide::Panel> (proc, std::move (setup), std::move (style));
-        logoBtn = std::make_unique<falk::guide::LogoButton> (theme::silk);
+        guide = std::make_unique<ijoli::guide::Panel> (proc, std::move (setup), std::move (style));
+        logoBtn = std::make_unique<ijoli::guide::LogoButton> (theme::silk);
         guide->onClose = [this] { logoBtn->setOpen (false); pageChanged(); };
         guide->onUnlocked = [this] { pageChanged(); };
         logoBtn->onClick = [this]

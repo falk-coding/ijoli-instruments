@@ -4,7 +4,7 @@
 #include "Dsp.h"
 #include "music/Arrangement.h"
 
-namespace falk::lab
+namespace ijoli::lab
 {
 struct Held { int count = 0; int notes[16] {}; float velocity = 0.8f; };
 struct Hit { double ppq, length; int note; float velocity; int track; };
@@ -208,4 +208,4 @@ private:
         else if (m.isAllNotesOff() || m.isAllSoundOff()) { stopAll(); phys = {}; latched = false; pedal (false); copyHeld(); if (m.isAllSoundOff()) silence(); }
     }
 };
-} // namespace falk::lab
+} // namespace ijoli::lab

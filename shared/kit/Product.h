@@ -9,7 +9,7 @@
 #include <memory>
 #include <vector>
 
-namespace falk::lab
+namespace ijoli::lab
 {
 using Choices = std::vector<const char*>;
 
@@ -78,4 +78,4 @@ const Product& product();                                            // definier
 
 // Egna delar av panelen kan uppdateras av klockan. true = något ändrades.
 struct Ticking { virtual ~Ticking() = default; virtual bool tick() = 0; virtual void paintStatic (juce::Graphics&) {} };
-} // namespace falk::lab
+} // namespace ijoli::lab

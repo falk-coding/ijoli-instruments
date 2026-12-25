@@ -167,7 +167,7 @@ SongRun song (Params p, double fromBeat, double beats, double bpm, double arrEnd
 
 void songTests()
 {
-    using namespace falk;
+    using namespace ijoli;
     const double bpm = 174.0, end = 64.0 * 4.0;      // Short på 64 takter: intro 8, build 8, main 16, break 16, main 8, outro 8
     // ackordklippet: samma funktion som MIDI-exporten använder
     const auto& pr = harm::progressions[0];

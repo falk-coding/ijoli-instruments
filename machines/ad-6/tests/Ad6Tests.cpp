@@ -732,9 +732,9 @@ void testSongs()
 void testArrangement()
 {
     std::cout << "Låtform (arrangemang):" << std::endl;
-    using falk::arr::Part;
+    using ijoli::arr::Part;
     // Klassisk form över 160 takter: intro 16, uppbyggnad 16, huvuddel 32, break 32 (buildup sista 8), ... outro 16.
-    auto at = [] (int bar) { return falk::arr::sectionAt (falk::arr::classic, bar * 4.0, 0.0, 640.0, 4.0); };
+    auto at = [] (int bar) { return ijoli::arr::sectionAt (ijoli::arr::classic, bar * 4.0, 0.0, 640.0, 4.0); };
     check (at (0).part == Part::intro && at (16).part == Part::build && at (32).part == Part::main
                && at (64).part == Part::breakdown && at (88).part == Part::buildup && at (96).part == Part::main
                && at (96).drop && ! at (32).drop && at (144).part == Part::outro && at (159).part == Part::outro,
@@ -742,7 +742,7 @@ void testArrangement()
 
     auto p = makeProc();
     p->setCurrentProgram (13);   // Song - Bunker Night
-    setParam (*p, pid::arrForm, (float) falk::arr::classic);
+    setParam (*p, pid::arrForm, (float) ijoli::arr::classic);
     {   // Sections är av som standard
         juce::FileInputStream in (p->writeMidiExport (0.0, 640.0, 0xFFFFFFFFu, "test-arr0.mid"));
         juce::MidiFile mf;
@@ -836,7 +836,7 @@ void testMidiFirst()
     {
         auto p = makeProc();
         p->setCurrentProgram (13);
-        setParam (*p, pid::arrForm, (float) falk::arr::classic);
+        setParam (*p, pid::arrForm, (float) ijoli::arr::classic);
         return p;
     };
     const double sr = 48000.0, bpm = 120.0, pps = bpm / 60.0 / sr;
@@ -898,7 +898,7 @@ void testMidiFirst()
     check (play (*p, nullptr) == want && ! p->isResting(), "utan klipp ska sekvensern spela som vanligt");
     check (play (*p, &clip) == want && p->isResting(), "med klipp spelar sekvensern dubbelt");
     p->setCurrentProgram (13);   // kitbyte slår på Seq igen – får inte ge dubbla slag
-    setParam (*p, pid::arrForm, (float) falk::arr::classic);
+    setParam (*p, pid::arrForm, (float) ijoli::arr::classic);
     check (play (*p, &clip) == want, "dubbla slag efter kitbyte");
     juce::MemoryBlock mb;
     p->getStateInformation (mb);
@@ -957,14 +957,14 @@ void testDownbeats()
             || pat.probability[(size_t) dsp::kick][0].load() < 1.0f || pat.nudge[(size_t) dsp::kick][0].load() < 0.0f)
             continue;
         ++kits;
-        for (int form : { 0, (int) falk::arr::classic })
+        for (int form : { 0, (int) ijoli::arr::classic })
         {
             s.arrForm = form; s.arrStart = 0.0; s.arrEnd = 512.0; s.evolve = 0.0f;
             std::vector<seq::Hit> hits;
             seq::generate (pat, s, 0.0, 512.0, 1u << dsp::kick, hits);
             for (double at : { 0.0, 384.0 })
             {
-                if (at > 0.0 && (form == 0 || ! falk::arr::sectionAt (form, at, 0.0, 512.0, 4.0).drop)) continue;
+                if (at > 0.0 && (form == 0 || ! ijoli::arr::sectionAt (form, at, 0.0, 512.0, 4.0).drop)) continue;
                 bool found = false;
                 for (const auto& h : hits) found = found || (h.ppq >= at && h.ppq < at + 0.05);
                 check (found, getKits()[(size_t) k].name + ": kicken saknas på ettan vid takt " + juce::String (at / 4.0 + 1.0));
@@ -1402,7 +1402,7 @@ void testGuide()
     auto p = makeProc();
     std::unique_ptr<juce::AudioProcessorEditor> ed (p->createEditor());
     auto& panel = dynamic_cast<Ad6Editor&> (*ed).getGuide();
-    for (const auto& b : falk::guide::verify (panel, *p)) check (false, "hjälpsidan: " + b);
+    for (const auto& b : ijoli::guide::verify (panel, *p)) check (false, "hjälpsidan: " + b);
     std::cout << "  " << panel.getBook().topics.size() << " sidor" << std::endl;
 }
 
@@ -1421,7 +1421,7 @@ struct RepaintLog : juce::CachedComponentImage
 void testLook()
 {
     std::cout << "Utseendet:" << std::endl;
-    using C = falk::look::Clock;
+    using C = ijoli::look::Clock;
     check (C::rateFor (true, 0) == 30 && C::rateFor (true, 5000) == 15 && C::rateFor (false, 0) == 2, "klockan har fel takt");
 
     auto p = makeProc();
@@ -1631,8 +1631,8 @@ void screenshot (const juce::File& file)
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
-    falk::license::useTestClock();
-    if (falk::stress::wanted()) return falk::stress::run<Ad6Processor>();
+    ijoli::license::useTestClock();
+    if (ijoli::stress::wanted()) return ijoli::stress::run<Ad6Processor>();
     juce::File wavDir, shot;
     for (int i = 1; i + 1 < argc; ++i)
     {
@@ -1668,11 +1668,11 @@ int main (int argc, char** argv)
         testGuide();
     {
         Ad6Processor typed;
-        const auto bad = falk::typed::verify (typed.apvts, { { "kickDecay", "30 %", "30 %" }, { "kickDecay", "30", "30 %" }, { "kickDecay", "12,4 %", "12 %" }, { "rumbleAmt", "1 %", "1 %" },
+        const auto bad = ijoli::typed::verify (typed.apvts, { { "kickDecay", "30 %", "30 %" }, { "kickDecay", "30", "30 %" }, { "kickDecay", "12,4 %", "12 %" }, { "rumbleAmt", "1 %", "1 %" },
             { "kickPan", "-30 %", "-30 %" }, { "kickCutoff", "1.5 kHz", "1500 Hz" }, { "kickCutoff", "800", "800 Hz" }, { "rumbleTone", "120 Hz", "120 Hz" }, { "kickTune", "-2.5 st", "-2.5 st" }, { "master", "-6 dB", "-6.0 dB" } });
         check (bad.isEmpty(), "inskrivet i DAW:en: " + (bad.isEmpty() ? juce::String ("OK") : bad.joinIntoString ("; ")));
     }
-    for (const auto& b : falk::license::verifyBeta<Ad6Processor> ("ad-6")) check (false, "beta och licens: " + b);
+    for (const auto& b : ijoli::license::verifyBeta<Ad6Processor> ("ad-6")) check (false, "beta och licens: " + b);
         testLook();
     }
     if (shot != juce::File())
