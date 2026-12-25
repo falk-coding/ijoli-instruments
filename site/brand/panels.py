@@ -33,10 +33,10 @@ def pick(tr,want):
     if want=='FXm': return [t for t in tr if t[0]=='master'][0]
     if want=='FXp': return [t for t in tr if t[0]=='insert' and 'Pump' in ''.join(t[2])][0]
     n,_,k=want.partition(' '); return [t for t in tr if t[0]=='track' and t[1]==n][int(k or 1)-1]
-def film(demo,work,name,head,t,bpm,a,b):
+def film(demo,work,name,head,t,bpm,a,b,scale=None):
     f=f'{work}/{name}.mkv'
     if os.path.exists(f): return f
-    ls=['track '+t[2][0].split(' ',1)[1].split()[0]+'\n']+[l for l in t[2][1:] if l.split()[0] not in('mute','lufs')]; env=dict(os.environ,FILM=f,FILM_TRACK='0',FILM_FROM=str(a*240/bpm),FILM_TO=str(b*240/bpm),FILM_SCALE='1.5' if t[1] in('AD-6','SH-812') else '1.8')
+    ls=['track '+t[2][0].split(' ',1)[1].split()[0]+'\n']+[l for l in t[2][1:] if l.split()[0] not in('mute','lufs')]; env=dict(os.environ,FILM=f,FILM_TRACK='0',FILM_FROM=str(a*240/bpm),FILM_TO=str(b*240/bpm),FILM_SCALE=str(scale or (1.5 if t[1] in('AD-6','SH-812') else 1.8)))
     if t[1]=='SH-812': env['FILM_PROP']='uiShowKeys=1'
     if t[1]=='AD-6':
         g={d[0]:[0]*32 for d in DRUM.values()}
@@ -50,7 +50,7 @@ def film(demo,work,name,head,t,bpm,a,b):
     # Bara fram till där klippet slutar: resten av låten behövs inte.
     s=f'{work}/{name}.txt'; open(s,'w',encoding='utf8').write(''.join(l for l in head if l.split()[0] in('bpm','start','song'))+f'beats {b*4}\ntail 1\n'+''.join(ls))
     for go in range(3):
-        r=subprocess.run(['timeout','240','xvfb-run','-a','-s','-screen 0 2400x1800x24',demo,s,f'{work}/{name}.wav'],env=env,capture_output=True,text=True)
+        r=subprocess.run(['timeout','240','xvfb-run','-a','-s','-screen 0 3600x3000x24' if scale else '-screen 0 2400x1800x24',demo,s,f'{work}/{name}.wav'],env=env,capture_output=True,text=True)
         if r.returncode==0 and 'SAKNAS' not in r.stdout+r.stderr and os.path.exists(f): return f
     raise SystemExit(f'{name}: {r.returncode} {(r.stdout+r.stderr)[-400:]}')
 def plan(t,d):
