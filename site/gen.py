@@ -1,6 +1,6 @@
 import json
 P=json.load(open('peaks.json'))
-R='https://github.com/falk-coding/falk-instruments/releases/download/'
+R='https://github.com/falk-coding/ijoli-instruments/releases/download/'
 M=[
 dict(id='ad-6',n='AD-6',v='1.0.1',bg='#939c99',ink='#121413',kind='Analog drum machine',line='Ten analog drum sounds and a rumble that is tuned to the kick.',
  clips=[('ad-42', 'Phase'), ('ad-2', 'Pressure'), ('ad-11', 'Bare Kick'), ('ad-16', 'Wrong Foot'), ('ad-20', 'Drag'), ('ad-27', 'Heavy Water'), ('ad-33', 'No Exit'), ('ad-49', 'Pinhole')],
