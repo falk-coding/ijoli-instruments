@@ -42,6 +42,10 @@ def pick(tr,want):
     if want=='FXm': return [t for t in tr if t[0]=='master'][0]
     if want=='FXp': return [t for t in tr if t[0]=='insert' and 'Pump' in ''.join(t[2])][0]
     n,_,k=want.partition(' '); return [t for t in tr if t[0]=='track' and t[1]==n][int(k or 1)-1]
+def blank(f):   # the panel sometimes isn't drawn in time: grey or black areas
+    w,h=map(int,subprocess.run(['ffprobe','-v','error','-show_entries','stream=width,height','-of','csv=p=0',f],capture_output=True,text=True).stdout.strip().split(','))
+    x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-vf','fps=3,scale=160:120,format=gray','-f','rawvideo','-'],capture_output=True).stdout,'u1').reshape(-1,120,160)
+    return len(x)==0 or any((q[60:].std()<4 or q[:60].std()<4 or q[:,110:].std()<4) for q in x)
 def film(demo,work,name,head,t,bpm,a,b,scale=None):
     f=f'{work}/{name}.mkv'
     if os.path.exists(f): return f
@@ -61,7 +65,7 @@ def film(demo,work,name,head,t,bpm,a,b,scale=None):
     s=f'{work}/{name}.txt'; open(s,'w',encoding='utf8').write(''.join(l for l in head if l.split()[0] in('bpm','start','song'))+f'beats {b*4}\ntail 1\n'+''.join(ls))
     for go in range(3):
         r=subprocess.run(['timeout','240','xvfb-run','-a','-s','-screen 0 3600x3000x24' if scale else '-screen 0 2400x1800x24',demo,s,f'{work}/{name}.wav'],env=env,capture_output=True,text=True)
-        if r.returncode==0 and 'SAKNAS' not in r.stdout+r.stderr and os.path.exists(f): return f
+        if r.returncode==0 and 'SAKNAS' not in r.stdout+r.stderr and os.path.exists(f) and not blank(f): return f
     raise SystemExit(f'{name}: {r.returncode} {(r.stdout+r.stderr)[-400:]}')
 def plan(t,d):
     i,c=CUTS[t]; head,tr=score(i); bpm=V.SONGS[t][0]; bar=240/bpm; c=[x.split(' ',1) for x in c.split('|')]; out=[]; seen={}
