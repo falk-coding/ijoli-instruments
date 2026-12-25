@@ -559,10 +559,10 @@ void Panel::paintBackground (juce::Graphics& g, float scale)
         }
     if (logo.isValid())
     {
-        g.setColour (p.lacquer.ink);
+        g.setOpacity (1.0f);
         const float h = 36.0f, s = h / (float) logo.getHeight();
         g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
-        g.drawImageTransformed (logo, juce::AffineTransform::scale (s).translated (W - 54.0f - (float) logo.getWidth() * s * 0.5f, 16.0f), true);
+        g.drawImageTransformed (logo, juce::AffineTransform::scale (s).translated (W - 54.0f - (float) logo.getWidth() * s * 0.5f, 16.0f), false);
     }
     const juce::String name (p.name), sub (mc.licence.tagline (p.subtitle));
     auto nf = font::brand (26.0f), sf = font::label (8.0f, false).withExtraKerningFactor (0.0f);

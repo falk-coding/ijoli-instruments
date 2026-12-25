@@ -33,7 +33,7 @@ function(falk_machine TARGET NAME CODE SYNTH)
         MICROPHONE_PERMISSION_ENABLED FALSE COPY_PLUGIN_AFTER_BUILD FALSE)
     juce_add_binary_data(${TARGET}Assets NAMESPACE LabAssets HEADER_NAME BinaryData.h SOURCES
         ${FALK_SHARED}/fonts/DejaVuSansMono-Bold.ttf ${FALK_SHARED}/fonts/texgyreheroscn-bold.otf ${FALK_SHARED}/fonts/texgyreheroscn-regular.otf ${FALK_SHARED}/fonts/texgyreheros-bold.otf ${FALK_SHARED}/fonts/Michroma-Regular.ttf
-        ${FALK_SHARED}/assets/dark/logo_mark.png ${FALK_SHARED}/guide/together.txt guide/guide.txt guide/controls.txt)
+        ${FALK_SHARED}/assets/light/logo_mark.png ${FALK_SHARED}/guide/together.txt guide/guide.txt guide/controls.txt)
     set_target_properties(${TARGET}Assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
     set(defs JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0 LAB_VERSION="${PROJECT_VERSION}")
     set(src ${FALK_SHARED}/kit/Machine.cpp ${FALK_SHARED}/kit/Panel.cpp Source/Product.cpp)
