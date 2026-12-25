@@ -34,9 +34,9 @@ En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bil
 - [ ] Byt avsändarnamn och signatur till ijoli instruments
 
 ## Hans och Claude tillsammans: Cloudflare, precis före släppet
-- [ ] Workern byter namn från `falkinstruments` till `ijoli-instruments`
-- [ ] GitHub-repot byter namn till `ijoli-instruments` (sajtens nerladdningslänkar pekar redan dit, så det måste ske före släppet)
-- [ ] Kontrollera att `LICENCE_KEY`, GitHub-kopplingen och domänerna finns på den
+- [x] Workern byter namn från `falkinstruments` till `ijoli-instruments`
+- [x] GitHub-repot byter namn till `ijoli-instruments` (sajtens nerladdningslänkar pekar redan dit, så det måste ske före släppet)
+- [x] Kontrollera att `LICENCE_KEY`, GitHub-kopplingen och domänerna finns på den
 
 ## Texter att klistra in
 
