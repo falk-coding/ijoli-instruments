@@ -149,7 +149,7 @@
 ### Task 7: Runt omkring
 
 - [ ] **Claude:** i repot `falk-coding/ijoli`, byt "Falk Instruments" i menyn och på `/projekt/` till "ijoli instruments", med länk till `https://instruments.ijoli.se`.
-- [ ] **Hans:** byt namn och bild på YouTube och SoundCloud. Skicka de nya adresserna till Claude om de ändras, så uppdateras sidfoten.
+- [ ] SoundCloud, YouTube, banner, omslag, filmer och mejl: se `docs/brand/kanaler.md`.
 - [ ] **Hans:** slå på automatisk förnyelse för `falkinstruments.com`.
 - [ ] **Hans, valfritt:** byt namn på mappen `Documents/Falk Instruments` till `ijoli instruments`. Maskinerna hittar den direkt.
 - [ ] **Senare:** GitHub-repots namn. Det syns bara i nedladdningslänkarna, som ändå måste flyttas när repot blir privat.

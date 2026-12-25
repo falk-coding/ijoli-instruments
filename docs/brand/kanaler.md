@@ -1,0 +1,57 @@
+# Namnbytet utanför maskinerna
+
+Ordning: godkända paneler → nya bilder → filmer → kontona. Byt kontona **samma dag** som 1.0.1 släpps, så att länkar och namn stämmer överens.
+
+## Claude tar fram
+- [x] Logga som vektor, profilbild och ikoner
+- [ ] Panelbilder av alla sju med nya loggan
+- [ ] Banner till YouTube (2560 x 1440) och SoundCloud (2480 x 520)
+- [ ] 64 omslag till sajten, 8 stora omslag till SoundCloud
+- [ ] 8 filmer till YouTube
+- [ ] Delningsbild, manualer och PDF:er
+- [ ] Nya kanallänkar i sajtens sidfot, när adresserna är klara
+- [ ] ijoli.se: menyn och projektsidan
+
+## Hans: SoundCloud
+Låtarna behöver inte laddas upp igen. Byt bara omslag, så blir lyssningar och länkar kvar.
+- [ ] Namn: `ijoli instruments`. Adress: `ijoli-instruments` (om den är ledig)
+- [ ] Profilbild och banner
+- [ ] Text och länk (nedan)
+- [ ] Nytt omslag på de 8 låtarna
+
+## Hans: YouTube
+En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bilden, så de 8 filmerna laddas upp på nytt.
+- [ ] Namn: `ijoli instruments`. Handle: `@ijoliinstruments` (om det är ledigt)
+- [ ] Profilbild, banner, text och länk (nedan)
+- [ ] Ladda upp de 8 nya filmerna och lägg dem i spellistan
+- [ ] Gör de gamla 8 privata när de nya ligger uppe. Radera dem inte förrän allt fungerar
+
+## Hans: mejl
+- [ ] Använd `hej@ijoli.se` överallt, även när licenser skickas. En adress räcker
+- [ ] Finns det en adress på falkinstruments.com: låt den vidarebefordra till hej@ijoli.se
+- [ ] Byt avsändarnamn och signatur till ijoli instruments
+
+## Texter att klistra in
+
+**Profil (SoundCloud och YouTube)**
+
+    Machines for dark electronic music.
+    Plugins that live in symbiosis. Each one has its own job, and together they sound like one big machine.
+    Seven plugins for Mac and Windows: AD-6, SH-812, MDL4, LS-40, KL-27, VO-84 and FX-1.
+    Formerly Falk Instruments.
+    https://instruments.ijoli.se
+
+**Under varje film**
+
+    Everything you hear is played by our own plugins.
+    https://instruments.ijoli.se
+
+    ijoli instruments, formerly Falk Instruments.
+
+**Signatur**
+
+    ijoli instruments
+    Machines for dark electronic music
+    instruments.ijoli.se
+
+"Formerly Falk Instruments" är till för dem som redan följer. Ta bort raden före försäljningsstart: hela poängen med bytet är att inte använda Falk som varumärke.
