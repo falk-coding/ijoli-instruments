@@ -2,11 +2,13 @@
 #include <JuceHeader.h>
 #include <iostream>
 bool grabOpen(int,int,const char*); bool grabFrame(); void grabClose(); void grabQuiet();
-// FILM_PROP=uiShowKeys=1 sätter en egenskap i pluginens sparade läge, FILM_SCALE=1.5 förstorar panelen.
+// FILM_PROP=uiShowKeys=1 sätter en egenskap i pluginens sparade läge (pattern=kick:100 0 ...;snare:... = AD-6:s steg), FILM_SCALE=1.5 förstorar panelen.
 // FILM=<ut.mkv> FILM_TRACK=<nr, master räknas efter spåren> FILM_FROM/FILM_TO=<sekunder>: filmar den maskinens panel medan den spelar, 30 rutor/s.
 static void prop(juce::AudioPluginInstance&p,const juce::String&name,const juce::String&value){ juce::MemoryBlock mb; p.getStateInformation(mb); auto st=juce::AudioProcessor::getXmlFromBinary(mb.getData(),(int)mb.getSize()); auto*ic=st?st->getChildByName("IComponent"):nullptr; if(!ic) return;
   juce::MemoryBlock pb; pb.fromBase64Encoding(ic->getAllSubText()); auto x=juce::AudioProcessor::getXmlFromBinary(pb.getData(),(int)pb.getSize()); if(!x) return; const size_t used=juce::jmin(pb.getSize(),(size_t)juce::ByteOrder::littleEndianInt((const char*)pb.getData()+4)+9);
-  x->setAttribute(name,value); juce::MemoryBlock nb,o; juce::AudioProcessor::copyXmlToBinary(*x,nb); nb.append((const char*)pb.getData()+used,pb.getSize()-used); ic->deleteAllTextElements(); ic->addTextElement(nb.toBase64Encoding()); juce::AudioProcessor::copyXmlToBinary(*st,o); p.setStateInformation(o.getData(),(int)o.getSize()); }
+  if(name=="pattern"){ if(auto*pt=x->getChildByName("Pattern")) for(auto*v:pt->getChildIterator()){ auto w=juce::StringArray::fromTokens(value.fromFirstOccurrenceOf(v->getStringAttribute("id")+":",false,false).upToFirstOccurrenceOf(";",false,false)," ",""); juce::String on; for(int i=0;i<32;++i) on<<(w[i].getIntValue()>0?'1':'0'); v->setAttribute("on",on); if(w.size()==32) v->setAttribute("vel",w.joinIntoString(" ").replace(" 0"," 50")); for(auto*a:{"cond"}) v->removeAttribute(a); } }
+  else x->setAttribute(name,value);
+  juce::MemoryBlock nb,o; juce::AudioProcessor::copyXmlToBinary(*x,nb); nb.append((const char*)pb.getData()+used,pb.getSize()-used); ic->deleteAllTextElements(); ic->addTextElement(nb.toBase64Encoding()); juce::AudioProcessor::copyXmlToBinary(*st,o); p.setStateInformation(o.getData(),(int)o.getSize()); }
 struct Film { int track=-1; double from=0,to=0; juce::String file; std::unique_ptr<juce::AudioProcessorEditor> ed; juce::Component win; int n=0;
   Film(){ auto v=[](const char*k){ return juce::SystemStats::getEnvironmentVariable(k,{}); }; file=v("FILM"); if(file.isNotEmpty()){ track=v("FILM_TRACK").getIntValue(); from=v("FILM_FROM").getDoubleValue(); to=v("FILM_TO").getDoubleValue(); } }
   void at(int k,juce::AudioPluginInstance&p,double sec){ if(k!=track||sec<from||n<0) return; auto*mm=juce::MessageManager::getInstance();
