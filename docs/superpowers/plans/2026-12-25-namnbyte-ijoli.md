@@ -101,7 +101,7 @@ Hans: inga licenser används än. Det här gäller före allt annat nedan:
 - [ ] **Step 1: Skriv kontrollen.** `ci/check-name.sh` söker `Falk Instruments`, `falkinstruments.com`, `Falk logo` och `Falk-loggan`, oavsett versaler, i `machines shared packaging`. Tillåtet är bara `com.falkinstruments.` och det gamla mappnamnet i `shared/brand/`. Träff = skriv raden och avsluta med 1.
 - [ ] **Step 2:** Kör den. Förväntat: faller, med rader ur alla sju maskiner.
 - [ ] **Step 3:** Byt texterna: `Falk Instruments` till `ijoli instruments`, `the Falk logo` till `the ijoli logo`, `falkinstruments.com/license` till `instruments.ijoli.se/license`. I C++ används `falk::brand::name` och `falk::brand::site`.
-- [ ] **Step 4:** Mapptexten i `machines/sh-812/packaging/mac/INSTALL.txt:28` blir: `Documents/ijoli instruments/SH-812/Presets (or Documents/Falk Instruments if you used an earlier version)`.
+- [ ] **Step 4:** Mapptexten i `machines/sh-812/packaging/mac/INSTALL.txt:28` blir: `Documents/ijoli instruments/SH-812/Presets`.
 - [ ] **Step 5:** Kör `ci/check-name.sh` (tyst, kod 0) och `ci/linux.sh` för alla sju (gröna, pluginval också).
 - [ ] **Step 6: Identiteten.** Bygg varje maskin från taggen `<maskin>-v1.0.0` och från grenen. Jämför VST3-klassernas ID, till exempel ur `moduleinfo.json`. **Alla ska vara identiska. En skillnad stoppar släppet.** Leverantörsnamnet ska vara det som skiljer.
 - [ ] **Step 7:** Commit: `ijoli instruments: name in plugins, help and installers [skip ci]`

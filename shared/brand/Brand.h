@@ -8,12 +8,7 @@ namespace falk::brand
 {
 inline const char* const name = "ijoli instruments";
 inline const char* const site = "instruments.ijoli.se";
-inline const char* const oldName = "Falk Instruments";
 
-// Mappen för egna ljud (i Dokument). Den som redan har den gamla mappen fortsätter med den, så att inget försvinner. Ingenting flyttas. Finns båda gäller den nya.
-inline juce::File dataFolder (const juce::File& parent)
-{
-    const auto now = parent.getChildFile (name), before = parent.getChildFile (oldName);
-    return ! now.isDirectory() && before.isDirectory() ? before : now;
-}
+// Mappen för egna ljud (i Dokument). Den från tiden som Falk Instruments används inte längre (Hans, 2026-12-25): inget var släppt då.
+inline juce::File dataFolder (const juce::File& parent) { return parent.getChildFile (name); }
 } // namespace falk::brand

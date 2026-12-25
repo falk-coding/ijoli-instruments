@@ -16,7 +16,7 @@ Repot skapades 2026-12-23 ur ad-6, sh-812, mdl4 och ls-40 (historiken är med, g
 ## Namnet (Hans, 2026-12-25)
 - Vi heter **ijoli instruments**, alltid gemener, på **instruments.ijoli.se**. Bytt från Falk Instruments i ver.1.0.1 (Falk är upptaget varumärke i klass 9). `ci/check-name.sh` stoppar gamla namnet.
 - **Kvar som Falk för alltid, syns inte:** tillverkarkoden `Falk`, BUNDLE_ID `com.falkinstruments.*`, namnrymden `falk::`. Annars hittar DAW:arna inte gamla projekt. Presetet "Falk Lead" heter också så.
-- Egna ljud: `shared/brand/Brand.h`. Finns den gamla mappen i Dokument används den, annars `ijoli instruments`.
+- Egna ljud ligger i `ijoli instruments` i Dokument (`shared/brand/Brand.h`). Den gamla mappen används aldrig (Hans, 2026-12-25).
 - Licensdelen har ingen koppling till det gamla: prefix `IJOLI-`, `IJOLIA-`, `IJOLIX-`. falkinstruments.com skickar bara vidare. Kanaler, filmer och mejl: `docs/brand/kanaler.md`.
 
 ## Användaren

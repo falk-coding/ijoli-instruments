@@ -25,6 +25,5 @@ How to play:
 - Mode: Poly (8 voices), Mono (retriggers every note), Legato (glides without retrigger - best for leads).
 - Step sequencer: fold out with SEQ, choose Mode Seq or Arp, hold a key and press play in your DAW.
   Drag the "DRAG MIDI TO DAW" box to a MIDI track to get the pattern as a clip - the sequencer then switches off.
-- User presets: press SAVE. The files are stored in Documents/ijoli instruments/SH-812/Presets
-  (or Documents/Falk Instruments if you used an earlier version).
+- User presets: press SAVE. The files are stored in Documents/ijoli instruments/SH-812/Presets.
 - The full manual (English and Swedish) is included as PDF files.
