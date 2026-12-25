@@ -9,24 +9,24 @@ Ordning: godkända paneler → nya bilder → filmer → kontona. Byt kontona **
 - [x] 64 omslag till sajten, 8 stora omslag till SoundCloud
 - [x] 8 filmer till YouTube
 - [x] Delningsbild, manualer och PDF:er
-- [ ] Nya kanallänkar i sajtens sidfot, när adresserna är klara
-- [ ] ijoli.se: menyn och projektsidan
+- [x] Nya kanallänkar i sajtens sidfot, när adresserna är klara
+- [x] ijoli.se: menyn och projektsidan
 
 Göra om filmerna: `site/recorder/songs.sh` spelar in låtarna från noterna, sedan `site/brand/video.py`.
 
 ## Hans: SoundCloud
 Låtarna behöver inte laddas upp igen. Byt bara omslag, så blir lyssningar och länkar kvar.
-- [ ] Namn: `ijoli instruments`. Adress: `ijoli-instruments` (om den är ledig)
-- [ ] Profilbild och banner
-- [ ] Text och länk (nedan)
-- [ ] Nytt omslag på de 8 låtarna
+- [x] Namn: `ijoli instruments`. Adress: `ijoli-instruments` (om den är ledig)
+- [x] Profilbild och banner
+- [x] Text och länk (nedan)
+- [x] Nytt omslag på de 8 låtarna
 
 ## Hans: YouTube
 En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bilden, så de 8 filmerna laddas upp på nytt.
-- [ ] Namn: `ijoli instruments`. Handle: `@ijoliinstruments` (om det är ledigt)
-- [ ] Profilbild, banner, text och länk (nedan)
-- [ ] Ladda upp de 8 nya filmerna och lägg dem i spellistan
-- [ ] Gör de gamla 8 privata när de nya ligger uppe. Radera dem inte förrän allt fungerar
+- [x] Namn: `ijoli instruments`. Handle: `@ijoliinstruments`
+- [x] Profilbild, banner, text och länk (nedan)
+- [x] Ladda upp de 8 nya filmerna och lägg dem i spellistan
+- [x] Gör de gamla 8 privata när de nya ligger uppe. Radera dem inte förrän allt fungerar
 
 ## Hans: mejl
 - [ ] Använd `hej@ijoli.se` överallt, även när licenser skickas. En adress räcker
