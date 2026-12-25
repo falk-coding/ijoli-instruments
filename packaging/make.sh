@@ -9,7 +9,7 @@ for s in "$@"; do
     v="$(unzip -p "$in/$s-mac.zip" "*.vst3/Contents/Info.plist" | tr -d '\n' | sed -nE 's|.*<key>CFBundleShortVersionString</key>[^<]*<string>([^<]*)</string>.*|\1|p')"
     n="$(grep -i "^$s " "$here/machines.txt" | cut -d" " -f1)"
     [ -n "$v" ] && [ -n "$n" ] || { echo "FEL: hittar inte version eller namn för $s"; exit 1; }
-    versions="${versions:+$versions, }$n $v"
+    versions="${versions:+$versions, }$n ver.$v"
 done
 for os in mac windows; do
     top="Falk Instruments - $os"; w="$out/work-$os"; mkdir -p "$w/$top/Plugins"

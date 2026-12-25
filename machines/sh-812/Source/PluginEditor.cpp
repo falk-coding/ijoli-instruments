@@ -535,7 +535,7 @@ Sh812Editor::Sh812Editor (Sh812Processor& p)
     keyboard.setWantsKeyboardFocus (false);
     content.addAndMakeVisible (keyboard);
     content.addAndMakeVisible (seqPanel);
-    brandHotspot.setTooltip (juce::String::fromUTF8 ("Falk Instruments  \xc2\xb7  SH-812 v") + SH812_VERSION);
+    brandHotspot.setTooltip (juce::String::fromUTF8 ("Falk Instruments  \xc2\xb7  SH-812 ver.") + SH812_VERSION);
     content.addAndMakeVisible (brandHotspot);
     buildGuide();
     // Panelerna skapades före setLookAndFeel: låt alla barn (t.ex. sifferrutor) byggas om med vårt skin.
@@ -687,7 +687,7 @@ void Sh812Editor::paintBackground (juce::Graphics& g, float pixelScale)
     drawLogo (g, { (float) (earW + innerW) - 28.0f, 14.0f }, 36.0f);
     g.setFont (panelFont (9.0f, false));
     g.setColour (colours::dimText.withAlpha (0.5f));
-    g.drawText ("v" SH812_VERSION, juce::Rectangle<float> ((float) (earW + innerW) - 90.0f, 47.0f + (float) synthH - 63.0f, 66.0f, 12.0f),
+    g.drawText ("ver." SH812_VERSION, juce::Rectangle<float> ((float) (earW + innerW) - 90.0f, 47.0f + (float) synthH - 63.0f, 66.0f, 12.0f),
                 juce::Justification::centredRight);
 
     if (showSeq)

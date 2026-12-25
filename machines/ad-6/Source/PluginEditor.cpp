@@ -1454,7 +1454,7 @@ Ad6Editor::Ad6Editor (Ad6Processor& p) : AudioProcessorEditor (&p), processor (p
         content.addAndMakeVisible (*c);
     }
     content.addAndMakeVisible (seqPanel);
-    brandHotspot.setTooltip (juce::String::fromUTF8 ("Falk Instruments  \xc2\xb7  AD-6 v") + AD6_VERSION);
+    brandHotspot.setTooltip (juce::String::fromUTF8 ("Falk Instruments  \xc2\xb7  AD-6 ver.") + AD6_VERSION);
     content.addAndMakeVisible (brandHotspot);
     buildGuide();
     addAndMakeVisible (content);
@@ -1556,7 +1556,7 @@ void Ad6Editor::paintBackground (juce::Graphics& g, float pixelScale)
     drawLogo (g, { (float) (earW + innerW) - 28.0f, 14.0f }, 36.0f);
     g.setFont (panelFont (9.0f, false));
     g.setColour (colours::dimText.withAlpha (0.5f));
-    g.drawText ("v" AD6_VERSION, juce::Rectangle<float> ((float) (earW + innerW) - 90.0f, (float) (voicesH + unitGap + seqH) - 16.0f, 60.0f, 12.0f),
+    g.drawText ("ver." AD6_VERSION, juce::Rectangle<float> ((float) (earW + innerW) - 90.0f, (float) (voicesH + unitGap + seqH) - 16.0f, 60.0f, 12.0f),
                 juce::Justification::centredRight);
 
     // RUMBLE: fräst ficka med rubriken till vänster. En ficka per ljud.

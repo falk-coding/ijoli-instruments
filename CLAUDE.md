@@ -36,7 +36,9 @@ Paket som behövs: `ninja-build libasound2-dev libxrandr-dev libxinerama-dev lib
 ## CI och release (`.github/workflows/build.yml`)
 - Push till main: bara Linux, bara de maskiner som ändrats (`shared/` eller `ci/` ändrat = alla). Bara text: `[skip ci]`.
 - **Mac-servrar:** fyra grupper frågas samtidigt (`mac-probe`), maskinerna fördelas på dem som svarade inom tre minuter efter den snabbaste (`ci/pick-mac.sh`). Går ett Mac-jobb ändå i stå: starta om hela körningen, inte bara jobbet, så väljs servrar på nytt.
-- **Release:** höj `VERSION` i maskinens CMakeLists.txt, commit som börjar med `Release ad-6: ...` eller `Release ad-6, mdl4: ...`. Taggen blir `ad-6-v1.2.1`. En version som redan är släppt stoppas.
+- **Release:** höj `VERSION` i maskinens CMakeLists.txt, commit som börjar med `Release ad-6: ...` eller `Release ad-6, mdl4: ...`. Taggen blir `ad-6-v1.0.1`. En version som redan är släppt stoppas.
+- **Versioner (Hans, 2026-12-25):** alla sju började om på **ver.1.0.0**. Det skrivs "ver.1.0.0" överallt där det syns. Sista siffran = rättning, mittersta = nya funktioner eller ljud,
+  första = stor omgörning. Varje maskin räknas för sig. Högre nummer i äldre anteckningar (AD-6 1.5.2, SH-812 2.5.2 osv.) är från före omstarten. Versionen sparas i projekt men läses aldrig.
 - Run workflow: valda maskiner på alla system, och release av dem som anges i rutan `release`.
 - Varje sådan körning gör också `falk-instruments-all-mac` och `-windows` (Install All) av senaste bygget av varje maskin. Byggena sparas i 90 dagar; har något gått ut, kör Run workflow för den maskinen.
 

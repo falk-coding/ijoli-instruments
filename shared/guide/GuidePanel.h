@@ -106,7 +106,7 @@ public:
              "Only use controls and functions that are described in the guide below. If the plugin cannot do it, say so.\n\n"
           << "MY QUESTION: " << (question.trim().isNotEmpty() ? question.trim()
                                  : juce::String ("Look at my current settings. Give me three concrete things to try to get more out of this sound.")) << "\n\n"
-          << "PLUGIN: " << setup.product << " " << setup.version << " by Falk Instruments\n";
+          << "PLUGIN: " << setup.product << " ver." << setup.version << " by Falk Instruments\n";
         if (setup.presetName) s << "SELECTED SOUND: " << setup.presetName() << " (may have been edited)\n";
         s << "\n===== CURRENT SETTINGS =====\n";
         for (auto* p : proc.getParameters())
@@ -183,7 +183,7 @@ private:
 class Panel : public juce::Component, private juce::Timer
 {
 public:
-    Panel (juce::AudioProcessor& p, Setup s, Style st) : proc (p), book (s), style (std::move (st)), product (s.product), gate (s.licence)
+    Panel (juce::AudioProcessor& p, Setup s, Style st) : proc (p), book (s), style (std::move (st)), product (s.product), version (s.version), gate (s.licence)
     {
         setOpaque (true);
         setWantsKeyboardFocus (true);
@@ -310,6 +310,9 @@ public:
         g.setFont (style.head (15.0f));
         g.setColour (style.text);
         g.drawText (product + "  GUIDE", titleArea, juce::Justification::centredLeft, false);
+        g.setFont (style.label (13.0f));
+        g.setColour (style.dim);
+        g.drawText ("ver." + version, titleArea.withTrimmedRight (14), juce::Justification::centredRight, false);
         g.setColour (style.glass);
         g.fillRect (listArea);
         g.setColour (style.line.withAlpha (0.35f));
@@ -525,7 +528,7 @@ private:
     juce::AudioProcessor& proc;
     Book book;
     Style style;
-    juce::String product;
+    juce::String product, version;
     falk::license::Gate* gate;
     juce::TextEditor search;
     List list { *this };

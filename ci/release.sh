@@ -7,8 +7,7 @@ for x in $list; do
       # Finns den redan (omkörning efter ett fel halvvägs): gå vidare till nästa maskin.
       if gh release view "$m-v$v" >/dev/null 2>&1; then echo "::notice::$m-v$v finns redan"; exit 0; fi
       FROM_THIS_RUN=1 bash ci/fetch.sh "$m"   # släpp exakt det som just testades
-      pre=(); if [[ "$v" == 0.[12].* ]]; then pre=(--prerelease); fi   # 0.1.x och 0.2.x = testversion, inställningar kan ändras
-      gh release create "$m-v$v" "in/$m-mac.zip" "in/$m-windows.zip" "${pre[@]}" --target "$GITHUB_SHA" --title "$name v$v" --notes "**Free beta:** works until 28 February 2027.
+      gh release create "$m-v$v" "in/$m-mac.zip" "in/$m-windows.zip" --target "$GITHUB_SHA" --title "$name ver.$v" --notes "**Free beta:** works until 28 February 2027.
 
 **Mac:** download **$m-mac.zip**, unzip and double-click **Install.command**
 (macOS says no? System Settings → Privacy & Security → Open Anyway). Restart your DAW.
