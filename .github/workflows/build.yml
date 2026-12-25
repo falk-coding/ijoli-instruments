@@ -121,6 +121,6 @@ jobs:
       - name: Alla maskiner i en fil per system (senaste bygget av varje)
         run: bash ci/pack.sh
       - uses: actions/upload-artifact@v7
-        with: { name: falk-instruments-all-mac, path: ut/all/falk-instruments-all-mac.zip, retention-days: 90 }
+        with: { name: ijoli-instruments-all-mac, path: ut/all/ijoli-instruments-all-mac.zip, retention-days: 90 }
       - uses: actions/upload-artifact@v7
-        with: { name: falk-instruments-all-windows, path: ut/all/falk-instruments-all-windows.zip, retention-days: 90 }
+        with: { name: ijoli-instruments-all-windows, path: ut/all/ijoli-instruments-all-windows.zip, retention-days: 90 }

@@ -10,6 +10,14 @@
 
 **Spec:** Samtalet med Hans 2026-12-25. Besluten står under Global Constraints.
 
+## Ändrat 2026-12-25: licensdelen helt utan koppling till det gamla
+
+Hans: inga licenser används än. Det här gäller före allt annat nedan:
+- Prefixen är `IJOLI-`, `IJOLIA-`, `IJOLIX-`, datorkoden börjar på `ijoli|` och licensfilen ligger alltid i mappen `ijoli instruments`.
+- Licensservern finns bara på instruments.ijoli.se. Gamla domänen skickar sidor vidare och ber 1.0.0 att uppdatera. Den behöver inte förnyas i all framtid, ett år räcker.
+- Workern heter `ijoli-instruments`. Namnet i `site/wrangler.jsonc` och i Cloudflare måste vara samma, så det byts tillsammans med Hans **precis före** släppet. `LICENCE_KEY` och domänerna måste finnas på den.
+- Nyckelparet behålls. Tillverkarkod och BUNDLE_ID är fortfarande Falk, det gäller projekten och inte licenserna.
+
 ## Global Constraints
 
 - Namnet skrivs **ijoli instruments**, alltid gemener. Adress: `https://instruments.ijoli.se`.

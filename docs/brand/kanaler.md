@@ -31,6 +31,10 @@ En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bil
 - [ ] Finns det en adress på falkinstruments.com: låt den vidarebefordra till hej@ijoli.se
 - [ ] Byt avsändarnamn och signatur till ijoli instruments
 
+## Hans och Claude tillsammans: Cloudflare, precis före släppet
+- [ ] Workern byter namn från `falkinstruments` till `ijoli-instruments`
+- [ ] Kontrollera att `LICENCE_KEY`, GitHub-kopplingen och domänerna finns på den
+
 ## Texter att klistra in
 
 **Profil (SoundCloud och YouTube)**

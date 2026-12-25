@@ -3,9 +3,9 @@
 // has removed gets a no. Anything unknown gets a yes, so a fault or lost data here can never lock out someone who has paid.
 //
 // Texts are base64url (text + Ed25519 signature), all signed with the same secret key (env.LICENCE_KEY, the PEM file only Hans has):
-//   FALK-   2|products|name|email|id     the licence the buyer gets (tools/licence.py)
-//   FALKA-  A|id|code                    the answer: this licence is activated on the computer with this code
-//   FALKX-  X|command|id|unix time       a command from tools/licence.py (show, block, unblock, clear), valid for five minutes
+//   IJOLI-   2|products|name|email|id     the licence the buyer gets (tools/licence.py)
+//   IJOLIA-  A|id|code                    the answer: this licence is activated on the computer with this code
+//   IJOLIX-  X|command|id|unix time       a command from tools/licence.py (show, block, unblock, clear), valid for five minutes
 // The code is a hash of the licence id and the computer's id, so it says nothing about the computer or the person.
 // Stored per licence id: codes, Mac/Windows, date, codes of removed computers, blocked or not. Name and email are never stored here.
 export const MAX = 3;        // computers per licence
@@ -41,16 +41,16 @@ async function seal(env, prefix, text) {
 }
 
 const no = message => ({ ok: false, message });
-const NOT_A_LICENCE = "This is not a complete license. Copy all of it, from FALK- to the last character.";
+const NOT_A_LICENCE = "This is not a complete license. Copy all of it, from IJOLI- to the last character.";
 const BLOCKED = "This license has been blocked. Reply to the email it came in if you think that is wrong.";
 
 async function answer(path, q, env) {
   if (path === "/api/licence/admin") {
-    const c = await open(env, "FALKX-", q.command);
+    const c = await open(env, "IJOLIX-", q.command);
     if (!c || c.length !== 4 || c[0] !== "X" || !(Math.abs(Date.now() / 1000 - Number(c[3])) < 300)) return no("Not allowed.");
     return env.LICENCES.get(env.LICENCES.idFromName(c[2])).admin(c[1]);
   }
-  const l = await open(env, "FALK-", q.licence);
+  const l = await open(env, "IJOLI-", q.licence);
   if (!l || l.length !== 5 || l[0] !== "2" || !l[4]) return no(NOT_A_LICENCE);
   const id = l[4], box = env.LICENCES.get(env.LICENCES.idFromName(id));
   if (path === "/api/licence/computers") return box.list();
@@ -61,7 +61,7 @@ async function answer(path, q, env) {
   if (path === "/api/licence/check") return box.check(code, system);
   if (path === "/api/licence/activate") {
     const r = await box.activate(code, system);
-    return r.ok ? { ...r, activation: await seal(env, "FALKA-", `A|${id}|${code}`) } : r;
+    return r.ok ? { ...r, activation: await seal(env, "IJOLIA-", `A|${id}|${code}`) } : r;
   }
   return no("Unknown address.");
 }

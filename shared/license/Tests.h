@@ -11,13 +11,13 @@ juce::StringArray verifyBeta (const juce::String& product)
 {
     // Nyckeln görs av en fast text (site/licence.test.mjs använder samma) och öppnar ingenting på riktigt. Datorn heter "studio" i testerna.
     static constexpr juce::uint8 testKey[32] { 0xf6,0x89,0x52,0x9b,0xc2,0x7a,0x90,0x8c,0x00,0xf0,0x79,0x14,0xb0,0xeb,0xb4,0x07,0x1c,0x0c,0x6e,0xbb,0xbb,0xda,0x99,0x99,0x4a,0x61,0xe2,0x9e,0xb7,0x4a,0xda,0x90 };
-    const juce::String all ("FALK-MnxhbGx8VGVzdCDDhXx0ZXN0QGV4YW1wbGUuY29tfHRlc3RhbGwwMDAwMDAwMDGQbTt0gVvCUbZJeD5mPMj8tkxK8B3Y4YTkO0EakTuKLb6WJR2fYchjmK913TQ0AczPHepK5qqCQxn6paPBUCYL");
-    const juce::String some ("FALK-MnxhZC02LGtsLTI3fFRlc3R8dGVzdEBleGFtcGxlLmNvbXx0ZXN0c29tZTAwMDAwMDAxCWDszt4i2DP8bYG3TA7v143hODyBp2v9wkeBknBhd5xDBTW-coTYkRDWYEycsV_fdQD6dJfDCz2BKEAEJEQmBw");   // ad-6, kl-27
-    const juce::String foreign ("FALK-MnxhbGx8VGVzdHx0ZXN0QGV4YW1wbGUuY29tfHRlc3RhbGwwMDAwMDAwMDElmPyVGlXmMmsfhaadXNGI7Hkb6ARiHUQtciga57kEGX0TRo7ZUfPuMxFi6wmmNsLVO1lc_qWecbwNjpVfYiUM");   // annan nyckel
-    const juce::String old ("FALK-MXxhbGx8VGVzdHwxctUGrvV68EFJw64oSfc1IWSInLjDC7LbI5i91baTgxZFsjLlaSJ3EqRlU_oL9mifyke3ac8UldGE24hocybtDQ");   // utan datorgräns, gäller inte längre
-    const juce::String allHere ("FALKA-QXx0ZXN0YWxsMDAwMDAwMDAxfGQ0NGU0YWQzMTQ5NmYzN2U0ZjUxMzRlMzhlZDRmMjA3W5p3F1Vcy1O9qxLDUydcASpz794FmXvi_fH6WMLmaaVZiyM7nX0OP9nyfG-3WVSmpP2O7tYBKVycAw_VI9LHBQ");
-    const juce::String someHere ("FALKA-QXx0ZXN0c29tZTAwMDAwMDAxfDg3YjIyZDk0YmJjZDQwYzZiMmM5ODllYWIyZDM1Mjc2RsfPIL2vXD3JfAXm9CfZOA2GfjOVggdXDraXiQTv7DzPq-nwFmzGde44rMcrnBgBPJpjIQOdVUSV7lq3ERPdBg");
-    const juce::String allLaptop ("FALKA-QXx0ZXN0YWxsMDAwMDAwMDAxfDRiZDExMjU5ZTgyNWU5NzEwOTA5ZjNkZWM0ODIyMmM3eZ96RpnPrSarLGRr-IkfTWUXD37r_JXt2IdJFxPy7WQu94WR73Y-EE2UohB2koiNSmYxumExXDBHOC2YWAgWBA");
+    const juce::String all ("IJOLI-MnxhbGx8VGVzdCDDhXx0ZXN0QGV4YW1wbGUuY29tfHRlc3RhbGwwMDAwMDAwMDGQbTt0gVvCUbZJeD5mPMj8tkxK8B3Y4YTkO0EakTuKLb6WJR2fYchjmK913TQ0AczPHepK5qqCQxn6paPBUCYL");
+    const juce::String some ("IJOLI-MnxhZC02LGtsLTI3fFRlc3R8dGVzdEBleGFtcGxlLmNvbXx0ZXN0c29tZTAwMDAwMDAxCWDszt4i2DP8bYG3TA7v143hODyBp2v9wkeBknBhd5xDBTW-coTYkRDWYEycsV_fdQD6dJfDCz2BKEAEJEQmBw");   // ad-6, kl-27
+    const juce::String foreign ("IJOLI-MnxhbGx8VGVzdHx0ZXN0QGV4YW1wbGUuY29tfHRlc3RhbGwwMDAwMDAwMDElmPyVGlXmMmsfhaadXNGI7Hkb6ARiHUQtciga57kEGX0TRo7ZUfPuMxFi6wmmNsLVO1lc_qWecbwNjpVfYiUM");   // annan nyckel
+    const juce::String old ("IJOLI-MXxhbGx8VGVzdHwxctUGrvV68EFJw64oSfc1IWSInLjDC7LbI5i91baTgxZFsjLlaSJ3EqRlU_oL9mifyke3ac8UldGE24hocybtDQ");   // utan datorgräns, gäller inte längre
+    const juce::String allHere ("IJOLIA-QXx0ZXN0YWxsMDAwMDAwMDAxfGRmMjBiNjk2NzdjNjYzYmQ0ZTU2M2E0ODExMWFhZTYzQ8R97aT7c0_1F5ALaP7Tpj_bc_A9u0as79HV0lO78nAD65p_gG0EIGQtxfXoGpdw7YrOtIzMcjEpOv3LMyA6Ag");
+    const juce::String someHere ("IJOLIA-QXx0ZXN0c29tZTAwMDAwMDAxfGFhYmEzYjY4NDY1Mzg0YmE0MGJhZDYzNmVhODk0M2Ez8_UMeJUVOGFstoLsPqZ_XeNCYkuk1CRxn2oPstQwEeLqTHsmsUUs0sEIzg1EN_TfOyRMGwUl5USlO8p_K5qSBA");
+    const juce::String allLaptop ("IJOLIA-QXx0ZXN0YWxsMDAwMDAwMDAxfDA4NWM2MThlZGU1NzQ2NzU4OTYwMjkwMGU4NWU4MDJmLOZKYOmWxGyG8zk9nLY6lr_Z97lWFpfAF__1d0Yq-o4bzTmGhfV4by84_2SxtPtZVaciahJk03KUo9u3suZbAg");
     juce::StringArray bad;
     const auto before = testing();
     testing().key = testKey;
@@ -86,12 +86,12 @@ juce::StringArray verifyBeta (const juce::String& product)
         auto* g = find (*ed);
         expect (g != nullptr && g->isVisible() && g->licenceVisible(), "licenssidan ska visas efter slutdatumet");
         if (g == nullptr) return bad;
-        expect (! g->enterLicence ({}) && ! g->enterLicence ("FALK-") && ! g->enterLicence ("hello") && ! g->enterLicence (foreign), "falsk licens godkändes");
+        expect (! g->enterLicence ({}) && ! g->enterLicence ("IJOLI-") && ! g->enterLicence ("hello") && ! g->enterLicence (foreign), "falsk licens godkändes");
         for (int at : { 7, 20, 60, 100 })
             expect (! g->enterLicence (all.replaceSection (at, 1, all[at] == 'A' ? "B" : "A")), "ändrad licens godkändes");
         const bool covered = product == "ad-6" || product == "kl-27";
         if (! covered) expect (! g->enterLicence (some), "licens för andra maskiner godkändes");
-        expect (! g->enterLicence (old) && g->licenceMessage().contains ("old kind"), "gammal licens utan datorgräns godkändes");
+        expect (! g->enterLicence (old), "gammal licens utan datorgräns godkändes");
         expect (! g->enterLicence (allHere), "svar utan licens godkändes");
         expect (late->licence.locked() && ! late->licence.isWaiting() && ! testing().file.existsAsFile(), "fel licens sparades");
 
@@ -111,7 +111,7 @@ juce::StringArray verifyBeta (const juce::String& product)
         for (const auto& wrong : { allLaptop, here.replaceSection (20, 1, here[20] == 'A' ? "B" : "A"), covered ? allHere : someHere, juce::String ("[]"), mine })
         {
             server ("{\"ok\":true,\"activation\":\"" + wrong + "\"}"); g->activateLicence(); wait();
-            expect (shut() && ! g->enterLicence (wrong == mine ? juce::String ("FALKA-") : wrong), "svar för en annan dator eller licens godkändes");
+            expect (shut() && ! g->enterLicence (wrong == mine ? juce::String ("IJOLIA-") : wrong), "svar för en annan dator eller licens godkändes");
             if (late->licence.isAsking()) wait();
         }
         {
@@ -147,7 +147,7 @@ juce::StringArray verifyBeta (const juce::String& product)
         // Inklistrat från ett mejl: osynliga tecken, hårda blanksteg, radbrytningar och text runt om.
         const auto& l = covered ? some : all;
         const juce::String nbsp (juce::CharPointer_UTF8 ("\xc2\xa0")), zero (juce::CharPointer_UTF8 ("\xe2\x80\x8b")), bom (juce::CharPointer_UTF8 ("\xef\xbb\xbf"));
-        for (const auto& t : { bom + l, nbsp + l + zero, l.substring (0, 60) + zero + l.substring (60), "This is your license:\r\n\r\n" + l + "\r\n\r\n1. Install the machines", l.substring (0, 70) + "\n" + l.substring (70) + "\nHello Hans", l + " Good luck!", "> " + l.substring (0, 50) + "\n> " + l.substring (50) })
+        for (const auto& t : { bom + l, nbsp + l + zero, l.substring (0, 60) + zero + l.substring (60), "See instruments.ijoli.se and soundcloud.com/ijoli-instruments\r\nIJOLI-instruments license:\r\n\r\n" + l + "\r\n\r\nijoli-instruments", "This is your license:\r\n\r\n" + l + "\r\n\r\n1. Install the machines", l.substring (0, 70) + "\n" + l.substring (70) + "\nHello Hans", l + " Good luck!", "> " + l.substring (0, 50) + "\n> " + l.substring (50) })
             expect (read (t).valid() && read (t).text == l, "en licens inklistrad från ett mejl godkändes inte");
     }
     testing().post = [] (juce::String) { jassertfalse; return juce::String(); };
@@ -188,10 +188,10 @@ juce::StringArray verifyBeta (const juce::String& product)
     testing().device = "studio";
 
     // Hela vägen mot den riktiga serverkoden (site/licence.test.mjs beskriver hur den startas).
-    if (const auto address = juce::SystemStats::getEnvironmentVariable ("FALK_LICENCE_SERVER", {}); address.isNotEmpty())
+    if (const auto address = juce::SystemStats::getEnvironmentVariable ("IJOLI_LICENCE_SERVER", {}); address.isNotEmpty())
     {
         testing().post = testing().check = nullptr; testing().server = address;
-        juce::StringArray lines; lines.addLines (juce::SystemStats::getEnvironmentVariable ("FALK_LICENCE_TEXT", {}));
+        juce::StringArray lines; lines.addLines (juce::SystemStats::getEnvironmentVariable ("IJOLI_LICENCE_TEXT", {}));
         for (int n = 1; n <= 4; ++n)
         {
             testing().device = "e2e " + juce::String (n);

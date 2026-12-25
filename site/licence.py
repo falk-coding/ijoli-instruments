@@ -22,7 +22,7 @@ show(r);if(code){$('a').value=r.activation;$('out').hidden=false;say('Activated.
 $('c').onclick=async()=>{try{await navigator.clipboard.writeText($('a').value);$('c').textContent='Copied'}catch{$('a').select()}setTimeout(()=>$('c').textContent='Copy the answer',2000)};'''
 MAIN='''<div class="w head"><h1>Your computers</h1><p>A license is for three computers. See which ones you use, or remove one you have stopped using.</p></div>
 <div class="w sheet"><div class="doc one"><div class="lw">
-<section><form id="f"><label for="t">Your license</label><textarea id="t" placeholder="FALK-..." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="go2" id="b">Show my computers</button></form>
+<section><form id="f"><label for="t">Your license</label><textarea id="t" placeholder="IJOLI-..." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><button class="go2" id="b">Show my computers</button></form>
 <p id="say" role="status"></p><ul id="pcs"></ul>
 <div id="out" hidden><label for="a">Answer</label><textarea id="a" readonly></textarea><button class="go2" id="c" type="button">Copy the answer</button><p>In the plugin: click the ijoli logo, then LICENSE and PASTE.</p></div></section>
 <section><h2>Which computer is which?</h2><p>Click the ijoli logo in any machine, then LICENSE. The four characters after "This computer" are the same as in the list.</p></section>

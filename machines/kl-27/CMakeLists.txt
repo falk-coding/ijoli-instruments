@@ -5,7 +5,7 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
 endif()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minsta macOS-version")
 
-project(kl27 VERSION 1.0.0 LANGUAGES C CXX)
+project(kl27 VERSION 1.0.1 LANGUAGES C CXX)
 include(${CMAKE_CURRENT_SOURCE_DIR}/../../shared/kit/kit.cmake)
 
 falk_machine(kl27 "KL-27" Kl27 TRUE)

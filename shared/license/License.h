@@ -4,9 +4,9 @@
 // Betan fungerar till och med lastDay. Efter det öppnas projekt som vanligt med alla inställningar, men synten är tyst
 // (FX-1 släpper igenom ljudet orört) tills en licens läggs in. Datumet kontrolleras bara när pluginen laddas, aldrig mitt i en låt.
 //
-// En licens gäller tre datorer. Den är "FALK-" + base64url (text + Ed25519-signatur av texten), texten är "2|all|namn|e-post|id" eller
+// En licens gäller tre datorer. Den är "IJOLI-" + base64url (text + Ed25519-signatur av texten), texten är "2|all|namn|e-post|id" eller
 // "2|ad-6,kl-27|namn|e-post|id". Första gången på en dator frågar pluginen servern (site/licence-server.js) om det finns plats och får
-// tillbaka "FALKA-" + text "A|id|datorkod", signerad med samma nyckel. Båda sparas i Licences.txt, och sedan behövs inget internet.
+// tillbaka "IJOLIA-" + text "A|id|datorkod", signerad med samma nyckel. Båda sparas i Licences.txt, och sedan behövs inget internet.
 // Ungefär en gång i månaden, när en panel öppnas, frågar maskinen om licensen fortfarande gäller (keepChecked). Bara ett uttryckligt nej
 // räknas: då tas aktiveringen bort ur filen och nästa laddning är låst. Den som spelar märker inget, och utan svar händer ingenting.
 // Datorkoden är en hash av licensens id och datorns id: den säger inget om datorn och är olika för varje licens.
@@ -22,7 +22,7 @@
 
 namespace falk::license
 {
-inline const char* const serverAddress = "https://instruments.ijoli.se";   // ver.1.0.0 och äldre frågar den gamla adressen, samma server
+inline const char* const serverAddress = "https://instruments.ijoli.se";
 inline constexpr int endYear = 2027, endMonth = 2, endDay = 28;   // sista dagen betan fungerar
 inline const char* const lastDay = "28 FEB 2027";
 inline const char* const lastDayLong = "28 February 2027";
@@ -32,12 +32,12 @@ struct Testing { juce::int64 now = 0; juce::File file; const juce::uint8* key = 
 inline Testing& testing() { static Testing t; return t; }
 inline void useTestClock()   // testerna ska ge samma svar även efter slutdatumet och aldrig läsa en riktig licens
 {
-    const bool ended = juce::SystemStats::getEnvironmentVariable ("FALK_TEST_DAY", {}) == "ended";   // skärmdump av hur det ser ut efteråt
+    const bool ended = juce::SystemStats::getEnvironmentVariable ("IJOLI_TEST_DAY", {}) == "ended";   // skärmdump av hur det ser ut efteråt
     testing().now = (ended ? juce::Time (2027, 2, 2, 12, 0) : juce::Time (2026, 11, 23, 12, 0)).toMilliseconds();
     testing().file = juce::File::createTempFile (".licence");
     testing().device = "studio";
     testing().post = testing().check = [] (juce::String) { return juce::String(); };   // aldrig nätet
-    if (const auto l = juce::SystemStats::getEnvironmentVariable ("FALK_TEST_LICENCE", {}); l.isNotEmpty()) testing().file.replaceWithText (l);   // skärmdump med licens
+    if (const auto l = juce::SystemStats::getEnvironmentVariable ("IJOLI_TEST_LICENCE", {}); l.isNotEmpty()) testing().file.replaceWithText (l);   // skärmdump med licens
 }
 
 inline juce::File file()
@@ -47,7 +47,7 @@ inline juce::File file()
    #if JUCE_MAC
     dir = dir.getChildFile ("Application Support");
    #endif
-    return brand::dataFolder (dir).getChildFile ("Licences.txt");
+    return dir.getChildFile (brand::name).getChildFile ("Licences.txt");
 }
 
 // Läser licensfilen. false = den finns men går inte att läsa just nu (på Windows kan t.ex. ett antivirus hålla den en stund).
@@ -72,13 +72,16 @@ inline bool readFile (juce::StringArray& lines)
 inline juce::StringArray candidates (const juce::String& prefix, const juce::String& text)
 {
     static const juce::String ok ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");
-    const int at = text.indexOfIgnoreCase (prefix);
-    if (at < 0) return {};
-    const auto rest = text.substring (at, at + 4000);
-    juce::StringArray c { rest.retainCharacters (ok) };                                                       // allt från FALK- till slutet
-    auto lines = juce::StringArray::fromLines (rest);
-    for (int n = 1; n <= juce::jmin (12, lines.size()); ++n) c.addIfNotAlreadyThere (lines.joinIntoString ("", 0, n).retainCharacters (ok));   // text efteråt på egna rader
-    c.addIfNotAlreadyThere (rest.initialSectionContainingOnly (ok));                                          // text efteråt på samma rad
+    juce::StringArray c;
+    // Prefixet kan stå tidigare i mejlet också (t.ex. en länk till ijoli-instruments), därför provas flera ställen.
+    for (int at = text.indexOfIgnoreCase (prefix), tries = 0; at >= 0 && tries < 8; at = text.indexOfIgnoreCase (at + 1, prefix), ++tries)
+    {
+        const auto rest = text.substring (at, at + 4000);
+        c.addIfNotAlreadyThere (rest.retainCharacters (ok));                                                  // allt från IJOLI- till slutet
+        auto lines = juce::StringArray::fromLines (rest);
+        for (int n = 1; n <= juce::jmin (12, lines.size()); ++n) c.addIfNotAlreadyThere (lines.joinIntoString ("", 0, n).retainCharacters (ok));   // text efteråt på egna rader
+        c.addIfNotAlreadyThere (rest.initialSectionContainingOnly (ok));                                      // text efteråt på samma rad
+    }
     return c;
 }
 
@@ -167,7 +170,7 @@ struct Licence { juce::StringArray products; juce::String name, email, id, text;
 inline Licence read (const juce::String& text)
 {
     juce::String clean;
-    const auto f = unseal ("FALK-", text, &clean);
+    const auto f = unseal ("IJOLI-", text, &clean);
     if (f.size() != 5 || f[0] != "2") return {};
     return { juce::StringArray::fromTokens (f[1], ",", ""), f[2], f[3], f[4], clean };
 }
@@ -176,7 +179,7 @@ inline Licence read (const juce::String& text)
 inline juce::String computerCode (const juce::String& licenceId)
 {
     static const juce::String own = [] { const auto s = juce::SystemStats::getUniqueDeviceID(); return s.isNotEmpty() ? s : "name:" + juce::SystemStats::getComputerName(); }();
-    const auto s = "falk|" + licenceId + "|" + (testing().device.isNotEmpty() ? testing().device : own);
+    const auto s = "ijoli|" + licenceId + "|" + (testing().device.isNotEmpty() ? testing().device : own);
     juce::uint8 h[64];
     sha512 (reinterpret_cast<const juce::uint8*> (s.toRawUTF8()), s.getNumBytesAsUTF8(), h);
     return juce::String::toHexString (h, 16, 0);
@@ -196,7 +199,7 @@ inline const char* systemName()
 class Question : private juce::Thread
 {
 public:
-    Question (const juce::String& path, const juce::String& json) : juce::Thread ("Falk licence"), body (json), fake (path == "check" ? testing().check : testing().post),
+    Question (const juce::String& path, const juce::String& json) : juce::Thread ("ijoli license"), body (json), fake (path == "check" ? testing().check : testing().post),
         address ((testing().server.isNotEmpty() ? testing().server : juce::String (serverAddress)) + "/api/licence/" + path) { startThread(); }
     ~Question() override
     {
@@ -282,7 +285,7 @@ public:
     juce::String enter (const juce::String& text)
     {
         if (text.trim().isEmpty()) return "Copy your license first, then press PASTE.";
-        if (text.containsIgnoreCase ("FALKA-"))
+        if (text.containsIgnoreCase ("IJOLIA-"))
         {
             refresh();
             if (licensed.load()) return {};
@@ -290,8 +293,7 @@ public:
             return opens (text, mine) ? unlock (text) : juce::String ("This answer is for another computer, or not complete. Copy all of it.");
         }
         const auto l = read (text);
-        if (! l.valid()) return unseal ("FALK-", text)[0] == "1" ? "This is an old kind of license that no longer works. Ask for a new one."
-                                                                 : "This is not a complete license. Copy all of it, from FALK- to the last character.";
+        if (! l.valid()) return "This is not a complete license. Copy all of it, from IJOLI- to the last character.";
         if (! covers (l)) return "This license is for " + l.products.joinIntoString (", ").toUpperCase() + ", not for " + product.toUpperCase() + ".";
         question.reset();
         mine = l;
@@ -357,7 +359,7 @@ private:
     bool covers (const Licence& l) const { return l.products.contains ("all") || l.products.contains (product); }
     static bool opens (const juce::String& answer, const Licence& l)
     {
-        const auto f = unseal ("FALKA-", answer);
+        const auto f = unseal ("IJOLIA-", answer);
         return l.valid() && f.size() == 3 && f[0] == "A" && f[1] == l.id && f[2] == computerCode (l.id);
     }
     static bool save (const juce::String& text)
@@ -393,7 +395,7 @@ private:
     void forget() const { rewrite ([this] (const juce::String& l) { return l.startsWith (checkMark()) || opens (l, mine); }, {}); }
     juce::String unlock (const juce::String& answer)
     {
-        juce::String clean; unseal ("FALKA-", answer, &clean);
+        juce::String clean; unseal ("IJOLIA-", answer, &clean);
         const bool saved = save (mine.text) && save (clean);
         if (saved) setNextCheck (30 * 24 * 3600);
         licensed = true;

@@ -1,11 +1,11 @@
 {
-  "name": "falkinstruments",
+  "name": "ijoli-instruments",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  // Everything goes through worker.js, so that the old address can send people on. Never rename the worker ("name"): the licences are stored in it.
+  // Everything goes through worker.js, so that the old address can send people on. "name" must be the same as in the Cloudflare dashboard. Once licences are sold it can never change: they are stored in this worker.
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
-  // The licence server (licence-server.js). Also needs the secret LICENCE_KEY = the whole falk-licence-key.pem, added by Hans in the dashboard.
+  // The licence server (licence-server.js). Also needs the secret LICENCE_KEY = the whole ijoli-license-key.pem, added by Hans in the dashboard.
   "durable_objects": { "bindings": [{ "name": "LICENCES", "class_name": "LicenceBox" }] },
   "migrations": [{ "tag": "licences-1", "new_sqlite_classes": ["LicenceBox"] }]
 }
