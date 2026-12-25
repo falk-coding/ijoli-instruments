@@ -68,15 +68,15 @@
 
 ### Task 2: Loggan i panelerna
 
-**Beslut (Hans, 2026-12-25):** variant B, två tjocka i där det andra är upp och ned, med matt röda prickar.
+**Beslut (Hans, 2026-12-25):** variant B, två tjocka i där det andra är upp och ned, som slitet tryck: smutsvita streck och roströda punkter. VO-84 är själv röd och får smutsvita punkter.
 
 **Files:**
-- Create: `shared/assets/ijoli-mark.svg`, `tools/logo.js`
+- Create: `shared/assets/ijoli-mark.svg`, `tools/logo.py`, `shared/assets/plain/logo_mark.png`
 - Modify: `shared/assets/dark/logo_mark.png`, `shared/assets/light/logo_mark.png`
 
 **Interfaces:** Bilderna behåller måtten 129 x 144 med märket i mitten, så ingen ritkod ändras.
 
-- [x] **Step 1:** `node tools/logo.js` ritar båda bilderna.
+- [x] **Step 1:** `python3 tools/logo.py` ritar bilderna.
 - [ ] **Step 2:** Bygg och ta skärmdump av alla sju. Kontrollera att loggan ryms i knappens ram, inte krockar med presetnamnet och går att läsa i 100 % storlek.
 - [ ] **Step 3: Hans godkänner bilderna.** Skicka alla sju. Fortsätt inte utan svar.
 - [ ] **Step 4:** Commit: `Panels: ijoli logo [skip ci]`

@@ -1,7 +1,8 @@
-"""Ritar ijoli-märket (två i, det andra upp och ned) som slitet tryck till panelernas bilder. Kör: python3 tools/logo.py [one|red]
+"""Ritar ijoli-märket (två i, det andra upp och ned) som slitet tryck till panelernas bilder. Kör: python3 tools/logo.py
+dark = svartbruna streck (AD-6, LS-40), light = smutsvita (övriga), båda med roströda punkter. plain = smutsvita punkter: VO-84 är själv röd (Hans, 2026-12-25).
 Bilden är 129 x 144 med märket i mitten, samma mått som den tidigare loggan. Samma slump varje gång, så bilden blir alltid likadan.
 Formerna är desamma som i shared/assets/ijoli-mark.svg."""
-import os, sys
+import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../shared/assets/")
@@ -20,8 +21,7 @@ def shape(draw):
 
 bars = shape(lambda d, p: (d.rectangle(p(5, 51, 35, 144), 255), d.rectangle(p(55, 0, 85, 93), 255)))
 dots = shape(lambda d, p: (d.ellipse(p(0, 0, 40, 40), 255), d.ellipse(p(50, 104, 90, 144), 255)))
-kind = sys.argv[1] if len(sys.argv) > 1 else "one"
-for look in ("dark", "light"):
+for folder, look, red in (("dark", "dark", True), ("light", "light", True), ("plain", "light", False)):
     rng = np.random.default_rng(812)
     grime, patches, chips = noise(rng, 22), noise(rng, 9), noise(rng, 4)
     cover = bars + dots
@@ -30,5 +30,5 @@ for look in ("dark", "light"):
     worn = np.clip((chips * 0.60 + patches * 0.40 + edge * 0.04 - 0.72) * 5, 0, 1)         # små bortfall
     alpha = np.clip(cover, 0, 1) * (1 - 0.55 * worn) * (0.84 + 0.14 * patches)
     tone = (0.82 + 0.26 * grime + 0.12 * (patches - 0.5))[..., None]
-    c = np.where((dots > bars)[..., None] & (kind == "red"), RED[look], INK[look]) * tone
-    Image.fromarray(np.dstack([np.clip(c, 0, 255), alpha * 255]).astype("uint8"), "RGBA").save(A + look + "/logo_mark.png")
+    c = np.where((dots > bars)[..., None] & red, RED[look], INK[look]) * tone
+    Image.fromarray(np.dstack([np.clip(c, 0, 255), alpha * 255]).astype("uint8"), "RGBA").save(A + folder + "/logo_mark.png")
