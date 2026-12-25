@@ -1,4 +1,4 @@
-// Covers for the eight songs: our own panels, only the machines that play in each song (see demos/*.txt). Run: node covers.js [id ...]. BIG=<folder> gives 2000 px PNG files instead (for SoundCloud).
+// Covers for the songs: our own panels, only the machines that play in each song (see demos/*.txt). Run: node covers.js [id ...]. BIG=<folder> gives 2000 px PNG files instead (for SoundCloud).
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const I=path.join(__dirname,'public/i'),R={'ad-6':1.34,'fx-1':1.577,'kl-27':1.506,'ls-40':1.724,'mdl4':1.724,'sh-812':2.066,'vo-84':1.429};
 const src={};for(const k in R)src[k]='data:image/webp;base64,'+fs.readFileSync(path.join(I,k+'.webp')).toString('base64');
@@ -25,6 +25,25 @@ const C={
  // a house of cards (no KL-27)
  'pulse-9':['#8f9793','linear-gradient(#b9bfba,#7b837f 74%,#4d5451 74%,#6b726e)',()=>{const q=(m,x,y,a,d)=>{const w=300;return strip(m,x-w/2,y-70,w,140,'30% 20%','520px auto',d,`transform:rotate(${a}deg);box-shadow:10px 14px 24px #0008;`);};
   return q('ad-6',232,630,-66,0)+q('vo-84',372,630,66,.18)+q('mdl4',632,630,-66,0)+q('ls-40',772,630,66,.18)+q('fx-1',424,352,-59,0)+q('sh-812',582,352,60,.18);}]
+ ,
+ // ---- page 2, techno: hard, repeating shapes
+ // sixteen bars that roll like a wave
+ 'tech-1':['#0c0b0a','linear-gradient(#5d6662,#1a1c1b 70%)',()=>[...Array(16)].map((_,i)=>{const m=['ad-6','sh-812','mdl4','kl-27'][i%4],h=430+330*Math.sin(i/15*Math.PI*2-.6);return strip(m,20+i*60.4,980-h,54,h,`${(i*37)%100}% 0`,'auto 820px',i%4?.12+.1*(i%4):0,'border-radius:6px 6px 0 0;box-shadow:-8px 0 16px #0009;');}).join('')],
+ // rings that push outwards
+ 'tech-2':['#0a0908','radial-gradient(#7d6a55,#17120f 72%)',()=>['vo-84','mdl4','kl-27','ad-6','fx-1','sh-812'].map((m,i)=>{const s=1180*Math.pow(.76,i);return strip(m,500-s/2,500-s/2,s,s,`${20+i*12}% 40%`,'auto 135%',[.5,.38,.25,.12,.05,0][i],`border-radius:50%;box-shadow:0 0 0 5px #0009,0 18px 50px 14px #000c;transform:rotate(${i*9}deg);`);}).join('')],
+ // a saw blade of sequencers
+ 'tech-3':['#1a0f0b','radial-gradient(#c4683a,#2a130c 62%,#0d0605)',()=>[...Array(9)].map((_,i)=>strip(i%3===1?'kl-27':'sh-812',170,170,660,660,`${i*12}% ${i*9}%`,'auto 760px',.5-.06*i,`transform:rotate(${i*10}deg);border-radius:3px;box-shadow:0 0 26px #000d;`)).join('')+strip('ad-6',330,330,340,340,'0% 100%','auto 660px',0,'border-radius:50%;box-shadow:0 0 0 8px #0b0807,0 0 50px 20px #000c;')],
+ // pistons, one octave apart
+ 'tech-5':['#14120e','linear-gradient(#cbbd97,#6a5f48 48%,#1c1812)',()=>['ls-40','sh-812','ad-6','kl-27','vo-84','fx-1','sh-812'].map((m,i)=>strip(m,38+i*133,i%2?-40:360,126,680,`${i*16}% 0`,'auto 700px',i%2?.3:0,`border-radius:${i%2?'0 0 63px 63px':'63px 63px 0 0'};box-shadow:0 0 28px #000b,inset 0 0 0 2px #0006;`)).join('')],
+ // heavy slabs, a thin strip of light
+ 'tech-6':['#050505','linear-gradient(#0a0c0b 0,#1d2421 21%,#c9d2c8 24.4%,#11100f 25%)',()=>['vo-84','ad-6','mdl4','kl-27'].map((m,i)=>strip(m,[210,140,70,0][i],[250,392,560,756][i],[580,720,860,1000][i],[138,164,192,250][i],'40% 12%',[580,720,860,1000][i]+'px auto',[.1,.18,.1,0][i],'border-radius:4px;box-shadow:0 -6px 24px #000c,0 5px 0 #000;')).join('')],
+ // stairs that are half a step wrong
+ 'tech-7':['#1b0c09','linear-gradient(160deg,#a34a35,#2a100b 60%,#0b0504)',()=>['vo-84','sh-812','kl-27','vo-84','mdl4','ad-6','vo-84'].map((m,i)=>strip(m,-60+i*62+(i%2?250:0),-20+i*150,760,136,`${i*15}% ${i*14}%`,'980px auto',i%2?.05:.24,'transform:skewX(-24deg);border-radius:3px;box-shadow:0 20px 26px #000b;')).join('')],
+ // jaws, three teeth at a time
+ 'tech-9':['#0b0807','radial-gradient(70% 34% at 50% 50%,#e07a2c,#3b170a 60%,#0a0605)',()=>{const t=(m,x,y,w,h,up,d,k)=>`<div style="position:absolute;inset:0;filter:drop-shadow(0 ${up?-6:10}px 14px #000d)">${strip(m,x,y,w,h,`${k}% 30%`,'auto 900px',d,`border-radius:0;clip-path:polygon(${up?'0 100%,50% 0,100% 100%':'0 0,100% 0,50% 100%'});`)}</div>`;
+  return ['sh-812','kl-27','mdl4'].map((m,i)=>t(m,-20+i*347,-30,347,590,0,.05,i*30)).join('')+['ad-6','vo-84','fx-1','ad-6'].map((m,i)=>t(m,-193+i*347,440,347,600,1,.05,i*28)).join('');}],
+ // a wall of machines, no gaps
+ 'tech-10':['#080706','#080706',()=>{const w=['ad-6','sh-812','vo-84','kl-27','ls-40','fx-1','mdl4'];return [...Array(25)].map((_,i)=>{const x=i%5,y=i/5|0;return strip(w[(x*2+y*3)%7],6+x*198.5,6+y*198.5,194,194,`${(i*41)%100}% ${(i*23)%100}%`,'auto 560px',[0,.22,.08,.3][(x+2*y)%4],'border-radius:5px;box-shadow:inset 0 2px 0 #fff3,inset 0 -3px 0 #0008;');}).join('');}]
 };
 for(const [k,[g,f]] of Object.entries(require('./covers-clips')({p,S:strip,R})))C[k]=['#111',g,f];
 const only=process.argv.slice(2); // node covers.js k-15 m-3 = just these

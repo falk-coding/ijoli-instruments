@@ -14,7 +14,16 @@ CUTS={'Desolate and slow':('seven','0 MDL4|2 VO-84|4 LS-40|6 AD-6|8 KL-27|10 SH-
 'Cold and vast':('pulse-1','0 LS-40|1 VO-84|3 SH-812|5 AD-6|7 KL-27|9 VO-84|11 MDL4|13 AD-6|15 SH-812 2|18 FXm'),
 'Weightless and pulsing':('pulse-3','0 MDL4|1 VO-84|3 KL-27|5 SH-812|7 AD-6|10 FXp|13 VO-84|15 LS-40|17 AD-6|20 FXm'),
 'Deep and brooding':('pulse-5','0 LS-40|1 VO-84|3 SH-812|5 AD-6|7 SH-812 2|10 VO-84|12 FXp|15 MDL4|17 AD-6|20 FXm'),
-'Fragile and uneasy':('pulse-9','0 SH-812|1 VO-84|3 LS-40|5 AD-6|8 VO-84|10 MDL4|12 SH-812 2|15 LS-40|17 AD-6|20 FXm')}
+'Fragile and uneasy':('pulse-9','0 SH-812|1 VO-84|3 LS-40|5 AD-6|8 VO-84|10 MDL4|12 SH-812 2|15 LS-40|17 AD-6|20 FXm'),
+# page 2, techno: 32 bars, break 16-20, drop at 20
+'Rolling sixteenths':('tech-1','0 AD-6|3 SH-812|6 FXp|8 SH-812 2|11 AD-6|14 KL-27|16 VO-84|18 MDL4|20 AD-6|22 SH-812|25 KL-27|27 AD-6|29 SH-812|32 FXm'),
+'Pumping reese':('tech-2','0 SH-812|2 AD-6|5 FXp|8 KL-27|11 AD-6|14 SH-812 2|16 VO-84|18 MDL4|20 FXp|22 AD-6|24 SH-812|26 KL-27|28 AD-6|30 SH-812|32 FXm'),
+'Acid grinder':('tech-3','0 SH-812|3 AD-6|6 FXp|8 SH-812|11 AD-6|13 KL-27|15 SH-812|16 VO-84|18 MDL4|20 AD-6|22 SH-812|25 KL-27|27 AD-6|29 SH-812|32 FXm'),
+'Octave engine':('tech-5','0 AD-6|3 SH-812|6 LS-40|8 SH-812 2|11 AD-6|14 KL-27|16 VO-84|18 LS-40|20 SH-812|22 AD-6|25 FXp|27 KL-27|29 SH-812|32 FXm'),
+'Sub and iron':('tech-6','0 SH-812|2 AD-6|5 FXp|8 KL-27|11 AD-6|14 KL-27 2|16 VO-84|18 MDL4|20 KL-27|22 AD-6|24 SH-812|27 FXp|29 AD-6|32 FXm'),
+'Dirty half step':('tech-7','0 AD-6|2 SH-812|5 FXp|8 AD-6|11 SH-812|13 KL-27|15 SH-812 2|16 VO-84|18 MDL4|20 SH-812|22 AD-6|25 KL-27|27 SH-812|30 AD-6|32 FXm'),
+'Growling triplets':('tech-9','0 SH-812|3 AD-6|6 FXp|8 KL-27|11 SH-812|14 SH-812 2|16 VO-84|18 MDL4|20 AD-6|22 SH-812|25 SH-812 2|27 KL-27|29 AD-6|32 FXm'),
+'Full machine':('tech-10','0 SH-812|2 AD-6|5 LS-40|7 FXp|8 SH-812 2|11 AD-6|13 KL-27|15 SH-812|16 VO-84|18 LS-40|19 MDL4|20 AD-6|22 SH-812 2|24 SH-812|26 KL-27|28 AD-6|30 FXp|32 FXm')}
 DRUM={36:('kick','Kick'),38:('snare','Snare'),39:('clap','Clap'),37:('rim','Rim'),42:('chh','Closed hat'),46:('ohh','Open hat'),49:('cym','Cymbal'),41:('tomL','Tom low'),45:('tomM','Tom mid'),48:('tomH','Tom high')}
 # Camera squares: centre x, centre y, side. x in panel widths, y and side in panel heights. Every second visit uses the second move.
 CAM={'AD-6':[((.36,.78,.52),(.40,.5,1)),((.62,.5,1),(.34,.80,.46))],'VO-84':[((.35,.5,1),(.30,.33,.60)),((.30,.30,.56),(.36,.5,1))],
@@ -43,6 +52,7 @@ def film(demo,work,name,head,t,bpm,a,b,scale=None):
         for l in ls:
             w=l.split()
             if w[0]=='note' and a*4<=float(w[1])<b*4-1e-6:
+                if abs(float(w[1])*4-round(float(w[1])*4))>.02: continue   # triplets have no step of their own
                 for x in w[4:]: g[DRUM[int(x)][0]][round(float(w[1])*4)%32]=round(float(w[3])*100)
         ls=[l for l in ls if l.split()[0] not in('note','chord') and not re.match(r'set ".* (Sequencer|Steps)"',l)]
         ls+=[f'set "{n} {p}\n' for _,n in DRUM.values() for p in('Sequencer" "On"','Steps" "32"')]

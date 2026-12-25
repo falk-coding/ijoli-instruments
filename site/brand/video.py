@@ -4,7 +4,9 @@ Run: python3 brand/video.py <folder with "Title.flac" and "Title.jpg"> <out fold
 import sys,os,json,subprocess,tempfile,base64,numpy as np
 H=os.path.dirname(os.path.abspath(__file__)); PUB=H+'/../public/'
 A='AD-6 SH-812 MDL4 LS-40 KL-27 VO-84 FX-1'; B='AD-6 SH-812 MDL4 LS-40 VO-84 FX-1'
-SONGS={'Desolate and slow':(75,A),'Restless and melancholic':(85,A),'Dark and hypnotic':(90,A),'Mournful and drifting':(80,A),'Cold and vast':(100,A),'Weightless and pulsing':(108,A),'Deep and brooding':(110,B),'Fragile and uneasy':(108,B)}
+C='AD-6 SH-812 MDL4 KL-27 VO-84 FX-1'   # page 2, techno
+SONGS={'Desolate and slow':(75,A),'Restless and melancholic':(85,A),'Dark and hypnotic':(90,A),'Mournful and drifting':(80,A),'Cold and vast':(100,A),'Weightless and pulsing':(108,A),'Deep and brooding':(110,B),'Fragile and uneasy':(108,B),
+ 'Rolling sixteenths':(130,C),'Pumping reese':(126,C),'Acid grinder':(130,C),'Octave engine':(128,'AD-6 SH-812 LS-40 KL-27 VO-84 FX-1'),'Sub and iron':(124,C),'Dirty half step':(130,C),'Growling triplets':(128,C),'Full machine':(130,A)}
 FPS=30; X,Y,N,SW,SEG,SH=944,500,42,20,14,20   # display: left, top, bars, slot width, segments, segment height
 def b64(f): return base64.b64encode(open(f,'rb').read()).decode()
 def page(cover,title,bpm,ms,on):

@@ -64,6 +64,9 @@ if not OPEN:
 # låtar där maskinerna spelar ihop (pulse-5 och pulse-9 saknar KL-27): fil, känsla, tempo
 ALL=[dict(f=f,t=t,b=b,s=P[f][0],p=P[f][1]) for f,t,b in [('seven','Desolate and slow',75),('seven-1','Restless and melancholic',85),('seven-7','Dark and hypnotic',90),('seven-8','Mournful and drifting',80),
  ('pulse-1','Cold and vast',100),('pulse-3','Weightless and pulsing',108),('pulse-5','Deep and brooding',110),('pulse-9','Fragile and uneasy',108)]]
+# page 2 in the player: techno, never over 130 BPM (Hans, 2026-12-25)
+ALL+=[dict(f=f,t=t,b=b,s=P[f][0],p=P[f][1],g=1) for f,t,b in [('tech-1','Rolling sixteenths',130),('tech-2','Pumping reese',126),('tech-3','Acid grinder',130),('tech-5','Octave engine',128),
+ ('tech-6','Sub and iron',124),('tech-7','Dirty half step',130),('tech-9','Growling triplets',128),('tech-10','Full machine',130)]]
 import manuals
 D=dict(sc=manuals.SC,yt=manuals.YT,open=OPEN,m=M,all=ALL)
 import licence; licence.build(M)

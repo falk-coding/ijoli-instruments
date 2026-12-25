@@ -40,6 +40,7 @@ p{margin:0;max-width:62ch}
 .deck li button{width:100%;min-height:52px;display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:8px 16px;border:0;background:none;color:inherit;font:16px Barlow,sans-serif;text-align:left;cursor:pointer}
 .deck li button:hover{background:#ffffff0d}.deck li .art{width:34px}.deck li span:nth-child(n+3){font-size:14px;opacity:.75;font-variant-numeric:tabular-nums}
 .deck li[aria-current] button{background:#0c0a08}.deck li[aria-current] span:nth-child(2){color:var(--amber)}
+.pgs{display:flex;border-top:1px solid #000;background:#0c0a08}.pgs button{flex:1;min-height:52px;border:0;border-bottom:3px solid #0000;background:none;color:#efe8daaa;font:clamp(12px,1.1vw,14px) Skylt,sans-serif;cursor:pointer}.pgs button+button{border-left:1px solid #ffffff14}.pgs button:hover{background:#ffffff0d}.pgs button[aria-pressed=true]{color:var(--amber);border-bottom-color:var(--amber);background:#1a1714}
 .deck .hd{grid-column:1/-1;display:flex;gap:16px;align-items:center}.deck .hd button{flex:none}.deck .clip{align-items:stretch}
 @media(max-width:560px){.deck .now{grid-template-columns:84px minmax(0,1fr);gap:14px;padding:12px}.deck .clip{display:contents}.deck .art{grid-row:1}.deck .hd{grid-row:1;grid-column:2}.deck .st{min-height:92px}.deck.dbl ol{grid-template-columns:1fr}.deck li button{padding-inline:12px}}
 .m{color:var(--i);overflow:hidden}
@@ -79,7 +80,9 @@ const clip=c=>`<div class="clip" data-f="${c.f}" data-s="${c.s}"><button aria-la
 const cover=(f,s,x)=>`<${x||'div'} class="art" style="background-image:url(i/c/${f}${s}.webp)"></${x||'div'}>`;
 const bars=p=>[...p].map(h=>`<i style="height:${parseInt(h,16)/15*100}%"></i>`).join('');
 const now=(c,m,i)=>`${cover(c.f,'')}<div class="clip" data-f="${c.f}" data-s="${c.s}" data-n="${i}"><div class="hd"><button aria-label="Play ${c.t}">${play}</button><div class="ti"><b>${c.t}</b>${c.b?`<small>${c.b} BPM</small>`:''}</div></div><div class="st" role="slider" tabindex="0" aria-label="Position in ${c.t}" aria-valuemin="0" aria-valuemax="${c.s}" aria-valuenow="0">${bars(c.p)}<time>${mm(c.s)}</time></div></div>`;
-const deck=(id,l,dbl)=>`<div class="deck${dbl?' dbl':''}" data-d="${id}"><div class="now">${now(l[0],id,0)}</div><ol>${l.map((c,i)=>`<li${i?'':' aria-current="true"'}><button data-n="${i}">${cover(c.f,'-s','span')}<span>${c.t}</span><span>${c.b?c.b+' BPM':''}</span><span>${mm(c.s)}</span></button></li>`).join('')}</ol></div>`;
+const pgs=['1. Slow and dark','2. Techno'];
+const flip=(d,g)=>{d.querySelectorAll('.pgs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));d.querySelectorAll('li').forEach(x=>x.hidden=x.dataset.g!==g);};
+const deck=(id,l,dbl)=>`<div class="deck${dbl?' dbl':''}" data-d="${id}"><div class="now">${now(l[0],id,0)}</div>${l.some(c=>c.g)?`<div class="pgs" role="group" aria-label="Songs">${pgs.map((t,i)=>`<button data-g="${i}" aria-pressed="${!i}">${t}</button>`).join('')}</div>`:''}<ol>${l.map((c,i)=>`<li${i?'':' aria-current="true"'}${c.g?' hidden':''} data-g="${c.g||0}"><button data-n="${i}">${cover(c.f,'-s','span')}<span>${c.t}</span><span>${c.b?c.b+' BPM':''}</span><span>${mm(c.s)}</span></button></li>`).join('')}</ol></div>`;
 const tone=m=>`style="--c:${m.bg};--i:${m.ink}"`;
 const img=(m,f)=>`<img class="shot" src="i/${f||m.id}.webp" alt="The ${m.n} panel">`;
 const test=m=>m.test?'<span class="tst">Test version</span>':'';
@@ -100,7 +103,7 @@ const off=()=>{if(!cur)return;au.pause();cur.classList.remove('on');cur.querySel
 const start=(e,at)=>{if(cur!==e){off();if(cur){cur.querySelectorAll('.l').forEach(x=>x.classList.remove('l'));cur.querySelector('time').textContent=mm(+cur.dataset.s);}cur=e;au.src='audio/'+e.dataset.f+'.mp3';media();}
  const go=()=>{if(at!=null)au.currentTime=at;};if(au.readyState)go();else au.addEventListener('loadedmetadata',go,{once:true});
  au.play().then(()=>{e.classList.add('on');e.querySelector('button').innerHTML=stop;}).catch(()=>{off();e.querySelector('time').textContent='Could not play';});tick();};
-const load=(d,n,go)=>{const id=d.dataset.d,l=id==='all'?D.all:D.m.find(x=>x.id===id).clips;if(!l[n])return;if(cur&&d.contains(cur)){off();au.currentTime=0;}else off();cur=null;d.querySelector('.now').innerHTML=now(l[n],id,n);d.querySelectorAll('li').forEach((x,i)=>i===n?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));if(go)start(d.querySelector('.clip'));};
+const load=(d,n,go)=>{const id=d.dataset.d,l=id==='all'?D.all:D.m.find(x=>x.id===id).clips;if(!l[n])return;if(cur&&d.contains(cur)){off();au.currentTime=0;}else off();cur=null;d.querySelector('.now').innerHTML=now(l[n],id,n);d.querySelectorAll('li').forEach((x,i)=>i===n?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));flip(d,String(l[n].g||0));if(go)start(d.querySelector('.clip'));};
 // phone lock screen and control centre: name, cover, previous and next
 const ms=navigator.mediaSession,act=(a,f)=>{try{ms.setActionHandler(a,f)}catch{}};
 const media=()=>{if(!ms||!window.MediaMetadata||!cur)return;const d=cur.closest('.deck'),n=+cur.dataset.n,f=cur.dataset.f,m=D.m.find(x=>x.clips.some(c=>c.f===f)),c=[...D.all,...D.m.flatMap(x=>x.clips)].find(x=>x.f===f);
@@ -109,7 +112,7 @@ const media=()=>{if(!ms||!window.MediaMetadata||!cur)return;const d=cur.closest(
 au.onpause=()=>{if(cur&&au.paused){cur.classList.remove('on');cur.querySelector('button').innerHTML=play;}};
 const tick=()=>{paint();if(cur&&!au.paused)requestAnimationFrame(tick);};
 au.onplaying=tick;au.onended=()=>{const c=cur,d=c&&c.closest('.deck');off();au.currentTime=0;paint();if(d)load(d,+c.dataset.n+1,1);};
-$('#main').addEventListener('click',e=>{const li=e.target.closest('.deck li button');if(li){const d=li.closest('.deck'),t=d.querySelector('.clip');if(+t.dataset.n===+li.dataset.n)cur===t&&!au.paused?off():start(t);else load(d,+li.dataset.n,1);return;}const c=e.target.closest('.clip');if(!c)return;const st=e.target.closest('.st');
+$('#main').addEventListener('click',e=>{const pg=e.target.closest('.pgs button');if(pg){flip(pg.closest('.deck'),pg.dataset.g);return;}const li=e.target.closest('.deck li button');if(li){const d=li.closest('.deck'),t=d.querySelector('.clip');if(+t.dataset.n===+li.dataset.n)cur===t&&!au.paused?off():start(t);else load(d,+li.dataset.n,1);return;}const c=e.target.closest('.clip');if(!c)return;const st=e.target.closest('.st');
  if(st){const r=st.getBoundingClientRect();start(c,Math.max(0,(e.clientX-r.left)/r.width)*c.dataset.s);}
  else if(e.target.closest('button'))cur===c&&!au.paused?off():start(c);});
 $('#main').addEventListener('keydown',e=>{const c=e.target.closest('.st')?.closest('.clip');if(!c)return;const d={ArrowRight:3,ArrowLeft:-3}[e.key];if(d){e.preventDefault();start(c,Math.max(0,(cur===c?au.currentTime:0)+d));}});
