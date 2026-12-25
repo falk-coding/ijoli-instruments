@@ -30,6 +30,8 @@ En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bil
 
 ## Hans: mejl
 - [x] `instruments@ijoli.se` till allt som rör maskinerna (tas emot av Cloudflare Email Routing, skickas från Gmail via Resend, nyckel `gmail-smtp-ijoli`). `hej@ijoli.se` är för företaget
+- [x] Texterna på YouTube och SoundCloud nämner inte det gamla namnet (Hans, 2026-12-25)
+- [x] Den gamla domänen är borttagen ur Cloudflare-Workern och förnyas inte (Hans, 2026-12-25)
 - [ ] Byt avsändarnamn och signatur till ijoli instruments
 
 ## Hans och Claude tillsammans: Cloudflare, precis före släppet
