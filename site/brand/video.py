@@ -10,15 +10,15 @@ def b64(f): return base64.b64encode(open(f,'rb').read()).decode()
 def page(cover,title,bpm,ms,on):
     segs=''.join(f'<i style="left:{X+i*SW+3}px;top:{Y+j*SH+3}px;width:{SW-6}px;height:{SH-6}px"></i>' for i in range(N) for j in range(SEG))
     seg='background:#ffac26;box-shadow:0 0 7px #ff8a1a99' if on else 'background:#2b1c0e'
-    return f'''<style>@font-face{{font-family:Mich;src:url(data:font/ttf;base64,{b64(MICH)})}}@font-face{{font-family:Cn;src:url(data:font/otf;base64,{b64(CN)})}}
+    return f'''<style>@font-face{{font-family:Skylt;src:url(data:font/woff2;base64,{b64(PUB+'f/syncopate.woff2')})}}@font-face{{font-family:Barlow;src:url(data:font/woff2;base64,{b64(PUB+'f/barlow-600.woff2')})}}
 body{{margin:0;width:1920px;height:1080px;overflow:hidden;background:url(data:image/webp;base64,{b64(PUB+'i/t/mdl4.webp')}) 0 0/512px;color:#efe8da;position:relative}}
 .v{{position:absolute;inset:0;background:radial-gradient(90% 100% at 35% 30%,#0000,#0009)}}
 .c{{position:absolute;left:100px;top:160px;width:760px;height:760px;border-radius:8px;background:url(data:image/jpeg;base64,{b64(cover)}) 0 0/100%;box-shadow:0 0 0 2px #000,0 30px 70px #000b}}
-.h{{position:absolute;left:{X}px;top:166px;display:flex;align-items:center;gap:22px;font:30px Mich}}.h svg{{height:62px;filter:drop-shadow(0 0 3px #ff8a1a99) drop-shadow(0 0 9px #ff8a1acc)}}
-.t{{position:absolute;left:{X}px;top:296px;width:880px;font:82px/1 Cn;white-space:nowrap}}.b{{position:absolute;left:{X}px;top:398px;font:38px Cn;opacity:.75}}
+.h{{position:absolute;left:{X}px;top:166px;display:flex;align-items:center;gap:22px;font:27px Skylt}}.h svg{{height:62px;filter:drop-shadow(0 0 3px #ff8a1a99) drop-shadow(0 0 9px #ff8a1acc)}}
+.t{{position:absolute;left:{X}px;bottom:694px;width:900px;font:54px/1.12 Skylt;text-wrap:balance}}.b{{position:absolute;left:{X}px;top:404px;font:36px Barlow;opacity:.75}}
 .d{{position:absolute;left:{X-16}px;top:{Y-16}px;width:{N*SW+32}px;height:{SEG*SH+32}px;background:#120b06;border-radius:6px;box-shadow:inset 0 3px 12px #000,0 0 0 2px #000,0 2px 0 2px #fff2}}
 i{{position:absolute;border-radius:2px;{seg}}}
-.m{{position:absolute;left:{X}px;top:846px;font:21px Mich;display:flex;gap:26px;opacity:.85}}.u{{position:absolute;left:{X}px;top:890px;font:28px Cn;color:#ffac26}}</style>
+.m{{position:absolute;left:{X}px;top:846px;font:18px Skylt;display:flex;gap:24px;opacity:.85}}.u{{position:absolute;left:{X}px;top:890px;font:28px Barlow;color:#ffac26}}</style>
 <div class="v"></div><div class="c"></div><div class="h">{open(H+'/logo.svg').read()}ijoli instruments</div><div class="t">{title}</div><div class="b">{bpm} BPM</div><div class="d"></div>{segs}<div class="m">{''.join(f'<span>{m}</span>' for m in ms.split())}</div><div class="u">instruments.ijoli.se</div>'''
 def shots(src,t):
     d=tempfile.mkdtemp(); bpm,ms=SONGS[t]
@@ -49,8 +49,6 @@ def one(src,out,t,still):
     p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r',str(FPS),'-i','-','-i',f'{src}/{t}.flac','-map','0:v','-map','1:a','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','slow','-crf','21.5','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','300','-c:a','aac','-b:a','320k','-movflags','+faststart','-metadata',f'title={t}','-metadata','artist=ijoli instruments',f'{out}/{t}.mp4'],stdin=subprocess.PIPE)
     for r in v: p.stdin.write(draw(off,on,r).tobytes())
     p.stdin.close(); assert p.wait()==0; print(t,round(d,1),flush=True)
-import glob
-MICH=[f for f in glob.glob(PUB+'f/*') if 'ich' in f.lower()][0]; CN=[f for f in glob.glob(PUB+'f/*') if 'cn' in f.lower() and 'bold' in f.lower()][0]
 if __name__=='__main__':
     a=[x for x in sys.argv[1:] if x!='--still']; os.makedirs(a[1],exist_ok=True)
     for t in a[2:] or SONGS: one(a[0],a[1],t,'--still' in sys.argv)
