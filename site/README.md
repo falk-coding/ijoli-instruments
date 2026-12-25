@@ -13,7 +13,8 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 - `manuals.py` (run by `gen.py`) builds `public/manuals/` from the same text as the built-in help: `machines/*/guide/*.txt` and `shared/guide/together.txt`. Change the text there, never in `public/manuals/`.
 - After a text change: `python3 gen.py && node pdf.js`, then push without [skip ci].
 - `node share.js` (after `gen.py`) makes the picture shown when someone shares the link. Run it when the headline or the machines change. No machine count in the texts (Hans, 2026-12-23).
-- Header, phone menu and lacquer: `menu.css` + `menu.js`, shared by the front page and the manuals (`gen.py` copies them and adds a version so browsers fetch the new one). Inline menu from 1001 px, drop-down below. The logo lights up only while the menu is open.
+- Header, phone menu and lacquer: `menu.css` + `menu.js`, shared by the front page and the manuals (`gen.py` copies them and adds a version so browsers fetch the new one). The glowing Menu button is the same on all widths: a panel to the right on computers, full width on phones (Hans, 2026-12-25).
+- Fonts (Hans, 2026-12-25): Syncopate Bold for headings, names and buttons (`Skylt` in the CSS), Barlow for everything else. Self-hosted in `public/f/` with their licenses. Syncopate is very wide, so keep the sizes small.
 - `tex.py` draws the seamless lacquer tiles in `public/i/t/`. An element gets a machine's lacquer with `data-m="ad-6"`. Hans chose this look (number 8, "machines first") 2026-12-23.
 - Manual pages: `.it` = screwed-on plate in the lacquer of the machine (overview), `.sheet` = the paper the manual text sits on. The PDFs stay white.
 

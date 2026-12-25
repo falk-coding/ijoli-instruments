@@ -1,11 +1,11 @@
 """The page where the buyer sees and removes computers, and gets the answer for a computer without internet: public/license/. Built by gen.py."""
 import os
 import manuals
-CSS='''.lw{max-width:760px;padding-block:clamp(24px,4vw,44px) clamp(30px,5vw,56px)}.lw h2{font-size:28px;margin:0 0 8px}.lw p{margin:8px 0;max-width:62ch}.lw section+section{margin-top:38px;padding-top:30px;border-top:1px solid #12141355}
-.sheet .doc.one{display:block}.lw label{display:block;font:19px HerosCn,sans-serif;margin-bottom:8px}
+CSS='''.lw{max-width:760px;padding-block:clamp(24px,4vw,44px) clamp(30px,5vw,56px)}.lw h2{font-size:21px;margin:0 0 8px}.lw p{margin:8px 0;max-width:62ch}.lw section+section{margin-top:38px;padding-top:30px;border-top:1px solid #12141355}
+.sheet .doc.one{display:block}.lw label{display:block;font:14px Skylt,sans-serif;margin-bottom:8px}
 .lw textarea{display:block;width:100%;box-sizing:border-box;min-height:112px;padding:14px;font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#ffb257;background:#1b0f05;border:2px solid #0a0705;border-radius:5px;box-shadow:inset 0 2px 8px #000;resize:vertical;overflow-wrap:anywhere}
 .lw textarea::placeholder{color:#ffb25799}.lw textarea:focus-visible,.lw button:focus-visible{outline:3px solid #a34d00;outline-offset:3px}
-.lw button{font:18px HerosCn,sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:5px;background:#1d201f;color:#eceae2;cursor:pointer}.lw button:hover{background:#343937}.lw button[disabled]{opacity:.5;cursor:default}
+.lw button{font:13px Skylt,sans-serif;min-height:48px;padding:0 20px;border:0;border-radius:5px;background:#1d201f;color:#eceae2;cursor:pointer}.lw button:hover{background:#343937}.lw button[disabled]{opacity:.5;cursor:default}
 .lw .go2{margin-top:14px}#say{min-height:1.5em;margin:16px 0 0;font-size:18px}#say.bad{color:#8c1d10}
 #pcs{list-style:none;margin:14px 0 0;padding:0}#pcs li{display:flex;align-items:center;gap:8px 18px;padding:12px 0;border-top:1px solid #12141355}#pcs b{font-size:20px}#pcs span{flex:1;min-width:0}#pcs button{min-height:44px;background:none;color:#121413;box-shadow:inset 0 0 0 2px #121413}#pcs button:hover{background:#12141318}
 #out[hidden]{display:none}#out{margin-top:20px}'''
