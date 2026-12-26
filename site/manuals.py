@@ -82,7 +82,10 @@ a:focus-visible{outline:3px solid #ffab4a;outline-offset:3px}
 .sheet{padding:0}.sheet .doc{display:block;padding:22px 0 0;background:none;box-shadow:none}.toc{position:static;max-height:none;columns:4;column-gap:18px;font-size:8.5pt;break-inside:avoid;break-after:page}.toc div{break-inside:avoid;margin-bottom:12px}.toc a{padding:2px 0}.txt{max-width:none}.txt h2{font-size:23pt;margin:26px 0 16px;padding-top:12px;break-after:avoid}.t{margin-bottom:20px;break-inside:avoid}.t.long{break-inside:auto}.t h3{font-size:14.5pt;break-after:avoid}.t dl div{break-inside:avoid;padding:5px 0;grid-template-columns:160px 1fr}}
 '''
 SC="https://on.soundcloud.com/myeSOHmXooA2dLzMg9"   # SoundCloud-adressen. Tom = ingen länk visas.
-YT="https://www.youtube.com/playlist?list=PLXS4C1xgNR-s"   # spellistan, under spelaren
+YT="https://www.youtube.com/playlist?list=PLXS4C1xgNR-s"   # spellistan med alla låtar
+# (SoundCloud, YouTube) per sida i spelaren: 1 lugna, 2 techno
+PL=[("https://on.soundcloud.com/FLFyO5LqRlhjog68WI","https://www.youtube.com/playlist?list=PLZYmdnxr953w"),
+    ("https://on.soundcloud.com/MvYawFOlkoFPPBTlGj","https://www.youtube.com/playlist?list=PLZpgNQexCQlg")]
 YTC="https://www.youtube.com/@ijoliinstruments"             # kanalen, i sidfoten
 MAIL='instruments@ijoli.se'   # tas emot av Cloudflare Email Routing, skickas via Resend
 def sc(): return f'<a href="mailto:{MAIL}">{MAIL}</a>'+(f'<a href="{SC}" target="_blank" rel="noopener">SoundCloud</a>' if SC else "")+(f'<a href="{YTC}" target="_blank" rel="me noopener">YouTube</a>' if YTC else "")

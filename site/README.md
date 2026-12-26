@@ -20,6 +20,7 @@ Do not write [skip ci] in the commit message when the site should be updated. Th
 
 ## Player
 - `deck()` in `tpl.html`: one player with a playlist, on the front page and on each machine page. Every clip has its own cover in `public/i/c/`, drawn from our own panels by `node covers.js [id ...]`: songs in `covers.js` (only the machines that play), machine clips in `covers-clips.js` (after the title). A new clip needs a new cover. The JPG is for the phone's lock screen and control centre (`media()` in `tpl.html`). The next clip starts by itself and the time counts down (Hans). Each machine on the front page keeps one small clip.
+- The links under the player follow the page (`PL` in `manuals.py`).
 - Songs come in two pages (`pgs` in `tpl.html`, `g=1` in `gen.py`): 1 slow and dark, 2 techno (Hans, 2026-12-25, never over 130 BPM). Page 2 is made by `recorder/ideas/tekno_songs.py` and `tekno_master.py`, the videos by `brand/panels.py`, the thumbnails by `brand/thumbs.py`.
 - `peaks.json`: length in seconds and 120 levels per clip.
 
