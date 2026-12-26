@@ -21,6 +21,8 @@ Låtarna behöver inte laddas upp igen. Byt bara omslag, så blir lyssningar och
 - [x] Text och länk (nedan)
 - [x] Nytt omslag på de 8 låtarna
 
+Omslag till spellistorna: `node site/brand/playlists.js <mapp>`.
+
 ## Hans: YouTube
 En uppladdad film kan inte bytas ut. Gamla namnet och loggan är inbrända i bilden, så de 8 filmerna laddas upp på nytt.
 - [x] Namn: `ijoli instruments`. Handle: `@ijoliinstruments`
